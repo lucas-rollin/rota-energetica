@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/prices_history.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-29T12:47:34.113229-03:00",
+  "generated_at": "2026-11-29T13:02:14.095139-03:00",
   "reference_uf": "SC",
   "fuels": {
     "diesel_s10": {
@@ -20074,6 +20074,2830 @@
           "week": "2026-W47",
           "date": "2026-11-20",
           "price_nominal": 93.33,
+          "is_fallback": false,
+          "sample_size": 1
+        }
+      ]
+    },
+    "eletrico": {
+      "source_id": "P06",
+      "retrieved_at": "2026-10-18",
+      "unit_nominal": "R$/kWh",
+      "unit_energy": "R$/MJ",
+      "series": [
+        {
+          "week": "2020-W01",
+          "date": "2020-01-01",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W02",
+          "date": "2020-01-06",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W03",
+          "date": "2020-01-13",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W04",
+          "date": "2020-01-20",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W05",
+          "date": "2020-01-27",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W06",
+          "date": "2020-02-03",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W07",
+          "date": "2020-02-10",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W08",
+          "date": "2020-02-17",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W09",
+          "date": "2020-02-24",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W10",
+          "date": "2020-03-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W11",
+          "date": "2020-03-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W12",
+          "date": "2020-03-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W13",
+          "date": "2020-03-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W14",
+          "date": "2020-03-30",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W15",
+          "date": "2020-04-06",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W16",
+          "date": "2020-04-13",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W17",
+          "date": "2020-04-20",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W18",
+          "date": "2020-04-27",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W19",
+          "date": "2020-05-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W20",
+          "date": "2020-05-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W21",
+          "date": "2020-05-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W22",
+          "date": "2020-05-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W23",
+          "date": "2020-06-01",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W24",
+          "date": "2020-06-08",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W25",
+          "date": "2020-06-15",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W26",
+          "date": "2020-06-22",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W27",
+          "date": "2020-06-29",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W28",
+          "date": "2020-07-06",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W29",
+          "date": "2020-07-13",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W30",
+          "date": "2020-07-20",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W31",
+          "date": "2020-07-27",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W32",
+          "date": "2020-08-03",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W33",
+          "date": "2020-08-10",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W34",
+          "date": "2020-08-17",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W43",
+          "date": "2020-10-19",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W44",
+          "date": "2020-10-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W45",
+          "date": "2020-11-02",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W46",
+          "date": "2020-11-09",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W47",
+          "date": "2020-11-16",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W48",
+          "date": "2020-11-23",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W49",
+          "date": "2020-11-30",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W50",
+          "date": "2020-12-07",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W51",
+          "date": "2020-12-14",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W52",
+          "date": "2020-12-21",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2020-W53",
+          "date": "2020-12-28",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W01",
+          "date": "2021-01-04",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W02",
+          "date": "2021-01-11",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W03",
+          "date": "2021-01-18",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W04",
+          "date": "2021-01-25",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W05",
+          "date": "2021-02-01",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W06",
+          "date": "2021-02-08",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W07",
+          "date": "2021-02-15",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W08",
+          "date": "2021-02-22",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W09",
+          "date": "2021-03-01",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W10",
+          "date": "2021-03-08",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W11",
+          "date": "2021-03-15",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W12",
+          "date": "2021-03-22",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W13",
+          "date": "2021-03-29",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W14",
+          "date": "2021-04-05",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W15",
+          "date": "2021-04-12",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W16",
+          "date": "2021-04-19",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W17",
+          "date": "2021-04-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W18",
+          "date": "2021-05-03",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W19",
+          "date": "2021-05-10",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W20",
+          "date": "2021-05-17",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W21",
+          "date": "2021-05-24",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W22",
+          "date": "2021-05-31",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W23",
+          "date": "2021-06-07",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W24",
+          "date": "2021-06-14",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W25",
+          "date": "2021-06-21",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W26",
+          "date": "2021-06-28",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W27",
+          "date": "2021-07-05",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W28",
+          "date": "2021-07-12",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W29",
+          "date": "2021-07-19",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W30",
+          "date": "2021-07-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W31",
+          "date": "2021-08-02",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W32",
+          "date": "2021-08-09",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W33",
+          "date": "2021-08-16",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W34",
+          "date": "2021-08-23",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W35",
+          "date": "2021-08-30",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W36",
+          "date": "2021-09-06",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W37",
+          "date": "2021-09-13",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W38",
+          "date": "2021-09-20",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W39",
+          "date": "2021-09-27",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W40",
+          "date": "2021-10-04",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W41",
+          "date": "2021-10-11",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W42",
+          "date": "2021-10-18",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W43",
+          "date": "2021-10-25",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W44",
+          "date": "2021-11-01",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W45",
+          "date": "2021-11-08",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W46",
+          "date": "2021-11-15",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W47",
+          "date": "2021-11-22",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W48",
+          "date": "2021-11-29",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W49",
+          "date": "2021-12-06",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W50",
+          "date": "2021-12-13",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W51",
+          "date": "2021-12-20",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2021-W52",
+          "date": "2021-12-27",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W01",
+          "date": "2022-01-03",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W02",
+          "date": "2022-01-10",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W03",
+          "date": "2022-01-17",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W04",
+          "date": "2022-01-24",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W05",
+          "date": "2022-01-31",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W06",
+          "date": "2022-02-07",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W07",
+          "date": "2022-02-14",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W08",
+          "date": "2022-02-21",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W09",
+          "date": "2022-02-28",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W10",
+          "date": "2022-03-07",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W11",
+          "date": "2022-03-14",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W12",
+          "date": "2022-03-21",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W13",
+          "date": "2022-03-28",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W14",
+          "date": "2022-04-04",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W15",
+          "date": "2022-04-11",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W16",
+          "date": "2022-04-18",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W17",
+          "date": "2022-04-25",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W18",
+          "date": "2022-05-02",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W19",
+          "date": "2022-05-09",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W20",
+          "date": "2022-05-16",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W21",
+          "date": "2022-05-23",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W22",
+          "date": "2022-05-30",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W23",
+          "date": "2022-06-06",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W24",
+          "date": "2022-06-13",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W25",
+          "date": "2022-06-20",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W26",
+          "date": "2022-06-27",
+          "price_nominal": 0.71,
+          "price_mj": 0.1972,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W27",
+          "date": "2022-07-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W28",
+          "date": "2022-07-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W29",
+          "date": "2022-07-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W30",
+          "date": "2022-07-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W31",
+          "date": "2022-08-01",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W32",
+          "date": "2022-08-08",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W33",
+          "date": "2022-08-15",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W34",
+          "date": "2022-08-22",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W35",
+          "date": "2022-08-29",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W36",
+          "date": "2022-09-05",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W37",
+          "date": "2022-09-12",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W39",
+          "date": "2022-09-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W40",
+          "date": "2022-10-03",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W41",
+          "date": "2022-10-10",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W42",
+          "date": "2022-10-17",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W43",
+          "date": "2022-10-24",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W44",
+          "date": "2022-10-31",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W45",
+          "date": "2022-11-07",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W46",
+          "date": "2022-11-14",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W47",
+          "date": "2022-11-21",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W48",
+          "date": "2022-11-28",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W49",
+          "date": "2022-12-05",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W50",
+          "date": "2022-12-12",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W51",
+          "date": "2022-12-19",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2022-W52",
+          "date": "2022-12-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W01",
+          "date": "2023-01-02",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W02",
+          "date": "2023-01-09",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W03",
+          "date": "2023-01-16",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W04",
+          "date": "2023-01-23",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W05",
+          "date": "2023-01-30",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W06",
+          "date": "2023-02-06",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W07",
+          "date": "2023-02-13",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W08",
+          "date": "2023-02-20",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W09",
+          "date": "2023-02-27",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W10",
+          "date": "2023-03-06",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W11",
+          "date": "2023-03-13",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W12",
+          "date": "2023-03-20",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W13",
+          "date": "2023-03-27",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W14",
+          "date": "2023-04-03",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W15",
+          "date": "2023-04-10",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W16",
+          "date": "2023-04-17",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W17",
+          "date": "2023-04-24",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W18",
+          "date": "2023-05-01",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W19",
+          "date": "2023-05-08",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W20",
+          "date": "2023-05-15",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W21",
+          "date": "2023-05-22",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W22",
+          "date": "2023-05-29",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W23",
+          "date": "2023-06-05",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W24",
+          "date": "2023-06-12",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W25",
+          "date": "2023-06-19",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W26",
+          "date": "2023-06-26",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W27",
+          "date": "2023-07-03",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W28",
+          "date": "2023-07-10",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W29",
+          "date": "2023-07-17",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W30",
+          "date": "2023-07-24",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W31",
+          "date": "2023-07-31",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W32",
+          "date": "2023-08-07",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W33",
+          "date": "2023-08-14",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W34",
+          "date": "2023-08-21",
+          "price_nominal": 0.69,
+          "price_mj": 0.1917,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W35",
+          "date": "2023-08-28",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W36",
+          "date": "2023-09-04",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W37",
+          "date": "2023-09-11",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W38",
+          "date": "2023-09-18",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W39",
+          "date": "2023-09-25",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W40",
+          "date": "2023-10-02",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W41",
+          "date": "2023-10-09",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W42",
+          "date": "2023-10-16",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W43",
+          "date": "2023-10-23",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W44",
+          "date": "2023-10-30",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W45",
+          "date": "2023-11-06",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W46",
+          "date": "2023-11-13",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W47",
+          "date": "2023-11-20",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W48",
+          "date": "2023-11-27",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W49",
+          "date": "2023-12-04",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W50",
+          "date": "2023-12-11",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W51",
+          "date": "2023-12-18",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2023-W52",
+          "date": "2023-12-25",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W01",
+          "date": "2024-01-01",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W02",
+          "date": "2024-01-08",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W03",
+          "date": "2024-01-15",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W04",
+          "date": "2024-01-22",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W05",
+          "date": "2024-01-29",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W06",
+          "date": "2024-02-05",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W07",
+          "date": "2024-02-12",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W08",
+          "date": "2024-02-19",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W09",
+          "date": "2024-02-26",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W10",
+          "date": "2024-03-04",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W11",
+          "date": "2024-03-11",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W12",
+          "date": "2024-03-18",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W13",
+          "date": "2024-03-25",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W14",
+          "date": "2024-04-01",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W15",
+          "date": "2024-04-08",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W16",
+          "date": "2024-04-15",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W17",
+          "date": "2024-04-22",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W18",
+          "date": "2024-04-29",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W19",
+          "date": "2024-05-06",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W20",
+          "date": "2024-05-13",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W21",
+          "date": "2024-05-20",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W22",
+          "date": "2024-05-27",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W23",
+          "date": "2024-06-03",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W24",
+          "date": "2024-06-10",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W25",
+          "date": "2024-06-17",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W26",
+          "date": "2024-06-24",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W27",
+          "date": "2024-07-01",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W28",
+          "date": "2024-07-08",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W29",
+          "date": "2024-07-15",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W30",
+          "date": "2024-07-22",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W31",
+          "date": "2024-07-29",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W32",
+          "date": "2024-08-05",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W33",
+          "date": "2024-08-12",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W34",
+          "date": "2024-08-19",
+          "price_nominal": 0.73,
+          "price_mj": 0.2028,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W35",
+          "date": "2024-08-26",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W36",
+          "date": "2024-09-02",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W37",
+          "date": "2024-09-09",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W38",
+          "date": "2024-09-16",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W39",
+          "date": "2024-09-23",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W40",
+          "date": "2024-09-30",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W41",
+          "date": "2024-10-07",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W42",
+          "date": "2024-10-14",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W43",
+          "date": "2024-10-21",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W44",
+          "date": "2024-10-28",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W45",
+          "date": "2024-11-04",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W46",
+          "date": "2024-11-11",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W47",
+          "date": "2024-11-18",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W48",
+          "date": "2024-11-25",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W49",
+          "date": "2024-12-02",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W50",
+          "date": "2024-12-09",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W51",
+          "date": "2024-12-16",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2024-W52",
+          "date": "2024-12-23",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W01",
+          "date": "2024-12-30",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W02",
+          "date": "2025-01-06",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W03",
+          "date": "2025-01-13",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W04",
+          "date": "2025-01-20",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W05",
+          "date": "2025-01-27",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W06",
+          "date": "2025-02-03",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W07",
+          "date": "2025-02-10",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W08",
+          "date": "2025-02-17",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W09",
+          "date": "2025-02-24",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W10",
+          "date": "2025-03-03",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W11",
+          "date": "2025-03-10",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W12",
+          "date": "2025-03-17",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W13",
+          "date": "2025-03-24",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W14",
+          "date": "2025-03-31",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W15",
+          "date": "2025-04-07",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W16",
+          "date": "2025-04-14",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W17",
+          "date": "2025-04-21",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W18",
+          "date": "2025-04-28",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W19",
+          "date": "2025-05-05",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W20",
+          "date": "2025-05-12",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W21",
+          "date": "2025-05-19",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W22",
+          "date": "2025-05-26",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W23",
+          "date": "2025-06-02",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W24",
+          "date": "2025-06-09",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W25",
+          "date": "2025-06-16",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W26",
+          "date": "2025-06-23",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W27",
+          "date": "2025-06-30",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W28",
+          "date": "2025-07-07",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W29",
+          "date": "2025-07-14",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W30",
+          "date": "2025-07-21",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W31",
+          "date": "2025-07-28",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W32",
+          "date": "2025-08-04",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W33",
+          "date": "2025-08-11",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W34",
+          "date": "2025-08-18",
+          "price_nominal": 0.74,
+          "price_mj": 0.2056,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W35",
+          "date": "2025-08-25",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W36",
+          "date": "2025-09-01",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W37",
+          "date": "2025-09-08",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W38",
+          "date": "2025-09-15",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W39",
+          "date": "2025-09-22",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W40",
+          "date": "2025-09-29",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W41",
+          "date": "2025-10-06",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W42",
+          "date": "2025-10-13",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W43",
+          "date": "2025-10-20",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W44",
+          "date": "2025-10-27",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W45",
+          "date": "2025-11-03",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W46",
+          "date": "2025-11-10",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W47",
+          "date": "2025-11-17",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W48",
+          "date": "2025-11-24",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W49",
+          "date": "2025-12-01",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W50",
+          "date": "2025-12-08",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W51",
+          "date": "2025-12-15",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2025-W52",
+          "date": "2025-12-22",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W01",
+          "date": "2025-12-29",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W02",
+          "date": "2026-01-05",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W03",
+          "date": "2026-01-12",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W04",
+          "date": "2026-01-19",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W05",
+          "date": "2026-01-26",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W06",
+          "date": "2026-02-02",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W07",
+          "date": "2026-02-09",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W08",
+          "date": "2026-02-16",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W09",
+          "date": "2026-02-23",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W10",
+          "date": "2026-03-02",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W11",
+          "date": "2026-03-09",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W12",
+          "date": "2026-03-16",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W13",
+          "date": "2026-03-23",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W14",
+          "date": "2026-03-30",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W15",
+          "date": "2026-04-06",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W16",
+          "date": "2026-04-13",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W17",
+          "date": "2026-04-20",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W18",
+          "date": "2026-04-27",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W19",
+          "date": "2026-05-04",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W20",
+          "date": "2026-05-11",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W21",
+          "date": "2026-05-18",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W22",
+          "date": "2026-05-25",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W23",
+          "date": "2026-06-01",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W24",
+          "date": "2026-06-08",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W25",
+          "date": "2026-06-15",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W26",
+          "date": "2026-06-22",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W27",
+          "date": "2026-06-29",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W28",
+          "date": "2026-07-06",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W29",
+          "date": "2026-07-13",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W30",
+          "date": "2026-07-20",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W31",
+          "date": "2026-07-27",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W32",
+          "date": "2026-08-03",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W33",
+          "date": "2026-08-10",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W34",
+          "date": "2026-08-17",
+          "price_nominal": 0.81,
+          "price_mj": 0.225,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W35",
+          "date": "2026-08-24",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W36",
+          "date": "2026-08-31",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W37",
+          "date": "2026-09-07",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W38",
+          "date": "2026-09-14",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W39",
+          "date": "2026-09-21",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W40",
+          "date": "2026-09-28",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W41",
+          "date": "2026-10-05",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W42",
+          "date": "2026-10-12",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W43",
+          "date": "2026-10-19",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W44",
+          "date": "2026-10-26",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W45",
+          "date": "2026-11-02",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W46",
+          "date": "2026-11-09",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W47",
+          "date": "2026-11-16",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W48",
+          "date": "2026-11-23",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
           "is_fallback": false,
           "sample_size": 1
         }

@@ -92,6 +92,9 @@ def build_cmd(args: list[str]) -> int:
     anp_files = sorted(anp_dir.glob("ca-*.csv")) if anp_dir.exists() else []
 
     brent_file = raw_dir / "eia" / "brent-weekly.csv"
+    aneel_file = (
+        raw_dir / "aneel" / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
+    )
 
     manifest_path = repo_root / "data" / "manifest.json"
     retrieved_at_by_source: dict[str, str] = {}
@@ -102,13 +105,16 @@ def build_cmd(args: list[str]) -> int:
             if prev is None or entry.retrieved_at > prev:
                 retrieved_at_by_source[entry.source_id] = entry.retrieved_at
 
-    print(f"Building prices history from {len(anp_files)} ANP files and EIA Brent...")
+    print(
+        f"Building prices history from {len(anp_files)} ANP files, EIA Brent, and ANEEL..."
+    )
     history = build_prices_history(
         anp_files=anp_files,
         brent_file=brent_file,
         parameters=params,
         config=DEFAULT_CONFIG,
         retrieved_at_by_source=retrieved_at_by_source,
+        aneel_file=aneel_file,
     )
 
     history.save(output_path)
@@ -119,10 +125,14 @@ def build_cmd(args: list[str]) -> int:
     )
     gnv_pts = len(history.fuels["gnv"].series) if "gnv" in history.fuels else 0
     brent_pts = len(history.fuels["brent"].series) if "brent" in history.fuels else 0
+    eletrico_pts = (
+        len(history.fuels["eletrico"].series) if "eletrico" in history.fuels else 0
+    )
 
     print(f"Successfully generated '{output_path}' in {elapsed:.2f}s:")
     print(f"  - diesel_s10: {diesel_pts} weekly points")
     print(f"  - gnv:        {gnv_pts} weekly points")
+    print(f"  - eletrico:   {eletrico_pts} weekly points")
     print(f"  - brent:      {brent_pts} weekly points")
     return 0
 

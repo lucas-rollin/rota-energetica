@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from pipeline.aggregator import (
+    aggregate_aneel_series,
     aggregate_anp_series,
     parse_aneel_csv,
     parse_brent_csv,
@@ -13,6 +14,7 @@ from pipeline.aggregator import (
 from pipeline.config import PipelineConfig
 from pipeline.defaults import compute_default_prices
 from pipeline.models import (
+    PricePoint,
     PricesHistory,
     SourcesCatalog,
 )
@@ -284,6 +286,7 @@ def test_processed_files_referential_integrity():
     assert "diesel_s10" in history.fuels
     assert "gnv" in history.fuels
     assert "brent" in history.fuels
+    assert "eletrico" in history.fuels
 
     # Check referential integrity: fuel series source_ids exist in sources.json
     for fuel_key, series in history.fuels.items():
@@ -352,9 +355,10 @@ def test_national_fallback_does_not_merge_homonymous_municipalities(tmp_path: Pa
     assert pts[0].price_nominal == pytest.approx(7.00, abs=1e-3)
 
 
-def test_parse_aneel_csv_a4_verde_and_tax_components(tmp_path: Path):
-    """Verify A4 Verde off-peak + demand tariff calculation and statutory tax gross-up."""
-    aneel_csv = tmp_path / "aneel_test.csv"
+def _write_synthetic_aneel_csv(
+    path: Path, periods: list[tuple[str, str, str, str, str, str]]
+) -> None:
+    """Write synthetic CELESC A4 Verde ANEEL CSV from (reh, start, end, tusd_mwh, te_mwh, dem_kw) rows."""
     header = ";".join(
         [
             "DatGeracaoConjuntoDados",
@@ -376,50 +380,63 @@ def test_parse_aneel_csv_a4_verde_and_tax_components(tmp_path: Path):
             "VlrTE",
         ]
     )
-    row_energy = ";".join(
-        [
-            "2026-08-22",
-            "REH 3.602/2026",
-            "CELESC",
-            "00000000000100",
-            "2026-08-22",
-            "2027-08-21",
-            "Tarifa de Aplicação",
-            "A4",
-            "Verde",
-            "Não se aplica",
-            "Não se aplica",
-            "Não se aplica",
-            "Fora ponta",
-            "MWh",
-            "",
-            "171,19",
-            "329,08",
-        ]
-    )
-    row_demand = ";".join(
-        [
-            "2026-08-22",
-            "REH 3.602/2026",
-            "CELESC",
-            "00000000000100",
-            "2026-08-22",
-            "2027-08-21",
-            "Tarifa de Aplicação",
-            "A4",
-            "Verde",
-            "Não se aplica",
-            "Não se aplica",
-            "Não se aplica",
-            "Não se aplica",
-            "kW",
-            "",
-            "20,27",
-            ",00",
-        ]
-    )
-    aneel_csv.write_text(
-        "\n".join([header, row_energy, row_demand]) + "\n", encoding="utf-8"
+    lines: list[str] = [header]
+    for reh, start, end, tusd_mwh, te_mwh, dem_kw in periods:
+        lines.append(
+            ";".join(
+                [
+                    start,
+                    reh,
+                    "CELESC",
+                    "00000000000100",
+                    start,
+                    end,
+                    "Tarifa de Aplicação",
+                    "A4",
+                    "Verde",
+                    "Não se aplica",
+                    "Não se aplica",
+                    "Não se aplica",
+                    "Fora ponta",
+                    "MWh",
+                    "",
+                    tusd_mwh,
+                    te_mwh,
+                ]
+            )
+        )
+        lines.append(
+            ";".join(
+                [
+                    start,
+                    reh,
+                    "CELESC",
+                    "00000000000100",
+                    start,
+                    end,
+                    "Tarifa de Aplicação",
+                    "A4",
+                    "Verde",
+                    "Não se aplica",
+                    "Não se aplica",
+                    "Não se aplica",
+                    "Não se aplica",
+                    "kW",
+                    "",
+                    dem_kw,
+                    ",00",
+                ]
+            )
+        )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_parse_aneel_csv_a4_verde_and_tax_components(tmp_path: Path):
+    """Verify A4 Verde off-peak + demand tariff calculation and statutory tax gross-up."""
+    aneel_csv = tmp_path / "aneel_test.csv"
+    _write_synthetic_aneel_csv(
+        aneel_csv,
+        [("REH 3.602/2026", "2026-08-22", "2027-08-21", "171,19", "329,08", "20,27")],
     )
 
     cfg = PipelineConfig()
@@ -429,3 +446,37 @@ def test_parse_aneel_csv_a4_verde_and_tax_components(tmp_path: Path):
     assert vigencia == "2026-08-22"
     # Base = (171.19 + 329.08)/1000 + (20.27 * 400)/40000 = 0.70297; / (1 - 0.225) = 0.907 -> 0.91
     assert price == pytest.approx(0.91, abs=1e-2)
+
+
+def test_aggregate_aneel_series_historical_icms_lc194(tmp_path: Path):
+    """Verify weekly ANEEL step series switches ICMS from 25% to 17% on LC 194/2022 date."""
+    aneel_csv = tmp_path / "aneel_hist.csv"
+    _write_synthetic_aneel_csv(
+        aneel_csv,
+        [
+            ("REH 2.921/2021", "2021-08-22", "2022-08-21", "100,00", "258,50", "13,29"),
+            ("REH 3.094/2022", "2022-08-22", "2023-08-21", "120,00", "256,30", "15,64"),
+        ],
+    )
+
+    cfg = PipelineConfig()
+    ref_points = [
+        PricePoint(
+            week="2022-W26", date="2022-06-27", price_nominal=7.0, is_fallback=False
+        ),
+        PricePoint(
+            week="2022-W27", date="2022-07-04", price_nominal=7.0, is_fallback=False
+        ),
+        PricePoint(
+            week="2022-W34", date="2022-08-22", price_nominal=7.0, is_fallback=False
+        ),
+    ]
+    pts = aggregate_aneel_series(aneel_csv, ref_points, cfg, eletrico_lhv=3.6)
+    assert [p.week for p in pts] == ["2022-W26", "2022-W27", "2022-W34"]
+    # 2022-W26 (< 2022-07-01): base = 0.4914, tax = 0.25 + 0.055 = 0.305 -> 0.71
+    assert pts[0].price_nominal == pytest.approx(0.71, abs=1e-2)
+    assert pts[0].price_mj == pytest.approx(round(0.71 / 3.6, 4), abs=1e-4)
+    # 2022-W27 (>= 2022-07-01): same base 0.4914, tax = 0.17 + 0.055 = 0.225 -> 0.63
+    assert pts[1].price_nominal == pytest.approx(0.63, abs=1e-2)
+    # 2022-W34 (REH 3.094/2022): base = 0.5327, tax = 0.225 -> 0.69
+    assert pts[2].price_nominal == pytest.approx(0.69, abs=1e-2)

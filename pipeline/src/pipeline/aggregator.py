@@ -235,18 +235,14 @@ def parse_brent_csv(file_path: Path) -> list[PricePoint]:
     return points
 
 
-def parse_aneel_csv(
+def _extract_aneel_tariff_periods(
     file_path: Path,
     config: PipelineConfig,
-) -> tuple[float, str, str]:
-    """Parse ANEEL distribution tariff CSV to extract depot electricity price with taxes.
+) -> list[tuple[str, str, str, float]]:
+    """Extract chronological ex-tax ANEEL tariff periods (start, end, reh, base_kwh).
 
-    Prefers Group A4 Verde (medium-voltage off-peak energy + contracted demand amortized
-    over ``config.depot_monthly_kwh_reference`` for a ``config.depot_charger_kw`` hub),
-    falling back to Group B3 Convencional if A4 rows are unavailable.
-
-    Returns:
-        (price_kwh_with_tax, reh_resolution, effective_date)
+    Prefers Group A4 Verde (off-peak MWh energy + contracted kW demand amortized
+    over ``config.depot_monthly_kwh_reference``), falling back to Group B3 Convencional.
     """
     if not file_path.exists():
         raise FileNotFoundError(f"ANEEL data file not found at: {file_path}")
@@ -264,7 +260,8 @@ def parse_aneel_csv(
         & (pl.col("DscDetalhe").str.strip_chars() == "Não se aplica")
     )
 
-    # Try Group A4 Verde (Fora ponta MWh + kW demand) first for 400 kW depot realism
+    periods: list[tuple[str, str, str, float]] = []
+
     if config.aneel_depot_subgroup == "A4":
         a4_energy = (
             base_lf.filter(
@@ -276,9 +273,10 @@ def parse_aneel_csv(
                 & (pl.col("NomPostoTarifario").str.strip_chars() == "Fora ponta")
                 & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "MWh")
             )
-            .select(["DscREH", "DatInicioVigencia", "VlrTUSD", "VlrTE"])
-            .sort("DatInicioVigencia", descending=True)
-            .head(1)
+            .select(
+                ["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD", "VlrTE"]
+            )
+            .unique()
             .collect()
         )
         a4_demand = (
@@ -290,46 +288,44 @@ def parse_aneel_csv(
                 )
                 & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "kW")
             )
-            .select(["DatInicioVigencia", "VlrTUSD"])
-            .sort("DatInicioVigencia", descending=True)
-            .head(1)
+            .select(["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD"])
+            .unique()
             .collect()
         )
         if not a4_energy.is_empty() and not a4_demand.is_empty():
-            e_row = a4_energy.row(0, named=True)
-            d_row = a4_demand.row(0, named=True)
-            vlr_tusd_mwh = float(str(e_row["VlrTUSD"]).replace(",", "."))
-            vlr_te_mwh = float(str(e_row["VlrTE"]).replace(",", "."))
-            vlr_demand_kw = float(str(d_row["VlrTUSD"]).replace(",", "."))
-            reh = str(e_row["DscREH"]).strip()
-            vigencia = str(e_row["DatInicioVigencia"]).strip()
+            joined = a4_energy.join(
+                a4_demand,
+                on=["DatInicioVigencia", "DatFimVigencia", "DscREH"],
+                suffix="_dem",
+            ).sort("DatInicioVigencia")
+            for row in joined.iter_rows(named=True):
+                tusd_mwh = float(str(row["VlrTUSD"]).replace(",", "."))
+                te_mwh = float(str(row["VlrTE"]).replace(",", "."))
+                demand_kw = float(str(row["VlrTUSD_dem"]).replace(",", "."))
+                energy_kwh = (tusd_mwh + te_mwh) / 1000.0
+                demand_kwh = (
+                    demand_kw * config.depot_charger_kw
+                ) / config.depot_monthly_kwh_reference
+                periods.append(
+                    (
+                        str(row["DatInicioVigencia"]).strip(),
+                        str(row["DatFimVigencia"]).strip(),
+                        str(row["DscREH"]).strip(),
+                        energy_kwh + demand_kwh,
+                    )
+                )
+            if periods:
+                return periods
 
-            energy_kwh = (vlr_tusd_mwh + vlr_te_mwh) / 1000.0
-            demand_kwh = (
-                vlr_demand_kw * config.depot_charger_kw
-            ) / config.depot_monthly_kwh_reference
-            base_kwh = energy_kwh + demand_kwh
-            effective_kwh = base_kwh / (1.0 - config.electricity_effective_tax_rate)
-            return round(effective_kwh, 2), reh, vigencia
-
-    # Fallback: B3 Commercial Conventional tariff in MWh
     df = (
         base_lf.filter(
             (pl.col("DscSubGrupo").str.strip_chars() == "B3")
             & (pl.col("DscModalidadeTarifaria").str.strip_chars() == "Convencional")
             & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "MWh")
         )
-        .select(
-            [
-                "DscREH",
-                "DatInicioVigencia",
-                "DatFimVigencia",
-                "VlrTUSD",
-                "VlrTE",
-            ]
-        )
-        .sort("DatInicioVigencia", descending=True)
-        .head(1)
+        .select(["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD", "VlrTE"])
+        .unique()
+        .sort("DatInicioVigencia")
         .collect()
     )
 
@@ -338,17 +334,85 @@ def parse_aneel_csv(
             f"No valid A4/B3 commercial tariff found for distributor '{config.aneel_distributor}' in {file_path}"
         )
 
-    row = df.row(0, named=True)
-    vlr_tusd = float(str(row["VlrTUSD"]).replace(",", "."))
-    vlr_te = float(str(row["VlrTE"]).replace(",", "."))
-    reh = str(row["DscREH"]).strip()
-    vigencia = str(row["DatInicioVigencia"]).strip()
+    for row in df.iter_rows(named=True):
+        vlr_tusd = float(str(row["VlrTUSD"]).replace(",", "."))
+        vlr_te = float(str(row["VlrTE"]).replace(",", "."))
+        periods.append(
+            (
+                str(row["DatInicioVigencia"]).strip(),
+                str(row["DatFimVigencia"]).strip(),
+                str(row["DscREH"]).strip(),
+                (vlr_tusd + vlr_te) / 1000.0,
+            )
+        )
+    return periods
 
-    base_kwh = (vlr_tusd + vlr_te) / 1000.0
-    effective_kwh = base_kwh / (1.0 - config.electricity_effective_tax_rate)
-    price_kwh_final = round(effective_kwh, 2)
 
-    return price_kwh_final, reh, vigencia
+def parse_aneel_csv(
+    file_path: Path,
+    config: PipelineConfig,
+) -> tuple[float, str, str]:
+    """Parse ANEEL distribution tariff CSV to extract latest depot electricity price with taxes.
+
+    Returns:
+        (price_kwh_with_tax, reh_resolution, effective_date)
+    """
+    periods = _extract_aneel_tariff_periods(file_path, config)
+    vigencia, _, reh, base_kwh = periods[-1]
+    effective_kwh = base_kwh / (
+        1.0 - config.electricity_effective_tax_rate_on(vigencia)
+    )
+    return round(effective_kwh, 2), reh, vigencia
+
+
+def aggregate_aneel_series(
+    file_path: Path,
+    reference_points: list[PricePoint],
+    config: PipelineConfig,
+    eletrico_lhv: float | None = None,
+) -> list[PricePoint]:
+    """Build weekly electricity tariff series aligned to reference ISO weeks with historical ICMS."""
+    if not file_path.exists() or not reference_points:
+        return []
+
+    periods = _extract_aneel_tariff_periods(file_path, config)
+    points: list[PricePoint] = []
+
+    for ref_pt in reference_points:
+        ref_date = ref_pt.date
+        matched = next(
+            (
+                p
+                for p in reversed(periods)
+                if p[0] <= ref_date and (not p[1] or ref_date <= p[1])
+            ),
+            None,
+        )
+        if matched is None:
+            matched = next((p for p in reversed(periods) if p[0] <= ref_date), None)
+        if matched is None:
+            continue
+
+        _, _, _, base_kwh = matched
+        tax_rate = config.electricity_effective_tax_rate_on(ref_date)
+        price_kwh = round(base_kwh / (1.0 - tax_rate), 2)
+        price_mj = (
+            round(price_kwh / eletrico_lhv, 4)
+            if eletrico_lhv and eletrico_lhv > 0
+            else None
+        )
+        points.append(
+            PricePoint(
+                week=ref_pt.week,
+                date=ref_date,
+                price_nominal=price_kwh,
+                price_mj=price_mj,
+                is_fallback=False,
+                sample_size=1,
+            )
+        )
+
+    return points
 
 
 def build_prices_history(
@@ -357,6 +421,7 @@ def build_prices_history(
     parameters: SimulationParameters,
     config: PipelineConfig,
     retrieved_at_by_source: dict[str, str] | None = None,
+    aneel_file: Path | None = None,
 ) -> PricesHistory:
     """Build complete weekly PricesHistory dataset converted to R$/MJ where applicable."""
     anp_series = aggregate_anp_series(anp_files, config)
@@ -365,6 +430,8 @@ def build_prices_history(
     # Diesel LHV: ~35.8 MJ/L => R$/MJ = (R$/L) / 35.8
     diesel_lhv = parameters.vehicles["diesel"].energy_density.value
     gnv_lhv = parameters.vehicles["gnv"].energy_density.value
+    eletrico_vehicle = parameters.vehicles.get("eletrico")
+    eletrico_lhv = eletrico_vehicle.energy_density.value if eletrico_vehicle else 3.6
 
     # Enrich ANP series with price_mj
     diesel_points = []
@@ -399,6 +466,13 @@ def build_prices_history(
     if brent_file and brent_file.exists():
         brent_points = parse_brent_csv(brent_file)
 
+    reference_points = diesel_points or gnv_points
+    eletrico_points: list[PricePoint] = []
+    if aneel_file and aneel_file.exists() and reference_points:
+        eletrico_points = aggregate_aneel_series(
+            aneel_file, reference_points, config, eletrico_lhv=eletrico_lhv
+        )
+
     retrieved_map = retrieved_at_by_source or {}
     fuels = {
         "diesel_s10": FuelSeries(
@@ -423,6 +497,15 @@ def build_prices_history(
             series=brent_points,
         ),
     }
+
+    if eletrico_points:
+        fuels["eletrico"] = FuelSeries(
+            source_id=config.aneel_source_id,
+            retrieved_at=retrieved_map.get(config.aneel_source_id),
+            unit_nominal="R$/kWh",
+            unit_energy="R$/MJ",
+            series=eletrico_points,
+        )
 
     return PricesHistory(
         generated_at=get_current_iso_timestamp(),

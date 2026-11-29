@@ -69,6 +69,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   const referenceUf = activeHistory?.reference_uf ?? 'SC';
   const dieselSeries = activeHistory?.fuels.diesel_s10;
   const gnvSeries = activeHistory?.fuels.gnv;
+  const eletricoSeries = activeHistory?.fuels.eletrico;
   const brentSeries = activeHistory?.fuels.brent;
 
   // Baseline 12-week window from diesel_s10
@@ -82,74 +83,99 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     };
   }, [dieselSeries]);
 
-  const { weeks, dieselMap, gnvMap, brentMap, fallbackCount } = useMemo(() => {
-    const dPts = dieselSeries?.series ?? [];
-    const gPts = gnvSeries?.series ?? [];
-    const bPts = brentSeries?.series ?? [];
+  const { weeks, dieselMap, gnvMap, eletricoMap, brentMap, fallbackCount } =
+    useMemo(() => {
+      const dPts = dieselSeries?.series ?? [];
+      const gPts = gnvSeries?.series ?? [];
+      const ePts = eletricoSeries?.series ?? [];
+      const bPts = brentSeries?.series ?? [];
 
-    const minWeek =
-      rangeMode === 'recent' ? '2025-W01' : rangeMode === 'anp' ? '2020-W01' : '0000-W00';
+      const minWeek =
+        rangeMode === 'recent'
+          ? '2025-W01'
+          : rangeMode === 'anp'
+            ? '2020-W01'
+            : '0000-W00';
 
-    const weekSet = new Set<string>();
-    const dMap = new Map<string, PricePoint>();
-    const gMap = new Map<string, PricePoint>();
-    const bMap = new Map<string, PricePoint>();
+      const weekSet = new Set<string>();
+      const dMap = new Map<string, PricePoint>();
+      const gMap = new Map<string, PricePoint>();
+      const eMap = new Map<string, PricePoint>();
+      const bMap = new Map<string, PricePoint>();
 
-    for (const p of dPts) {
-      if (p.week >= minWeek) {
-        weekSet.add(p.week);
-        dMap.set(p.week, p);
-      }
-    }
-    for (const p of gPts) {
-      if (p.week >= minWeek) {
-        weekSet.add(p.week);
-        gMap.set(p.week, p);
-      }
-    }
-    if (unitMode === 'nominal') {
-      for (const p of bPts) {
+      for (const p of dPts) {
         if (p.week >= minWeek) {
           weekSet.add(p.week);
-          bMap.set(p.week, p);
+          dMap.set(p.week, p);
         }
       }
-    }
-
-    const sortedWeeks = Array.from(weekSet).sort();
-    let fbCount = 0;
-    for (const w of sortedWeeks) {
-      if (dMap.get(w)?.is_fallback || gMap.get(w)?.is_fallback) {
-        fbCount++;
+      for (const p of gPts) {
+        if (p.week >= minWeek) {
+          weekSet.add(p.week);
+          gMap.set(p.week, p);
+        }
       }
-    }
+      for (const p of ePts) {
+        if (p.week >= minWeek) {
+          weekSet.add(p.week);
+          eMap.set(p.week, p);
+        }
+      }
+      if (unitMode === 'nominal') {
+        for (const p of bPts) {
+          if (p.week >= minWeek) {
+            weekSet.add(p.week);
+            bMap.set(p.week, p);
+          }
+        }
+      }
 
-    return {
-      weeks: sortedWeeks,
-      dieselMap: dMap,
-      gnvMap: gMap,
-      brentMap: bMap,
-      fallbackCount: fbCount,
-    };
-  }, [dieselSeries, gnvSeries, brentSeries, rangeMode, unitMode]);
+      const sortedWeeks = Array.from(weekSet).sort();
+      let fbCount = 0;
+      for (const w of sortedWeeks) {
+        if (dMap.get(w)?.is_fallback || gMap.get(w)?.is_fallback) {
+          fbCount++;
+        }
+      }
+
+      return {
+        weeks: sortedWeeks,
+        dieselMap: dMap,
+        gnvMap: gMap,
+        eletricoMap: eMap,
+        brentMap: bMap,
+        fallbackCount: fbCount,
+      };
+    }, [dieselSeries, gnvSeries, eletricoSeries, brentSeries, rangeMode, unitMode]);
 
   const tableData: ChartTableData = useMemo(() => {
+    const hasEletrico = Boolean(eletricoSeries?.series.length);
     const headers =
       unitMode === 'nominal'
         ? [
             'Semana ISO',
             `Diesel S10 (${dieselSeries?.unit_nominal ?? 'R$/L'})`,
             `GNV (${gnvSeries?.unit_nominal ?? 'R$/m³'})`,
+            ...(hasEletrico
+              ? [`Elétrico (${eletricoSeries?.unit_nominal ?? 'R$/kWh'})`]
+              : []),
             `Brent (${brentSeries?.unit_nominal ?? 'US$/bbl'})`,
             'Cobertura ANP',
           ]
-        : ['Semana ISO', 'Diesel S10 (R$/MJ)', 'GNV (R$/MJ)', 'Cobertura ANP'];
+        : [
+            'Semana ISO',
+            'Diesel S10 (R$/MJ)',
+            'GNV (R$/MJ)',
+            ...(hasEletrico ? ['Elétrico (R$/MJ)'] : []),
+            'Cobertura ANP',
+          ];
 
     // Show latest 24 weeks in accessible table for readability
     const recentWeeks = weeks.slice(-24).reverse();
     const rows = recentWeeks.map((w) => {
       const d = dieselMap.get(w);
       const g = gnvMap.get(w);
+      const e = eletricoMap.get(w);
       const b = brentMap.get(w);
       const isFb = Boolean(d?.is_fallback || g?.is_fallback);
       const cov = isFb ? 'Fallback BR' : referenceUf;
@@ -159,6 +185,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           w,
           d ? `R$ ${formatNumber(d.price_nominal, 2)}` : '—',
           g ? `R$ ${formatNumber(g.price_nominal, 2)}` : '—',
+          ...(hasEletrico ? [e ? `R$ ${formatNumber(e.price_nominal, 2)}` : '—'] : []),
           b ? `US$ ${formatNumber(b.price_nominal, 2)}` : '—',
           cov,
         ];
@@ -167,6 +194,9 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
         w,
         d?.price_mj != null ? `R$ ${formatNumber(d.price_mj, 4)}` : '—',
         g?.price_mj != null ? `R$ ${formatNumber(g.price_mj, 4)}` : '—',
+        ...(hasEletrico
+          ? [e?.price_mj != null ? `R$ ${formatNumber(e.price_mj, 4)}` : '—']
+          : []),
         cov,
       ];
     });
@@ -176,10 +206,12 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     weeks,
     dieselMap,
     gnvMap,
+    eletricoMap,
     brentMap,
     unitMode,
     dieselSeries,
     gnvSeries,
+    eletricoSeries,
     brentSeries,
     referenceUf,
   ]);
@@ -200,6 +232,11 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     });
     const gnvData = weeks.map((w) => {
       const pt = gnvMap.get(w);
+      if (!pt) return null;
+      return unitMode === 'nominal' ? pt.price_nominal : (pt.price_mj ?? null);
+    });
+    const eletricoData = weeks.map((w) => {
+      const pt = eletricoMap.get(w);
       if (!pt) return null;
       return unitMode === 'nominal' ? pt.price_nominal : (pt.price_mj ?? null);
     });
@@ -272,6 +309,23 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
       },
     ];
 
+    if (eletricoSeries?.series.length) {
+      seriesList.push({
+        name:
+          unitMode === 'nominal'
+            ? `Elétrico (${eletricoSeries.unit_nominal ?? 'R$/kWh'})`
+            : 'Elétrico (R$/MJ)',
+        type: 'line',
+        step: 'end',
+        yAxisIndex: 0,
+        data: eletricoData,
+        showSymbol: false,
+        smooth: false,
+        lineStyle: { width: 2.2, color: FUEL_THEME.eletrico.hex },
+        itemStyle: { color: FUEL_THEME.eletrico.hex },
+      });
+    }
+
     if (unitMode === 'nominal') {
       seriesList.push({
         name: `Petróleo Brent (${brentSeries?.unit_nominal ?? 'US$/bbl'})`,
@@ -303,8 +357,9 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           const week = items[0].axisValue;
           const dPt = dieselMap.get(week);
           const gPt = gnvMap.get(week);
+          const ePt = eletricoMap.get(week);
           const bPt = brentMap.get(week);
-          const refDate = dPt?.date ?? gPt?.date ?? bPt?.date ?? '';
+          const refDate = dPt?.date ?? gPt?.date ?? ePt?.date ?? bPt?.date ?? '';
           const hasFallback = Boolean(dPt?.is_fallback || gPt?.is_fallback);
 
           let html = `<div style="font-family: inherit; font-size: 12px; min-width: 195px;">`;
@@ -337,7 +392,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           ? [
               {
                 type: 'value',
-                name: 'ANP (R$/L · R$/m³)',
+                name: 'R$/L · R$/m³ · R$/kWh',
                 nameTextStyle: { fontSize: 11, color: 'currentColor' },
                 axisLabel: {
                   fontSize: 11,
@@ -393,11 +448,13 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     weeks,
     dieselMap,
     gnvMap,
+    eletricoMap,
     brentMap,
     unitMode,
     baselineWindow,
     dieselSeries,
     gnvSeries,
+    eletricoSeries,
     brentSeries,
     activeHistory,
     isDark,
@@ -413,8 +470,8 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   }, []);
 
   const summaryText = activeHistory
-    ? `Série semanal histórica (${weeks[0] ?? '-'} a ${weeks[weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP) e Brent (EIA). Janela padrão de 12 semanas destacada (${baselineWindow?.startWeek ?? ''} a ${baselineWindow?.endWeek ?? ''}); ${fallbackCount} semanas no período usaram fallback nacional (BR).`
-    : `Carregando série semanal histórica (ANP e EIA) para ${referenceUf}...`;
+    ? `Série semanal histórica (${weeks[0] ?? '-'} a ${weeks[weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP), Eletricidade A4 Verde com ICMS histórico de SC — 25% até jun/2022 e 17% a partir de jul/2022 via LC 194/2022 + PIS/COFINS 5,5%, sem bandeiras (ANEEL/CELESC) — e Brent (EIA). Janela padrão de 12 semanas destacada (${baselineWindow?.startWeek ?? ''} a ${baselineWindow?.endWeek ?? ''}); ${fallbackCount} semanas no período usaram fallback nacional (BR).`
+    : `Carregando série semanal histórica (ANP, ANEEL e EIA) para ${referenceUf}...`;
 
   const sourceAttribution = (
     <>
@@ -426,6 +483,17 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           (acesso {dieselSeries.retrieved_at})
         </span>
       )}
+      {eletricoSeries?.series.length ? (
+        <>
+          <span>· ANEEL — Tarifa A4 Verde ({referenceUf})</span>
+          <SourceRef id={eletricoSeries.source_id} context="Série Histórica ANEEL" />
+          {eletricoSeries.retrieved_at && (
+            <span className="font-mono text-[11px] opacity-90">
+              (acesso {eletricoSeries.retrieved_at})
+            </span>
+          )}
+        </>
+      ) : null}
       <span>· EIA — Petróleo Brent</span>
       <SourceRef id={brentSeries?.source_id ?? 'P02'} context="Série Histórica Brent" />
       {brentSeries?.retrieved_at && (
@@ -488,7 +556,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   return (
     <ChartContainer
       id="price-history"
-      title={`Histórico Semanal (${referenceUf} · ANP & EIA)`}
+      title={`Histórico Semanal (${referenceUf} · ANP, ANEEL & EIA)`}
       summaryText={summaryText}
       sourceAttribution={sourceAttribution}
       tableData={tableData}
@@ -499,7 +567,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           ref={chartRef}
           className="h-80 w-full sm:h-80 md:h-84"
           role="img"
-          aria-label="Gráfico de linhas mostrando séries históricas semanais de Diesel S10, GNV e Petróleo Brent"
+          aria-label="Gráfico de linhas mostrando séries históricas semanais de Diesel S10, GNV, Eletricidade A4 Verde e Petróleo Brent"
         />
         {!activeHistory && (
           <div className="text-base-content/75 pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium">

@@ -42,16 +42,28 @@ class PipelineConfig:
     depot_monthly_kwh_reference: float = 40000.0
 
     # Statutory tax components ("por dentro" / grossed-up):
-    # - ICMS-SC modal rate: 17.0% (Lei Estadual SC nº 10.297/1996, art. 19)
+    # - ICMS-SC pre-LC 194/2022 rate: 25.0% (Lei Estadual SC nº 10.297/1996, art. 19, II, "a")
+    # - ICMS-SC post-LC 194/2022 modal rate: 17.0% (applied by CELESC from Jul/2022; Lei Estadual SC nº 18.521/2022)
     # - Effective non-cumulative PIS/COFINS average: 5.5% (after credits under Leis 10.637/2002 & 10.833/2003;
     #   nominal 9.25% ceiling overstates effective rate for commercial consumers)
     electricity_icms_rate: float = 0.17
+    electricity_icms_rate_pre_lc194: float = 0.25
+    electricity_lc194_effective_date: str = "2022-07-01"
     electricity_pis_cofins_effective_rate: float = 0.055
 
     @property
     def electricity_effective_tax_rate(self) -> float:
-        """Combined 'por dentro' tax incidence on electricity (ICMS + effective PIS/COFINS)."""
+        """Combined 'por dentro' current tax incidence on electricity (ICMS + effective PIS/COFINS)."""
         return self.electricity_icms_rate + self.electricity_pis_cofins_effective_rate
+
+    def electricity_effective_tax_rate_on(self, iso_date: str) -> float:
+        """Return historical 'por dentro' tax incidence on electricity for an ISO YYYY-MM-DD date."""
+        icms = (
+            self.electricity_icms_rate_pre_lc194
+            if iso_date < self.electricity_lc194_effective_date
+            else self.electricity_icms_rate
+        )
+        return icms + self.electricity_pis_cofins_effective_rate
 
 
 DEFAULT_CONFIG = PipelineConfig()
