@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-25",
+  "generated_at": "2026-11-29",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -88,11 +88,11 @@
     "diesel": {
       "label": "Diesel B",
       "energy_price": {
-        "value": 7.28,
+        "value": 7.26,
         "unit": "R$/L",
         "source_id": "P01",
         "badge": "Adaptada",
-        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W16 a 2026-W27) para SC",
+        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
         "min": 4.0,
         "max": 9.0,
         "step": 0.05
@@ -181,11 +181,11 @@
     "gnv": {
       "label": "GNV / GNC",
       "energy_price": {
-        "value": 4.59,
+        "value": 4.92,
         "unit": "R$/m³",
         "source_id": "P01",
         "badge": "Adaptada",
-        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W16 a 2026-W27) para SC",
+        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
         "min": 3.0,
         "max": 7.5,
         "step": 0.05

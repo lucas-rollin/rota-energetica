@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/manifest.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-20T17:05:45.875642-03:00",
+  "generated_at": "2026-11-29T12:47:13.934875-03:00",
   "entries": [
     {
       "source_id": "I14",
@@ -182,16 +182,81 @@
       ]
     },
     {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2026-m07-diesel-gnv.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-11-29",
+      "sha256": "c33be03fbdbfa8e18a2b60a7100ccb120c11f358d8f50f5e9130d1fe3803b00c",
+      "rows": 22625,
+      "date_range": [
+        "2026-07-01",
+        "2026-07-31"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2026-m08-diesel-gnv.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-11-29",
+      "sha256": "c8b79829f84bec3d3cb719470f8779fc273afd238297133ca7080b1bab609424",
+      "rows": 23915,
+      "date_range": [
+        "2026-08-03",
+        "2026-08-31"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2026-m09-diesel-gnv.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-11-29",
+      "sha256": "02b139c783e647c036482a6bfe4c423da8e835d4861b66b2b165da3cbf033be4",
+      "rows": 23320,
+      "date_range": [
+        "2026-09-01",
+        "2026-09-30"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2026-m10-diesel-gnv.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-11-29",
+      "sha256": "26d2ac8483d14cdb9f126360df673cc2fce8d232eb604fcb758bd5ce56457828",
+      "rows": 22473,
+      "date_range": [
+        "2026-10-01",
+        "2026-10-30"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2026-m11-w45-w48-diesel-gnv.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-11-29",
+      "sha256": "eb15518d20f851a07648b99e4e36198339bafa55dcf9c5699ad3b692605dbafb",
+      "rows": 21229,
+      "date_range": [
+        "2026-11-02",
+        "2026-11-27"
+      ]
+    },
+    {
       "source_id": "P02",
       "file": "data/raw/eia/brent-weekly.csv",
       "origin_url": "https://datahub.io/core/oil-prices",
       "acquisition": "manual",
-      "retrieved_at": "2026-10-09",
-      "sha256": "f8f6b0c3b2b7b3a14085a8b3ff6f09cfbebee4038f6367f8200a64f9f28d01fd",
-      "rows": 2052,
+      "retrieved_at": "2026-11-29",
+      "sha256": "4126ee6159000c1135e9400a00ef4458fc87bc643a043c56644ea5e51097c294",
+      "rows": 2060,
       "date_range": [
         "1987-05-15",
-        "2026-09-25"
+        "2026-11-20"
       ]
     },
     {

@@ -1,12 +1,12 @@
 {
-  "$schema": "../../schemas/prices_history.schema.json",
+  "$schema": "../schemas/prices_history.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-10-31T08:04:47.342386-03:00",
+  "generated_at": "2026-11-29T12:47:34.113229-03:00",
   "reference_uf": "SC",
   "fuels": {
     "diesel_s10": {
       "source_id": "P01",
-      "retrieved_at": "2026-10-09",
+      "retrieved_at": "2026-11-29",
       "unit_nominal": "R$/L",
       "unit_energy": "R$/MJ",
       "series": [
@@ -2653,16 +2653,184 @@
         {
           "week": "2026-W27",
           "date": "2026-06-29",
-          "price_nominal": 6.955,
-          "price_mj": 0.1943,
+          "price_nominal": 6.89,
+          "price_mj": 0.1925,
           "is_fallback": false,
-          "sample_size": 86
+          "sample_size": 113
+        },
+        {
+          "week": "2026-W28",
+          "date": "2026-07-06",
+          "price_nominal": 6.89,
+          "price_mj": 0.1925,
+          "is_fallback": false,
+          "sample_size": 123
+        },
+        {
+          "week": "2026-W29",
+          "date": "2026-07-13",
+          "price_nominal": 6.85,
+          "price_mj": 0.1913,
+          "is_fallback": false,
+          "sample_size": 112
+        },
+        {
+          "week": "2026-W30",
+          "date": "2026-07-20",
+          "price_nominal": 6.805,
+          "price_mj": 0.1901,
+          "is_fallback": false,
+          "sample_size": 116
+        },
+        {
+          "week": "2026-W31",
+          "date": "2026-07-27",
+          "price_nominal": 6.84,
+          "price_mj": 0.1911,
+          "is_fallback": false,
+          "sample_size": 121
+        },
+        {
+          "week": "2026-W32",
+          "date": "2026-08-03",
+          "price_nominal": 6.79,
+          "price_mj": 0.1897,
+          "is_fallback": false,
+          "sample_size": 127
+        },
+        {
+          "week": "2026-W33",
+          "date": "2026-08-10",
+          "price_nominal": 6.79,
+          "price_mj": 0.1897,
+          "is_fallback": false,
+          "sample_size": 117
+        },
+        {
+          "week": "2026-W34",
+          "date": "2026-08-17",
+          "price_nominal": 6.79,
+          "price_mj": 0.1897,
+          "is_fallback": false,
+          "sample_size": 121
+        },
+        {
+          "week": "2026-W35",
+          "date": "2026-08-24",
+          "price_nominal": 6.732,
+          "price_mj": 0.188,
+          "is_fallback": false,
+          "sample_size": 125
+        },
+        {
+          "week": "2026-W36",
+          "date": "2026-08-31",
+          "price_nominal": 6.79,
+          "price_mj": 0.1897,
+          "is_fallback": false,
+          "sample_size": 118
+        },
+        {
+          "week": "2026-W37",
+          "date": "2026-09-07",
+          "price_nominal": 6.902,
+          "price_mj": 0.1928,
+          "is_fallback": false,
+          "sample_size": 113
+        },
+        {
+          "week": "2026-W38",
+          "date": "2026-09-14",
+          "price_nominal": 6.985,
+          "price_mj": 0.1951,
+          "is_fallback": false,
+          "sample_size": 116
+        },
+        {
+          "week": "2026-W39",
+          "date": "2026-09-21",
+          "price_nominal": 7.2,
+          "price_mj": 0.2011,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2026-W40",
+          "date": "2026-09-28",
+          "price_nominal": 7.29,
+          "price_mj": 0.2036,
+          "is_fallback": false,
+          "sample_size": 117
+        },
+        {
+          "week": "2026-W41",
+          "date": "2026-10-05",
+          "price_nominal": 7.34,
+          "price_mj": 0.205,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2026-W42",
+          "date": "2026-10-12",
+          "price_nominal": 7.367,
+          "price_mj": 0.2058,
+          "is_fallback": false,
+          "sample_size": 113
+        },
+        {
+          "week": "2026-W43",
+          "date": "2026-10-19",
+          "price_nominal": 7.295,
+          "price_mj": 0.2038,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2026-W44",
+          "date": "2026-10-26",
+          "price_nominal": 7.27,
+          "price_mj": 0.2031,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2026-W45",
+          "date": "2026-11-02",
+          "price_nominal": 7.25,
+          "price_mj": 0.2025,
+          "is_fallback": false,
+          "sample_size": 113
+        },
+        {
+          "week": "2026-W46",
+          "date": "2026-11-09",
+          "price_nominal": 7.29,
+          "price_mj": 0.2036,
+          "is_fallback": false,
+          "sample_size": 112
+        },
+        {
+          "week": "2026-W47",
+          "date": "2026-11-16",
+          "price_nominal": 7.24,
+          "price_mj": 0.2022,
+          "is_fallback": false,
+          "sample_size": 109
+        },
+        {
+          "week": "2026-W48",
+          "date": "2026-11-23",
+          "price_nominal": 7.23,
+          "price_mj": 0.202,
+          "is_fallback": false,
+          "sample_size": 115
         }
       ]
     },
     "gnv": {
       "source_id": "P01",
-      "retrieved_at": "2026-10-09",
+      "retrieved_at": "2026-11-29",
       "unit_nominal": "R$/m³",
       "unit_energy": "R$/MJ",
       "series": [
@@ -5312,13 +5480,181 @@
           "price_nominal": 4.59,
           "price_mj": 0.1208,
           "is_fallback": false,
-          "sample_size": 14
+          "sample_size": 26
+        },
+        {
+          "week": "2026-W28",
+          "date": "2026-07-06",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2026-W29",
+          "date": "2026-07-13",
+          "price_nominal": 4.935,
+          "price_mj": 0.1299,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2026-W30",
+          "date": "2026-07-20",
+          "price_nominal": 4.97,
+          "price_mj": 0.1308,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2026-W31",
+          "date": "2026-07-27",
+          "price_nominal": 4.97,
+          "price_mj": 0.1308,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2026-W32",
+          "date": "2026-08-03",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W33",
+          "date": "2026-08-10",
+          "price_nominal": 4.947,
+          "price_mj": 0.1302,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W34",
+          "date": "2026-08-17",
+          "price_nominal": 4.91,
+          "price_mj": 0.1292,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2026-W35",
+          "date": "2026-08-24",
+          "price_nominal": 4.89,
+          "price_mj": 0.1287,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2026-W36",
+          "date": "2026-08-31",
+          "price_nominal": 4.96,
+          "price_mj": 0.1305,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2026-W37",
+          "date": "2026-09-07",
+          "price_nominal": 4.93,
+          "price_mj": 0.1297,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2026-W38",
+          "date": "2026-09-14",
+          "price_nominal": 4.96,
+          "price_mj": 0.1305,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2026-W39",
+          "date": "2026-09-21",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2026-W40",
+          "date": "2026-09-28",
+          "price_nominal": 4.96,
+          "price_mj": 0.1305,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W41",
+          "date": "2026-10-05",
+          "price_nominal": 4.96,
+          "price_mj": 0.1305,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2026-W42",
+          "date": "2026-10-12",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2026-W43",
+          "date": "2026-10-19",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W44",
+          "date": "2026-10-26",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W45",
+          "date": "2026-11-02",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2026-W46",
+          "date": "2026-11-09",
+          "price_nominal": 4.96,
+          "price_mj": 0.1305,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2026-W47",
+          "date": "2026-11-16",
+          "price_nominal": 4.89,
+          "price_mj": 0.1287,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2026-W48",
+          "date": "2026-11-23",
+          "price_nominal": 4.925,
+          "price_mj": 0.1296,
+          "is_fallback": false,
+          "sample_size": 26
         }
       ]
     },
     "brent": {
       "source_id": "P02",
-      "retrieved_at": "2026-10-09",
+      "retrieved_at": "2026-11-29",
       "unit_nominal": "US$/bbl",
       "series": [
         {
@@ -19682,6 +20018,62 @@
           "week": "2026-W39",
           "date": "2026-09-25",
           "price_nominal": 117.08,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W40",
+          "date": "2026-10-02",
+          "price_nominal": 120.03,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W41",
+          "date": "2026-10-09",
+          "price_nominal": 127.43,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W42",
+          "date": "2026-10-16",
+          "price_nominal": 125.59,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W43",
+          "date": "2026-10-23",
+          "price_nominal": 121.02,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W44",
+          "date": "2026-10-30",
+          "price_nominal": 121.17,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W45",
+          "date": "2026-11-06",
+          "price_nominal": 100.41,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W46",
+          "date": "2026-11-13",
+          "price_nominal": 92.78,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W47",
+          "date": "2026-11-20",
+          "price_nominal": 93.33,
           "is_fallback": false,
           "sample_size": 1
         }

@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-25T13:07:12.675930-03:00",
+  "generated_at": "2026-11-29T12:47:35.250934-03:00",
   "defaults": {
     "diesel": {
-      "value": 7.28,
+      "value": 7.26,
       "unit": "R$/L",
       "source_id": "P01",
       "badge": "Adaptada",
-      "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W16 a 2026-W27) para SC",
+      "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
       "weeks_window": 12,
       "reference_uf": "SC",
       "is_fallback": false
     },
     "gnv": {
-      "value": 4.59,
+      "value": 4.92,
       "unit": "R$/m³",
       "source_id": "P01",
       "badge": "Adaptada",
-      "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W16 a 2026-W27) para SC",
+      "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
       "weeks_window": 12,
       "reference_uf": "SC",
       "is_fallback": false
