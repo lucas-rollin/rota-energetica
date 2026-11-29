@@ -1,6 +1,13 @@
-import React, { useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Calendar, SlidersHorizontal } from 'lucide-react';
 import type { ResidualScenarioId } from '../../lib/calc/simulator';
+import {
+  getAnpDateBounds,
+  loadPricesHistory,
+  resolveHistoricalFuelPrices,
+  type ActivePriceWindow,
+  type HistoricalFuelPricesResolution,
+} from '../../lib/data/pricesHistory';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import type {
   AlternativeId,
@@ -8,6 +15,7 @@ import type {
   SimulationParameters,
   VehicleParameters,
 } from '../../lib/types/parameters';
+import type { PricesHistory } from '../../lib/types/prices';
 import { DecimalInput } from '../common/DecimalInput';
 import { SourceRef } from '../common/SourceRef';
 
@@ -21,6 +29,9 @@ interface FleetTunerSidebarProps {
     key: K,
     value: number
   ) => void;
+  activePriceWindow?: ActivePriceWindow | null;
+  onApplyHistoricalPrices?: (resolution: HistoricalFuelPricesResolution) => void;
+  pricesHistory?: PricesHistory;
   residualScenario: ResidualScenarioId;
   onResidualScenarioChange: (scenario: ResidualScenarioId) => void;
   includeCbio: boolean;
@@ -35,6 +46,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   onFleetSizeChange,
   onGeneralChange,
   onVehicleChange,
+  activePriceWindow = null,
+  onApplyHistoricalPrices,
+  pricesHistory,
   residualScenario,
   onResidualScenarioChange,
   includeCbio,
@@ -44,6 +58,54 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 }) => {
   const [showVehicleDetails, setShowVehicleDetails] = useState(false);
   const [selectedAltTab, setSelectedAltTab] = useState<AlternativeId>('eletrico');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [dateMode, setDateMode] = useState<'range' | 'single'>('range');
+  const [loadedHistory, setLoadedHistory] = useState<PricesHistory | null>(
+    pricesHistory ?? null
+  );
+  const [startDateInput, setStartDateInput] = useState<string>('');
+  const [endDateInput, setEndDateInput] = useState<string>('');
+
+  const activeHistory = pricesHistory ?? loadedHistory;
+  const dateBounds = useMemo(
+    () => (activeHistory ? getAnpDateBounds(activeHistory) : null),
+    [activeHistory]
+  );
+
+  useEffect(() => {
+    if (!showDatePicker || activeHistory) return;
+    let active = true;
+    loadPricesHistory().then((data) => {
+      if (active) setLoadedHistory(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [showDatePicker, activeHistory]);
+
+  const effectiveStartDate =
+    startDateInput || activePriceWindow?.startDate || dateBounds?.defaultStartDate || '';
+  const effectiveEndDate =
+    endDateInput || activePriceWindow?.endDate || dateBounds?.defaultEndDate || '';
+
+  const applyDateSelection = (
+    nextStart: string,
+    nextEnd?: string,
+    opts?: { label?: string; isDefault?: boolean }
+  ) => {
+    if (!activeHistory || !onApplyHistoricalPrices || !nextStart) return;
+    const resolution = resolveHistoricalFuelPrices(
+      activeHistory,
+      nextStart,
+      nextEnd,
+      opts?.label
+    );
+    if (!resolution) return;
+    if (opts?.isDefault) {
+      resolution.window.isDefault = true;
+    }
+    onApplyHistoricalPrices(resolution);
+  };
 
   const horizonYears = Math.round(params.general.horizon_years.value);
   const annualDistance = params.general.annual_distance_km.value;
@@ -308,9 +370,227 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
         {/* 4. Fuel & Energy Prices */}
         <div className="border-base-300/60 space-y-1.5 border-t pt-2.5">
-          <span className="text-base-content/65 block text-[11px] font-bold tracking-wider uppercase">
-            Preços de Energia
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-base-content/65 block text-[11px] font-bold tracking-wider uppercase">
+              Preços de Energia
+            </span>
+
+            {onApplyHistoricalPrices && (
+              <button
+                type="button"
+                onClick={() => setShowDatePicker((prev) => !prev)}
+                aria-expanded={showDatePicker}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                  activePriceWindow || showDatePicker
+                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    : 'border-base-300/80 bg-base-100 text-base-content/75 hover:bg-base-200/70'
+                }`}
+              >
+                <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{showDatePicker ? 'Fechar data' : 'Por período'}</span>
+              </button>
+            )}
+          </div>
+
+          {activePriceWindow && (
+            <div className="border-primary/30 bg-primary/8 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-[11px]">
+              <span className="text-base-content/85 truncate font-mono">
+                {activePriceWindow.label}
+                {activePriceWindow.weeksCount > 1
+                  ? ` (${activePriceWindow.weeksCount} sem.)`
+                  : activePriceWindow.isSnapped
+                    ? ' (mais próx.)'
+                    : ''}
+              </span>
+              <a
+                href="#historico"
+                className="text-primary shrink-0 font-semibold hover:underline"
+              >
+                Ver gráfico
+              </a>
+            </div>
+          )}
+
+          {showDatePicker && onApplyHistoricalPrices && (
+            <div className="bg-base-200/45 border-base-300/70 space-y-2 rounded-lg border p-2.5">
+              {!dateBounds ? (
+                <p className="text-base-content/70 text-[11px]">
+                  Carregando série histórica ANP/ANEEL...
+                </p>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-base-content/75 text-[11px] font-semibold">
+                      Modo de seleção
+                    </span>
+                    <div
+                      className="join"
+                      role="group"
+                      aria-label="Modo de data dos preços"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDateMode('range');
+                          const nextEnd =
+                            effectiveEndDate >= effectiveStartDate
+                              ? effectiveEndDate
+                              : dateBounds.defaultEndDate;
+                          setStartDateInput(effectiveStartDate);
+                          setEndDateInput(nextEnd);
+                          applyDateSelection(effectiveStartDate, nextEnd);
+                        }}
+                        aria-pressed={dateMode === 'range'}
+                        className={`join-item btn btn-xs px-2 text-[11px] ${
+                          dateMode === 'range'
+                            ? 'btn-primary'
+                            : 'btn-ghost text-base-content/75'
+                        }`}
+                      >
+                        Intervalo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDateMode('single');
+                          setStartDateInput(effectiveStartDate);
+                          setEndDateInput(effectiveStartDate);
+                          applyDateSelection(effectiveStartDate, effectiveStartDate);
+                        }}
+                        aria-pressed={dateMode === 'single'}
+                        className={`join-item btn btn-xs px-2 text-[11px] ${
+                          dateMode === 'single'
+                            ? 'btn-primary'
+                            : 'btn-ghost text-base-content/75'
+                        }`}
+                      >
+                        Data única
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick historical periods */}
+                  <div className="flex flex-wrap gap-1">
+                    {(
+                      [
+                        {
+                          id: 'default12',
+                          label: 'Últimas 12 sem.',
+                          start: dateBounds.defaultStartDate,
+                          end: dateBounds.defaultEndDate,
+                          isDefault: true,
+                        },
+                        {
+                          id: 'peak2022',
+                          label: 'Pico 2022',
+                          start: '2022-05-01',
+                          end: '2022-07-31',
+                          isDefault: false,
+                        },
+                        {
+                          id: 'y2024',
+                          label: '2024',
+                          start: '2024-01-01',
+                          end: '2024-12-31',
+                          isDefault: false,
+                        },
+                        {
+                          id: 'y2020',
+                          label: '2020',
+                          start: '2020-01-01',
+                          end: '2020-12-31',
+                          isDefault: false,
+                        },
+                      ] as const
+                    ).map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          setDateMode('range');
+                          setStartDateInput(preset.start);
+                          setEndDateInput(preset.end);
+                          applyDateSelection(preset.start, preset.end, {
+                            isDefault: preset.isDefault,
+                          });
+                        }}
+                        className="border-base-300/80 bg-base-100 text-base-content/80 hover:border-primary/40 hover:text-primary cursor-pointer rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Date inputs */}
+                  {dateMode === 'single' ? (
+                    <label className="block space-y-1">
+                      <span className="text-base-content/70 block text-[11px]">
+                        Data de referência
+                      </span>
+                      <input
+                        type="date"
+                        min={dateBounds.minDate}
+                        max={dateBounds.maxDate}
+                        value={effectiveStartDate}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setStartDateInput(v);
+                          setEndDateInput(v);
+                          if (v) applyDateSelection(v, v);
+                        }}
+                        className="input input-xs bg-base-100 border-base-300 w-full font-mono text-xs"
+                        aria-label="Data histórica para preços de combustíveis"
+                      />
+                    </label>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <label className="block space-y-1">
+                        <span className="text-base-content/70 block text-[11px]">
+                          Início
+                        </span>
+                        <input
+                          type="date"
+                          min={dateBounds.minDate}
+                          max={dateBounds.maxDate}
+                          value={effectiveStartDate}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setStartDateInput(v);
+                            if (v) applyDateSelection(v, effectiveEndDate || v);
+                          }}
+                          className="input input-xs bg-base-100 border-base-300 w-full font-mono text-[11px]"
+                          aria-label="Data inicial do intervalo de preços"
+                        />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-base-content/70 block text-[11px]">
+                          Fim
+                        </span>
+                        <input
+                          type="date"
+                          min={dateBounds.minDate}
+                          max={dateBounds.maxDate}
+                          value={effectiveEndDate}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setEndDateInput(v);
+                            if (v) applyDateSelection(effectiveStartDate || v, v);
+                          }}
+                          className="input input-xs bg-base-100 border-base-300 w-full font-mono text-[11px]"
+                          aria-label="Data final do intervalo de preços"
+                        />
+                      </label>
+                    </div>
+                  )}
+
+                  <p className="text-base-content/65 text-[11px] leading-snug">
+                    Aplica a mediana semanal de Diesel, GNV e Elétrico no período.
+                    Biometano permanece manual (sem série histórica).
+                  </p>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1.5">
             {fuels.map((fuel) => {

@@ -7,7 +7,14 @@ import {
   simulateResidualSensitivity,
   type ResidualScenarioId,
 } from '../../lib/calc';
-import { setSharedSimulationParams } from '../../lib/calc/paramsStore';
+import {
+  setSharedPriceWindow,
+  setSharedSimulationParams,
+} from '../../lib/calc/paramsStore';
+import type {
+  ActivePriceWindow,
+  HistoricalFuelPricesResolution,
+} from '../../lib/data/pricesHistory';
 import type {
   AlternativeId,
   GeneralParameters,
@@ -51,10 +58,17 @@ export const Simulator: React.FC<SimulatorProps> = ({
   }, [params]);
 
   const [activePresetId, setActivePresetId] = useState<string>('default');
+  const [activePriceWindow, setActivePriceWindow] = useState<ActivePriceWindow | null>(
+    null
+  );
   const [fleetSize, setFleetSize] = useState<number>(1);
   const [includeCbio, setIncludeCbio] = useState<boolean>(false);
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
   const [advancedTab, setAdvancedTab] = useState<AdvancedTabId>('general');
+
+  useEffect(() => {
+    setSharedPriceWindow(activePriceWindow);
+  }, [activePriceWindow]);
 
   // Count altered parameters
   const alteredCount = useMemo(() => {
@@ -153,6 +167,49 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const handleApplyPreset = (newParams: SimulationParameters, presetId: string) => {
     setParams(newParams);
     setActivePresetId(presetId);
+    setActivePriceWindow(null);
+  };
+
+  // Batch historical price application from date / date-range selector
+  const handleApplyHistoricalPrices = (resolution: HistoricalFuelPricesResolution) => {
+    setActivePresetId('custom');
+    setActivePriceWindow(resolution.window.isDefault ? null : resolution.window);
+    setParams((prev) => ({
+      ...prev,
+      vehicles: {
+        ...prev.vehicles,
+        diesel:
+          resolution.diesel !== null
+            ? {
+                ...prev.vehicles.diesel,
+                energy_price: {
+                  ...prev.vehicles.diesel.energy_price,
+                  value: resolution.diesel,
+                },
+              }
+            : prev.vehicles.diesel,
+        gnv:
+          resolution.gnv !== null
+            ? {
+                ...prev.vehicles.gnv,
+                energy_price: {
+                  ...prev.vehicles.gnv.energy_price,
+                  value: resolution.gnv,
+                },
+              }
+            : prev.vehicles.gnv,
+        eletrico:
+          resolution.eletrico !== null
+            ? {
+                ...prev.vehicles.eletrico,
+                energy_price: {
+                  ...prev.vehicles.eletrico.energy_price,
+                  value: resolution.eletrico,
+                },
+              }
+            : prev.vehicles.eletrico,
+      },
+    }));
   };
 
   // General parameters handler
@@ -186,6 +243,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
     value: number
   ) => {
     setActivePresetId('custom');
+    if (key === 'energy_price' && alt !== 'biometano') {
+      setActivePriceWindow(null);
+    }
     setParams((prev) => {
       const currentVehicle = prev.vehicles[alt];
       const currentField = currentVehicle[key];
@@ -222,6 +282,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const handleResetAll = () => {
     setParams(JSON.parse(JSON.stringify(defaults)));
     setActivePresetId('default');
+    setActivePriceWindow(null);
     setFleetSize(1);
     setIncludeCbio(false);
     setResidualScenario('base');
@@ -323,6 +384,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
             onFleetSizeChange={setFleetSize}
             onGeneralChange={handleGeneralChange}
             onVehicleChange={handleVehicleChange}
+            activePriceWindow={activePriceWindow}
+            onApplyHistoricalPrices={handleApplyHistoricalPrices}
+            pricesHistory={pricesHistory}
             residualScenario={residualScenario}
             onResidualScenarioChange={setResidualScenario}
             includeCbio={includeCbio}
@@ -355,7 +419,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   fleetSize={fleetSize}
                 />
 
-                {pricesHistory && <PriceHistoryChart pricesHistory={pricesHistory} />}
+                {pricesHistory && (
+                  <PriceHistoryChart pricesHistory={pricesHistory} defaults={defaults} />
+                )}
               </div>
             </>
           )}
