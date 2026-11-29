@@ -6,10 +6,17 @@ import {
   GridComponent,
   LegendComponent,
   MarkAreaComponent,
+  MarkLineComponent,
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
+import {
+  useSharedPriceWindow,
+  useSharedSimulationParams,
+} from '../../../lib/calc/paramsStore';
+import { loadPricesHistory } from '../../../lib/data/pricesHistory';
+import type { SimulationParameters } from '../../../lib/types/parameters';
 import type { PricesHistory, PricePoint } from '../../../lib/types/prices';
 import {
   BASE_CHART_GRID,
@@ -30,33 +37,64 @@ echarts.use([
   LegendComponent,
   TitleComponent,
   MarkAreaComponent,
+  MarkLineComponent,
   AriaComponent,
   SVGRenderer,
 ]);
 
 interface PriceHistoryChartProps {
   pricesHistory?: PricesHistory;
+  defaults?: SimulationParameters;
 }
 
 type RangeMode = 'recent' | 'anp' | 'all';
-type UnitMode = 'nominal' | 'energy';
+type UnitMode = 'per_km' | 'nominal' | 'energy';
+
+function toCostPerKm(priceNominal: number, effectiveConsumption: number): number | null {
+  if (!Number.isFinite(effectiveConsumption) || effectiveConsumption <= 0) return null;
+  return Math.round((priceNominal / effectiveConsumption) * 1000) / 1000;
+}
 
 export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   pricesHistory,
+  defaults,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
-  const [rangeMode, setRangeMode] = useState<RangeMode>('recent');
-  const [unitMode, setUnitMode] = useState<UnitMode>('nominal');
+  const [unitMode, setUnitMode] = useState<UnitMode>('per_km');
   const [loadedHistory, setLoadedHistory] = useState<PricesHistory | null>(null);
   const isDark = useDarkMode();
+  const liveParams = useSharedSimulationParams(defaults);
+  const sharedPriceWindow = useSharedPriceWindow();
+  const windowKey = sharedPriceWindow
+    ? `${sharedPriceWindow.startWeek}:${sharedPriceWindow.endWeek}`
+    : null;
+  const [manualRange, setManualRange] = useState<{
+    mode: RangeMode;
+    windowKey: string | null;
+  }>({ mode: 'recent', windowKey: null });
+
+  // Automatically expand to 2020+ when a pre-2025 period is chosen in "Preços de Energia",
+  // while still honoring subsequent manual range toggles.
+  const rangeMode: RangeMode =
+    manualRange.windowKey === windowKey
+      ? manualRange.mode
+      : sharedPriceWindow && sharedPriceWindow.startWeek < '2025-W01'
+        ? 'anp'
+        : manualRange.mode;
+
+  const dieselConsumption = liveParams?.vehicles.diesel.consumption.value ?? 2.5;
+  const gnvConsumption = liveParams?.vehicles.gnv.consumption.value ?? 2.2;
+  const eletricoBaseConsumption = liveParams?.vehicles.eletrico.consumption.value ?? 0.8;
+  const eletricoChargeEfficiency =
+    liveParams?.vehicles.eletrico.charging_efficiency?.value ?? 0.9;
+  const eletricoEffectiveConsumption = eletricoBaseConsumption * eletricoChargeEfficiency;
 
   useEffect(() => {
     if (pricesHistory) return;
     let active = true;
-    import('../../../../../data/processed/prices_history.json').then((mod) => {
+    loadPricesHistory().then((data) => {
       if (active) {
-        const data = ('default' in mod ? mod.default : mod) as unknown as PricesHistory;
         setLoadedHistory(data);
       }
     });
@@ -72,16 +110,29 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   const eletricoSeries = activeHistory?.fuels.eletrico;
   const brentSeries = activeHistory?.fuels.brent;
 
-  // Baseline 12-week window from diesel_s10
-  const baselineWindow = useMemo(() => {
+  // Active highlight window: custom selected period from sidebar, or default 12-week baseline
+  const highlightWindow = useMemo(() => {
+    if (sharedPriceWindow) {
+      return {
+        startWeek: sharedPriceWindow.startWeek,
+        endWeek: sharedPriceWindow.endWeek,
+        label:
+          sharedPriceWindow.startWeek === sharedPriceWindow.endWeek
+            ? sharedPriceWindow.startWeek
+            : 'Período selecionado',
+        isCustom: true,
+      };
+    }
     const pts = dieselSeries?.series ?? [];
     if (pts.length === 0) return null;
     const recent12 = pts.slice(-12);
     return {
       startWeek: recent12[0].week,
       endWeek: recent12[recent12.length - 1].week,
+      label: 'Janela Base (12 sem.)',
+      isCustom: false,
     };
-  }, [dieselSeries]);
+  }, [dieselSeries, sharedPriceWindow]);
 
   const { weeks, dieselMap, gnvMap, eletricoMap, brentMap, fallbackCount } =
     useMemo(() => {
@@ -162,13 +213,21 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
             `Brent (${brentSeries?.unit_nominal ?? 'US$/bbl'})`,
             'Cobertura ANP',
           ]
-        : [
-            'Semana ISO',
-            'Diesel S10 (R$/MJ)',
-            'GNV (R$/MJ)',
-            ...(hasEletrico ? ['Elétrico (R$/MJ)'] : []),
-            'Cobertura ANP',
-          ];
+        : unitMode === 'per_km'
+          ? [
+              'Semana ISO',
+              'Diesel S10 (R$/km)',
+              'GNV (R$/km)',
+              ...(hasEletrico ? ['Elétrico (R$/km)'] : []),
+              'Cobertura ANP',
+            ]
+          : [
+              'Semana ISO',
+              'Diesel S10 (R$/MJ)',
+              'GNV (R$/MJ)',
+              ...(hasEletrico ? ['Elétrico (R$/MJ)'] : []),
+              'Cobertura ANP',
+            ];
 
     // Show latest 24 weeks in accessible table for readability
     const recentWeeks = weeks.slice(-24).reverse();
@@ -187,6 +246,18 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           g ? `R$ ${formatNumber(g.price_nominal, 2)}` : '—',
           ...(hasEletrico ? [e ? `R$ ${formatNumber(e.price_nominal, 2)}` : '—'] : []),
           b ? `US$ ${formatNumber(b.price_nominal, 2)}` : '—',
+          cov,
+        ];
+      }
+      if (unitMode === 'per_km') {
+        const dKm = d ? toCostPerKm(d.price_nominal, dieselConsumption) : null;
+        const gKm = g ? toCostPerKm(g.price_nominal, gnvConsumption) : null;
+        const eKm = e ? toCostPerKm(e.price_nominal, eletricoEffectiveConsumption) : null;
+        return [
+          w,
+          dKm != null ? `R$ ${formatNumber(dKm, 2)}` : '—',
+          gKm != null ? `R$ ${formatNumber(gKm, 2)}` : '—',
+          ...(hasEletrico ? [eKm != null ? `R$ ${formatNumber(eKm, 2)}` : '—'] : []),
           cov,
         ];
       }
@@ -214,6 +285,9 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     eletricoSeries,
     brentSeries,
     referenceUf,
+    dieselConsumption,
+    gnvConsumption,
+    eletricoEffectiveConsumption,
   ]);
 
   useEffect(() => {
@@ -228,48 +302,71 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     const dieselData = weeks.map((w) => {
       const pt = dieselMap.get(w);
       if (!pt) return null;
-      return unitMode === 'nominal' ? pt.price_nominal : (pt.price_mj ?? null);
+      if (unitMode === 'nominal') return pt.price_nominal;
+      if (unitMode === 'per_km') return toCostPerKm(pt.price_nominal, dieselConsumption);
+      return pt.price_mj ?? null;
     });
     const gnvData = weeks.map((w) => {
       const pt = gnvMap.get(w);
       if (!pt) return null;
-      return unitMode === 'nominal' ? pt.price_nominal : (pt.price_mj ?? null);
+      if (unitMode === 'nominal') return pt.price_nominal;
+      if (unitMode === 'per_km') return toCostPerKm(pt.price_nominal, gnvConsumption);
+      return pt.price_mj ?? null;
     });
     const eletricoData = weeks.map((w) => {
       const pt = eletricoMap.get(w);
       if (!pt) return null;
-      return unitMode === 'nominal' ? pt.price_nominal : (pt.price_mj ?? null);
+      if (unitMode === 'nominal') return pt.price_nominal;
+      if (unitMode === 'per_km') {
+        return toCostPerKm(pt.price_nominal, eletricoEffectiveConsumption);
+      }
+      return pt.price_mj ?? null;
     });
     const brentData = weeks.map((w) => brentMap.get(w)?.price_nominal ?? null);
 
-    // Baseline 12-week markArea coords if visible in current week window
+    // Highlighted window (markArea for multi-week range, markLine for single-week selection)
     type MarkAreaData = NonNullable<NonNullable<LineSeriesOption['markArea']>['data']>;
+    type MarkLineData = NonNullable<NonNullable<LineSeriesOption['markLine']>['data']>;
+    const isSingleWeekHighlight =
+      highlightWindow !== null &&
+      highlightWindow.startWeek === highlightWindow.endWeek &&
+      weeks.includes(highlightWindow.startWeek);
     const markAreaData: MarkAreaData =
-      baselineWindow &&
-      weeks.includes(baselineWindow.startWeek) &&
-      weeks.includes(baselineWindow.endWeek)
+      highlightWindow &&
+      !isSingleWeekHighlight &&
+      weeks.includes(highlightWindow.startWeek) &&
+      weeks.includes(highlightWindow.endWeek)
         ? [
             [
               {
-                name: 'Janela Base (12 sem.)',
-                xAxis: baselineWindow.startWeek,
+                name: highlightWindow.label,
+                xAxis: highlightWindow.startWeek,
               },
               {
-                xAxis: baselineWindow.endWeek,
+                xAxis: highlightWindow.endWeek,
               },
             ],
+          ]
+        : [];
+    const markLineData: MarkLineData =
+      highlightWindow && isSingleWeekHighlight
+        ? [
+            {
+              name: highlightWindow.label,
+              xAxis: highlightWindow.startWeek,
+            },
           ]
         : [];
 
     const chartTheme = getChartTheme(isDark);
     const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } = chartTheme;
 
+    const unitSuffix = (nominalUnit: string) =>
+      unitMode === 'nominal' ? nominalUnit : unitMode === 'per_km' ? 'R$/km' : 'R$/MJ';
+
     const seriesList: LineSeriesOption[] = [
       {
-        name:
-          unitMode === 'nominal'
-            ? `Diesel S10 (${dieselSeries?.unit_nominal ?? 'R$/L'})`
-            : 'Diesel S10 (R$/MJ)',
+        name: `Diesel S10 (${unitSuffix(dieselSeries?.unit_nominal ?? 'R$/L')})`,
         type: 'line',
         yAxisIndex: 0,
         data: dieselData,
@@ -293,12 +390,29 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
                 data: markAreaData,
               }
             : undefined,
+        markLine:
+          markLineData.length > 0
+            ? {
+                silent: true,
+                symbol: ['none', 'none'],
+                lineStyle: {
+                  color: chartTheme.baselineAreaText,
+                  width: 1.8,
+                  type: 'dashed',
+                },
+                label: {
+                  show: true,
+                  position: 'insideEndTop',
+                  formatter: '{b}',
+                  fontSize: 10,
+                  color: chartTheme.baselineAreaText,
+                },
+                data: markLineData,
+              }
+            : undefined,
       },
       {
-        name:
-          unitMode === 'nominal'
-            ? `GNV (${gnvSeries?.unit_nominal ?? 'R$/m³'})`
-            : 'GNV (R$/MJ)',
+        name: `GNV (${unitSuffix(gnvSeries?.unit_nominal ?? 'R$/m³')})`,
         type: 'line',
         yAxisIndex: 0,
         data: gnvData,
@@ -311,10 +425,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
 
     if (eletricoSeries?.series.length) {
       seriesList.push({
-        name:
-          unitMode === 'nominal'
-            ? `Elétrico (${eletricoSeries.unit_nominal ?? 'R$/kWh'})`
-            : 'Elétrico (R$/MJ)',
+        name: `Elétrico (${unitSuffix(eletricoSeries.unit_nominal ?? 'R$/kWh')})`,
         type: 'line',
         step: 'end',
         yAxisIndex: 0,
@@ -416,7 +527,10 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           : [
               {
                 type: 'value',
-                name: 'Custo Energético (R$/MJ)',
+                name:
+                  unitMode === 'per_km'
+                    ? 'Custo de Energia (R$/km)'
+                    : 'Custo Energético (R$/MJ)',
                 nameTextStyle: { fontSize: 11, color: 'currentColor' },
                 axisLabel: {
                   fontSize: 11,
@@ -451,13 +565,16 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     eletricoMap,
     brentMap,
     unitMode,
-    baselineWindow,
+    highlightWindow,
     dieselSeries,
     gnvSeries,
     eletricoSeries,
     brentSeries,
     activeHistory,
     isDark,
+    dieselConsumption,
+    gnvConsumption,
+    eletricoEffectiveConsumption,
   ]);
 
   useEffect(() => {
@@ -469,8 +586,19 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     };
   }, []);
 
+  const highlightedRangeLabel = highlightWindow
+    ? highlightWindow.startWeek === highlightWindow.endWeek
+      ? `${highlightWindow.isCustom ? 'Semana selecionada' : 'Referência'} destacada (${highlightWindow.startWeek})`
+      : `${highlightWindow.isCustom ? 'Período selecionado' : 'Janela padrão de 12 semanas'} destacado (${highlightWindow.startWeek} a ${highlightWindow.endWeek})`
+    : '';
+
+  const perKmContext =
+    unitMode === 'per_km'
+      ? ` Em R$/km, aplica os rendimentos atuais do simulador (Diesel ${formatNumber(dieselConsumption, 2)} km/L, GNV ${formatNumber(gnvConsumption, 2)} km/m³, Elétrico ${formatNumber(eletricoBaseConsumption, 2)} km/kWh × ${Math.round(eletricoChargeEfficiency * 100)}% recarga; apenas energia, sem ARLA/manutenção).`
+      : '';
+
   const summaryText = activeHistory
-    ? `Série semanal histórica (${weeks[0] ?? '-'} a ${weeks[weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP), Eletricidade A4 Verde com ICMS histórico de SC — 25% até jun/2022 e 17% a partir de jul/2022 via LC 194/2022 + PIS/COFINS 5,5%, sem bandeiras (ANEEL/CELESC) — e Brent (EIA). Janela padrão de 12 semanas destacada (${baselineWindow?.startWeek ?? ''} a ${baselineWindow?.endWeek ?? ''}); ${fallbackCount} semanas no período usaram fallback nacional (BR).`
+    ? `Série semanal histórica (${weeks[0] ?? '-'} a ${weeks[weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP), Eletricidade A4 Verde com ICMS histórico de SC — 25% até jun/2022 e 17% a partir de jul/2022 via LC 194/2022 + PIS/COFINS 5,5%, sem bandeiras (ANEEL/CELESC) — e Brent (EIA).${perKmContext} ${highlightedRangeLabel}; ${fallbackCount} semanas no período usaram fallback nacional (BR).`
     : `Carregando série semanal histórica (ANP, ANEEL e EIA) para ${referenceUf}...`;
 
   const sourceAttribution = (
@@ -517,7 +645,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
           <button
             key={opt.id}
             type="button"
-            onClick={() => setRangeMode(opt.id)}
+            onClick={() => setManualRange({ mode: opt.id, windowKey })}
             aria-pressed={rangeMode === opt.id}
             className={`join-item btn btn-xs ${
               rangeMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'
@@ -529,26 +657,25 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
       </div>
 
       <div className="join" role="group" aria-label="Unidade do gráfico histórico">
-        <button
-          type="button"
-          onClick={() => setUnitMode('nominal')}
-          aria-pressed={unitMode === 'nominal'}
-          className={`join-item btn btn-xs ${
-            unitMode === 'nominal' ? 'btn-primary' : 'btn-ghost text-base-content/70'
-          }`}
-        >
-          Original
-        </button>
-        <button
-          type="button"
-          onClick={() => setUnitMode('energy')}
-          aria-pressed={unitMode === 'energy'}
-          className={`join-item btn btn-xs ${
-            unitMode === 'energy' ? 'btn-primary' : 'btn-ghost text-base-content/70'
-          }`}
-        >
-          R$/MJ
-        </button>
+        {(
+          [
+            { id: 'per_km', label: 'R$/km' },
+            { id: 'nominal', label: 'Original' },
+            { id: 'energy', label: 'R$/MJ' },
+          ] as const
+        ).map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setUnitMode(opt.id)}
+            aria-pressed={unitMode === opt.id}
+            className={`join-item btn btn-xs ${
+              unitMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
       </div>
     </div>
   );
