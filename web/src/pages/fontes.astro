@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { TransparencyDisclaimer } from '../components/common/TransparencyDisclaimer';
 import { Scale, ExternalLink, TriangleAlert, ChevronDown } from 'lucide-react';
 import parametersJson from '../../../data/parameters.json';
 import sourcesJson from '../../../data/sources.json';
@@ -159,8 +160,8 @@ for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
             <span class="badge badge-success text-xs font-bold">Primária</span>
           </div>
           <p class="text-xs text-base-content/85 leading-relaxed">
-            Dados derivados diretamente de órgãos oficiais reguladores ou leis vigentes
-            (ex.: levantamentos de preços da ANP, mandatos do CNPE).
+            Valor extraído diretamente de órgão oficial, regulador, norma vigente ou ficha
+            técnica, sem transformação substantiva além de conversão de unidade.
           </p>
         </div>
         <div class="p-3.5 rounded-xl border border-info/30 bg-info/5">
@@ -168,8 +169,9 @@ for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
             <span class="badge badge-info text-xs font-bold">Adaptada</span>
           </div>
           <p class="text-xs text-base-content/85 leading-relaxed">
-            Dados de fontes consolidadas do setor (ex.: CNT, ANTT, RenovaBio) adaptados ou
-            ajustados metodologicamente para a operação em SC.
+            Valor derivado de fontes oficiais ou setoriais consolidadas por meio de
+            filtros, agregações estatísticas (como mediana móvel temporal), cálculos
+            documentados ou ajustes de escopo.
           </p>
         </div>
         <div class="p-3.5 rounded-xl border border-base-300 bg-base-200/50">
@@ -179,8 +181,9 @@ for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
             </span>
           </div>
           <p class="text-xs text-base-content/85 leading-relaxed">
-            Hipóteses de trabalho de mercado ou especificações indicativas com maior
-            volatilidade, abertas à calibração pelo usuário nos sliders.
+            Premissa plausível ou estimativa de trabalho na ausência de série pública
+            consolidada. Identificada na interface e editável pelo usuário para análise de
+            sensibilidade.
           </p>
         </div>
       </div>
@@ -202,77 +205,7 @@ for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs pt-1">
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            1. Finalidade Educacional
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Estimativas comparativas para fins acadêmicos. Não constituem recomendação de
-            investimento ou projeto de engenharia.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            2. Preços Públicos de Referência
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Baseados em pesquisas oficiais (ANP, ANEEL), podendo divergir de contratos
-            atacadistas e créditos tributários de frotistas.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            3. Premissas Editáveis
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Valores com selo "Ilustrativa" representam hipóteses de trabalho abertas à
-            calibração pelo usuário.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            4. Não-Isolamento Tecnológico
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Comparam-se veículos comerciais reais (Scania, Sany) que possuem massas e
-            capacidades de carga distintas.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            5. Fronteira do TCO (MVP)
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Não inclui infraestrutura própria de eletroposto/gás, custos de financiamento,
-            seguros e impostos sobre propriedade.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200">
-          <span class="font-bold text-base-content block mb-0.5">
-            6. Emissões Poço à Roda (WtW)
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            Calculadas no ciclo de vida Well-to-Wheel pelos fatores regulatórios médios
-            (RenovaBio, MCTI e EPE).
-          </p>
-        </div>
-
-        <div class="p-3 rounded-xl bg-base-200/40 border border-base-200 sm:col-span-2 lg:col-span-3">
-          <span class="font-bold text-base-content block mb-0.5">
-            7. Incerteza e Precisão Exibida
-          </span>
-          <p class="text-base-content/75 leading-relaxed">
-            A incerteza real dos dados de mercado, consumo operacional e valor residual
-            pode ser maior do que a precisão numérica exibida nas tabelas e gráficos.
-          </p>
-        </div>
-      </div>
+      <TransparencyDisclaimer compact={false} />
     </section>
 
     <!-- Tabela de Parâmetros e Fontes -->

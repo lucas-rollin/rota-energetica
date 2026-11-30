@@ -28,7 +28,7 @@ export const METHODOLOGY_LIMITATIONS = [
   },
   {
     id: 5,
-    title: '5. Fronteira do TCO (MVP)',
+    title: '5. Fronteira do TCO',
     body: 'Exclui custos de infraestrutura própria de eletroposto/gás, reforços de rede elétrica, financiamento, seguros e impostos sobre propriedade.',
   },
   {
@@ -105,10 +105,14 @@ export const TransparencyDisclaimer: React.FC<TransparencyDisclaimerProps> = ({
 
   return (
     <div className="grid grid-cols-1 gap-3 pt-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
-      {METHODOLOGY_LIMITATIONS.map((item) => (
+      {METHODOLOGY_LIMITATIONS.map((item, idx) => (
         <div
           key={item.id}
-          className="bg-base-200/40 border-base-200 rounded-xl border p-3"
+          className={`bg-base-200/40 border-base-200 rounded-xl border p-3 ${
+            idx === METHODOLOGY_LIMITATIONS.length - 1
+              ? 'sm:col-span-2 lg:col-span-3'
+              : ''
+          }`}
         >
           <span className="text-base-content mb-0.5 block font-bold">{item.title}</span>
           <p className="text-base-content/75 leading-relaxed">{item.body}</p>
