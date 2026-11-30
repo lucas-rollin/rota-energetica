@@ -6,7 +6,7 @@ import type {
 import type { MetricComparison, SimulationResults } from '../types/scenario';
 import { calculateOperationalCost } from './cost';
 import { calculateEmissions } from './emissions';
-import { calculateAnnuityDiscountFactor, calculateTco } from './tco';
+import { calculateTco } from './tco';
 
 export const ALTERNATIVE_IDS: AlternativeId[] = [
   'diesel',
@@ -320,15 +320,6 @@ export function calculateDelta(val: number, base: number): MetricComparison {
   return { diff, pct };
 }
 
-export interface SimulateOptions {
-  /**
-   * Include hypothetical RenovaBio CBIO sensitivity (off by default).
-   * Under RenovaBio, CBIOs are issued to biofuel producers rather than fleet operators,
-   * and battery-electric vehicles do not generate CBIOs.
-   */
-  includeCbio?: boolean;
-}
-
 export type ResidualScenarioId = 'low' | 'base' | 'high';
 
 export const RESIDUAL_SCENARIO_DELTA: Record<ResidualScenarioId, number> = {
@@ -364,24 +355,19 @@ export function applyResidualScenario(
  * Simulates Low / Base / High residual value scenarios (Methodology §4.4).
  */
 export function simulateResidualSensitivity(
-  params: SimulationParameters,
-  options: SimulateOptions = {}
+  params: SimulationParameters
 ): Record<ResidualScenarioId, SimulationResults> {
   return {
-    low: simulate(applyResidualScenario(params, 'low'), options),
-    base: simulate(applyResidualScenario(params, 'base'), options),
-    high: simulate(applyResidualScenario(params, 'high'), options),
+    low: simulate(applyResidualScenario(params, 'low')),
+    base: simulate(applyResidualScenario(params, 'base')),
+    high: simulate(applyResidualScenario(params, 'high')),
   };
 }
 
 /**
  * Simulates all energy powertrain scenarios for a given set of parameters.
  */
-export function simulate(
-  params: SimulationParameters,
-  options: SimulateOptions = {}
-): SimulationResults {
-  const { includeCbio = false } = options;
+export function simulate(params: SimulationParameters): SimulationResults {
   validateSimulationParameters(params);
 
   const g = params.general;
@@ -454,31 +440,13 @@ export function simulate(
     };
   }
 
-  // 4. Calculate comparative deltas against Diesel B baseline & CBIO monetization
+  // 4. Calculate comparative deltas against Diesel B baseline & payload impact
   const results = rawResults as SimulationResults;
   const dieselBase = results.diesel;
-  const cbioPrice = g.cbio_price?.value ?? 102.0;
-  const annuityFactor = calculateAnnuityDiscountFactor(discountRate, horizonYears);
 
   for (const alt of ALTERNATIVE_IDS) {
     const r = results[alt];
     const v = params.vehicles[alt];
-    const avoidedTons = Math.max(0, dieselBase.annualEmissionsTon - r.annualEmissionsTon);
-    // Only biofuels (biometano) are eligible for hypothetical CBIO sensitivity when opted in
-    const annualCbioGenerated = includeCbio && alt === 'biometano' ? avoidedTons : 0;
-    const annualCbioRevenue = annualCbioGenerated * cbioPrice;
-    const pvCbioRevenue = annualCbioRevenue * annuityFactor;
-    const netTco = r.tco - pvCbioRevenue;
-    const cbioCreditPerKm =
-      annualDistanceKm > 0 ? annualCbioRevenue / annualDistanceKm : 0;
-    const netLevelizedCostPerKm =
-      r.levelizedKm > 0 ? netTco / r.levelizedKm : r.levelizedCostPerKm;
-
-    r.annualCbioGenerated = annualCbioGenerated;
-    r.annualCbioRevenue = annualCbioRevenue;
-    r.cbioCreditPerKm = cbioCreditPerKm;
-    r.netLevelizedCostPerKm = netLevelizedCostPerKm;
-    r.netTco = netTco;
     r.payloadPenaltyKg = v.payload_penalty_kg?.value ?? 0;
 
     r.deltas = {

@@ -62,7 +62,6 @@ export const Simulator: React.FC<SimulatorProps> = ({
     null
   );
   const [fleetSize, setFleetSize] = useState<number>(1);
-  const [includeCbio, setIncludeCbio] = useState<boolean>(false);
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
   const [advancedTab, setAdvancedTab] = useState<AdvancedTabId>('general');
 
@@ -120,8 +119,8 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const { results, residualBand, simulationWarnings, simulationError } = useMemo(() => {
     try {
       const warnings = getParameterWarnings(effectiveParams);
-      const res = simulate(effectiveParams, { includeCbio });
-      const sensitivity = simulateResidualSensitivity(params, { includeCbio });
+      const res = simulate(effectiveParams);
+      const sensitivity = simulateResidualSensitivity(params);
       const band = {
         diesel: {
           lowTco: sensitivity.low.diesel.tco,
@@ -155,7 +154,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
         simulationError: message,
       };
     }
-  }, [params, effectiveParams, includeCbio]);
+  }, [params, effectiveParams]);
 
   const debouncedWarnings = useDebouncedValue(simulationWarnings, 600);
   const liveWarningsText =
@@ -284,7 +283,6 @@ export const Simulator: React.FC<SimulatorProps> = ({
     setActivePresetId('default');
     setActivePriceWindow(null);
     setFleetSize(1);
-    setIncludeCbio(false);
     setResidualScenario('base');
   };
 
@@ -389,8 +387,6 @@ export const Simulator: React.FC<SimulatorProps> = ({
             pricesHistory={pricesHistory}
             residualScenario={residualScenario}
             onResidualScenarioChange={setResidualScenario}
-            includeCbio={includeCbio}
-            onIncludeCbioChange={setIncludeCbio}
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
           />

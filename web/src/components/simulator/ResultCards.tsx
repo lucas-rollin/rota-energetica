@@ -166,17 +166,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                     </div>
                   )}
 
-                  {!isDiesel &&
-                    res.annualCbioRevenue !== undefined &&
-                    res.annualCbioRevenue > 0 && (
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-base-content/70">CBIO/ano</span>
-                        <span className="text-success font-mono font-semibold">
-                          +{formatCurrency(res.annualCbioRevenue, 0)}
-                        </span>
-                      </div>
-                    )}
-
                   {res.payloadPenaltyKg !== undefined && res.payloadPenaltyKg !== 0 && (
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-base-content/70">Carga útil</span>

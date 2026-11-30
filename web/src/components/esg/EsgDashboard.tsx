@@ -25,9 +25,9 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
   const [targetFuel, setTargetFuel] = useState<'biometano' | 'eletrico' | 'gnv'>(
     'biometano'
   );
-  const [showCbioSensitivity, setShowCbioSensitivity] = useState<boolean>(false);
 
   const cbioPrice = liveParameters.general.cbio_price?.value ?? 102;
+  const cbioSourceId = liveParameters.general.cbio_price?.source_id ?? 'P11';
 
   const esg = useMemo(
     () =>
@@ -54,8 +54,8 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
 
   // Under RenovaBio, CBIOs are issued to biofuel producers (not fleet operators),
   // and BEVs / fossil GNV do not generate CBIOs.
-  const hypotheticalCbioRevenue =
-    showCbioSensitivity && targetFuel === 'biometano' ? tonsAvoided * cbioPrice : 0;
+  const isCbioEligible = targetFuel === 'biometano';
+  const cbioEquivalentValue = isCbioEligible ? tonsAvoided * cbioPrice : 0;
 
   // Well-to-Wheel carbon intensities directly from parameters.json
   const dieselCi = liveParameters.vehicles.diesel.carbon_intensity.value;
@@ -121,33 +121,30 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
         <div className="bg-base-100 border-base-300/70 rounded-xl border p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-base-content/70 text-xs font-semibold">
-              CBIO (Hipotético)
+              RenovaBio (CBIOs)
             </span>
-            <input
-              type="checkbox"
-              className="toggle toggle-xs toggle-primary"
-              checked={showCbioSensitivity}
-              onChange={(e) => setShowCbioSensitivity(e.target.checked)}
-              aria-label="Incluir sensibilidade hipotética de CBIOs"
-            />
+            <SourceRef id={cbioSourceId} context="Referência CBIO (RenovaBio)" />
           </div>
           <div
             className={`mt-1 font-mono text-2xl font-black ${
-              showCbioSensitivity && hypotheticalCbioRevenue > 0
-                ? 'text-success'
-                : 'text-base-content/55'
+              isCbioEligible && tonsAvoided > 0 ? 'text-success' : 'text-base-content/55'
             }`}
           >
-            {showCbioSensitivity
-              ? formatCurrency(hypotheticalCbioRevenue, 0)
-              : 'Desativado'}
+            {isCbioEligible ? (
+              <>
+                {formatNumber(tonsAvoided, 0)}{' '}
+                <span className="text-base-content/65 text-xs font-normal">
+                  CBIOs/ano
+                </span>
+              </>
+            ) : (
+              'Não elegível'
+            )}
           </div>
           <div className="text-base-content/65 mt-0.5 text-[11px]">
-            {showCbioSensitivity
-              ? targetFuel === 'biometano'
-                ? `${formatCurrency(cbioPrice, 0)}/CBIO · emitido ao produtor`
-                : 'Apenas biocombustíveis (RenovaBio)'
-              : 'Pertence ao produtor de biocombustível'}
+            {isCbioEligible
+              ? `Biometano renovável (~${formatCurrency(cbioEquivalentValue, 0)}/ano a ${formatCurrency(cbioPrice, 0)}/CBIO); pertence ao produtor`
+              : 'Apenas biocombustíveis certificados (RenovaBio)'}
           </div>
         </div>
       </div>

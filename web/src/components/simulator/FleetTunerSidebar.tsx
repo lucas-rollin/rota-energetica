@@ -34,8 +34,6 @@ interface FleetTunerSidebarProps {
   pricesHistory?: PricesHistory;
   residualScenario: ResidualScenarioId;
   onResidualScenarioChange: (scenario: ResidualScenarioId) => void;
-  includeCbio: boolean;
-  onIncludeCbioChange: (enabled: boolean) => void;
   onResetAll: () => void;
   alteredCount: number;
 }
@@ -51,8 +49,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   pricesHistory,
   residualScenario,
   onResidualScenarioChange,
-  includeCbio,
-  onIncludeCbioChange,
   onResetAll,
   alteredCount,
 }) => {
@@ -112,7 +108,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   const discountRate = params.general.discount_rate.value;
   const biodieselBlend = params.general.biodiesel_blend.value;
   const arlaPrice = params.general.arla_price.value;
-  const cbioPrice = params.general.cbio_price?.value ?? 102;
 
   const selectedVehicle = params.vehicles[selectedAltTab];
 
@@ -171,12 +166,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
         <button
           type="button"
           onClick={onResetAll}
-          disabled={
-            alteredCount === 0 &&
-            fleetSize === 1 &&
-            residualScenario === 'base' &&
-            !includeCbio
-          }
+          disabled={alteredCount === 0 && fleetSize === 1 && residualScenario === 'base'}
           aria-label="Restaurar parâmetros para os padrões originais"
           className="btn btn-ghost btn-xs text-base-content/70 hover:text-base-content text-[11px]"
         >
@@ -823,7 +813,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 </div>
               )}
 
-              {/* ARLA & Biodiesel & CBIO globals */}
+              {/* ARLA & Biodiesel globals */}
               <div className="border-base-300/60 space-y-2 border-t pt-2">
                 <div className="flex items-center justify-between gap-1">
                   <div className="flex items-center gap-1">
@@ -865,42 +855,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                     onChange={(pct) => onGeneralChange('biodiesel_blend', pct / 100)}
                     className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
                   />
-                </div>
-
-                <div className="space-y-1.5 pt-1">
-                  <label className="flex cursor-pointer items-center justify-between gap-2">
-                    <span className="text-base-content/75 text-[11px] font-medium">
-                      Sensibilidade CBIO (produtor)
-                    </span>
-                    <input
-                      type="checkbox"
-                      className="toggle toggle-xs toggle-primary"
-                      checked={includeCbio}
-                      onChange={(e) => onIncludeCbioChange(e.target.checked)}
-                    />
-                  </label>
-                  {includeCbio && params.general.cbio_price && (
-                    <div className="flex items-center justify-between gap-1">
-                      <div className="flex items-center gap-1">
-                        <span className="text-base-content/75 text-[11px]">
-                          CBIO (R$/un)
-                        </span>
-                        <SourceRef
-                          id={params.general.cbio_price.source_id}
-                          context="Preço CBIO"
-                        />
-                      </div>
-                      <DecimalInput
-                        step={1}
-                        decimals={0}
-                        min={params.general.cbio_price.min ?? 20}
-                        max={params.general.cbio_price.max ?? 300}
-                        value={cbioPrice}
-                        onChange={(val) => onGeneralChange('cbio_price', val)}
-                        className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
             </div>

@@ -78,7 +78,7 @@
       "unit": "R$/CBIO",
       "source_id": "P11",
       "badge": "Ilustrativa",
-      "notes": "Referência estática na B3 (não ingerida pelo pipeline automático; usada apenas na sensibilidade opcional de CBIOs)",
+      "notes": "Referência estática na B3 (não ingerida pelo pipeline automático; usada como indicador educativo no painel ESG, pois CBIOs pertencem ao produtor)",
       "min": 40.0,
       "max": 200.0,
       "step": 1.0

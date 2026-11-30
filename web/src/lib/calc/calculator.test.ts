@@ -208,28 +208,12 @@ describe('Calculator Engine Unit Tests', () => {
       expect(() => simulate(nanParams)).toThrow(/must be a finite number/);
     });
 
-    it('keeps CBIO revenue off by default and applies opt-in CBIO only to biofuels', () => {
+    it('records payload penalties relative to Diesel B baseline', () => {
       const defaultRes = simulate(defaultParams);
 
-      // Off by default: zero CBIO revenue for all alternatives
-      expect(defaultRes.diesel.annualCbioGenerated).toBe(0);
-      expect(defaultRes.biometano.annualCbioGenerated).toBe(0);
-      expect(defaultRes.eletrico.annualCbioGenerated).toBe(0);
-      expect(defaultRes.biometano.netTco).toBeCloseTo(defaultRes.biometano.tco, 4);
+      expect(defaultRes.diesel.payloadPenaltyKg).toBe(0);
       expect(defaultRes.biometano.payloadPenaltyKg).toBe(-280);
       expect(defaultRes.eletrico.payloadPenaltyKg).toBe(-2400);
-
-      // Opt-in CBIO sensitivity: only biometano (biofuel) generates CBIOs; BEVs do not
-      const cbioRes = simulate(defaultParams, { includeCbio: true });
-      expect(cbioRes.diesel.annualCbioGenerated).toBe(0);
-      expect(cbioRes.eletrico.annualCbioGenerated).toBe(0);
-      expect(cbioRes.eletrico.annualCbioRevenue).toBe(0);
-      expect(cbioRes.biometano.annualCbioGenerated).toBeGreaterThan(0);
-      expect(cbioRes.biometano.annualCbioRevenue).toBeGreaterThan(0);
-      expect(cbioRes.biometano.netTco).toBeLessThan(cbioRes.biometano.tco);
-      expect(cbioRes.biometano.netLevelizedCostPerKm).toBeLessThan(
-        cbioRes.biometano.levelizedCostPerKm
-      );
     });
 
     it('computes Low / Base / High residual value scenarios per Methodology §4.4', () => {
