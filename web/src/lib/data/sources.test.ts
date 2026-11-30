@@ -75,7 +75,8 @@ describe('sources integrity', () => {
   it('guarantees that all dashboard citation IDs and processed catalogs resolve in sources.json', () => {
     const dashboardCitedIds = [
       'P01',
-      'P07',
+      'P02',
+      'P06',
       'P09',
       'E01',
       'E02',

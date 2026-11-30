@@ -33,7 +33,7 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         "--source",
         dest="source_id",
         required=True,
-        help="Source ID defined in docs/fontes.md (e.g. P01, P04).",
+        help="Source ID defined in docs/fontes.md (e.g. P01, P06).",
     )
     parser.add_argument(
         "-u",

@@ -116,7 +116,7 @@ def test_register_cli_dry_run(tmp_path: Path):
     ret = register_main(
         [
             "--source",
-            "P04",
+            "P02",
             "--origin-url",
             "https://eia.gov",
             "--file",
@@ -140,7 +140,7 @@ def test_register_cli_execution(tmp_path: Path):
     ret = register_main(
         [
             "--source",
-            "P04",
+            "P02",
             "--origin-url",
             "https://eia.gov",
             "--file",
@@ -155,6 +155,6 @@ def test_register_cli_execution(tmp_path: Path):
     content = json.loads(manifest_file.read_text(encoding="utf-8"))
     assert content["schema_version"] == 1
     assert len(content["entries"]) == 1
-    assert content["entries"][0]["source_id"] == "P04"
+    assert content["entries"][0]["source_id"] == "P02"
     assert content["entries"][0]["rows"] == 2
     assert content["entries"][0]["date_range"] == ["2026-01-01", "2026-02-01"]

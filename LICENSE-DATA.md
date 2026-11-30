@@ -9,18 +9,20 @@ Este arquivo define as **regras gerais** de uso e republicação dos dados do **
 | Conteúdo | Licença |
 | --- | --- |
 | Código | MIT (arquivo [`LICENSE`](LICENSE)) |
-| Textos e documentação originais | CC BY 4.0 |
-| Dados de terceiros | **Não são relicenciados.** Mantêm os termos da fonte original, registrados em [`data/sources.json`](data/sources.json) |
-| Dados processados do projeto (`data/processed/`) | Ver seção 2 |
+| Textos e documentação originais (`docs/`, exceto excertos de terceiros) | CC BY 4.0 |
+| Dados de terceiros (`data/sources.json`) | **Não são relicenciados.** Mantêm os termos da fonte original (ex.: ODbL 1.0, CC BY, termos restritos). |
+| Parâmetros escalares (`data/parameters.json`) e processados (`data/processed/`) | Licença mista / segregada por série (ver seção 2). **Não** se aplica licença CC BY 4.0 irrestrita ao conjunto completo. |
 
-## 2. Dados processados
+## 2. Dados processados e parâmetros (`data/processed/` e `data/parameters.json`)
 
-Os JSONs em `data/processed/` são derivados de fontes de terceiros. Regras:
+Os JSONs em `data/processed/` e os escalares em `data/parameters.json` combinam fontes públicas, atos oficiais e parâmetros setoriais sob regimes jurídicos distintos. Regras:
 
-1. Uma fonte só alimenta `data/processed/` se for **categoria A** (ato oficial) ou se tiver termos confirmados que permitam explicitamente redistribuir dados derivados ou agregados (como dados abertos governamentais).
-2. O que o projeto acrescenta (agregação, conversão de unidade, medianas) pode ser reutilizado sob **CC BY 4.0**, **sempre com atribuição à fonte original**, conforme os campos `source_id` e `retrieved_at` de cada série. A exceção são fontes cujos termos exigem licença igual ou compatível para bases derivadas (por exemplo, a ODbL da ANEEL); nesses casos vale a licença da fonte.
-3. Fontes de uso restrito, privado ou sem termos confirmados de dados abertos ficam fora dos JSONs publicados; podem ser usadas para cálculo interno e citadas por link.
-4. **Agregar, não republicar linhas brutas.** Os arquivos de `data/raw/` não vão ao git. Os processados trazem séries agregadas (por exemplo, mediana semanal por estado), nunca registros por posto.
+1. **Regra geral de ingestão:** Uma fonte só alimenta séries ou catálogos em `data/processed/` se for **categoria A** (ato oficial, sem direito autoral nos termos da Lei nº 9.610/1998, art. 8º, IV) ou **categoria B** com termos de dados abertos confirmados que permitam redistribuição de agregados/derivados (ex.: ANP `P01`, EIA `P02`, ANEEL `P06`, ANTT/ANP `I07`, IBGE `I14`).
+2. **Escopo da CC BY 4.0 vs. Share-Alike (ODbL 1.0):** A camada de transformação original do projeto (código MIT, estrutura editorial e agregações derivadas de fontes compatíveis como `P01` CC BY, `P02` domínio público/ODC-PDDL e atos oficiais categoria A) pode ser reutilizada sob **CC BY 4.0**, sempre com atribuição aos campos `source_id` e `retrieved_at`. **Exceção ODbL 1.0 (ANEEL `P06`):** as séries e registros derivados de tarifas homologadas da ANEEL — especificamente `fuels.eletrico` em `data/processed/prices_history.json`, `defaults.eletrico` em `data/processed/default_prices.json` e o valor correspondente em `data/parameters.json` — estão sujeitos à **Open Data Commons Open Database License (ODbL 1.0)** (`share-alike`), prevalecendo a ODbL sobre a CC BY 4.0 para qualquer redistribuição dessas bases ou derivadas.
+3. **Fontes restritas / Categoria C (`V05`, `V06`):**
+   - **`V05` (NTC/CNT) e `V06` (FIPE):** fontes privadas/setoriais de termos restritos usadas exclusivamente como **premissas escalares pontuais editáveis** em `data/parameters.json` (nunca como séries ou tabelas redistribuídas em `data/processed/`); tais valores não são relicenciados sob CC BY 4.0.
+   - **Bases restritas não ingeridas (`E03`, `P04`, `P07`, `P08`):** foram removidas do catálogo ativo e dos artefatos publicados; os fatores de emissão adotados provêm de `E02` (SIRENE), `E04`/`E05` (ANP RenovaBio/RenovaCalc), `E06` (Lei nº 14.993/2024) e `E08` (BEN/EPE).
+4. **Agregar, não republicar linhas brutas:** Os arquivos de `data/raw/` são ignorados pelo git. Os arquivos processados trazem apenas séries agregadas ou catálogos de referência pública, nunca registros individuais de postos (CNPJ/revenda).
 
 ## 3. Categorias de fonte
 

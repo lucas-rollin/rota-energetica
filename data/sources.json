@@ -40,18 +40,6 @@
       "notes": "Marco regulatório de piso de frete (R$ 6,11/L na Portaria SUROC nº 3/2026; Res. 6.084/2026 usa R$ 6,97/L). Citar texto oficial da norma e data."
     },
     {
-      "id": "P04",
-      "name": "Preços de venda do diesel A às distribuidoras",
-      "publisher": "Petrobras",
-      "description": "Preço de venda do diesel A pela Petrobras",
-      "url": "https://precos.petrobras.com.br/precos-diesel",
-      "badge": "Primária",
-      "category": "C",
-      "terms": "Termos de uso do portal Petrobras",
-      "attribution": "Fonte: Petrobras.",
-      "notes": "Preço de venda às distribuidoras sem tributos."
-    },
-    {
       "id": "P05",
       "name": "Referência ilustrativa de preço do biometano para frotas",
       "publisher": "Copersucar via AutoData (referência ilustrativa)",
@@ -75,29 +63,6 @@
       "terms_url": "http://www.opendefinition.org/licenses/odc-odbl",
       "attribution": "Fonte: ANEEL, Portal de Dados Abertos.",
       "notes": "A ODbL exige atribuição e compartilhamento pela mesma licença em bases derivadas publicadas. Visualização alternativa: https://portalrelatorios.aneel.gov.br/luznatarifa/basestarifas"
-    },
-    {
-      "id": "P07",
-      "name": "Painel de Preços de energia elétrica",
-      "publisher": "CCEE",
-      "description": "Preço de liquidação das diferenças (PLD) e médias de energia",
-      "url": "https://www.ccee.org.br/precos/painel-precos",
-      "badge": "Adaptada",
-      "category": "C",
-      "terms": "Termos do painel / dados abertos da CCEE",
-      "attribution": "Fonte: CCEE.",
-      "notes": "Uso planejado: contexto de mercado."
-    },
-    {
-      "id": "P08",
-      "name": "Tarifas comerciais de recarga pública ultrarrápida (DC)",
-      "publisher": "Operadores de recarga pública",
-      "description": "Tarifa de recarga pública rápida para veículos elétricos",
-      "badge": "Ilustrativa",
-      "category": "C",
-      "terms": "Preços comerciais públicos",
-      "attribution": "Fonte: Operadores de recarga pública.",
-      "notes": "Sem fonte oficial consolidada. Registrar operador, data e URL de cada preço. Usar como exemplo editável no simulador."
     },
     {
       "id": "P09",
@@ -158,19 +123,6 @@
       "terms": "Dados abertos governamentais",
       "attribution": "Fonte: MCTI, SIRENE.",
       "notes": "Fator médio em kg CO₂/MWh. Usar média anual publicada pelo MCTI (valores lidos: média 38,5 kg/MWh em 2023; mensais de 21,5 a 28,9 em 2025)."
-    },
-    {
-      "id": "E03",
-      "name": "Ferramenta de Cálculo GHG Protocol Brasil",
-      "publisher": "FGV EAESP",
-      "description": "Fatores de emissão de combustíveis fósseis e conteúdo energético (PCI)",
-      "url": "https://eaesp.fgv.br/node/13268",
-      "badge": "Primária",
-      "category": "C",
-      "terms": "Termos de uso da ferramenta / FAQ FGV EAESP",
-      "terms_url": "https://eaesp.fgv.br/sites/eaesp.fgv.br/files/u1087/faq_ghg.pdf",
-      "attribution": "Fonte: Programa Brasileiro GHG Protocol (FGV EAESP).",
-      "notes": "Não incluir fatores em data/processed/ até haver autorização expressa. Registrar versão da ferramenta e aba de extração."
     },
     {
       "id": "E04",
