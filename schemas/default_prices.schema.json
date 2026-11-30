@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "DefaultPriceItem": {
+      "additionalProperties": false,
+      "description": "Calculated default price baseline with provenance.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "badge": {
+          "enum": [
+            "Primária",
+            "Adaptada",
+            "Ilustrativa"
+          ],
+          "title": "Badge",
+          "type": "string"
+        },
+        "notes": {
+          "title": "Notes",
+          "type": "string"
+        },
+        "weeks_window": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weeks Window"
+        },
+        "reference_uf": {
+          "title": "Reference UF",
+          "type": "string"
+        },
+        "is_fallback": {
+          "default": false,
+          "title": "Is Fallback",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "source_id",
+        "badge",
+        "notes",
+        "reference_uf"
+      ],
+      "title": "DefaultPriceItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Calculated default baseline prices for fuels.",
+  "properties": {
+    "$schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "../../schemas/default_prices.schema.json",
+      "title": "$schema"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "defaults": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DefaultPriceItem"
+      },
+      "title": "Defaults",
+      "type": "object"
+    }
+  },
+  "required": [
+    "generated_at"
+  ],
+  "title": "DefaultPricesCatalog",
+  "type": "object"
+}

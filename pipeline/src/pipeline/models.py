@@ -62,8 +62,9 @@ class Source(BaseModel):
         description="Classificação jurídica (A: ato oficial, B: dado aberto, C: privado/setorial, D: imprensa/ficha).",
         title="Category",
     )
-    terms: str | None = Field(
-        default=None,
+    terms: str = Field(
+        ...,
+        min_length=1,
         description="Licença ou termos de uso aplicáveis.",
         title="Terms",
     )
@@ -604,16 +605,58 @@ class DefaultPriceItem(BaseModel):
     is_fallback: bool = Field(default=False, title="Is Fallback")
 
 
+def _strip_generated_at(payload: dict[str, object]) -> dict[str, object]:
+    """Return a shallow copy excluding volatile `generated_at` timestamps."""
+    return {k: v for k, v in payload.items() if k != "generated_at"}
+
+
+def has_payload_changed(model: BaseModel, path: Path) -> bool:
+    """Return True if serialized model content differs from existing JSON file modulo `generated_at`."""
+    if not path.exists():
+        return True
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return True
+    if not isinstance(existing, dict):
+        return True
+    new_dump = model.model_dump(exclude_none=True, by_alias=True)
+    return _strip_generated_at(existing) != _strip_generated_at(new_dump)
+
+
+def save_if_payload_changed(model: BaseModel, path: Path) -> bool:
+    """Write model JSON only when non-timestamp payload changes, preventing spurious git diffs."""
+    if not has_payload_changed(model, path):
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    dump = model.model_dump(exclude_none=True, by_alias=True)
+    path.write_text(
+        json.dumps(dump, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return True
+
+
 class DefaultPricesCatalog(BaseModel):
     """Calculated default baseline prices for fuels."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
+    dollar_schema: str | None = Field(
+        default="../../schemas/default_prices.schema.json",
+        alias="$schema",
+        title="$schema",
+    )
     schema_version: Literal[1] = Field(default=1, title="Schema Version")
     generated_at: str = Field(..., title="Generated At")
     defaults: dict[str, DefaultPriceItem] = Field(
         default_factory=dict, title="Defaults"
     )
+
+    @classmethod
+    def load(cls, path: Path) -> DefaultPricesCatalog:
+        content = path.read_text(encoding="utf-8")
+        data = json.loads(content)
+        return cls.model_validate(data)
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1305,6 +1348,7 @@ def export_all_schemas(schemas_dir: Path) -> dict[str, Path]:
         "parameters.schema.json": SimulationParameters,
         "sources.schema.json": SourcesCatalog,
         "prices_history.schema.json": PricesHistory,
+        "default_prices.schema.json": DefaultPricesCatalog,
         "corridors.schema.json": CorridorsCatalog,
         "corridor_fuel_stations.schema.json": CorridorFuelStationsCatalog,
         "local_pollutants.schema.json": LocalPollutantsCatalog,

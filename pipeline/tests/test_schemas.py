@@ -6,6 +6,7 @@ from pathlib import Path
 from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
+    DefaultPricesCatalog,
     GlobalBenchmarksCatalog,
     LocalPollutantsCatalog,
     Manifest,
@@ -25,6 +26,7 @@ def test_no_schema_drift():
         "parameters.schema.json": SimulationParameters,
         "sources.schema.json": SourcesCatalog,
         "prices_history.schema.json": PricesHistory,
+        "default_prices.schema.json": DefaultPricesCatalog,
         "corridors.schema.json": CorridorsCatalog,
         "corridor_fuel_stations.schema.json": CorridorFuelStationsCatalog,
         "local_pollutants.schema.json": LocalPollutantsCatalog,

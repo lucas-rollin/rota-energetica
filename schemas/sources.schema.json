@@ -64,17 +64,10 @@
           "type": "string"
         },
         "terms": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
           "description": "Licença ou termos de uso aplicáveis.",
-          "title": "Terms"
+          "minLength": 1,
+          "title": "Terms",
+          "type": "string"
         },
         "terms_url": {
           "anyOf": [
@@ -122,7 +115,8 @@
         "publisher",
         "description",
         "badge",
-        "category"
+        "category",
+        "terms"
       ],
       "title": "Source",
       "type": "object"
