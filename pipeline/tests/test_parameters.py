@@ -6,13 +6,17 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from pipeline.config import DEFAULT_CONFIG
+from pipeline.defaults import compute_default_prices
 from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
+    DefaultPricesCatalog,
     GlobalBenchmarksCatalog,
     LocalPollutantsCatalog,
     Manifest,
     ParameterItem,
+    PricesHistory,
     SimulationParameters,
     SourcesCatalog,
 )
@@ -211,3 +215,35 @@ def test_load_and_validate_new_processed_datasets():
     assert "uniao_europeia" in benchmarks.regions
     assert "estados_unidos" in benchmarks.regions
     assert "china" in benchmarks.regions
+
+
+def test_parameters_match_computed_defaults():
+    """Verify committed parameters.json defaults match prices_history.json + default_prices.json (CI parity)."""
+    params = SimulationParameters.load(REPO_ROOT / "data" / "parameters.json")
+    history = PricesHistory.load(
+        REPO_ROOT / "data" / "processed" / "prices_history.json"
+    )
+    defaults_disk = DefaultPricesCatalog.load(
+        REPO_ROOT / "data" / "processed" / "default_prices.json"
+    )
+
+    computed = compute_default_prices(history, DEFAULT_CONFIG, aneel_data=None)
+
+    for fuel_key in ("diesel", "gnv", "biometano"):
+        expected = computed.defaults[fuel_key]
+        param_item = params.vehicles[fuel_key].energy_price
+        disk_item = defaults_disk.defaults[fuel_key]
+
+        assert param_item.value == expected.value
+        assert param_item.source_id == expected.source_id
+        assert param_item.badge == expected.badge
+        assert param_item.notes == expected.notes
+        assert disk_item.value == expected.value
+        assert disk_item.notes == expected.notes
+
+    eletrico_disk = defaults_disk.defaults["eletrico"]
+    eletrico_param = params.vehicles["eletrico"].energy_price
+    assert eletrico_param.value == eletrico_disk.value
+    assert eletrico_param.source_id == eletrico_disk.source_id
+    assert eletrico_param.badge == eletrico_disk.badge
+    assert eletrico_param.notes == eletrico_disk.notes

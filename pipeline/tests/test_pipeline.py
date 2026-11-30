@@ -1,22 +1,32 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 from pipeline.aggregator import (
+    AnpAggregationStats,
     aggregate_aneel_series,
     aggregate_anp_series,
+    detect_file_encoding,
+    normalize_headers,
     parse_aneel_csv,
+    parse_anp_csv,
     parse_brent_csv,
+    validate_prices_history_gates,
 )
 from pipeline.config import PipelineConfig
 from pipeline.defaults import compute_default_prices
 from pipeline.models import (
+    DefaultPriceItem,
+    DefaultPricesCatalog,
+    FuelSeries,
     PricePoint,
     PricesHistory,
     SourcesCatalog,
+    save_if_payload_changed,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -151,7 +161,7 @@ def test_synthetic_anp_parsing_and_fallback(tmp_path: Path):
     )
 
     config = PipelineConfig(reference_uf="SC", min_municipalities_per_week=3)
-    results = aggregate_anp_series([csv_file], config)
+    results, _ = aggregate_anp_series([csv_file], config)
 
     diesel_pts = results["diesel_s10"]
     assert len(diesel_pts) == 2
@@ -347,7 +357,7 @@ def test_national_fallback_does_not_merge_homonymous_municipalities(tmp_path: Pa
         ],
     )
     cfg = PipelineConfig(reference_uf="SC", min_municipalities_per_week=3)
-    res = aggregate_anp_series([csv_file], cfg)
+    res, _ = aggregate_anp_series([csv_file], cfg)
     pts = res["diesel_s10"]
     assert len(pts) == 1
     assert pts[0].is_fallback is True
@@ -480,3 +490,171 @@ def test_aggregate_aneel_series_historical_icms_lc194(tmp_path: Path):
     assert pts[1].price_nominal == pytest.approx(0.63, abs=1e-2)
     # 2022-W34 (REH 3.094/2022): base = 0.5327, tax = 0.225 -> 0.69
     assert pts[2].price_nominal == pytest.approx(0.69, abs=1e-2)
+
+
+def test_parse_anp_csv_latin1_and_utf8_no_corruption(tmp_path: Path):
+    """Verify BOM-less UTF-8 and cp1252/latin1 ANP CSVs decode with accented headers and zero U+FFFD."""
+    latin1_csv = tmp_path / "anp_latin1.csv"
+    content = (
+        "Região - Sigla;Estado - Sigla;Município;Produto;Data da Coleta;Valor de Venda;Unidade de Medida\n"
+        "S;SC;SÃO JOSÉ;DIESEL S10;18/05/2026;7,25;R$ / litro\n"
+        "S;SC;FLORIANÓPOLIS;DIESEL S10;18/05/2026;7,35;R$ / litro\n"
+    )
+    latin1_csv.write_bytes(content.encode("latin1"))
+    assert detect_file_encoding(latin1_csv) == "cp1252"
+
+    mapping = normalize_headers(latin1_csv)
+    assert mapping["Município"] == "municipio"
+
+    df = parse_anp_csv(latin1_csv).collect()
+    municipios = sorted(df["municipio"].to_list())
+    assert municipios == ["FLORIANÓPOLIS", "SÃO JOSÉ"]
+    assert all("\ufffd" not in m for m in municipios)
+
+    utf8_csv = tmp_path / "anp_utf8_nobom.csv"
+    utf8_csv.write_bytes(content.encode("utf-8"))
+    assert detect_file_encoding(utf8_csv) == "utf-8"
+    assert parse_anp_csv(utf8_csv).collect().height == 2
+
+
+@pytest.mark.skipif(
+    not (REPO_ROOT / "data" / "raw" / "anp").exists(),
+    reason="Local data/raw/anp directory not present (CI runner environment)",
+)
+def test_real_anp_csvs_encoding_and_zero_replacement_chars():
+    """Verify all local raw ANP CSVs decode cleanly without header or city U+FFFD corruption."""
+    for csv_path in sorted((REPO_ROOT / "data" / "raw" / "anp").glob("*.csv")):
+        enc = detect_file_encoding(csv_path)
+        mapping = normalize_headers(csv_path, encoding=enc)
+        assert {"uf", "municipio", "produto", "data_coleta", "valor_venda"}.issubset(
+            set(mapping.values())
+        )
+    latin1_real = REPO_ROOT / "data" / "raw" / "anp" / "ca-2021-02.csv"
+    if latin1_real.exists():
+        assert detect_file_encoding(latin1_real) == "cp1252"
+        df = parse_anp_csv(latin1_real).head(50).collect()
+        assert df.height == 50
+        assert all("\ufffd" not in m for m in df["municipio"].to_list())
+
+
+def test_dropped_rows_and_validation_gates(tmp_path: Path):
+    """Verify dropped-row accounting and Methodology §8.2 validation gate checks."""
+    anp_csv = tmp_path / "anp_drops.csv"
+    create_synthetic_anp_csv(
+        anp_csv,
+        [
+            {
+                "uf": "SC",
+                "municipio": "FLORIANOPOLIS",
+                "produto": "DIESEL S10",
+                "data": "18/05/2026",
+                "valor": "7,20",
+            },
+            {
+                "uf": "SC",
+                "municipio": "JOINVILLE",
+                "produto": "DIESEL S10",
+                "data": "18/05/2026",
+                "valor": "7,30",
+            },
+            {
+                "uf": "SC",
+                "municipio": "BLUMENAU",
+                "produto": "DIESEL S10",
+                "data": "18/05/2026",
+                "valor": "7,40",
+            },
+            {
+                "uf": "SC",
+                "municipio": "ITAJAI",
+                "produto": "DIESEL S10",
+                "data": "bad-date",
+                "valor": "",
+            },
+        ],
+    )
+    cfg = PipelineConfig()
+    series, stats = aggregate_anp_series([anp_csv], cfg)
+    assert stats.total_rows == 4
+    assert stats.kept_rows == 3
+    assert stats.dropped_rows == 1
+    assert stats.dropped_ratio == pytest.approx(0.25)
+    assert len(series["diesel_s10"]) == 1
+
+    # Synthetic valid 12-week history: fresh has no errors/warnings; stale warns without failing
+    pts = [
+        PricePoint(
+            week=f"2026-W{w:02d}",
+            date=f"2026-01-{w:02d}",
+            price_nominal=7.2,
+            is_fallback=False,
+            sample_size=5,
+        )
+        for w in range(1, 13)
+    ]
+    history = PricesHistory(
+        generated_at="2026-01-20T00:00:00",
+        reference_uf="SC",
+        fuels={
+            "diesel_s10": FuelSeries(source_id="P01", unit_nominal="R$/L", series=pts),
+            "gnv": FuelSeries(source_id="P01", unit_nominal="R$/m³", series=pts),
+        },
+    )
+    ok_stats = AnpAggregationStats(
+        files_scanned=1, total_rows=100, kept_rows=99, dropped_rows=1
+    )
+    assert validate_prices_history_gates(
+        history,
+        ok_stats,
+        cfg,
+        reference_date=date(2026, 1, 20),
+    ) == ([], [])
+
+    stale_errors, stale_warnings = validate_prices_history_gates(
+        history,
+        ok_stats,
+        cfg,
+        reference_date=date(2026, 6, 1),
+    )
+    assert stale_errors == []
+    assert any("days old" in warn for warn in stale_warnings)
+
+    drop_errors, _ = validate_prices_history_gates(
+        history,
+        stats,
+        cfg,
+        reference_date=date(2026, 1, 20),
+    )
+    assert any("dropped-row ratio" in err for err in drop_errors)
+
+
+def test_save_if_payload_changed_stabilizes_generated_at(tmp_path: Path):
+    """Re-saving identical content with a new generated_at must preserve the existing timestamp."""
+    out = tmp_path / "default_prices.json"
+    item = DefaultPriceItem(
+        value=7.26,
+        unit="R$/L",
+        source_id="P01",
+        badge="Adaptada",
+        notes="Teste",
+        weeks_window=12,
+        reference_uf="SC",
+        is_fallback=False,
+    )
+    c1 = DefaultPricesCatalog(
+        generated_at="2026-01-01T00:00:00-03:00", defaults={"diesel": item}
+    )
+    assert save_if_payload_changed(c1, out) is True
+
+    c2 = DefaultPricesCatalog(
+        generated_at="2026-12-31T23:59:59-03:00", defaults={"diesel": item}
+    )
+    assert save_if_payload_changed(c2, out) is False
+    assert DefaultPricesCatalog.load(out).generated_at == "2026-01-01T00:00:00-03:00"
+
+    c3 = DefaultPricesCatalog(
+        generated_at="2026-12-31T23:59:59-03:00",
+        defaults={"diesel": item.model_copy(update={"value": 7.5})},
+    )
+    assert save_if_payload_changed(c3, out) is True
+    assert DefaultPricesCatalog.load(out).generated_at == "2026-12-31T23:59:59-03:00"

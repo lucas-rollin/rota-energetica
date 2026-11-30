@@ -116,6 +116,14 @@ def apply_default_prices_to_parameters(
             old_val = old_item.value
             old_source = old_item.source_id
             old_badge = old_item.badge
+            old_notes = old_item.notes
+
+            changed = (
+                old_val != default_item.value
+                or old_source != default_item.source_id
+                or old_badge != default_item.badge
+                or old_notes != default_item.notes
+            )
 
             # Update fields
             old_item.value = default_item.value
@@ -123,12 +131,13 @@ def apply_default_prices_to_parameters(
             old_item.badge = default_item.badge
             old_item.notes = default_item.notes
 
-            diffs.append(
-                f"Updated '{fuel_key}' energy_price: "
-                f"value {old_val} -> {default_item.value} {default_item.unit}, "
-                f"source {old_source} -> {default_item.source_id}, "
-                f"badge '{old_badge}' -> '{default_item.badge}'"
-            )
+            if changed:
+                diffs.append(
+                    f"Updated '{fuel_key}' energy_price: "
+                    f"value {old_val} -> {default_item.value} {default_item.unit}, "
+                    f"source {old_source} -> {default_item.source_id}, "
+                    f"badge '{old_badge}' -> '{default_item.badge}'"
+                )
 
     params.generated_at = get_current_iso_timestamp()[:10]
     return params, diffs

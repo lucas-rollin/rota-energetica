@@ -7,7 +7,10 @@ import sys
 import time
 from pathlib import Path
 
-from pipeline.aggregator import build_prices_history
+from pipeline.aggregator import (
+    build_prices_history,
+    validate_prices_history_gates,
+)
 from pipeline.config import DEFAULT_CONFIG, get_repo_root
 from pipeline.defaults import apply_default_prices_to_parameters, compute_default_prices
 from pipeline.models import (
@@ -18,6 +21,8 @@ from pipeline.models import (
     SimulationParameters,
     SourcesCatalog,
     export_all_schemas,
+    has_payload_changed,
+    save_if_payload_changed,
 )
 from pipeline.register import main as register_main
 from pipeline.stations import (
@@ -72,6 +77,16 @@ def build_cmd(args: list[str]) -> int:
         default=None,
         help="Output path for prices_history.json (default: <repo_root>/data/processed/prices_history.json)",
     )
+    parser.add_argument(
+        "--skip-gates",
+        action="store_true",
+        help="Skip Methodology §8.2 validation gate enforcement.",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check whether output JSON would change without writing to disk.",
+    )
     parsed = parser.parse_args(args)
 
     repo_root = get_repo_root()
@@ -80,6 +95,7 @@ def build_cmd(args: list[str]) -> int:
         repo_root / "data" / "processed" / "prices_history.json"
     )
     params_path = repo_root / "data" / "parameters.json"
+    sources_path = repo_root / "data" / "sources.json"
 
     if not params_path.exists():
         print(f"Error: Parameters file not found at '{params_path}'", file=sys.stderr)
@@ -87,6 +103,9 @@ def build_cmd(args: list[str]) -> int:
 
     start_time = time.perf_counter()
     params = SimulationParameters.load(params_path)
+    sources_catalog = (
+        SourcesCatalog.load(sources_path) if sources_path.exists() else None
+    )
 
     anp_dir = raw_dir / "anp"
     anp_files = sorted(anp_dir.glob("ca-*.csv")) if anp_dir.exists() else []
@@ -108,7 +127,7 @@ def build_cmd(args: list[str]) -> int:
     print(
         f"Building prices history from {len(anp_files)} ANP files, EIA Brent, and ANEEL..."
     )
-    history = build_prices_history(
+    history, stats = build_prices_history(
         anp_files=anp_files,
         brent_file=brent_file,
         parameters=params,
@@ -117,7 +136,38 @@ def build_cmd(args: list[str]) -> int:
         aneel_file=aneel_file,
     )
 
-    history.save(output_path)
+    print(
+        f"ANP ingestion metrics: {stats.kept_rows:,}/{stats.total_rows:,} rows kept "
+        f"({stats.dropped_rows:,} dropped, {stats.dropped_ratio:.2%}; "
+        f"{len(stats.non_utf8_files)} non-UTF-8 file(s) transcoded)."
+    )
+
+    if not parsed.skip_gates:
+        gate_errors, gate_warnings = validate_prices_history_gates(
+            history,
+            stats,
+            DEFAULT_CONFIG,
+            sources_catalog=sources_catalog,
+        )
+        for warn in gate_warnings:
+            print(f"Warning: {warn}", file=sys.stderr)
+        if gate_errors:
+            for err in gate_errors:
+                print(f"Gate error: {err}", file=sys.stderr)
+            return 1
+
+    if parsed.check:
+        changed = has_payload_changed(history, output_path)
+        if changed:
+            print(
+                f"Drift detected: '{output_path}' differs from freshly built payload.",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"Up to date: '{output_path}' matches built payload.")
+        return 0
+
+    wrote = save_if_payload_changed(history, output_path)
     elapsed = time.perf_counter() - start_time
 
     diesel_pts = (
@@ -129,7 +179,12 @@ def build_cmd(args: list[str]) -> int:
         len(history.fuels["eletrico"].series) if "eletrico" in history.fuels else 0
     )
 
-    print(f"Successfully generated '{output_path}' in {elapsed:.2f}s:")
+    status_msg = (
+        f"Successfully generated '{output_path}'"
+        if wrote
+        else f"No data changes; preserved '{output_path}' (generated_at unchanged)"
+    )
+    print(f"{status_msg} in {elapsed:.2f}s:")
     print(f"  - diesel_s10: {diesel_pts} weekly points")
     print(f"  - gnv:        {gnv_pts} weekly points")
     print(f"  - eletrico:   {eletrico_pts} weekly points")
@@ -188,8 +243,11 @@ def defaults_cmd(args: list[str]) -> int:
             print(f"Warning: Failed to parse ANEEL data ({e})", file=sys.stderr)
 
     catalog = compute_default_prices(history, DEFAULT_CONFIG, aneel_data=aneel_data)
-    catalog.save(defaults_path)
-    print(f"Saved default baseline prices to '{defaults_path}':")
+    wrote_defaults = save_if_payload_changed(catalog, defaults_path)
+    if wrote_defaults:
+        print(f"Saved default baseline prices to '{defaults_path}':")
+    else:
+        print(f"No default price changes; preserved '{defaults_path}':")
     for fuel_key, item in catalog.defaults.items():
         fallback_str = (
             " (fallback: BR)" if item.is_fallback else f" ({item.reference_uf})"
@@ -200,10 +258,13 @@ def defaults_cmd(args: list[str]) -> int:
 
     if parsed.apply:
         updated_params, diffs = apply_default_prices_to_parameters(params_path, catalog)
-        updated_params.save(params_path)
-        print(f"\nApplied updates to '{params_path}':")
-        for diff in diffs:
-            print(f"  * {diff}")
+        wrote_params = save_if_payload_changed(updated_params, params_path)
+        if wrote_params:
+            print(f"\nApplied updates to '{params_path}':")
+            for diff in diffs:
+                print(f"  * {diff}")
+        else:
+            print(f"\nNo parameter changes; preserved '{params_path}'.")
     else:
         print(
             "\nDry run: pass '--apply' to update data/parameters.json with these values."
@@ -263,6 +324,24 @@ def stations_cmd(args: list[str]) -> int:
     return 0
 
 
+def _print_cli_usage() -> None:
+    print("Usage: pipeline <command> [options]")
+    print("\nAvailable commands:")
+    print("  register        Register raw data files in data/manifest.json")
+    print(
+        "  export-schemas  Export JSON Schemas from Pydantic models to schemas/*.json"
+    )
+    print(
+        "  build           Aggregate raw data into data/processed/prices_history.json"
+    )
+    print(
+        "  defaults        Compute rolling baseline prices and optionally update parameters"
+    )
+    print(
+        "  stations        Build Brazil GeoJSON and validate/ingest corridor stations"
+    )
+
+
 def main() -> None:
     """Command-line entry point dispatcher."""
     if len(sys.argv) > 1 and sys.argv[1] == "register":
@@ -276,38 +355,10 @@ def main() -> None:
     elif len(sys.argv) > 1 and sys.argv[1] == "stations":
         sys.exit(stations_cmd(sys.argv[2:]))
     elif len(sys.argv) > 1 and sys.argv[1] in ("--help", "-h"):
-        print("Usage: pipeline <command> [options]")
-        print("\nAvailable commands:")
-        print("  register        Register raw data files in data/manifest.json")
-        print(
-            "  export-schemas  Export JSON Schemas from Pydantic models to schemas/*.json"
-        )
-        print(
-            "  build           Aggregate raw data into data/processed/prices_history.json"
-        )
-        print(
-            "  defaults        Compute rolling baseline prices and optionally update parameters"
-        )
-        print(
-            "  stations        Build Brazil GeoJSON and validate/ingest corridor stations"
-        )
+        _print_cli_usage()
         sys.exit(0)
     else:
-        print("Usage: pipeline <command> [options]")
-        print("\nAvailable commands:")
-        print("  register        Register raw data files in data/manifest.json")
-        print(
-            "  export-schemas  Export JSON Schemas from Pydantic models to schemas/*.json"
-        )
-        print(
-            "  build           Aggregate raw data into data/processed/prices_history.json"
-        )
-        print(
-            "  defaults        Compute rolling baseline prices and optionally update parameters"
-        )
-        print(
-            "  stations        Build Brazil GeoJSON and validate/ingest corridor stations"
-        )
+        _print_cli_usage()
         sys.exit(1)
 
 

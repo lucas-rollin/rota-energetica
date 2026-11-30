@@ -51,6 +51,14 @@ class PipelineConfig:
     electricity_lc194_effective_date: str = "2022-07-01"
     electricity_pis_cofins_effective_rate: float = 0.055
 
+    # Methodology §8.2 quality gate thresholds
+    max_dropped_row_ratio: float = 0.05
+    min_baseline_weeks: int = 12
+    min_week_sample_size: int = 1
+    max_baseline_fallback_ratio: float = 0.25
+    max_overall_fallback_ratio: float = 0.40
+    max_staleness_days: int = 45
+
     @property
     def electricity_effective_tax_rate(self) -> float:
         """Combined 'por dentro' current tax incidence on electricity (ICMS + effective PIS/COFINS)."""
