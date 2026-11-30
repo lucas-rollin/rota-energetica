@@ -19,9 +19,9 @@ Qualifica o nível de intervenção e precisão do número exibido no simulador:
 
 | Selo | Critério Metodológico |
 | --- | --- |
-| **Primária** | Dado extraído diretamente de órgão oficial, regulador ou norma, sem transformação além de conversão de unidade. |
-| **Adaptada** | Derivado de fonte oficial ou setorial com cálculo, mediana móvel temporal, média regional ou ajuste de escopo. |
-| **Ilustrativa** | Premissa plausível na ausência de série pública consolidada (ex.: cotação de mercado ou tarifa média de recarga privada). Editável pelo usuário. |
+| **Primária** | Valor extraído diretamente de órgão oficial, regulador, norma vigente ou ficha técnica, sem transformação substantiva além de conversão de unidade. |
+| **Adaptada** | Valor derivado de fontes oficiais ou setoriais consolidadas por meio de filtros, agregações estatísticas (como mediana móvel temporal), cálculos documentados ou ajustes de escopo. |
+| **Ilustrativa** | Premissa plausível ou estimativa de trabalho na ausência de série pública consolidada. Identificada na interface e editável pelo usuário para análise de sensibilidade. |
 
 ## 3. Eixo Jurídico: Categorias de Reuso e Direitos Autorais
 

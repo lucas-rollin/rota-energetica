@@ -1,6 +1,6 @@
 # Web — Rota Energética
 
-Frontend estático do **Rota Energética**, desenvolvido com [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) e TypeScript.
+Frontend estático do **Rota Energética**, desenvolvido com [Astro](https://astro.build), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com) e TypeScript.
 
 ## Estrutura
 
@@ -8,11 +8,11 @@ Frontend estático do **Rota Energética**, desenvolvido com [Astro](https://ast
 web/
 ├── public/        # Recursos estáticos servidos diretamente na raiz (favicon, etc.)
 └── src/
-    ├── assets/    # Ícones e ilustrações do projeto
-    ├── components/# Componentes da interface e do simulador
-    ├── layouts/   # Layouts estruturais (HTML base, metatags)
-    ├── pages/     # Rotas estáticas (ex.: index.astro)
-    └── styles/    # Estilos globais e configuração do Tailwind CSS
+    ├── components/# Componentes React da interface, simulador e dashboards
+    ├── layouts/   # Layouts estruturais (HTML base, metatags, tema)
+    ├── lib/       # Motor de cálculo (calc/), loaders de dados (data/), tipos e utilitários
+    ├── pages/     # Rotas estáticas (index.astro e fontes.astro)
+    └── styles/    # Estilos globais e configuração do Tailwind CSS / DaisyUI
 ```
 
 ## Comandos
@@ -20,8 +20,12 @@ web/
 Execute a partir deste diretório (`web/`):
 
 ```bash
-pnpm install    # Instala as dependências
-pnpm dev        # Inicia servidor local de desenvolvimento (http://localhost:4321)
-pnpm build      # Compila o site estático para produção em dist/
-pnpm preview    # Visualiza localmente a versão gerada em dist/
+pnpm install      # Instala as dependências
+pnpm dev          # Inicia servidor local de desenvolvimento (http://localhost:4321)
+pnpm build        # Compila o site estático para produção em dist/
+pnpm preview      # Visualiza localmente a versão gerada em dist/
+pnpm test         # Executa os testes unitários com Vitest
+pnpm check        # Verifica tipos Astro e TypeScript
+pnpm lint         # Executa ESLint
+pnpm format:check # Verifica formatação com Prettier
 ```

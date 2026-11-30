@@ -6,29 +6,29 @@ Os IDs (P01, E01, V01...) remetem ao catálogo de [`data/sources.json`](../data/
 
 > Os resultados são estimativas educacionais para comparação de cenários. Não substituem estudo técnico, econômico ou ambiental para decisões de investimento.
 
-## 1. Escopo e premissas do MVP
+## 1. Escopo e premissas do modelo
 
-O MVP compara quatro alternativas energéticas para veículos pesados rodoviários: Diesel B, GNV (GNC), biometano e eletricidade por bateria.
+O simulador compara quatro alternativas energéticas para veículos pesados rodoviários: Diesel B, GNV (GNC), biometano e eletricidade por bateria.
 
-| Dimensão | Decisão no MVP | Justificativa e limitação |
+| Dimensão | Decisão no modelo | Justificativa e limitação |
 | --- | --- | --- |
 | Alternativas | Diesel B, GNV, biometano e elétrico a bateria | Tecnologias de interesse para descarbonização do transporte pesado |
 | Canal de abastecimento | Preços públicos de referência | Evita modelar contratos e infraestrutura próprios de cada frota |
 | Veículos | Modelos nominais comercializados no Brasil | Ancoram os cálculos em referências concretas, sem isolar perfeitamente o efeito da tecnologia |
-| Geografia | Santa Catarina como referência; Brasil como fallback para preços de combustíveis quando necessário | Mantém o escopo regional e permite lidar com amostras insuficientes |
-| Preços | Valores nominais em reais na data de referência dos dados | O simulador não prevê preços futuros |
+| Geografia | Santa Catarina como referência para preços padrão (com fallback nacional quando necessário); análise complementar de corredores rodoviários nacionais e comparativo internacional | Mantém uma base regional rastreável para preços e amplia a leitura espacial para rotas e contexto global |
+| Preços | Valores nominais em reais na data de referência dos dados (com seleção de janela histórica) | O simulador não prevê preços futuros |
 | Evolução dos preços | Preços constantes em termos reais durante o horizonte financeiro | Permite comparar alternativas sem introduzir projeções especulativas |
 | Horizonte financeiro | Cinco anos por padrão, editável | Premissa de cenário, não previsão da vida útil dos veículos |
-| Financiamento | Compra à vista | Financiamento e estrutura de capital ficam fora do MVP |
-| Emissões | Poço à roda, com fatores de emissão documentados | Considera emissões a montante e durante o uso conforme a fronteira de cada fonte |
-| Incerteza | Parâmetros editáveis e faixas baixo/base/alto quando justificadas | Permite explorar cenários sem sugerir precisão inexistente |
-| Infraestrutura | Não modelada economicamente nem geograficamente | Custos de postos próprios, carregadores e reforço de rede ficam fora do MVP |
+| Financiamento | Compra à vista | Financiamento e estrutura de capital ficam fora do modelo |
+| Emissões | Poço à roda (WtW), Escopos 1/2/3 e fatores de referência para poluentes locais | Considera emissões a montante e durante o uso conforme a fronteira de cada fonte |
+| Incerteza | Parâmetros editáveis e cenários conservador/base/otimista para valor residual | Permite explorar cenários sem sugerir precisão inexistente |
+| Infraestrutura | Custos de implantação excluídos do TCO; cobertura espacial analisada em módulo complementar de corredores | Custos de postos próprios, carregadores e reforço de rede ficam fora do TCO econômico |
 
 Os dados e resultados são classificados conforme sua natureza:
 
-- **Primária:** valor observado ou publicado diretamente pela fonte, sem transformação substantiva.
-- **Adaptada:** valor derivado de dados publicados por meio de filtros, agregações, conversões ou cálculos documentados.
-- **Ilustrativa:** hipótese ou estimativa sem evidência suficiente para ser tratada como valor observado. Deve ser identificada na interface e permitir edição quando relevante.
+- **Primária:** Valor extraído diretamente de órgão oficial, regulador, norma vigente ou ficha técnica, sem transformação substantiva além de conversão de unidade.
+- **Adaptada:** Valor derivado de fontes oficiais ou setoriais consolidadas por meio de filtros, agregações estatísticas (como mediana móvel temporal), cálculos documentados ou ajustes de escopo.
+- **Ilustrativa:** Premissa plausível ou estimativa de trabalho na ausência de série pública consolidada. Identificada na interface e editável pelo usuário para análise de sensibilidade.
 
 A classificação descreve a origem do valor, não garante sua precisão.
 
@@ -58,7 +58,7 @@ O veículo a gás também serve como referência técnica para o cenário a biom
 
 ### 3.1 Fontes e tratamento
 
-| Energia | Fonte principal | Indicador do MVP | Tratamento |
+| Energia | Fonte principal | Indicador de referência | Tratamento |
 | --- | --- | --- | --- |
 | Diesel S10 | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/L | Série semanal por estado e referência nacional |
 | GNV | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/m³ | Série semanal por estado e referência nacional |
@@ -91,11 +91,13 @@ Todo preço padrão deve registrar, no mínimo, a unidade, a data de referência
 
 ### 3.3 Histórico de preços
 
-O histórico de Diesel e GNV será exibido quando houver cobertura suficiente para produzir uma série compreensível e rastreável.
+O histórico semanal consolidado em `data/processed/prices_history.json` reúne séries nominais e normalizadas por energia (`R$/MJ`, quando aplicável):
 
-O histórico de biometano ou eletricidade só será exibido se os dados disponíveis tiverem periodicidade, unidade, cobertura e significado econômico adequados à comparação. Não serão criadas séries artificiais para preencher lacunas.
+- **Diesel S10 e GNV (`P01`):** mediana semanal por município `(uf, municipio)` e mediana estadual para Santa Catarina, com fallback automático para a série nacional (`BR`) quando há menos de 3 municípios amostrados na semana.
+- **Petróleo Brent (`P02`):** série semanal de referência internacional em `US$/bbl`.
+- **Eletricidade (`eletrico`, `P06`):** série semanal alinhada às semanas ISO da ANP a partir das resoluções tarifárias homologadas da CELESC (Grupo A4 Verde: energia fora de ponta + demanda contratada amortizada em 400 kW / 40 MWh-mês), aplicando por dentro a incidência tributária histórica vigente em cada data (`ICMS 25%` antes de `2022-07-01` / LC nº 194/2022 e `17%` a partir dessa data, somados a `5,5%` de PIS/COFINS efetivo).
 
-Os preços são referências históricas, não previsões. Os cenários financeiros mantêm os preços constantes em termos reais, salvo quando o usuário os altera.
+Na interface (`PriceHistoryChart`), o usuário pode selecionar uma janela de datas histórica e aplicá-la diretamente aos preços de energia do simulador; o recálculo usa a mediana estatística exata arredondada a duas casas decimais, idêntica à regra de `pipeline/defaults.py`. Os preços são referências históricas, não previsões, e permanecem constantes em termos reais no horizonte da simulação.
 
 ## 4. Modelo econômico
 
@@ -116,6 +118,8 @@ Os preços são referências históricas, não previsões. Os cenários financei
 | η | Eficiência de recarga da bateria | fração |
 | PCI | Poder calorífico inferior | MJ/L ou MJ/m³ |
 | I | Intensidade de carbono poço à roda | gCO₂eq/MJ |
+| P_cbio | Preço de referência do CBIO (leitura educativa no painel ESG) | R$/CBIO |
+| Δm | Impacto na carga útil frente ao Diesel B | kg |
 
 Os parâmetros editáveis devem ter valores padrão válidos, unidades explícitas e limites de entrada definidos. Quando um valor for ilustrativo, essa condição será apresentada ao usuário.
 
@@ -186,7 +190,9 @@ Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial ocorre n
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
-O TCO do MVP não inclui financiamento, seguros, impostos sobre propriedade, custos de infraestrutura energética, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões devem ser visíveis na interface.
+O modelo de TCO não inclui financiamento, seguros, impostos sobre propriedade, custos de infraestrutura energética, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
+
+Créditos de Descarbonização (**CBIOs** / RenovaBio) não são descontados do TCO do transportador, pois na regulamentação brasileira são emitidos aos produtores de biocombustíveis certificados (e aposentados por distribuidoras), não ao frotista; no painel ESG (`#esg`), a equivalência em CBIOs do biometano aparece apenas como indicador educativo de abatimento ambiental.
 
 ### 4.4 Valor residual
 
@@ -196,7 +202,7 @@ O valor residual é um parâmetro necessário para evitar que a comparação fin
 - GNV e biometano: estimativa parametrizada, sem presumir que a revenda tenha o mesmo comportamento do Diesel.
 - Elétrico: estimativa parametrizada, reconhecendo a ausência de histórico suficiente para uma curva robusta de revenda.
 
-Quando não houver evidência adequada, o valor residual será classificado como ilustrativo e permitirá cenários baixo, base e alto. Não será apresentada uma curva de desvalorização precisa sem dados que a sustentem.
+Por padrão, o simulador disponibiliza o seletor de cenários **Conservador (-15 p.p.)**, **Base (0 p.p.)** e **Otimista (+15 p.p.)** sobre a fração residual `fr` de cada veículo (limitada aos bounds `[min, max]` de cada parâmetro), além de faixas de sensibilidade nos cartões de resultado, evitando sugerir uma curva determinística de depreciação.
 
 ### 4.5 Parâmetros financeiros
 
@@ -256,13 +262,21 @@ Para eletricidade, utilizar o fator de emissão anual do Sistema Interligado Nac
 
 As emissões são estimativas dependentes dos fatores selecionados. Não se deve inferir que um resultado numérico preciso representa a incerteza real da cadeia de energia.
 
-### 5.3 Limitações ambientais
+### 5.3 Escopos GEE (GHG Protocol), poluentes locais e limitações ambientais
 
-- O MVP apresenta CO₂ equivalente; não modela detalhadamente todos os poluentes atmosféricos.
-- NOx e material particulado não recebem estimativas quantitativas no MVP.
+No módulo ESG (`#esg`, implementado em `web/src/lib/calc/esg.ts`), as emissões anuais da frota (`emissões_por_km × D × número_de_veículos`) reutilizam o motor principal (`simulate()`) com o volume evitado dado por `max(0, emissões_diesel − emissões_alternativa)` e são atribuídas aos escopos do GHG Protocol segundo os dados disponíveis em `parameters.json`:
+
+- **Elétrico (BEV):** emissão direta nula no escapamento (**Escopo 1 = 0**); emissões associadas à eletricidade da rede no SIN atribuídas ao **Escopo 2**.
+- **Biometano:** emissões biogênicas de combustão excluídas do Escopo 1 fóssil (**Escopo 1 = 0**); a pegada líquida WtW (processamento, compressão e transporte) é atribuída ao **Escopo 3**.
+- **Diesel B e GNV:** como `parameters.json` adota intensidades consolidadas WtW sem separação entre WtT e TtW para os combustíveis fósseis, o total WtW é reportado sob **Escopo 1** para comparação direta de variação percentual frente ao Diesel B.
+
+Adicionalmente, o painel `#esg` apresenta valores indicativos de **poluentes locais e ruído** (`NOx`, `MP2,5`, escorregamento de `CH₄` e nível de ruído em dB) extraídos de `data/processed/local_pollutants.json` em comparação com os limites legais do ciclo **WHTC / PROCONVE P8** (`0,40 g/kWh` de NOx e `0,01 g/kWh` de MP).
+
+Limitações ambientais:
+
+- O simulador não calcula emissões de poluentes locais em tempo real por perfil topográfico ou velocidade de rota; os valores de NOx e MP2,5 são referências catalogadas de homologação/literatura em ciclo WHTC.
 - Não há análise de sensibilidade com GWP20 para o metano.
-- As emissões de fabricação dos veículos e baterias só são incluídas se houver dados compatíveis com a fronteira adotada; caso contrário, ficam fora do cálculo.
-- A comparação não substitui uma análise de ciclo de vida específica de veículo, combustível ou instalação.
+- As emissões de fabricação dos veículos e baterias ficam fora do cálculo do simulador (e não substituem uma Análise de Ciclo de Vida específica de veículo, combustível ou instalação).
 
 ## 6. Consumo, autonomia e abastecimento
 
@@ -277,11 +291,13 @@ autonomia estimada (km) =
 
 O fator de redução pode representar uma margem conservadora de operação, desde que sua definição e seu valor sejam documentados.
 
-O tempo de abastecimento ou recarga pode ser apresentado como informação contextual se houver dados suficientes. Não entra no TCO do MVP.
+O tempo de abastecimento ou recarga pode ser apresentado como informação contextual se houver dados suficientes. Não entra no cálculo de TCO.
 
 A capacidade dos tanques de GNC expressa em volume geométrico dos cilindros não deve ser confundida com o volume de gás comercializado em m³ nas condições de referência.
 
 Na análise complementar de corredores rodoviários (`#corredores`), a cobertura geográfica considera exclusivamente pontos de abastecimento ou recarga dentro de um **buffer lateral máximo de 15 km** perpendicular ao traçado do corredor (`DEFAULT_CORRIDOR_DETOUR_KM = 15`), evitando que estações fora da rota inflem a cobertura. Os vãos descobertos são medidos ao longo do polígono da rota para o raio operacional selecionado (`autonomia` ou `autonomia / 2`), classificando como **deserto operacional** trechos contínuos descobertos iguais ou superiores a **20 km** (`OPERATIONAL_DESERT_MIN_GAP_KM = 20`). As autonomias padrão adotam as referências documentadas dos veículos (`350 km` BEV em V08; `650 km` Bio-GNC em V07), sem notas subjetivas de viabilidade.
+
+No comparativo internacional (`#global`, `data/processed/global_benchmarks.json`), as emissões específicas por tonelada-quilômetro (`gCO₂eq/t·km`) mantêm a mesma fronteira WtW de `parameters.json` (sem crédito negativo não padronizado de metano evitado), e o custo equivalente de energia mecânica no virabrequim/eixo (`R$/MWh-eq`) é derivado dinamicamente das razões de consumo energético (`MJ/km`) de `parameters.json`: eficiência térmica de referência de `42%` para o Diesel, eficiência implícita do motor a gás escalonada por `0,42 × (MJ_diesel/km ÷ MJ_gás/km)` e eficiência rede-eixo de `η_recarga × 90%` para o veículo elétrico.
 
 ## 7. Interface e comparação de cenários
 
@@ -297,7 +313,7 @@ A interface apresenta:
 
 O usuário pode modificar os principais parâmetros para explorar cenários. As alterações são simulações condicionais aos valores escolhidos, não previsões.
 
-O MVP não exige gráfico tornado, ponto de equilíbrio entre todas as alternativas, projeções futuras de preços ou otimização de rotas. Essas funcionalidades ficam para versões posteriores.
+O simulador atual não inclui gráfico tornado, ponto de equilíbrio entre todas as alternativas, projeções futuras de preços ou otimização de rotas. Essas funcionalidades ficam para versões posteriores.
 
 Os resultados devem ser acompanhados de resumo textual ou tabela, para que a interpretação não dependa exclusivamente dos gráficos.
 
@@ -327,21 +343,21 @@ O pipeline deve verificar:
 
 A atualização dos dados não deve alterar silenciosamente as premissas de cálculo.
 
-## 9. Fronteira do MVP e evolução futura
+## 9. Fronteira do modelo e evolução futura
 
-| Tema | MVP | Versões futuras |
+| Tema | Escopo implementado | Versões futuras |
 | --- | --- | --- |
-| Preço de energia | Referências públicas e parâmetros ilustrativos identificados | Custos efetivos de contratos e abastecimento próprio |
-| Eletricidade | Referência tarifária documentada | Tarifas de alta tensão, demanda contratada, mercado livre e recarga pública observada |
+| Preço de energia | Referências públicas (ANP, ANEEL A4 Verde) com janela histórica e premissas ilustrativas editáveis | Custos efetivos de contratos e abastecimento próprio |
+| Eletricidade | Tarifa homologada média tensão (A4 Verde + demanda contratada amortizada + tributos efetivos) | Tarifas de alta tensão dedicadas, mercado livre e recarga pública observada em rodovia |
 | GNV e biometano | Preço de referência, sem infraestrutura própria | Tarifas específicas para frotistas, contratos e custos de compressão e transporte |
-| Diesel | Preço médio de revenda | Compras a granel e contratos empresariais |
-| Finanças | Compra à vista, TCO simplificado | Financiamento, seguros, tributação e incentivos |
-| Valor residual | Parâmetro editável, com incerteza documentada | Curvas próprias de revenda por tecnologia |
-| Sensibilidade | Edição de parâmetros e comparação de cenários | Gráfico tornado e pontos de equilíbrio |
-| Infraestrutura | Sem avaliação geográfica | Corredores, cobertura de postos e carregadores adequados a veículos pesados |
-| Operação | Custos por quilômetro e quilometragem anual | Paradas monetizadas, jornada, carga útil e produtividade |
-| Emissões | CO₂ equivalente com fatores documentados | Poluentes locais, GWP20 e análise de ciclo de vida mais detalhada |
-| Geografia | Santa Catarina como referência | Expansão para outros estados |
+| Diesel | Preço médio de revenda (ANP) | Compras a granel e contratos empresariais |
+| Finanças | Compra à vista, TCO com valor presente e cenários de valor residual | Financiamento, seguros, tributação veicular e incentivos fiscais |
+| Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`), com incerteza documentada | Curvas próprias de revenda por tecnologia |
+| Sensibilidade | Edição de todos os parâmetros, janelas históricas e comparação de cenários | Gráfico tornado e pontos de equilíbrio multi-variável |
+| Infraestrutura | Cobertura espacial ao longo de corredores (`buffer 15 km` e vãos sem custo no TCO) | Modelagem econômica de eletropostos, compressores, reforço de rede e otimização de paradas |
+| Operação | Custos por km, quilometragem anual e impacto informativo de carga útil (`kg`) | Monetização de paradas, jornada, perda de frete por carga útil e produtividade |
+| Emissões | CO₂e WtW, Escopos 1/2/3 e referências estáticas PROCONVE P8 (NOx/MP2,5) | Poluentes dinâmicos por rota, GWP20 e ACV completa de veículos e baterias |
+| Geografia | Preços padrão em SC (fallback BR), corredores rodoviários nacionais e benchmark global | Preços padrão regionalizados por UF/corredor |
 
 A comparação a preços públicos de referência não representa o custo efetivo de aquisição de energia por uma frota com infraestrutura própria. O modelo não captura eventuais economias de escala em contratos ou abastecimento, nem os investimentos necessários para implantar essa infraestrutura.
 
