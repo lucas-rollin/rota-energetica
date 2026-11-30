@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from pipeline!")
+"""Data ingestion, schema export, and aggregation pipeline for Rota Energética."""
