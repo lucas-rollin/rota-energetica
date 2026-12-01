@@ -51,6 +51,7 @@ describe('calculateFleetEsg', () => {
     expect(res.reductionPercent).toBeLessThan(0);
     expect(res.reductionScope1Percent).toBeCloseTo(res.reductionPercent, 6);
     expect(res.tonsAvoided).toBe(0);
+    expect(res.netEmissionsDeltaTon).toBeGreaterThan(0);
   });
 
   it('captures the per-MJ vs per-km inversion for GNV and BEV under harmonized WtW defaults', () => {

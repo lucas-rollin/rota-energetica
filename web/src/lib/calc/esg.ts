@@ -17,6 +17,8 @@ export interface EsgFleetResult {
   annualDieselTon: number;
   annualAltTon: number;
   tonsAvoided: number;
+  /** Unclamped net annual change vs Diesel B (negative = avoided, positive = increase, tCO2e/year). */
+  netEmissionsDeltaTon: number;
   /** Positive = reduction vs Diesel B; negative = emission increase vs Diesel B. */
   reductionPercent: number;
   dieselLitersAvoided: number;
@@ -55,6 +57,7 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
 
   const annualDieselTon = diesel.annualEmissionsTon * fleetSize;
   const annualAltTon = alt.annualEmissionsTon * fleetSize;
+  const netEmissionsDeltaTon = annualAltTon - annualDieselTon;
   const tonsAvoided = Math.max(0, annualDieselTon - annualAltTon);
 
   const reductionPercent =
@@ -99,6 +102,7 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
     annualDieselTon,
     annualAltTon,
     tonsAvoided,
+    netEmissionsDeltaTon,
     reductionPercent,
     dieselLitersAvoided,
     scope1Ton,
