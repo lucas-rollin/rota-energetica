@@ -137,7 +137,7 @@ Para eletricidade, o consumo utilizado deve ser expresso em kWh retirados da red
 C_rede = C_bateria × η
 ```
 
-Para combustíveis gasosos na mesma plataforma motriz (GNV a 38,0 MJ/m³ e biometano a 36,0 MJ/m³), o consumo volumétrico do biometano (`2,08 km/m³`) é ajustado proporcionalmente ao poder calorífico inferior para preservar a mesma demanda energética por quilômetro (`~17,3 MJ/km`) observada no GNV (`2,2 km/m³`).
+Para combustíveis gasosos na mesma plataforma motriz nas condições de referência de 20 °C / 1 atm (BEN/EPE, `E08`), o consumo volumétrico do biometano (`vehicles.biometano.consumption`) é escalonado pela razão dos poderes caloríficos inferiores (`PCI_biometano / PCI_gnv`) a partir do consumo do motor ciclo Otto a GNV (`vehicles.gnv.consumption`), preservando a mesma demanda energética por quilômetro (`MJ/km`) entre os dois combustíveis gasosos e mantendo a diferença de eficiência térmica do ciclo Otto em relação ao motor ciclo Diesel (`vehicles.diesel.consumption`). Os valores numéricos padrão ficam registrados em [`data/parameters.json`](../data/parameters.json).
 
 Para depósitos de frotas pesadas com carregadores rápidos (~400 kW), o preço padrão de eletricidade adota a tarifa homologada ANEEL **Grupo A4 Verde** (média tensão, energia fora de ponta + demanda contratada amortizada em uma referência de 40 MWh/mês para 400 kW), com incidência tributária estatutária por dentro de **22,5%** (`ICMS 17,0%` pela Lei Estadual SC nº 10.297/1996 + `PIS/COFINS efetivo médio de 5,5%` após créditos no regime não cumulativo, em vez do teto nominal de 9,25%). A tarifa B3 comercial permanece apenas como fallback monômio quando não há registros A4.
 
@@ -248,17 +248,21 @@ emissões anuais (gCO₂eq/ano) =
     D × emissões por km
 ```
 
-A intensidade do Diesel B deve considerar a mistura de diesel fóssil e biodiesel:
+A intensidade do Diesel B pondera diesel fóssil (Diesel A) e biodiesel (B100) em **base energética**, convertendo a fração volumétrica obrigatória `b` (`v/v`, `general.biodiesel_blend`, `E06`) por meio dos poderes caloríficos inferiores de referência do BEN/EPE (`PCI_DieselA` e `PCI_B100`, `E08`, definidos em `web/src/lib/calc/emissions.ts`):
 
 ```text
+PCI_dieselB = (1 − b) × PCI_DieselA + b × PCI_B100
+
+e_biodiesel = (b × PCI_B100) / PCI_dieselB
+
 I_dieselB =
-    (1 − b) × I_fóssil
-    + b × I_biodiesel
+    (1 − e_biodiesel) × I_fóssil
+    + e_biodiesel × I_biodiesel
 ```
 
-O teor de biodiesel e os fatores de emissão precisam corresponder à mesma base temporal e metodológica. Não se deve combinar fatores de fontes incompatíveis sem documentar a limitação.
+O teor de biodiesel e os fatores de emissão precisam corresponder à mesma base temporal e metodológica. Para harmonizar todas as alternativas na mesma fronteira poço à roda (WtW, `gCO₂eq/MJ`), os valores padrão em [`data/parameters.json`](../data/parameters.json) adotam a matriz oficial do Programa MOVER / EPE / RenovaCalc / Resolução CNPE nº 4/2026 (`E01`, `E04`, `E09`): Diesel A (`general.diesel_fossil_carbon_intensity`), Biodiesel B100 (`general.biodiesel_carbon_intensity`), GNV (`vehicles.gnv.carbon_intensity`), Biometano (`vehicles.biometano.carbon_intensity`) e Eletricidade do SIN (`vehicles.eletrico.carbon_intensity`, incluindo geração, perdas de transmissão/distribuição e efeito corona; distinto do fator anual de geração direta do MCTI/SIRENE em `E02`, usado como referência para inventários corporativos de Escopo 2).
 
-Para eletricidade, utilizar o fator de emissão anual do Sistema Interligado Nacional (SIN), publicado pelo MCTI, quando disponível para o período de referência. O fator deve corresponder ao ano e à unidade efetivamente registrados nos dados processados.
+No painel ESG (`#esg`), o usuário pode alternar a visualização entre **`Por km (veículo)` (`gCO₂eq/km`, padrão)** — que multiplica demanda energética (`MJ/km`) pela intensidade de carbono (`gCO₂eq/MJ`), podendo fazer o GNV fóssil superar o Diesel B por quilômetro quando a diferença de intensidade do combustível após o mandato de biodiesel não compensa a menor eficiência térmica do motor ciclo Otto frente ao ciclo Diesel — e **`Por MJ (energético)` (`gCO₂eq/MJ`)**, comparando diretamente os fatores regulatórios dos combustíveis com aviso explícito sobre a diferença de eficiência dos trens de força (especialmente o menor consumo energético por quilômetro do trem de força elétrico).
 
 As emissões são estimativas dependentes dos fatores selecionados. Não se deve inferir que um resultado numérico preciso representa a incerteza real da cadeia de energia.
 
@@ -266,11 +270,11 @@ As emissões são estimativas dependentes dos fatores selecionados. Não se deve
 
 No módulo ESG (`#esg`, implementado em `web/src/lib/calc/esg.ts`), as emissões anuais da frota (`emissões_por_km × D × número_de_veículos`) reutilizam o motor principal (`simulate()`) com o volume evitado dado por `max(0, emissões_diesel − emissões_alternativa)` e são atribuídas aos escopos do GHG Protocol segundo os dados disponíveis em `parameters.json`:
 
-- **Elétrico (BEV):** emissão direta nula no escapamento (**Escopo 1 = 0**); emissões associadas à eletricidade da rede no SIN atribuídas ao **Escopo 2**.
+- **Elétrico (BEV):** emissão direta nula no escapamento (**Escopo 1 = 0**); emissões WtW da eletricidade da rede no SIN (`E09`, incluindo perdas de T&D) atribuídas ao **Escopo 2**, com referência cruzada na interface ao fator anual de geração direta do MCTI/SIRENE (`E02`).
 - **Biometano:** emissões biogênicas de combustão excluídas do Escopo 1 fóssil (**Escopo 1 = 0**); a pegada líquida WtW (processamento, compressão e transporte) é atribuída ao **Escopo 3**.
 - **Diesel B e GNV:** como `parameters.json` adota intensidades consolidadas WtW sem separação entre WtT e TtW para os combustíveis fósseis, o total WtW é reportado sob **Escopo 1** para comparação direta de variação percentual frente ao Diesel B.
 
-Adicionalmente, o painel `#esg` apresenta valores indicativos de **poluentes locais e ruído** (`NOx`, `MP2,5`, escorregamento de `CH₄` e nível de ruído em dB) extraídos de `data/processed/local_pollutants.json` em comparação com os limites legais do ciclo **WHTC / PROCONVE P8** (`0,40 g/kWh` de NOx e `0,01 g/kWh` de MP).
+Adicionalmente, o painel `#esg` apresenta valores indicativos de **poluentes locais e ruído** (`NOx`, `MP2,5`, escorregamento de `CH₄` e nível de ruído em dB) catalogados em `data/processed/local_pollutants.json` em comparação com os limites legais do ciclo **WHTC / PROCONVE P8** (`E07`, constantes em `legal_limits_whtc`).
 
 Limitações ambientais:
 
