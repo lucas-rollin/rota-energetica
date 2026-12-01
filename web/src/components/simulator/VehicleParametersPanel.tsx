@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AlternativeId, VehicleParameters } from '../../lib/types/parameters';
-import { formatCurrency, formatPercent } from '../../lib/utils/format';
+import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/format';
+import { SourceRef } from '../common/SourceRef';
 import { ParameterControl } from './ParameterControl';
 
 interface VehicleParametersPanelProps {
@@ -8,6 +9,8 @@ interface VehicleParametersPanelProps {
   parameters: VehicleParameters;
   defaultParameters: VehicleParameters;
   dieselPurchasePrice: number;
+  effectiveDieselCarbonIntensity?: number;
+  biodieselBlend?: number;
   onChange: <K extends keyof VehicleParameters>(key: K, value: number) => void;
   onReset: <K extends keyof VehicleParameters>(key: K) => void;
 }
@@ -17,11 +20,16 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
   parameters,
   defaultParameters,
   dieselPurchasePrice,
+  effectiveDieselCarbonIntensity,
+  biodieselBlend,
   onChange,
   onReset,
 }) => {
   const currentPurchasePrice = parameters.vehicle_purchase_price.value;
   const isDiesel = alternativeId === 'diesel';
+  const dieselBlendPct = Math.round((biodieselBlend ?? 0.15) * 100);
+  const displayedDieselCi =
+    effectiveDieselCarbonIntensity ?? parameters.carbon_intensity.value;
   const sobreprecoDiff = currentPurchasePrice - dieselPurchasePrice;
   const sobreprecoPct =
     dieselPurchasePrice > 0 ? (sobreprecoDiff / dieselPurchasePrice) * 100 : 0;
@@ -90,14 +98,46 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
           onReset={() => onReset('energy_density')}
         />
 
-        <ParameterControl
-          id={`${alternativeId}-carbon-intensity`}
-          label="Intensidade de carbono (Well-to-Wheel)"
-          item={parameters.carbon_intensity}
-          defaultItem={defaultParameters.carbon_intensity}
-          onChange={(val) => onChange('carbon_intensity', val)}
-          onReset={() => onReset('carbon_intensity')}
-        />
+        {isDiesel ? (
+          <div className="bg-base-200/45 border-base-300/70 flex flex-col justify-between gap-2 rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-base-content text-xs font-semibold">
+                  Intensidade de carbono efetiva (Diesel B{dieselBlendPct})
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="badge badge-xs badge-info badge-outline">
+                    Adaptada
+                  </span>
+                  <SourceRef
+                    id={parameters.carbon_intensity.source_id}
+                    context={`Intensidade efetiva WtW — Diesel B${dieselBlendPct}`}
+                  />
+                </div>
+              </div>
+              <div className="text-base-content shrink-0 font-mono text-sm font-bold">
+                {formatNumber(displayedDieselCi, 2)}{' '}
+                <span className="text-base-content/65 text-[11px] font-normal">
+                  {parameters.carbon_intensity.unit}
+                </span>
+              </div>
+            </div>
+            <p className="text-base-content/65 text-[11px] leading-snug">
+              Calculada automaticamente em base energética a partir da mistura de
+              biodiesel (B{dieselBlendPct}) e das intensidades do diesel fóssil e do
+              biodiesel na aba Globais &amp; Operação.
+            </p>
+          </div>
+        ) : (
+          <ParameterControl
+            id={`${alternativeId}-carbon-intensity`}
+            label="Intensidade de carbono (Well-to-Wheel)"
+            item={parameters.carbon_intensity}
+            defaultItem={defaultParameters.carbon_intensity}
+            onChange={(val) => onChange('carbon_intensity', val)}
+            onReset={() => onReset('carbon_intensity')}
+          />
+        )}
 
         <ParameterControl
           id={`${alternativeId}-maintenance-cost`}

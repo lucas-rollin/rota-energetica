@@ -451,7 +451,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
               {(
                 [
                   { id: 'general', label: 'Globais & Operação' },
-                  { id: 'diesel', label: 'Diesel B15' },
+                  {
+                    id: 'diesel',
+                    label: `Diesel B${Math.round(params.general.biodiesel_blend.value * 100)}`,
+                  },
                   { id: 'biometano', label: 'Biometano' },
                   { id: 'eletrico', label: 'Elétrico (BEV)' },
                   { id: 'gnv', label: 'GNV' },
@@ -501,6 +504,8 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 parameters={params.vehicles[advancedTab]}
                 defaultParameters={defaults.vehicles[advancedTab]}
                 dieselPurchasePrice={params.vehicles.diesel.vehicle_purchase_price.value}
+                effectiveDieselCarbonIntensity={results?.diesel.effectiveCarbonIntensity}
+                biodieselBlend={params.general.biodiesel_blend.value}
                 onChange={(key, val) => handleVehicleChange(advancedTab, key, val)}
                 onReset={(key) => handleVehicleReset(advancedTab, key)}
               />
