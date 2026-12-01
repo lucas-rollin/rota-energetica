@@ -116,25 +116,25 @@
       "id": "E02",
       "name": "Sistema de Registro Nacional de Emissões (SIRENE)",
       "publisher": "MCTI",
-      "description": "Fator de emissão médio do Sistema Interligado Nacional (para o elétrico)",
+      "description": "Fator de emissão médio anual de geração direta do Sistema Interligado Nacional (referência Escopo 2)",
       "url": "https://sirene.mcti.gov.br",
       "badge": "Primária",
       "category": "B",
       "terms": "Dados abertos governamentais",
       "attribution": "Fonte: MCTI, SIRENE.",
-      "notes": "Fator médio em kg CO₂/MWh. Usar média anual publicada pelo MCTI (valores lidos: média 38,5 kg/MWh em 2023; mensais de 21,5 a 28,9 em 2025)."
+      "notes": "Fator médio anual de geração direta (apenas CO₂ na geração, sem perdas de transmissão/distribuição) em kg CO₂/MWh: 38,5 em 2023, 54,5 em 2024 e 46,1 em 2025. Referência oficial para inventários corporativos de Escopo 2 (GHG Protocol Brasil); para emissões WtW completas do SIN, o simulador usa E09 (Programa MOVER / EPE)."
     },
     {
       "id": "E04",
       "name": "Intensidade de carbono do diesel fóssil (Poço à Roda)",
       "publisher": "ANP (RenovaCalc / RenovaBio)",
-      "description": "Intensidade de carbono de ciclo de vida do diesel fóssil (gCO₂eq/MJ)",
+      "description": "Intensidade de carbono de ciclo de vida do diesel fóssil (Diesel A, gCO₂eq/MJ)",
       "url": "https://www.gov.br/anp/pt-br/assuntos/renovabio/renovacalc",
-      "badge": "Adaptada",
+      "badge": "Primária",
       "category": "A",
       "terms": "Ato regulatório oficial / Dados abertos governamentais (ANP RenovaBio)",
-      "attribution": "Fonte: ANP, Metodologia RenovaCalc / RenovaBio.",
-      "notes": "Fixar uma única base de ciclo de vida ('poço à roda' / WtW) para todas as alternativas. Valor editável calibrado para compatibilidade entre fatores regulatórios."
+      "attribution": "Fonte: ANP, Metodologia RenovaCalc / RenovaBio (Res. ANP nº 984/2025).",
+      "notes": "Referência oficial de ciclo de vida ('poço à roda' / WtW) do diesel fóssil substituto no RenovaBio (86,50 gCO₂eq/MJ), harmonizada com o Programa MOVER / EPE (E09) e com os fatores regulatórios da Resolução CNPE nº 4/2026 (E01)."
     },
     {
       "id": "E05",
@@ -146,7 +146,7 @@
       "category": "A",
       "terms": "Ato oficial / regulatório (Resolução ANP nº 984/2025)",
       "attribution": "Fonte: ANP, RenovaBio.",
-      "notes": "Metodologia oficial de ACV. Base para diferenciar emissões de CO₂ fóssil e biogênico."
+      "notes": "Metodologia oficial de ACV para biocombustíveis (soja ~25–35 gCO₂eq/MJ; sebo ~4–10 gCO₂eq/MJ; média B100 de referência na matriz brasileira de 28,40 gCO₂eq/MJ no Programa MOVER / EPE). Base para diferenciar emissões de CO₂ fóssil e biogênico."
     },
     {
       "id": "E06",
@@ -164,13 +164,13 @@
       "id": "E07",
       "name": "Resolução CONAMA nº 490/2018 (PROCONVE Fase P8 / Euro VI)",
       "publisher": "CONAMA / IBAMA",
-      "description": "Limites máximos de emissão de poluentes locais atmosféricos (NOx, MP 2.5, CO e HC) para pesados",
+      "description": "Limites máximos de emissão de poluentes locais atmosféricos (NOx, MP 2.5, CO e CH₄) para pesados",
       "url": "https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=30/11/2018&jornal=515&pagina=95",
       "badge": "Primária",
       "category": "A",
       "terms": "Ato regulatório oficial federal",
       "attribution": "Fonte: CONAMA / IBAMA.",
-      "notes": "Vigência plena desde 2023. Fixa limites de 0,40 g/kWh de NOx e 0,010 g/kWh de MP para veículos comerciais pesados."
+      "notes": "Vigência plena desde 2023. Fixa limites WHTC de 0,40 g/kWh de NOx, 0,010 g/kWh de MP e 0,50 g/kWh de CH₄ para veículos comerciais pesados. Valores específicos por trem de força exibidos no painel ESG são referências indicativas de homologação/literatura comparadas a esses tetos legais."
     },
     {
       "id": "E08",
@@ -182,7 +182,19 @@
       "category": "B",
       "terms": "Dados abertos governamentais (EPE)",
       "attribution": "Fonte: EPE, Balanço Energético Nacional (BEN).",
-      "notes": "Anexo de fatores de conversão de energia (PCI do óleo diesel 35,8 MJ/L, gás natural 38,0 MJ/m³, biometano 36,0 MJ/m³ e equivalência exata 1 kWh = 3,6 MJ)."
+      "notes": "Anexo de fatores de conversão de energia (20 °C / 1 atm): Diesel A 35,50 MJ/L (10.100 kcal/kg × 0,84 kg/L), Biodiesel B100 33,14 MJ/L (9.000 kcal/kg × 0,88 kg/L), Diesel B15 ponderado 35,15 MJ/L, Gás Natural Seco 36,82 MJ/m³ (8.800 kcal/m³), Biometano ≥96% CH₄ ~34,8 MJ/m³ e equivalência exata 1 kWh = 3,6 MJ."
+    },
+    {
+      "id": "E09",
+      "name": "Programa MOVER / EPE — Intensidade de Carbono das Fontes de Energia (ICE)",
+      "publisher": "MDIC / EPE / CNPE",
+      "description": "Intensidade de carbono poço à roda (WtW) harmonizada para combustíveis líquidos, gasosos e eletricidade do SIN",
+      "url": "https://www.gov.br/mdic/pt-br/assuntos/competitividade-industrial/mover",
+      "badge": "Primária",
+      "category": "A",
+      "terms": "Ato regulatório oficial / Nota Técnica pública (Lei nº 9.610/1998, art. 8º, IV)",
+      "attribution": "Fonte: MDIC / EPE, Programa MOVER (ICE Poço à Roda).",
+      "notes": "Base harmonizada WtW (gCO₂eq/MJ, ref. 2024): Diesel A 86,50; Biodiesel B100 28,40; GNV 76,85; Biometano 8,35–8,55; Eletricidade SIN 20,85 (≈75,1 kg CO₂eq/MWh, incluindo geração no SIN, perdas de transmissão e distribuição e efeito corona)."
     },
     {
       "id": "V01",

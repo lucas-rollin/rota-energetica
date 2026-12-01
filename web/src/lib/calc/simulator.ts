@@ -433,6 +433,7 @@ export function simulate(params: SimulationParameters): SimulationResults {
       tco: tcoResult.tco,
       levelizedKm: tcoResult.levelizedKm,
       levelizedCostPerKm: tcoResult.levelizedCostPerKm,
+      effectiveCarbonIntensity: emissionsResult.effectiveCarbonIntensity,
       energyMjPerKm: emissionsResult.energyMjPerKm,
       emissionsGPerKm: emissionsResult.emissionsGPerKm,
       annualEmissionsTon: emissionsResult.annualEmissionsTon,

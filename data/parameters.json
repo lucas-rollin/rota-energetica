@@ -44,21 +44,21 @@
       "step": 0.01
     },
     "diesel_fossil_carbon_intensity": {
-      "value": 84.0,
+      "value": 86.5,
       "unit": "gCO2eq/MJ",
       "source_id": "E04",
-      "badge": "Adaptada",
-      "notes": "Intensidade de carbono de ciclo de vida do diesel fóssil (RenovaBio / GHG Protocol)",
+      "badge": "Primária",
+      "notes": "Intensidade de carbono poço à roda (WtW) do diesel fóssil (Diesel A) no RenovaBio / RenovaCalc (Res. ANP nº 984/2025) e Programa MOVER (86,50 gCO₂eq/MJ)",
       "min": 70.0,
       "max": 100.0,
       "step": 0.5
     },
     "biodiesel_carbon_intensity": {
-      "value": 27.0,
+      "value": 28.4,
       "unit": "gCO2eq/MJ",
-      "source_id": "E05",
+      "source_id": "E09",
       "badge": "Primária",
-      "notes": "Intensidade média de emissão do biodiesel no RenovaBio",
+      "notes": "Intensidade de carbono WtW média de referência do biodiesel (B100) na matriz brasileira (EPE / Programa MOVER 2024 / RenovaBio: 28,40 gCO₂eq/MJ)",
       "min": 10.0,
       "max": 50.0,
       "step": 0.5
@@ -108,21 +108,21 @@
         "step": 0.1
       },
       "energy_density": {
-        "value": 35.8,
+        "value": 35.15,
         "unit": "MJ/L",
         "source_id": "E08",
-        "badge": "Primária",
-        "notes": "Poder calorífico inferior de referência (BEN/EPE)",
+        "badge": "Adaptada",
+        "notes": "Poder calorífico inferior ponderado do Diesel B15 (BEN/EPE: 85% Diesel A a 35,50 MJ/L + 15% Biodiesel B100 a 33,14 MJ/L = 35,15 MJ/L)",
         "min": 30.0,
         "max": 42.0,
         "step": 0.1
       },
       "carbon_intensity": {
-        "value": 75.45,
+        "value": 78.28,
         "unit": "gCO2eq/MJ",
         "source_id": "E04",
         "badge": "Adaptada",
-        "notes": "Intensidade calculada para mistura B15: (1-0.15)*84.0 + 0.15*27.0 = 75.45 gCO2eq/MJ",
+        "notes": "Intensidade WtW ponderada em base energética para B15 (85,86% fóssil a 86,50 + 14,14% biodiesel a 28,40 = 78,28 gCO₂eq/MJ; recalculada dinamicamente a partir das premissas globais)",
         "min": 50.0,
         "max": 100.0,
         "step": 0.5
@@ -191,21 +191,21 @@
         "step": 0.05
       },
       "consumption": {
-        "value": 2.2,
+        "value": 2.3,
         "unit": "km/m³",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Ficha técnica de modelo rodoviário a gás",
+        "notes": "Consumo rodoviário de cavalo mecânico a gás ciclo Otto Euro VI (~13,9% de penalidade energética frente ao diesel 2,5 km/L, alinhado a estudos ICCT/Concawe)",
         "min": 1.2,
         "max": 3.5,
         "step": 0.1
       },
       "energy_density": {
-        "value": 38.0,
+        "value": 36.82,
         "unit": "MJ/m³",
         "source_id": "E08",
         "badge": "Primária",
-        "notes": "Poder calorífico inferior do gás natural (BEN/EPE)",
+        "notes": "Poder calorífico inferior do gás natural seco a 20 °C / 1 atm (BEN/EPE: 8.800 kcal/m³ = 36,82 MJ/m³)",
         "min": 32.0,
         "max": 45.0,
         "step": 0.5
@@ -274,21 +274,21 @@
         "step": 0.05
       },
       "consumption": {
-        "value": 2.08,
+        "value": 2.17,
         "unit": "km/m³",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Ajustado proporcionalmente ao PCI do biometano (36 vs 38 MJ/m³) para manter demanda energética equivalente (~17,3 MJ/km) à do motor a gás natural (2,2 km/m³)",
+        "notes": "Ajustado proporcionalmente ao PCI do biometano (34,8 vs 36,82 MJ/m³ a 20 °C/1 atm) para manter demanda energética equivalente (~16,0 MJ/km) à do motor a gás natural (2,3 km/m³)",
         "min": 1.2,
         "max": 3.5,
         "step": 0.1
       },
       "energy_density": {
-        "value": 36.0,
+        "value": 34.8,
         "unit": "MJ/m³",
         "source_id": "E08",
-        "badge": "Primária",
-        "notes": "Poder calorífico de referência do biometano purificado (BEN/EPE)",
+        "badge": "Adaptada",
+        "notes": "Poder calorífico inferior do biometano purificado (≥96% CH₄) nas condições de faturamento (20 °C / 1 atm, consistente com BEN/EPE)",
         "min": 30.0,
         "max": 42.0,
         "step": 0.5
@@ -377,11 +377,11 @@
         "step": 0.0
       },
       "carbon_intensity": {
-        "value": 10.7,
+        "value": 20.85,
         "unit": "gCO2eq/MJ",
-        "source_id": "E02",
+        "source_id": "E09",
         "badge": "Primária",
-        "notes": "Fator médio anual do SIN consolidado pelo MCTI/SIRENE (38,5 kg CO₂/MWh em 2023 = 10,7 gCO₂eq/MJ)",
+        "notes": "Intensidade de carbono poço à roda (WtW) da eletricidade do SIN no Programa MOVER / EPE (ref. 2024: 20,85 gCO₂eq/MJ ≈ 75,1 kg CO₂eq/MWh, incluindo geração, perdas de T&D e efeito corona; para Escopo 2 de geração direta, MCTI/SIRENE registra 46,1 kg CO₂/MWh em 2025)",
         "min": 2.0,
         "max": 40.0,
         "step": 0.5

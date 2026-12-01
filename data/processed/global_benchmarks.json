@@ -5,6 +5,7 @@
   "source_ids": [
     "I13",
     "E05",
+    "E09",
     "V10"
   ],
   "regions": {
@@ -14,7 +15,7 @@
       "currency": "BRL",
       "flag": "🇧🇷",
       "renewable_grid_share_percent": 86.2,
-      "grid_carbon_intensity_g_kwh": 52.0,
+      "grid_carbon_intensity_g_kwh": 75.1,
       "diesel_price_usd_per_liter": 1.25,
       "electricity_price_usd_per_kwh": 0.17,
       "capex_subsidy_max_usd": 0.0,

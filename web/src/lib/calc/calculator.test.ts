@@ -3,6 +3,7 @@ import defaultParametersJson from '../../../../data/parameters.json';
 import type { SimulationParameters } from '../types/parameters';
 import {
   calculateAnnuityDiscountFactor,
+  calculateDieselBBlendEnergyShares,
   calculateDieselBBlendIntensity,
   calculateOperationalCost,
   calculateTco,
@@ -116,10 +117,19 @@ describe('Calculator Engine Unit Tests', () => {
   });
 
   describe('emissions.ts', () => {
-    it('calculates weighted diesel blend intensity for B15', () => {
-      // (1 - 0.15) * 84 + 0.15 * 27 = 71.4 + 4.05 = 75.45
-      const blend = calculateDieselBBlendIntensity(0.15, 84, 27);
-      expect(blend).toBeCloseTo(75.45, 4);
+    it('calculates energy-weighted diesel blend intensity for B15 using BEN/EPE PCIs', () => {
+      // BEN/EPE: Diesel A = 35.50 MJ/L, Biodiesel B100 = 33.14 MJ/L
+      // B15 blended PCI = 0.85 * 35.50 + 0.15 * 33.14 = 35.146 MJ/L
+      // Biodiesel energy share = (0.15 * 33.14) / 35.146 = 0.14143857...
+      const shares = calculateDieselBBlendEnergyShares(0.15);
+      expect(shares.blendedLhvMjPerL).toBeCloseTo(35.146, 3);
+      expect(shares.biodieselEnergyShare).toBeCloseTo(0.141439, 5);
+      expect(shares.fossilEnergyShare + shares.biodieselEnergyShare).toBeCloseTo(1, 10);
+
+      // Energy-weighted CI with MOVER/RenovaCalc factors (86.50 fossil, 28.40 biodiesel):
+      // 0.8585614 * 86.50 + 0.1414386 * 28.40 = 78.2824 gCO2eq/MJ
+      const blend = calculateDieselBBlendIntensity(0.15, 86.5, 28.4);
+      expect(blend).toBeCloseTo(78.2824, 3);
     });
   });
 

@@ -49,6 +49,8 @@ export interface ScenarioResult {
   /** Levelized cost per kilometer (BRL/km = TCO / levelizedKm) */
   levelizedCostPerKm: number;
 
+  /** Effective Well-to-Wheel carbon intensity (gCO₂eq/MJ) */
+  effectiveCarbonIntensity: number;
   /** Energy consumption per kilometer (MJ/km) */
   energyMjPerKm: number;
   /** Well-to-wheel greenhouse gas emissions per kilometer (gCO₂eq/km) */

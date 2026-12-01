@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import rawParams from '../../../../data/parameters.json';
 import type { SimulationParameters } from '../types/parameters';
 import { calculateFleetEsg } from './esg';
+import { simulate } from './simulator';
 
 const defaultParams = rawParams as unknown as SimulationParameters;
 
@@ -16,10 +17,12 @@ describe('calculateFleetEsg', () => {
 
     expect(res.scope1Ton).toBe(0);
     expect(res.scope3Ton).toBe(0);
-    // ~289 tCO2e/year for 45 BEVs at 120,000 km/yr (was ~288,750 due to 1000x unit bug)
-    expect(res.scope2Ton).toBeGreaterThan(200);
-    expect(res.scope2Ton).toBeLessThan(400);
+    // ~563 tCO2e/year for 45 BEVs at 120,000 km/yr using harmonized EPE/MOVER WtW SIN factor (20.85 gCO2eq/MJ)
+    expect(res.scope2Ton).toBeGreaterThan(500);
+    expect(res.scope2Ton).toBeLessThan(650);
     expect(res.reductionScope1Percent).toBe(100);
+    expect(res.reductionPercent).toBeGreaterThan(88);
+    expect(res.reductionPercent).toBeLessThan(93);
   });
 
   it('attributes biomethane WtW footprint to Scope 3 and matches ~87% WtW reduction', () => {
@@ -48,5 +51,25 @@ describe('calculateFleetEsg', () => {
     expect(res.reductionPercent).toBeLessThan(0);
     expect(res.reductionScope1Percent).toBeCloseTo(res.reductionPercent, 6);
     expect(res.tonsAvoided).toBe(0);
+  });
+
+  it('captures the per-MJ vs per-km inversion for GNV and BEV under harmonized WtW defaults', () => {
+    const sim = simulate(defaultParams);
+
+    // Per MJ (fuel intensity): Biometano < Eletrico < GNV < Diesel B15
+    expect(sim.biometano.effectiveCarbonIntensity).toBeLessThan(
+      sim.eletrico.effectiveCarbonIntensity
+    );
+    expect(sim.eletrico.effectiveCarbonIntensity).toBeLessThan(
+      sim.gnv.effectiveCarbonIntensity
+    );
+    expect(sim.gnv.effectiveCarbonIntensity).toBeLessThan(
+      sim.diesel.effectiveCarbonIntensity
+    );
+
+    // Per km (vehicle WtW): Eletrico < Biometano < Diesel B15 < GNV
+    expect(sim.eletrico.emissionsGPerKm).toBeLessThan(sim.biometano.emissionsGPerKm);
+    expect(sim.biometano.emissionsGPerKm).toBeLessThan(sim.diesel.emissionsGPerKm);
+    expect(sim.diesel.emissionsGPerKm).toBeLessThan(sim.gnv.emissionsGPerKm);
   });
 });

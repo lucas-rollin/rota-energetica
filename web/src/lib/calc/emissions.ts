@@ -37,16 +37,71 @@ export interface CalculateEmissionsParams {
   biodieselCarbonIntensity?: number;
 }
 
+/** BEN/EPE reference Lower Heating Value (PCI) for pure fossil Diesel A (MJ/L). */
+export const BEN_DIESEL_FOSSIL_LHV_MJ_PER_L = 35.5;
+
+/** BEN/EPE reference Lower Heating Value (PCI) for pure Biodiesel B100 (MJ/L). */
+export const BEN_BIODIESEL_LHV_MJ_PER_L = 33.14;
+
+export interface DieselBBlendEnergyShares {
+  /** Volumetric fraction of fossil Diesel A (1 - b) */
+  fossilVolumeShare: number;
+  /** Volumetric fraction of biodiesel B100 (b) */
+  biodieselVolumeShare: number;
+  /** Energy fraction of fossil Diesel A in the blend */
+  fossilEnergyShare: number;
+  /** Energy fraction of biodiesel B100 in the blend */
+  biodieselEnergyShare: number;
+  /** Weighted volumetric Lower Heating Value of the blend (MJ/L) */
+  blendedLhvMjPerL: number;
+}
+
 /**
- * Calculates weighted carbon intensity for commercial Diesel B blend:
- * I_dieselB = (1 - b) × I_fossil + b × I_biodiesel
+ * Converts a volumetric biodiesel mandate fraction (v/v) into energy shares
+ * using BEN/EPE Lower Heating Values (35.50 MJ/L Diesel A; 33.14 MJ/L Biodiesel B100).
+ */
+export function calculateDieselBBlendEnergyShares(
+  biodieselBlend: number,
+  dieselFossilLhv: number = BEN_DIESEL_FOSSIL_LHV_MJ_PER_L,
+  biodieselLhv: number = BEN_BIODIESEL_LHV_MJ_PER_L
+): DieselBBlendEnergyShares {
+  const fossilVolumeShare = 1 - biodieselBlend;
+  const biodieselVolumeShare = biodieselBlend;
+  const blendedLhvMjPerL =
+    fossilVolumeShare * dieselFossilLhv + biodieselVolumeShare * biodieselLhv;
+  const biodieselEnergyShare =
+    blendedLhvMjPerL > 0
+      ? (biodieselVolumeShare * biodieselLhv) / blendedLhvMjPerL
+      : biodieselBlend;
+  const fossilEnergyShare = 1 - biodieselEnergyShare;
+
+  return {
+    fossilVolumeShare,
+    biodieselVolumeShare,
+    fossilEnergyShare,
+    biodieselEnergyShare,
+    blendedLhvMjPerL,
+  };
+}
+
+/**
+ * Calculates energy-weighted carbon intensity for commercial Diesel B blend:
+ * I_dieselB = e_fossil × I_fossil + e_biodiesel × I_biodiesel
+ * where e_biodiesel converts the volumetric blend b (v/v) to energy basis via BEN/EPE PCIs.
  */
 export function calculateDieselBBlendIntensity(
   biodieselBlend: number,
   fossilIntensity: number,
-  biodieselIntensity: number
+  biodieselIntensity: number,
+  dieselFossilLhv: number = BEN_DIESEL_FOSSIL_LHV_MJ_PER_L,
+  biodieselLhv: number = BEN_BIODIESEL_LHV_MJ_PER_L
 ): number {
-  return (1 - biodieselBlend) * fossilIntensity + biodieselBlend * biodieselIntensity;
+  const { fossilEnergyShare, biodieselEnergyShare } = calculateDieselBBlendEnergyShares(
+    biodieselBlend,
+    dieselFossilLhv,
+    biodieselLhv
+  );
+  return fossilEnergyShare * fossilIntensity + biodieselEnergyShare * biodieselIntensity;
 }
 
 /**
@@ -83,20 +138,16 @@ export function calculateEmissions(params: CalculateEmissionsParams): EmissionsR
     dieselFossilCarbonIntensity !== undefined &&
     biodieselCarbonIntensity !== undefined
   ) {
-    effectiveCarbonIntensity = calculateDieselBBlendIntensity(
-      biodieselBlend,
-      dieselFossilCarbonIntensity,
-      biodieselCarbonIntensity
-    );
+    const { fossilEnergyShare, biodieselEnergyShare } =
+      calculateDieselBBlendEnergyShares(biodieselBlend);
 
-    const fossilShare = 1 - biodieselBlend;
-    const biodieselShare = biodieselBlend;
-    const fossilIntensity = fossilShare * dieselFossilCarbonIntensity;
-    const biodieselIntensity = biodieselShare * biodieselCarbonIntensity;
+    const fossilIntensity = fossilEnergyShare * dieselFossilCarbonIntensity;
+    const biodieselIntensity = biodieselEnergyShare * biodieselCarbonIntensity;
+    effectiveCarbonIntensity = fossilIntensity + biodieselIntensity;
 
     dieselBreakdown = {
-      fossilShare,
-      biodieselShare,
+      fossilShare: fossilEnergyShare,
+      biodieselShare: biodieselEnergyShare,
       fossilIntensity,
       biodieselIntensity,
       fossilEmissionsGPerKm: energyMjPerKm * fossilIntensity,
