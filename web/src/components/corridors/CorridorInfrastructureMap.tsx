@@ -19,12 +19,12 @@ import {
   Zap,
 } from 'lucide-react';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
+import { getSource } from '../../lib/data/sources';
 import { getChartTheme } from '../../lib/theme/chartTheme';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import { escapeHtml, formatNumber } from '../../lib/utils/format';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
-import { SourceRef } from '../common/SourceRef';
 import { useSharedCorridorSelection } from './corridorSelection';
 import {
   buildCorridorCoverageSegments,
@@ -723,23 +723,16 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
 
           <div className="flex flex-wrap items-center gap-2">
             {AUTONOMY_PRESETS.map((preset) => (
-              <div key={preset.id} className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setAutonomyKm(preset.km)}
-                  className={`btn btn-xs ${
-                    autonomyKm === preset.km
-                      ? 'btn-primary'
-                      : 'btn-outline border-base-300'
-                  }`}
-                >
-                  {preset.label} ({formatNumber(preset.km, 0)} km)
-                </button>
-                <SourceRef
-                  id={preset.sourceId}
-                  context={`Autonomia de referência: ${preset.label}`}
-                />
-              </div>
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setAutonomyKm(preset.km)}
+                className={`btn btn-xs ${
+                  autonomyKm === preset.km ? 'btn-primary' : 'btn-outline border-base-300'
+                }`}
+              >
+                {preset.label} ({formatNumber(preset.km, 0)} km)
+              </button>
             ))}
           </div>
         </div>
@@ -973,35 +966,16 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
                   <td className="text-base-content/80 text-xs">{st.capacity_spec}</td>
                   <td className="text-xs whitespace-nowrap">{st.status}</td>
                   <td className="text-xs whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
-                      <SourceRef
-                        id={st.source_id}
-                        context={`${st.name} (${st.highway})`}
-                      />
-                      <span className="text-base-content/65 text-[11px]">
-                        ({st.badge})
-                      </span>
-                    </div>
+                    <span className="text-base-content/85 font-medium">
+                      {getSource(st.source_id)?.publisher ?? st.source_id}
+                    </span>{' '}
+                    <span className="text-base-content/65 text-[11px]">({st.badge})</span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* Attribution Footer */}
-      <div className="border-base-300/60 text-base-content/65 flex flex-col justify-between gap-2 border-t pt-2.5 text-[11px] sm:flex-row sm:items-center">
-        <span>Hubs agregados por entroncamento (sem dados individuais de postos).</span>
-        <span className="leading-relaxed">
-          Fontes: IBGE <SourceRef id="I14" context="Malha Territorial UF (Mapa)" /> · ANP{' '}
-          <SourceRef id="I09" context="Corredores Sustentáveis do Paraná" /> · SCGÁS{' '}
-          <SourceRef id="P09" context="Rede de Postos GNV/Biometano SCGÁS" /> · Compagás{' '}
-          <SourceRef id="I07" context="Revendedores de Combustíveis e GNV" /> · Necta{' '}
-          <SourceRef id="I15" context="Rede GNV/Biometano Necta (SP)" /> · Naturgy{' '}
-          <SourceRef id="I16" context="Rede GNV Naturgy São Paulo Sul" /> · ABVE/Tupi{' '}
-          <SourceRef id="I01" context="Mapeamento Nacional de Eletropostos" />
-        </span>
       </div>
     </section>
   );
