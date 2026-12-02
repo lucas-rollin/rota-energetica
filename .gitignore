@@ -20,3 +20,7 @@ node_modules/
 dist/
 .astro/
 .pnpm-store/
+
+# Testing
+coverage/
+.coverage
