@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
-import type { ParameterItem } from '../../lib/types/parameters';
-import { SourceRef } from '../common/SourceRef';
+import type { ParameterItem } from '../../../lib/types/parameters';
+import { SourceRef } from '../../common/SourceRef';
 
 interface ParameterControlProps {
   id?: string;

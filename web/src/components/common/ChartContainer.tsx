@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart2, Table } from 'lucide-react';
-import { useDebouncedValue } from '../../../lib/utils/useDebouncedValue';
+import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 
 export interface ChartTableData {
   headers: string[];

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import {
@@ -21,7 +21,8 @@ import {
 import { FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
-import { ChartContainer, type ChartTableData } from './ChartContainer';
+import { ChartContainer, type ChartTableData } from '../../common/ChartContainer';
+import { useEChartsInstance } from '../../common/useEChartsInstance';
 
 echarts.use([
   LineChart,
@@ -52,7 +53,6 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   fleetSize = 1,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
   const isDark = useDarkMode();
 
   const horizonYears = Math.max(1, Math.round(params.general.horizon_years.value));
@@ -149,18 +149,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
     return { headers, rows };
   }, [yearlyData]);
 
-  // ECharts render
-  useEffect(() => {
-    if (!chartRef.current) return;
-
-    let chart = echarts.getInstanceByDom(chartRef.current);
-    if (!chart) {
-      chart = echarts.init(chartRef.current, null, {
-        renderer: 'svg',
-      });
-      chartInstance.current = chart;
-    }
-
+  const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
     const series = ALTERNATIVES.map((alt) => ({
       name: alt.name,
       type: 'line' as const,
@@ -179,7 +168,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
     const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } =
       getChartTheme(isDark);
 
-    const option: echarts.EChartsCoreOption = {
+    return {
       aria: {
         enabled: true,
         decal: {
@@ -262,31 +251,9 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       series,
       media: getNarrowChartMedia(11, 12),
     };
-
-    chart.setOption(option, true);
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-          chart.resize();
-        }
-      }
-    });
-    resizeObserver.observe(chartRef.current);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
   }, [yearlyData, fleetSize, isDark]);
 
-  useEffect(() => {
-    return () => {
-      if (chartInstance.current) {
-        chartInstance.current.dispose();
-        chartInstance.current = null;
-      }
-    };
-  }, []);
+  useEChartsInstance(chartRef, chartOption);
 
   return (
     <ChartContainer

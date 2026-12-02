@@ -1,5 +1,5 @@
 import React from 'react';
-import type { GeneralParameters } from '../../lib/types/parameters';
+import type { GeneralParameters } from '../../../lib/types/parameters';
 import { ParameterControl } from './ParameterControl';
 
 interface GeneralParametersPanelProps {

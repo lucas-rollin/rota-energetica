@@ -1,7 +1,7 @@
 import React from 'react';
-import type { AlternativeId, VehicleParameters } from '../../lib/types/parameters';
-import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/format';
-import { SourceRef } from '../common/SourceRef';
+import type { AlternativeId, VehicleParameters } from '../../../lib/types/parameters';
+import { formatCurrency, formatNumber, formatPercent } from '../../../lib/utils/format';
+import { SourceRef } from '../../common/SourceRef';
 import { ParameterControl } from './ParameterControl';
 
 interface VehicleParametersPanelProps {

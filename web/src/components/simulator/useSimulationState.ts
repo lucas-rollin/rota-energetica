@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  applyResidualScenario,
+  getParameterWarnings,
+  simulate,
+  simulateResidualSensitivity,
+  type ResidualScenarioId,
+} from '../../lib/calc';
+import {
+  setSharedPriceWindow,
+  setSharedSimulationParams,
+} from '../../lib/calc/paramsStore';
+import type {
+  ActivePriceWindow,
+  HistoricalFuelPricesResolution,
+} from '../../lib/data/pricesHistory';
+import type {
+  AlternativeId,
+  GeneralParameters,
+  SimulationParameters,
+  VehicleParameters,
+} from '../../lib/types/parameters';
+
+const ALTS: AlternativeId[] = ['diesel', 'gnv', 'biometano', 'eletrico'];
+
+function countAlteredParams(
+  params: SimulationParameters,
+  defaults: SimulationParameters
+): number {
+  let count = 0;
+  for (const k of Object.keys(params.general) as (keyof GeneralParameters)[]) {
+    const currentVal = params.general[k]?.value;
+    const defaultVal = defaults.general[k]?.value;
+    if (
+      currentVal !== undefined &&
+      defaultVal !== undefined &&
+      Math.abs(currentVal - defaultVal) > 1e-6
+    ) {
+      count++;
+    }
+  }
+  for (const alt of ALTS) {
+    const v = params.vehicles[alt];
+    const dv = defaults.vehicles[alt];
+    if (!v || !dv) continue;
+    for (const vk of Object.keys(v) as (keyof VehicleParameters)[]) {
+      if (vk === 'label') continue;
+      const currentItem = v[vk];
+      const defaultItem = dv[vk];
+      if (
+        currentItem &&
+        defaultItem &&
+        typeof currentItem === 'object' &&
+        'value' in currentItem &&
+        'value' in defaultItem &&
+        Math.abs(currentItem.value - defaultItem.value) > 1e-6
+      ) {
+        count++;
+      }
+    }
+  }
+  return count;
+}
+
+export function useSimulationState(defaults: SimulationParameters) {
+  const [params, setParams] = useState<SimulationParameters>(() =>
+    JSON.parse(JSON.stringify(defaults))
+  );
+  const [activePresetId, setActivePresetId] = useState<string>('default');
+  const [activePriceWindow, setActivePriceWindow] = useState<ActivePriceWindow | null>(
+    null
+  );
+  const [fleetSize, setFleetSize] = useState<number>(1);
+  const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
+
+  useEffect(() => {
+    setSharedSimulationParams(params);
+  }, [params]);
+
+  useEffect(() => {
+    setSharedPriceWindow(activePriceWindow);
+  }, [activePriceWindow]);
+
+  const alteredCount = useMemo(
+    () => countAlteredParams(params, defaults),
+    [params, defaults]
+  );
+
+  const effectiveParams = useMemo(
+    () => applyResidualScenario(params, residualScenario),
+    [params, residualScenario]
+  );
+
+  const { results, residualBand, simulationWarnings, simulationError } = useMemo(() => {
+    try {
+      const warnings = getParameterWarnings(effectiveParams);
+      const res = simulate(effectiveParams);
+      const sensitivity = simulateResidualSensitivity(params);
+      const band = {
+        diesel: {
+          lowTco: sensitivity.low.diesel.tco,
+          highTco: sensitivity.high.diesel.tco,
+        },
+        gnv: {
+          lowTco: sensitivity.low.gnv.tco,
+          highTco: sensitivity.high.gnv.tco,
+        },
+        biometano: {
+          lowTco: sensitivity.low.biometano.tco,
+          highTco: sensitivity.high.biometano.tco,
+        },
+        eletrico: {
+          lowTco: sensitivity.low.eletrico.tco,
+          highTco: sensitivity.high.eletrico.tco,
+        },
+      };
+      return {
+        results: res,
+        residualBand: band,
+        simulationWarnings: warnings,
+        simulationError: null,
+      };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Erro no cálculo da simulação';
+      return {
+        results: null,
+        residualBand: undefined,
+        simulationWarnings: [],
+        simulationError: message,
+      };
+    }
+  }, [params, effectiveParams]);
+
+  const handleApplyPreset = (newParams: SimulationParameters, presetId: string) => {
+    setParams(newParams);
+    setActivePresetId(presetId);
+    setActivePriceWindow(null);
+  };
+
+  const handleApplyHistoricalPrices = (resolution: HistoricalFuelPricesResolution) => {
+    setActivePresetId('custom');
+    setActivePriceWindow(resolution.window.isDefault ? null : resolution.window);
+    setParams((prev) => ({
+      ...prev,
+      vehicles: {
+        ...prev.vehicles,
+        diesel:
+          resolution.diesel !== null
+            ? {
+                ...prev.vehicles.diesel,
+                energy_price: {
+                  ...prev.vehicles.diesel.energy_price,
+                  value: resolution.diesel,
+                },
+              }
+            : prev.vehicles.diesel,
+        gnv:
+          resolution.gnv !== null
+            ? {
+                ...prev.vehicles.gnv,
+                energy_price: {
+                  ...prev.vehicles.gnv.energy_price,
+                  value: resolution.gnv,
+                },
+              }
+            : prev.vehicles.gnv,
+        eletrico:
+          resolution.eletrico !== null
+            ? {
+                ...prev.vehicles.eletrico,
+                energy_price: {
+                  ...prev.vehicles.eletrico.energy_price,
+                  value: resolution.eletrico,
+                },
+              }
+            : prev.vehicles.eletrico,
+      },
+    }));
+  };
+
+  const handleGeneralChange = <K extends keyof GeneralParameters>(
+    key: K,
+    value: number
+  ) => {
+    setActivePresetId('custom');
+    setParams((prev) => ({
+      ...prev,
+      general: {
+        ...prev.general,
+        [key]: { ...prev.general[key], value },
+      },
+    }));
+  };
+
+  const handleGeneralReset = <K extends keyof GeneralParameters>(key: K) => {
+    const defaultItem = defaults.general[key];
+    if (!defaultItem) return;
+    handleGeneralChange(key, defaultItem.value);
+  };
+
+  const handleVehicleChange = <K extends keyof VehicleParameters>(
+    alt: AlternativeId,
+    key: K,
+    value: number
+  ) => {
+    setActivePresetId('custom');
+    if (key === 'energy_price' && alt !== 'biometano') {
+      setActivePriceWindow(null);
+    }
+    setParams((prev) => {
+      const currentVehicle = prev.vehicles[alt];
+      const currentField = currentVehicle[key];
+      if (typeof currentField !== 'object' || !('value' in currentField)) {
+        return prev;
+      }
+      return {
+        ...prev,
+        vehicles: {
+          ...prev.vehicles,
+          [alt]: {
+            ...currentVehicle,
+            [key]: { ...currentField, value },
+          },
+        },
+      };
+    });
+  };
+
+  const handleVehicleReset = <K extends keyof VehicleParameters>(
+    alt: AlternativeId,
+    key: K
+  ) => {
+    const defaultField = defaults.vehicles[alt]?.[key];
+    if (defaultField && typeof defaultField === 'object' && 'value' in defaultField) {
+      handleVehicleChange(alt, key, defaultField.value);
+    }
+  };
+
+  const handleResetAll = () => {
+    setParams(JSON.parse(JSON.stringify(defaults)));
+    setActivePresetId('default');
+    setActivePriceWindow(null);
+    setFleetSize(1);
+    setResidualScenario('base');
+  };
+
+  const vehiclePurchasePrices: Record<AlternativeId, number> = {
+    diesel: effectiveParams.vehicles.diesel.vehicle_purchase_price.value,
+    gnv: effectiveParams.vehicles.gnv.vehicle_purchase_price.value,
+    biometano: effectiveParams.vehicles.biometano.vehicle_purchase_price.value,
+    eletrico: effectiveParams.vehicles.eletrico.vehicle_purchase_price.value,
+  };
+
+  const energyPrices: Record<AlternativeId, { value: number; unit: string }> = {
+    diesel: {
+      value: effectiveParams.vehicles.diesel.energy_price.value,
+      unit: effectiveParams.vehicles.diesel.energy_price.unit,
+    },
+    biometano: {
+      value: effectiveParams.vehicles.biometano.energy_price.value,
+      unit: effectiveParams.vehicles.biometano.energy_price.unit,
+    },
+    eletrico: {
+      value: effectiveParams.vehicles.eletrico.energy_price.value,
+      unit: effectiveParams.vehicles.eletrico.energy_price.unit,
+    },
+    gnv: {
+      value: effectiveParams.vehicles.gnv.energy_price.value,
+      unit: effectiveParams.vehicles.gnv.energy_price.unit,
+    },
+  };
+
+  return {
+    params,
+    effectiveParams,
+    activePresetId,
+    activePriceWindow,
+    fleetSize,
+    setFleetSize,
+    residualScenario,
+    setResidualScenario,
+    alteredCount,
+    results,
+    residualBand,
+    simulationWarnings,
+    simulationError,
+    vehiclePurchasePrices,
+    energyPrices,
+    handleApplyPreset,
+    handleApplyHistoricalPrices,
+    handleGeneralChange,
+    handleGeneralReset,
+    handleVehicleChange,
+    handleVehicleReset,
+    handleResetAll,
+  };
+}

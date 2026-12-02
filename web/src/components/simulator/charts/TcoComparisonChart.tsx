@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart } from 'echarts/charts';
 import {
@@ -20,7 +20,8 @@ import {
 } from '../../../lib/theme/chartTheme';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
-import { ChartContainer } from './ChartContainer';
+import { ChartContainer } from '../../common/ChartContainer';
+import { useEChartsInstance } from '../../common/useEChartsInstance';
 
 // Register necessary ECharts components once
 echarts.use([
@@ -56,7 +57,6 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
   fleetSize = 1,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
   const [metricMode, setMetricMode] = useState<MetricMode>('total');
   const isDark = useDarkMode();
 
@@ -128,18 +128,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
     };
   }, [results, isTotal, multiplier, horizonYears, fleetSize]);
 
-  // Update ECharts options
-  useEffect(() => {
-    if (!chartRef.current) return;
-
-    let chart = echarts.getInstanceByDom(chartRef.current);
-    if (!chart) {
-      chart = echarts.init(chartRef.current, null, {
-        renderer: 'svg',
-      });
-      chartInstance.current = chart;
-    }
-
+  const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
     const categories = ALTERNATIVES.map((a) => a.name);
 
     const netInvestmentData = ALTERNATIVES.map((a) => {
@@ -177,7 +166,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
     const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
       getChartTheme(isDark);
 
-    const option: echarts.EChartsCoreOption = {
+    return {
       aria: {
         enabled: true,
         decal: {
@@ -322,31 +311,9 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
       ],
       media: getNarrowChartMedia(10.5, 12),
     };
-
-    chart.setOption(option, true);
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-          chart.resize();
-        }
-      }
-    });
-    resizeObserver.observe(chartRef.current);
-
-    return () => {
-      resizeObserver.disconnect();
-    };
   }, [results, isTotal, multiplier, fleetSize, isDark]);
 
-  useEffect(() => {
-    return () => {
-      if (chartInstance.current) {
-        chartInstance.current.dispose();
-        chartInstance.current = null;
-      }
-    };
-  }, []);
+  useEChartsInstance(chartRef, chartOption);
 
   const controls = (
     <div className="join" role="group" aria-label="Métrica do TCO">
