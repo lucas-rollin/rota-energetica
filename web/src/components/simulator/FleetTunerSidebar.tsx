@@ -214,18 +214,12 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
         {/* 2. Annual Distance Controller */}
         <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-1">
-            <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="tuner-mileage"
-                className="text-base-content text-xs font-semibold"
-              >
-                Distância Anual
-              </label>
-              <SourceRef
-                id={params.general.annual_distance_km.source_id}
-                context="Distância Anual"
-              />
-            </div>
+            <label
+              htmlFor="tuner-mileage"
+              className="text-base-content text-xs font-semibold"
+            >
+              Distância Anual
+            </label>
             <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-2 py-0.5">
               <input
                 id="tuner-mileage"
@@ -264,10 +258,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               <span className="text-base-content/75 text-[11px] font-semibold">
                 Horizonte
               </span>
-              <SourceRef
-                id={params.general.horizon_years.source_id}
-                context="Horizonte Econômico"
-              />
             </div>
             <div className="flex gap-1">
               {[5, 7, 10].map((h) => (
@@ -292,10 +282,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               <span className="text-base-content/75 text-[11px] font-semibold">
                 Desconto
               </span>
-              <SourceRef
-                id={params.general.discount_rate.source_id}
-                context="Taxa de Desconto"
-              />
             </div>
             <div className="bg-base-100 border-base-300 flex items-center justify-end gap-1 rounded border px-2 py-1">
               <DecimalInput
@@ -324,10 +310,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             <span className="text-base-content/80 text-[11px] font-semibold">
               Cenário Residual
             </span>
-            <SourceRef
-              id={params.vehicles.diesel.residual_value_ratio.source_id}
-              context="Cenário de Valor Residual"
-            />
           </div>
           <div
             className="grid grid-cols-3 gap-1"
@@ -699,13 +681,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
               {/* Purchase price */}
               <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-base-content/75 text-[11px]">Aquisição (R$)</span>
-                  <SourceRef
-                    id={selectedVehicle.vehicle_purchase_price.source_id}
-                    context={`Aquisição (${selectedVehicle.label})`}
-                  />
-                </div>
+                <span className="text-base-content/75 text-[11px]">Aquisição (R$)</span>
                 <input
                   type="number"
                   step="20000"
@@ -721,15 +697,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
               {/* Consumption */}
               <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-base-content/75 text-[11px]">
-                    Consumo ({selectedVehicle.consumption.unit})
-                  </span>
-                  <SourceRef
-                    id={selectedVehicle.consumption.source_id}
-                    context={`Consumo (${selectedVehicle.label})`}
-                  />
-                </div>
+                <span className="text-base-content/75 text-[11px]">
+                  Consumo ({selectedVehicle.consumption.unit})
+                </span>
                 <DecimalInput
                   step={0.1}
                   decimals={1}
@@ -744,13 +714,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
               {/* Maintenance */}
               <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-base-content/75 text-[11px]">Manut. (R$/km)</span>
-                  <SourceRef
-                    id={selectedVehicle.maintenance_cost_per_km.source_id}
-                    context={`Manutenção (${selectedVehicle.label})`}
-                  />
-                </div>
+                <span className="text-base-content/75 text-[11px]">Manut. (R$/km)</span>
                 <DecimalInput
                   step={0.05}
                   decimals={2}
@@ -765,15 +729,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
               {/* Residual value */}
               <div className="flex items-center justify-between gap-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-base-content/75 text-[11px]">
-                    Residual (% V₀)
-                  </span>
-                  <SourceRef
-                    id={selectedVehicle.residual_value_ratio.source_id}
-                    context={`Valor Residual (${selectedVehicle.label})`}
-                  />
-                </div>
+                <span className="text-base-content/75 text-[11px]">Residual (% V₀)</span>
                 <DecimalInput
                   step={5}
                   decimals={0}
@@ -790,15 +746,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               {/* Charging efficiency (BEV only) */}
               {selectedVehicle.charging_efficiency && (
                 <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-base-content/75 text-[11px]">
-                      Efic. recarga (%)
-                    </span>
-                    <SourceRef
-                      id={selectedVehicle.charging_efficiency.source_id}
-                      context="Eficiência de Recarga"
-                    />
-                  </div>
+                  <span className="text-base-content/75 text-[11px]">
+                    Efic. recarga (%)
+                  </span>
                   <DecimalInput
                     step={1}
                     decimals={0}
@@ -816,15 +766,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               {/* ARLA & Biodiesel globals */}
               <div className="border-base-300/60 space-y-2 border-t pt-2">
                 <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-base-content/75 text-[11px]">
-                      ARLA 32 (R$/L)
-                    </span>
-                    <SourceRef
-                      id={params.general.arla_price.source_id}
-                      context="Preço ARLA 32"
-                    />
-                  </div>
+                  <span className="text-base-content/75 text-[11px]">ARLA 32 (R$/L)</span>
                   <DecimalInput
                     step={0.1}
                     decimals={2}
@@ -837,15 +779,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center gap-1">
-                    <span className="text-base-content/75 text-[11px]">
-                      Biodiesel (% v/v)
-                    </span>
-                    <SourceRef
-                      id={params.general.biodiesel_blend.source_id}
-                      context="Teor de Biodiesel"
-                    />
-                  </div>
+                  <span className="text-base-content/75 text-[11px]">
+                    Biodiesel (% v/v)
+                  </span>
                   <DecimalInput
                     step={1}
                     decimals={0}

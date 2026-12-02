@@ -21,7 +21,6 @@ import {
 import { FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
-import { SourceRef } from '../../common/SourceRef';
 import { ChartContainer, type ChartTableData } from './ChartContainer';
 
 echarts.use([
@@ -289,28 +288,12 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
     };
   }, []);
 
-  const sourceAttribution = (
-    <>
-      <span className="font-semibold">Fontes:</span>
-      <span>ANP (Diesel/GNV)</span>
-      <SourceRef id="P01" context="Preços ANP no Payback" />
-      <span>· ANEEL CELESC (Eletricidade)</span>
-      <SourceRef id="P06" context="Tarifa elétrica no Payback" />
-      <span>· Biometano (Ilustrativa)</span>
-      <SourceRef id="P05" context="Referência de biometano" />
-      <span>· FIPE &amp; NTC/CNT</span>
-      <SourceRef id="V06" context="CAPEX e residual FIPE" />
-      <SourceRef id="V05" context="OPEX NTC/CNT" />
-    </>
-  );
-
   return (
     <ChartContainer
       id="payback-timeline"
       title="Evolução dos Custos e Payback"
       caption={paybackText}
       summaryText={paybackText}
-      sourceAttribution={sourceAttribution}
       tableData={tableData}
     >
       <div

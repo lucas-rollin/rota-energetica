@@ -24,6 +24,11 @@ import type {
 import type { PricesHistory } from '../../lib/types/prices';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
+import { formatNumber } from '../../lib/utils/format';
+import {
+  ChapterMethodology,
+  type ChapterMethodologySource,
+} from '../common/ChapterMethodology';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { FleetImpactBanner } from './FleetImpactBanner';
 import { FleetTunerSidebar } from './FleetTunerSidebar';
@@ -418,6 +423,83 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 {pricesHistory && (
                   <PriceHistoryChart pricesHistory={pricesHistory} defaults={defaults} />
                 )}
+
+                <ChapterMethodology
+                  title="Metodologia do TCO, payback e fontes"
+                  sources={
+                    [
+                      {
+                        id: effectiveParams.vehicles.diesel.energy_price.source_id,
+                        context: 'Preços públicos ANP (Diesel e GNV)',
+                      },
+                      {
+                        id: effectiveParams.vehicles.eletrico.energy_price.source_id,
+                        context: 'Tarifa homologada ANEEL A4 Verde (CELESC)',
+                      },
+                      {
+                        id: effectiveParams.vehicles.biometano.energy_price.source_id,
+                        context: 'Referência ilustrativa de biometano',
+                      },
+                      {
+                        id: effectiveParams.vehicles.diesel.maintenance_cost_per_km
+                          .source_id,
+                        context: 'Manutenção, ARLA e operação (NTC/CNT)',
+                      },
+                      {
+                        id: effectiveParams.vehicles.diesel.residual_value_ratio
+                          .source_id,
+                        context: 'Valor residual de referência (FIPE)',
+                      },
+                      {
+                        id: 'V07',
+                        context: 'Especificações Scania R/G 460 (Diesel e Gás)',
+                      },
+                      {
+                        id: effectiveParams.vehicles.eletrico.vehicle_purchase_price
+                          .source_id,
+                        context: 'Especificações Sany SE 588 (Elétrico)',
+                      },
+                      {
+                        id: effectiveParams.vehicles.diesel.consumption.source_id,
+                        context: 'Consumo ilustrativo de veículos pesados',
+                      },
+                      {
+                        id:
+                          effectiveParams.vehicles.eletrico.charging_efficiency
+                            ?.source_id ?? 'V03',
+                        context: 'Eficiência de recarga e residual BEV',
+                      },
+                      {
+                        id: effectiveParams.vehicles.gnv.vehicle_purchase_price.source_id,
+                        context: 'Referência de aquisição de veículos a gás',
+                      },
+                    ] satisfies ChapterMethodologySource[]
+                  }
+                >
+                  <p>
+                    <strong>TCO descontado e custo nivelado (R$/km):</strong> soma o preço
+                    de aquisição (V₀) ao valor presente dos custos operacionais anuais
+                    descontados a{' '}
+                    {formatNumber(effectiveParams.general.discount_rate.value * 100, 1)}%
+                    a.a. em {Math.round(effectiveParams.general.horizon_years.value)}{' '}
+                    anos, subtraindo o valor presente da revenda residual. O custo
+                    nivelado divide o TCO pelos quilômetros descontados no mesmo
+                    horizonte.
+                  </p>
+                  <p>
+                    <strong>Parcelas operacionais e premissas:</strong> inclui energia
+                    (considerando a eficiência de recarga na tomada para elétricos),
+                    manutenção/pneus e ARLA 32 (apenas no Diesel). Assume compra à vista e
+                    preços constantes em termos reais durante o horizonte.
+                  </p>
+                  <p>
+                    <strong>Valor residual e exclusões:</strong> os cenários Baixo (-15
+                    p.p.), Base e Alto (+15 p.p.) ilustram a incerteza de revenda. O TCO
+                    não inclui infraestrutura própria de abastecimento ou recarga, reforço
+                    de rede, financiamento, seguros, IPVA ou impacto de carga útil na
+                    receita.
+                  </p>
+                </ChapterMethodology>
               </div>
             </>
           )}

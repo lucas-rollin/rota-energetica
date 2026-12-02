@@ -27,7 +27,10 @@ import {
 import { FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatNumber } from '../../../lib/utils/format';
-import { SourceRef } from '../../common/SourceRef';
+import {
+  ChapterMethodology,
+  type ChapterMethodologySource,
+} from '../../common/ChapterMethodology';
 import { ChartContainer, type ChartTableData } from './ChartContainer';
 
 echarts.use([
@@ -601,36 +604,33 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     ? `Série semanal histórica (${weeks[0] ?? '-'} a ${weeks[weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP), Eletricidade A4 Verde com ICMS histórico de SC — 25% até jun/2022 e 17% a partir de jul/2022 via LC 194/2022 + PIS/COFINS 5,5%, sem bandeiras (ANEEL/CELESC) — e Brent (EIA).${perKmContext} ${highlightedRangeLabel}; ${fallbackCount} semanas no período usaram fallback nacional (BR).`
     : `Carregando série semanal histórica (ANP, ANEEL e EIA) para ${referenceUf}...`;
 
-  const sourceAttribution = (
-    <>
-      <span className="font-semibold">Fontes:</span>
-      <span>ANP — Diesel S10 e GNV ({referenceUf})</span>
-      <SourceRef id={dieselSeries?.source_id ?? 'P01'} context="Série Histórica ANP" />
-      {dieselSeries?.retrieved_at && (
-        <span className="font-mono text-[11px] opacity-90">
-          (acesso {dieselSeries.retrieved_at})
-        </span>
-      )}
-      {eletricoSeries?.series.length ? (
-        <>
-          <span>· ANEEL — Tarifa A4 Verde ({referenceUf})</span>
-          <SourceRef id={eletricoSeries.source_id} context="Série Histórica ANEEL" />
-          {eletricoSeries.retrieved_at && (
-            <span className="font-mono text-[11px] opacity-90">
-              (acesso {eletricoSeries.retrieved_at})
-            </span>
-          )}
-        </>
-      ) : null}
-      <span>· EIA — Petróleo Brent</span>
-      <SourceRef id={brentSeries?.source_id ?? 'P02'} context="Série Histórica Brent" />
-      {brentSeries?.retrieved_at && (
-        <span className="font-mono text-[11px] opacity-90">
-          (acesso {brentSeries.retrieved_at})
-        </span>
-      )}
-    </>
-  );
+  const historySources: ChapterMethodologySource[] = [
+    {
+      id: dieselSeries?.source_id ?? 'P01',
+      context: `Série Histórica ANP — Diesel S10 e GNV (${referenceUf})`,
+      note: dieselSeries?.retrieved_at
+        ? `(acesso ${dieselSeries.retrieved_at})`
+        : undefined,
+    },
+    ...(eletricoSeries?.series.length
+      ? [
+          {
+            id: eletricoSeries.source_id,
+            context: `Série Histórica ANEEL — Tarifa A4 Verde (${referenceUf})`,
+            note: eletricoSeries.retrieved_at
+              ? `(acesso ${eletricoSeries.retrieved_at})`
+              : undefined,
+          },
+        ]
+      : []),
+    {
+      id: brentSeries?.source_id ?? 'P02',
+      context: 'Série Histórica EIA — Petróleo Brent',
+      note: brentSeries?.retrieved_at
+        ? `(acesso ${brentSeries.retrieved_at})`
+        : undefined,
+    },
+  ];
 
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
@@ -681,27 +681,55 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
   );
 
   return (
-    <ChartContainer
-      id="price-history"
-      title={`Histórico Semanal (${referenceUf} · ANP, ANEEL & EIA)`}
-      summaryText={summaryText}
-      sourceAttribution={sourceAttribution}
-      tableData={tableData}
-      controls={controls}
-    >
-      <div className="relative">
-        <div
-          ref={chartRef}
-          className="h-80 w-full sm:h-80 md:h-84"
-          role="img"
-          aria-label="Gráfico de linhas mostrando séries históricas semanais de Diesel S10, GNV, Eletricidade A4 Verde e Petróleo Brent"
-        />
-        {!activeHistory && (
-          <div className="text-base-content/75 pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium">
-            Carregando série histórica de preços...
-          </div>
-        )}
-      </div>
-    </ChartContainer>
+    <div className="space-y-4">
+      <ChartContainer
+        id="price-history"
+        title={`Histórico Semanal (${referenceUf} · ANP, ANEEL & EIA)`}
+        summaryText={summaryText}
+        tableData={tableData}
+        controls={controls}
+      >
+        <div className="relative">
+          <div
+            ref={chartRef}
+            className="h-80 w-full sm:h-80 md:h-84"
+            role="img"
+            aria-label="Gráfico de linhas mostrando séries históricas semanais de Diesel S10, GNV, Eletricidade A4 Verde e Petróleo Brent"
+          />
+          {!activeHistory && (
+            <div className="text-base-content/75 pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium">
+              Carregando série histórica de preços...
+            </div>
+          )}
+        </div>
+      </ChartContainer>
+
+      <ChapterMethodology
+        title="Metodologia das séries históricas e fontes"
+        sources={historySources}
+      >
+        <p>
+          <strong>Diesel S10 e GNV (ANP):</strong> mediana semanal por município em{' '}
+          {referenceUf}, com fallback automático para a série nacional (BR) em semanas com
+          menos de 3 municípios amostrados ({fallbackCount} semanas no período exibido).
+        </p>
+        <p>
+          <strong>Eletricidade A4 Verde (ANEEL / CELESC):</strong> série semanal alinhada
+          às resoluções homologatórias em média tensão (energia fora de ponta + demanda
+          contratada amortizada em 400 kW / 40 MWh-mês), aplicando por dentro o ICMS
+          histórico de SC (25% até jun/2022; 17% a partir de jul/2022 via LC nº 194/2022)
+          e PIS/COFINS efetivo de 5,5%, sem bandeiras tarifárias.
+        </p>
+        <p>
+          <strong>Conversão para R$/km e R$/MJ:</strong> em R$/km, aplica os rendimentos
+          ativos no simulador (Diesel {formatNumber(dieselConsumption, 2)} km/L · GNV{' '}
+          {formatNumber(gnvConsumption, 2)} km/m³ · Elétrico{' '}
+          {formatNumber(eletricoBaseConsumption, 2)} km/kWh ×{' '}
+          {Math.round(eletricoChargeEfficiency * 100)}% recarga), refletindo apenas o
+          custo energético (sem ARLA ou manutenção). Séries históricas são referências
+          passadas, não projeções de preços futuros.
+        </p>
+      </ChapterMethodology>
+    </div>
   );
 };
