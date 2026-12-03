@@ -5,7 +5,14 @@ import reactHooks from 'eslint-plugin-react-hooks';
 export default [
   // Ignore build and cache directories
   {
-    ignores: ['dist/**', 'node_modules/**', '.astro/**'],
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      '.astro/**',
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
   },
   // TypeScript standard configurations
   ...tseslint.configs.recommended,
