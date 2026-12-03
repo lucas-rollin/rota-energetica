@@ -48,10 +48,10 @@ jobs:
           cd pipeline
           uv run pyrefly check
 
-      - name: Run Pytest
+      - name: Run Pytest with Coverage Threshold
         run: |
           cd pipeline
-          uv run pytest
+          uv run pytest --cov=pipeline --cov-branch --cov-report=term-missing --cov-fail-under=80
 
   web-checks:
     name: Web Frontend Checks
@@ -87,10 +87,10 @@ jobs:
           cd web
           pnpm format:check
 
-      - name: Run Vitest Unit Tests
+      - name: Run Vitest Unit Tests with Coverage Threshold
         run: |
           cd web
-          pnpm test
+          pnpm test:coverage
 
       - name: Run Astro Type Check
         run: |
@@ -102,10 +102,49 @@ jobs:
           cd web
           pnpm build
 
+  e2e-checks:
+    name: Playwright E2E Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "pnpm"
+          cache-dependency-path: "web/pnpm-lock.yaml"
+
+      - name: Install web dependencies
+        run: |
+          cd web
+          pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: |
+          cd web
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Build Astro Website
+        run: |
+          cd web
+          pnpm build
+
+      - name: Run Playwright E2E Smoke Suite
+        run: |
+          cd web
+          pnpm test:e2e
+
   build-pages:
     name: Build GitHub Pages Artifact
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [pipeline-checks, web-checks]
+    needs: [pipeline-checks, web-checks, e2e-checks]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
