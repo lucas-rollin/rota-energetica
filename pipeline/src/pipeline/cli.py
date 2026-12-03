@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from pipeline.aggregator import (
@@ -24,7 +25,7 @@ from pipeline.models import (
     has_payload_changed,
     save_if_payload_changed,
 )
-from pipeline.register import main as register_main
+from pipeline.register import configure_register_parser, run_register
 from pipeline.stations import (
     build_brazil_states_geojson,
     build_stations_catalog_from_csv,
@@ -32,11 +33,8 @@ from pipeline.stations import (
 )
 
 
-def export_schemas_cmd(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(
-        prog="pipeline export-schemas",
-        description="Export JSON Schemas from Pydantic models to schemas/*.json",
-    )
+def configure_export_schemas_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'export-schemas' CLI arguments to a parser or subparser."""
     parser.add_argument(
         "--output-dir",
         "-o",
@@ -44,8 +42,9 @@ def export_schemas_cmd(args: list[str]) -> int:
         default=None,
         help="Directory to save schemas (default: <repo_root>/schemas)",
     )
-    parsed = parser.parse_args(args)
 
+
+def _run_export_schemas(parsed: argparse.Namespace) -> int:
     if parsed.output_dir is None:
         repo_root = get_repo_root()
         out_dir = repo_root / "schemas"
@@ -59,11 +58,30 @@ def export_schemas_cmd(args: list[str]) -> int:
     return 0
 
 
-def build_cmd(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(
-        prog="pipeline build",
-        description="Aggregate raw ANP and EIA data into data/processed/prices_history.json",
+def _run_subcommand(
+    prog: str,
+    description: str,
+    configure_fn: Callable[[argparse.ArgumentParser], None],
+    run_fn: Callable[[argparse.Namespace], int],
+    args: Sequence[str] | None,
+) -> int:
+    parser = argparse.ArgumentParser(prog=prog, description=description)
+    configure_fn(parser)
+    return run_fn(parser.parse_args(args))
+
+
+def export_schemas_cmd(args: Sequence[str] | None = None) -> int:
+    return _run_subcommand(
+        "pipeline export-schemas",
+        "Export JSON Schemas from Pydantic models to schemas/*.json",
+        configure_export_schemas_parser,
+        _run_export_schemas,
+        args,
     )
+
+
+def configure_build_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'build' CLI arguments to a parser or subparser."""
     parser.add_argument(
         "--raw-dir",
         type=Path,
@@ -87,7 +105,9 @@ def build_cmd(args: list[str]) -> int:
         action="store_true",
         help="Check whether output JSON would change without writing to disk.",
     )
-    parsed = parser.parse_args(args)
+
+
+def _run_build(parsed: argparse.Namespace) -> int:
 
     repo_root = get_repo_root()
     raw_dir = parsed.raw_dir or (repo_root / "data" / "raw")
@@ -192,11 +212,18 @@ def build_cmd(args: list[str]) -> int:
     return 0
 
 
-def defaults_cmd(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(
-        prog="pipeline defaults",
-        description="Compute 12-week baseline default prices and optionally apply to parameters.json",
+def build_cmd(args: Sequence[str] | None = None) -> int:
+    return _run_subcommand(
+        "pipeline build",
+        "Aggregate raw ANP, EIA, and ANEEL data into data/processed/prices_history.json",
+        configure_build_parser,
+        _run_build,
+        args,
     )
+
+
+def configure_defaults_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'defaults' CLI arguments to a parser or subparser."""
     parser.add_argument(
         "--apply",
         action="store_true",
@@ -208,7 +235,9 @@ def defaults_cmd(args: list[str]) -> int:
         default=None,
         help="Path to prices_history.json (default: <repo_root>/data/processed/prices_history.json)",
     )
-    parsed = parser.parse_args(args)
+
+
+def _run_defaults(parsed: argparse.Namespace) -> int:
 
     repo_root = get_repo_root()
     history_path = parsed.history or (
@@ -273,11 +302,18 @@ def defaults_cmd(args: list[str]) -> int:
     return 0
 
 
-def stations_cmd(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(
-        prog="pipeline stations",
-        description="Build Brazil UF GeoJSON and validate/ingest corridor fuel stations.",
+def defaults_cmd(args: Sequence[str] | None = None) -> int:
+    return _run_subcommand(
+        "pipeline defaults",
+        "Compute 12-week baseline default prices and optionally apply to parameters.json",
+        configure_defaults_parser,
+        _run_defaults,
+        args,
     )
+
+
+def configure_stations_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'stations' CLI arguments to a parser or subparser."""
     parser.add_argument(
         "--input-csv",
         type=Path,
@@ -289,7 +325,9 @@ def stations_cmd(args: list[str]) -> int:
         action="store_true",
         help="Skip rebuilding brazil_states.geo.json from data/raw/ibge/brazil_uf.geo.json",
     )
-    parsed = parser.parse_args(args)
+
+
+def _run_stations(parsed: argparse.Namespace) -> int:
 
     repo_root = get_repo_root()
     raw_geojson = repo_root / "data" / "raw" / "ibge" / "brazil_uf.geo.json"
@@ -324,42 +362,88 @@ def stations_cmd(args: list[str]) -> int:
     return 0
 
 
-def _print_cli_usage() -> None:
-    print("Usage: pipeline <command> [options]")
-    print("\nAvailable commands:")
-    print("  register        Register raw data files in data/manifest.json")
-    print(
-        "  export-schemas  Export JSON Schemas from Pydantic models to schemas/*.json"
-    )
-    print(
-        "  build           Aggregate raw data into data/processed/prices_history.json"
-    )
-    print(
-        "  defaults        Compute rolling baseline prices and optionally update parameters"
-    )
-    print(
-        "  stations        Build Brazil GeoJSON and validate/ingest corridor stations"
+def stations_cmd(args: Sequence[str] | None = None) -> int:
+    return _run_subcommand(
+        "pipeline stations",
+        "Build Brazil UF GeoJSON and validate/ingest corridor fuel stations.",
+        configure_stations_parser,
+        _run_stations,
+        args,
     )
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
+    """Build the top-level pipeline CLI argument parser with all subcommands."""
+    parser = argparse.ArgumentParser(
+        prog="pipeline",
+        description="Rota Energética data ingestion, schema export, and aggregation CLI.",
+    )
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True,
+        metavar="<command>",
+        title="available commands",
+    )
+
+    subcommands: tuple[
+        tuple[
+            str,
+            str,
+            Callable[[argparse.ArgumentParser], None],
+            Callable[[argparse.Namespace], int],
+        ],
+        ...,
+    ] = (
+        (
+            "register",
+            "Register raw data files in data/manifest.json",
+            configure_register_parser,
+            run_register,
+        ),
+        (
+            "export-schemas",
+            "Export JSON Schemas from Pydantic models to schemas/*.json",
+            configure_export_schemas_parser,
+            _run_export_schemas,
+        ),
+        (
+            "build",
+            "Aggregate raw data into data/processed/prices_history.json",
+            configure_build_parser,
+            _run_build,
+        ),
+        (
+            "defaults",
+            "Compute rolling baseline prices and optionally update parameters",
+            configure_defaults_parser,
+            _run_defaults,
+        ),
+        (
+            "stations",
+            "Build Brazil GeoJSON and validate/ingest corridor stations",
+            configure_stations_parser,
+            _run_stations,
+        ),
+    )
+
+    for name, help_text, configure_fn, handler in subcommands:
+        subparser = subparsers.add_parser(
+            name,
+            help=help_text,
+            description=help_text,
+        )
+        configure_fn(subparser)
+        subparser.set_defaults(handler=handler)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> None:
     """Command-line entry point dispatcher."""
-    if len(sys.argv) > 1 and sys.argv[1] == "register":
-        sys.exit(register_main(sys.argv[2:]))
-    elif len(sys.argv) > 1 and sys.argv[1] == "export-schemas":
-        sys.exit(export_schemas_cmd(sys.argv[2:]))
-    elif len(sys.argv) > 1 and sys.argv[1] == "build":
-        sys.exit(build_cmd(sys.argv[2:]))
-    elif len(sys.argv) > 1 and sys.argv[1] == "defaults":
-        sys.exit(defaults_cmd(sys.argv[2:]))
-    elif len(sys.argv) > 1 and sys.argv[1] == "stations":
-        sys.exit(stations_cmd(sys.argv[2:]))
-    elif len(sys.argv) > 1 and sys.argv[1] in ("--help", "-h"):
-        _print_cli_usage()
-        sys.exit(0)
-    else:
-        _print_cli_usage()
-        sys.exit(1)
+    parser = build_parser()
+    parsed = parser.parse_args(argv)
+    handler: Callable[[argparse.Namespace], int] = parsed.handler
+    sys.exit(handler(parsed))
 
 
 if __name__ == "__main__":

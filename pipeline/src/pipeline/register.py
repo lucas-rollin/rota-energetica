@@ -23,11 +23,8 @@ def find_repo_root(start_path: Path | None = None) -> Path:
     return current
 
 
-def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        prog="pipeline.register",
-        description="Register downloaded raw data files in data/manifest.json.",
-    )
+def configure_register_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'register' CLI arguments to an ArgumentParser or subparser."""
     parser.add_argument(
         "-s",
         "--source",
@@ -86,6 +83,13 @@ def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
         help="Inspect files and print entries without saving to manifest.json.",
     )
 
+
+def parse_args(args: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="pipeline.register",
+        description="Register downloaded raw data files in data/manifest.json.",
+    )
+    configure_register_parser(parser)
     return parser.parse_args(args)
 
 
@@ -116,8 +120,8 @@ def resolve_file_paths(file_inputs: list[str], repo_root: Path) -> list[Path]:
     return sorted(resolved_paths)
 
 
-def main(args: Sequence[str] | None = None) -> int:
-    parsed = parse_args(args)
+def run_register(parsed: argparse.Namespace) -> int:
+    """Execute the register workflow from parsed CLI arguments."""
     repo_root = find_repo_root()
 
     manifest_path = (
@@ -196,6 +200,10 @@ def main(args: Sequence[str] | None = None) -> int:
         )
 
     return 0
+
+
+def main(args: Sequence[str] | None = None) -> int:
+    return run_register(parse_args(args))
 
 
 if __name__ == "__main__":
