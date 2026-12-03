@@ -11,7 +11,10 @@ import {
 import { SVGRenderer } from 'echarts/renderers';
 import type { AlternativeId, SimulationParameters } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
-import { calculateAnnuityDiscountFactor } from '../../../lib/calc/tco';
+import {
+  calculateDieselPaybackCrossovers,
+  calculateYearlyCumulativeCosts,
+} from '../../../lib/calc/payback';
 import {
   BASE_CHART_GRID,
   BASE_CHART_LEGEND,
@@ -56,79 +59,26 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   const isDark = useDarkMode();
 
   const horizonYears = Math.max(1, Math.round(params.general.horizon_years.value));
-  const discountRate = params.general.discount_rate.value;
 
   // Compute yearly cumulative costs (t = 0..h)
-  const yearlyData = useMemo(() => {
-    const years = Array.from({ length: horizonYears + 1 }, (_, i) => i);
-
-    const seriesData: Record<AlternativeId, number[]> = {
-      diesel: [],
-      gnv: [],
-      biometano: [],
-      eletrico: [],
-    };
-
-    for (const alt of ALTERNATIVES) {
-      const res = results[alt.id];
-      const vehicle = params.vehicles[alt.id];
-      if (!res || !vehicle) continue;
-
-      const v0 = vehicle.vehicle_purchase_price.value * fleetSize;
-      const annualOpex = res.annualOperationalCost * fleetSize;
-      const residualRatio = vehicle.residual_value_ratio.value;
-
-      for (let t = 0; t <= horizonYears; t++) {
-        if (t === 0) {
-          seriesData[alt.id].push(v0);
-        } else {
-          const pvifa = calculateAnnuityDiscountFactor(discountRate, t);
-          let cumulative = v0 + annualOpex * pvifa;
-
-          // At final year h, subtract discounted residual value
-          if (t === horizonYears) {
-            const residualDiscountFactor =
-              Math.abs(discountRate) < 1e-12
-                ? 1
-                : Math.pow(1 + discountRate, -horizonYears);
-            const pvResidual = residualRatio * v0 * residualDiscountFactor;
-            cumulative -= pvResidual;
-          }
-
-          seriesData[alt.id].push(cumulative);
-        }
-      }
-    }
-
-    return { years, seriesData };
-  }, [results, params, horizonYears, discountRate, fleetSize]);
+  const yearlyData = useMemo(
+    () => calculateYearlyCumulativeCosts(results, params, fleetSize),
+    [results, params, fleetSize]
+  );
 
   // Compute crossover / payback estimates vs Diesel for all alternatives
   const paybackText = useMemo(() => {
-    const dieselSeries = yearlyData.seriesData.diesel;
-    if (!dieselSeries.length) return '';
-
-    const estimates: string[] = [];
-    for (const alt of ALTERNATIVES) {
-      if (alt.id === 'diesel') continue;
-      const altSeries = yearlyData.seriesData[alt.id];
-      if (!altSeries.length) continue;
-
-      for (let t = 1; t <= horizonYears; t++) {
-        if (altSeries[t] <= dieselSeries[t]) {
-          const prevDiff = altSeries[t - 1] - dieselSeries[t - 1];
-          const currDiff = altSeries[t] - dieselSeries[t];
-          const denom = prevDiff - currDiff;
-          const frac = Math.abs(denom) > 1e-9 ? prevDiff / denom : 0;
-          const crossYear = Math.max(0, t - 1 + frac);
-          estimates.push(`${alt.name}: ~${formatNumber(crossYear, 1)} anos`);
-          break;
-        }
-      }
-    }
+    const estimates = calculateDieselPaybackCrossovers(
+      yearlyData.seriesData,
+      horizonYears,
+      ALTERNATIVES
+    );
 
     if (estimates.length > 0) {
-      return `Ponto de equilíbrio (payback) frente ao Diesel — ${estimates.join(' · ')}.`;
+      const formatted = estimates.map(
+        (est) => `${est.name}: ~${formatNumber(est.years, 1)} anos`
+      );
+      return `Ponto de equilíbrio (payback) frente ao Diesel — ${formatted.join(' · ')}.`;
     }
     return `No cenário configurado, o sobrepreço inicial das alternativas não é compensado dentro do horizonte de ${horizonYears} anos.`;
   }, [yearlyData, horizonYears]);

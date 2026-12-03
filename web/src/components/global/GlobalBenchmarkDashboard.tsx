@@ -1,4 +1,8 @@
 import React from 'react';
+import {
+  calculateCrankshaftMetrics,
+  REFERENCE_DIESEL_THERMAL_EFFICIENCY,
+} from '../../lib/calc/crankshaft';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
@@ -14,9 +18,6 @@ interface GlobalBenchmarkDashboardProps {
   parameters: SimulationParameters;
   showDisclaimer?: boolean;
 }
-
-const REFERENCE_DIESEL_THERMAL_EFFICIENCY = 0.42;
-const REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY = 0.9;
 
 export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> = ({
   benchmarksData,
@@ -44,32 +45,19 @@ export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> =
     ...foreignRegions.map((r) => r.renewable_grid_share_percent)
   );
 
-  const { diesel, biometano, eletrico } = liveParameters.vehicles;
-  const dieselPriceBrl = diesel.energy_price.value;
-  const bioPriceBrl = biometano.energy_price.value;
-  const elecPriceBrl = eletrico.energy_price.value;
-  const payloadPenaltyAbsKg = Math.abs(eletrico.payload_penalty_kg?.value ?? 2400);
-
-  // Crankshaft mechanical energy cost (R$/MWh-eq) derived consistently from parameters.json MJ/km
-  const dieselMjPerKm = diesel.energy_density.value / diesel.consumption.value;
-  const bioMjPerKm = biometano.energy_density.value / biometano.consumption.value;
-  const bioImpliedEfficiency =
-    REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm);
-  const elecChargingEff = eletrico.charging_efficiency?.value ?? 0.9;
-  const elecGridToShaftEff = elecChargingEff * REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY;
-
-  const dieselMwhEq =
-    (dieselPriceBrl /
-      (diesel.energy_density.value / 3.6) /
-      REFERENCE_DIESEL_THERMAL_EFFICIENCY) *
-    1000;
-  const bioMwhEq =
-    (bioPriceBrl / (biometano.energy_density.value / 3.6) / bioImpliedEfficiency) * 1000;
-  const elecMwhEq =
-    (elecPriceBrl / (eletrico.energy_density.value / 3.6) / elecGridToShaftEff) * 1000;
-
-  const cheapestBrIsElec = elecMwhEq <= bioMwhEq;
-  const cheapestBrMwhEq = cheapestBrIsElec ? elecMwhEq : bioMwhEq;
+  const {
+    dieselPriceBrl,
+    bioPriceBrl,
+    elecPriceBrl,
+    payloadPenaltyAbsKg,
+    bioImpliedEfficiency,
+    elecGridToShaftEff,
+    dieselMwhEq,
+    bioMwhEq,
+    elecMwhEq,
+    cheapestBrIsElec,
+    cheapestBrMwhEq,
+  } = calculateCrankshaftMetrics(liveParameters);
 
   return (
     <div className="space-y-5">
@@ -77,7 +65,7 @@ export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> =
         brRenewableSharePct={br.renewable_grid_share_percent}
         foreignMinRenewablePct={foreignMinRenewablePct}
         foreignMaxRenewablePct={foreignMaxRenewablePct}
-        bioWtWCnpe={biometano.carbon_intensity.value}
+        bioWtWCnpe={liveParameters.vehicles.biometano.carbon_intensity.value}
         bioVinasseTkm={br.wtw_emissions_g_co2eq_tkm.biomethane_vinasse}
         cheapestBrIsElec={cheapestBrIsElec}
         cheapestBrMwhEq={cheapestBrMwhEq}

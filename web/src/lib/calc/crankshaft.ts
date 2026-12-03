@@ -1,0 +1,83 @@
+import type { SimulationParameters } from '../types/parameters';
+
+export const REFERENCE_DIESEL_THERMAL_EFFICIENCY = 0.42;
+export const REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY = 0.9;
+
+export interface CrankshaftComparisonMetrics {
+  dieselPriceBrl: number;
+  bioPriceBrl: number;
+  elecPriceBrl: number;
+  payloadPenaltyAbsKg: number;
+  bioImpliedEfficiency: number;
+  elecGridToShaftEff: number;
+  dieselMwhEq: number;
+  bioMwhEq: number;
+  elecMwhEq: number;
+  cheapestBrIsElec: boolean;
+  cheapestBrMwhEq: number;
+}
+
+/**
+ * Convert volumetric/electric energy price (R$/unit) to levelized crankshaft cost (R$/MWh-eq).
+ */
+export function calculateMwhEqCost(
+  priceBrlPerUnit: number,
+  energyDensityMjPerUnit: number,
+  efficiency: number
+): number {
+  const kwhPerUnit = energyDensityMjPerUnit / 3.6;
+  return (priceBrlPerUnit / kwhPerUnit / efficiency) * 1000;
+}
+
+/**
+ * Derive crankshaft mechanical energy cost (R$/MWh-eq) across Diesel, Biometano, and Electric.
+ */
+export function calculateCrankshaftMetrics(
+  params: SimulationParameters
+): CrankshaftComparisonMetrics {
+  const { diesel, biometano, eletrico } = params.vehicles;
+  const dieselPriceBrl = diesel.energy_price.value;
+  const bioPriceBrl = biometano.energy_price.value;
+  const elecPriceBrl = eletrico.energy_price.value;
+  const payloadPenaltyAbsKg = Math.abs(eletrico.payload_penalty_kg?.value ?? 2400);
+
+  const dieselMjPerKm = diesel.energy_density.value / diesel.consumption.value;
+  const bioMjPerKm = biometano.energy_density.value / biometano.consumption.value;
+  const bioImpliedEfficiency =
+    REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm);
+  const elecChargingEff = eletrico.charging_efficiency?.value ?? 0.9;
+  const elecGridToShaftEff = elecChargingEff * REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY;
+
+  const dieselMwhEq = calculateMwhEqCost(
+    dieselPriceBrl,
+    diesel.energy_density.value,
+    REFERENCE_DIESEL_THERMAL_EFFICIENCY
+  );
+  const bioMwhEq = calculateMwhEqCost(
+    bioPriceBrl,
+    biometano.energy_density.value,
+    bioImpliedEfficiency
+  );
+  const elecMwhEq = calculateMwhEqCost(
+    elecPriceBrl,
+    eletrico.energy_density.value,
+    elecGridToShaftEff
+  );
+
+  const cheapestBrIsElec = elecMwhEq <= bioMwhEq;
+  const cheapestBrMwhEq = cheapestBrIsElec ? elecMwhEq : bioMwhEq;
+
+  return {
+    dieselPriceBrl,
+    bioPriceBrl,
+    elecPriceBrl,
+    payloadPenaltyAbsKg,
+    bioImpliedEfficiency,
+    elecGridToShaftEff,
+    dieselMwhEq,
+    bioMwhEq,
+    elecMwhEq,
+    cheapestBrIsElec,
+    cheapestBrMwhEq,
+  };
+}
