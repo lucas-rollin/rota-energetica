@@ -3,13 +3,16 @@ import defaultParametersJson from '../../../../data/parameters.json';
 import type { SimulationParameters } from '../types/parameters';
 import {
   calculateAnnuityDiscountFactor,
+  calculateDelta,
   calculateDieselBBlendEnergyShares,
   calculateDieselBBlendIntensity,
+  calculateEmissions,
   calculateOperationalCost,
   calculateTco,
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
+  validateSimulationParameters,
 } from './index';
 
 const defaultParams = defaultParametersJson as unknown as SimulationParameters;
@@ -234,6 +237,90 @@ describe('Calculator Engine Unit Tests', () => {
         expect(band.high[alt].tco).toBeLessThan(band.base[alt].tco);
         expect(band.base[alt].tco).toBeLessThan(band.low[alt].tco);
       }
+    });
+
+    it('enforces strict bounds validation and collects below/above warnings', () => {
+      const belowParams: SimulationParameters = structuredClone(defaultParams);
+      belowParams.general.horizon_years.value = -1;
+      expect(() => validateSimulationParameters(belowParams, true)).toThrow(
+        /below minimum allowed bound/
+      );
+
+      const aboveParams: SimulationParameters = structuredClone(defaultParams);
+      aboveParams.vehicles.eletrico.consumption.value = 999;
+      expect(() => validateSimulationParameters(aboveParams, true)).toThrow(
+        /above maximum allowed bound/
+      );
+
+      const multiWarn: SimulationParameters = structuredClone(defaultParams);
+      multiWarn.general.annual_distance_km.value = 100; // below min
+      multiWarn.general.horizon_years.value = 100; // above max
+      multiWarn.general.discount_rate.value = 0.0001; // below min
+      multiWarn.general.biodiesel_blend.value = 0.99; // above max
+      multiWarn.general.arla_price.value = 100; // above max
+      multiWarn.vehicles.diesel.energy_price.value = 0.1; // below min
+      multiWarn.vehicles.gnv.consumption.value = 99; // above max
+      multiWarn.vehicles.biometano.vehicle_purchase_price.value = 9_999_999; // above max
+      multiWarn.vehicles.eletrico.maintenance_cost_per_km.value = 99; // above max
+      multiWarn.vehicles.gnv.residual_value_ratio.value = 0.95; // above max
+      const warnings = getParameterWarnings(multiWarn);
+      expect(warnings.some((w) => w.includes('Distância anual'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Horizonte temporal'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Taxa de desconto'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Mandato de biodiesel'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Preço do ARLA 32'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Preço do combustível (Diesel B)'))).toBe(
+        true
+      );
+      expect(warnings.some((w) => w.includes('Consumo (GNV)'))).toBe(true);
+      expect(warnings.some((w) => w.includes('Preço do caminhão (Biometano)'))).toBe(
+        true
+      );
+      expect(warnings.some((w) => w.includes('Custo de manutenção (Elétrico)'))).toBe(
+        true
+      );
+      expect(warnings.some((w) => w.includes('Valor residual (GNV)'))).toBe(true);
+
+      expect(calculateDelta(5, 0)).toEqual({ diff: 5, pct: 0 });
+    });
+
+    it('rejects non-positive horizon, annuity years, distance, or effective consumption', () => {
+      expect(() => calculateAnnuityDiscountFactor(0.1, 0)).toThrow(
+        /time horizon must be positive/i
+      );
+      expect(() =>
+        calculateTco({
+          vehiclePurchasePrice: 100000,
+          residualValueRatio: 0.2,
+          annualDistanceKm: 0,
+          horizonYears: 5,
+          discountRate: 0.1,
+          energyCostPerKm: 1,
+          arlaCostPerKm: 0,
+          maintenanceCostPerKm: 0.5,
+        })
+      ).toThrow(/must be positive/i);
+      expect(() =>
+        calculateTco({
+          vehiclePurchasePrice: 100000,
+          residualValueRatio: 0.2,
+          annualDistanceKm: 100000,
+          horizonYears: 0,
+          discountRate: 0.1,
+          energyCostPerKm: 1,
+          arlaCostPerKm: 0,
+          maintenanceCostPerKm: 0.5,
+        })
+      ).toThrow(/must be positive/i);
+      expect(() =>
+        calculateEmissions({
+          energyDensity: 36,
+          effectiveConsumption: 0,
+          carbonIntensity: 80,
+          annualDistanceKm: 100000,
+          isDiesel: false,
+        })
+      ).toThrow(/must be positive/i);
     });
   });
 });
