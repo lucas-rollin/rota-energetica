@@ -1,7 +1,7 @@
 {
-  "$schema": "../schemas/prices_history.schema.json",
+  "$schema": "../../schemas/prices_history.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-01T07:59:39.773675-03:00",
+  "generated_at": "2026-12-02T22:49:01.355035-03:00",
   "reference_uf": "SC",
   "fuels": {
     "diesel_s10": {

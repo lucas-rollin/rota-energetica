@@ -133,7 +133,7 @@
           "type": "null"
         }
       ],
-      "default": "../schemas/prices_history.schema.json",
+      "default": "../../schemas/prices_history.schema.json",
       "title": "$schema"
     },
     "schema_version": {

@@ -83,7 +83,7 @@ class PricesHistory(JsonCatalogModel):
     """Weekly historical prices dataset exported for frontend visualizer."""
 
     dollar_schema: str | None = Field(
-        default="../schemas/prices_history.schema.json",
+        default="../../schemas/prices_history.schema.json",
         alias="$schema",
         title="$schema",
     )
