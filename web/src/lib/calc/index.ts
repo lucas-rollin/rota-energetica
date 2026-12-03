@@ -3,3 +3,5 @@ export * from './tco';
 export * from './emissions';
 export * from './esg';
 export * from './simulator';
+export * from './payback';
+export * from './crankshaft';

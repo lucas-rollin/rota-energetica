@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import defaultParametersJson from '../../../../data/parameters.json';
+import type { SimulationParameters } from '../types/parameters';
+import {
+  calculateCrankshaftMetrics,
+  calculateMwhEqCost,
+  REFERENCE_DIESEL_THERMAL_EFFICIENCY,
+  REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY,
+} from './index';
+
+const defaultParams = defaultParametersJson as unknown as SimulationParameters;
+
+describe('crankshaft.ts', () => {
+  it('converts fuel price and energy density to R$/MWh-eq consistently', () => {
+    // 36 MJ/L = 10 kWh/L; R$ 5.00/L at 50% efficiency => R$ 1000/MWh-eq
+    expect(calculateMwhEqCost(5.0, 36.0, 0.5)).toBeCloseTo(1000, 6);
+  });
+
+  it('derives implied efficiencies and identifies cheapest BR alternative', () => {
+    const params = structuredClone(defaultParams);
+    const metrics = calculateCrankshaftMetrics(params);
+
+    const dieselMjPerKm =
+      params.vehicles.diesel.energy_density.value /
+      params.vehicles.diesel.consumption.value;
+    const bioMjPerKm =
+      params.vehicles.biometano.energy_density.value /
+      params.vehicles.biometano.consumption.value;
+
+    expect(metrics.bioImpliedEfficiency).toBeCloseTo(
+      REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm),
+      6
+    );
+    expect(metrics.elecGridToShaftEff).toBeCloseTo(
+      (params.vehicles.eletrico.charging_efficiency?.value ?? 0.9) *
+        REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY,
+      6
+    );
+    expect(metrics.dieselMwhEq).toBeGreaterThan(0);
+    expect(metrics.bioMwhEq).toBeGreaterThan(0);
+    expect(metrics.elecMwhEq).toBeGreaterThan(0);
+    expect(metrics.cheapestBrMwhEq).toBeCloseTo(
+      Math.min(metrics.bioMwhEq, metrics.elecMwhEq),
+      6
+    );
+    expect(metrics.cheapestBrIsElec).toBe(metrics.elecMwhEq <= metrics.bioMwhEq);
+  });
+
+  it('handles electric vs biometano cheapest flip and fallback charging/payload defaults', () => {
+    const params = structuredClone(defaultParams);
+    delete params.vehicles.eletrico.charging_efficiency;
+    delete params.vehicles.eletrico.payload_penalty_kg;
+    params.vehicles.eletrico.energy_price.value = 0.3;
+    params.vehicles.biometano.energy_price.value = 8.0;
+
+    const elecCheapest = calculateCrankshaftMetrics(params);
+    expect(elecCheapest.payloadPenaltyAbsKg).toBe(2400);
+    expect(elecCheapest.elecGridToShaftEff).toBeCloseTo(
+      0.9 * REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY,
+      6
+    );
+    expect(elecCheapest.cheapestBrIsElec).toBe(true);
+    expect(elecCheapest.cheapestBrMwhEq).toBeCloseTo(elecCheapest.elecMwhEq, 6);
+
+    params.vehicles.eletrico.energy_price.value = 3.5;
+    params.vehicles.biometano.energy_price.value = 2.0;
+    const bioCheapest = calculateCrankshaftMetrics(params);
+    expect(bioCheapest.cheapestBrIsElec).toBe(false);
+    expect(bioCheapest.cheapestBrMwhEq).toBeCloseTo(bioCheapest.bioMwhEq, 6);
+  });
+});

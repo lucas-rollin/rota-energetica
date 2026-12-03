@@ -24,3 +24,5 @@ dist/
 # Testing
 coverage/
 .coverage
+playwright-report/
+test-results/
