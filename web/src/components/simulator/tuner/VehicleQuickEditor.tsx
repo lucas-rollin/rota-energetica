@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { resolveBiomethaneConsumption } from '../../../lib/calc';
 import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { formatNumber } from '../../../lib/utils/format';
 import type {
   AlternativeId,
   GeneralParameters,
@@ -29,6 +31,11 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
   const selectedVehicle = params.vehicles[selectedAltTab];
   const biodieselBlend = params.general.biodiesel_blend.value;
   const arlaPrice = params.general.arla_price.value;
+  const isBiometano = selectedAltTab === 'biometano';
+  const consumptionUnit = selectedVehicle.consumption?.unit ?? 'km/m³';
+  const consumptionValue = isBiometano
+    ? resolveBiomethaneConsumption(params)
+    : (selectedVehicle.consumption?.value ?? 0);
 
   return (
     <div className="border-base-300/60 border-t pt-2">
@@ -90,18 +97,27 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
 
           <div className="flex items-center justify-between gap-1">
             <span className="text-base-content/75 text-[11px]">
-              Consumo ({selectedVehicle.consumption.unit})
+              Consumo ({consumptionUnit})
             </span>
-            <DecimalInput
-              step={0.1}
-              decimals={1}
-              min={0.1}
-              value={selectedVehicle.consumption.value}
-              onChange={(val) => {
-                if (val > 0) onVehicleChange(selectedAltTab, 'consumption', val);
-              }}
-              className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
-            />
+            {isBiometano ? (
+              <span
+                title="Derivado automaticamente de GNV × (PCI_biometano / PCI_gnv)"
+                className="bg-base-100/70 text-base-content/80 border-base-300/70 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-semibold"
+              >
+                {formatNumber(consumptionValue, 2)}
+              </span>
+            ) : (
+              <DecimalInput
+                step={0.1}
+                decimals={1}
+                min={0.1}
+                value={consumptionValue}
+                onChange={(val) => {
+                  if (val > 0) onVehicleChange(selectedAltTab, 'consumption', val);
+                }}
+                className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
+              />
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-1">

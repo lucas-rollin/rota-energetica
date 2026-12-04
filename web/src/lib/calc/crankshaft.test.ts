@@ -6,6 +6,8 @@ import {
   calculateMwhEqCost,
   REFERENCE_DIESEL_THERMAL_EFFICIENCY,
   REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY,
+  resolveVehicleConsumption,
+  resolveVehicleEnergyDensity,
 } from './index';
 
 const defaultParams = defaultParametersJson as unknown as SimulationParameters;
@@ -21,11 +23,11 @@ describe('crankshaft.ts', () => {
     const metrics = calculateCrankshaftMetrics(params);
 
     const dieselMjPerKm =
-      params.vehicles.diesel.energy_density.value /
-      params.vehicles.diesel.consumption.value;
+      resolveVehicleEnergyDensity(params, 'diesel') /
+      resolveVehicleConsumption(params, 'diesel');
     const bioMjPerKm =
-      params.vehicles.biometano.energy_density.value /
-      params.vehicles.biometano.consumption.value;
+      resolveVehicleEnergyDensity(params, 'biometano') /
+      resolveVehicleConsumption(params, 'biometano');
 
     expect(metrics.bioImpliedEfficiency).toBeCloseTo(
       REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm),

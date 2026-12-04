@@ -20,7 +20,9 @@ from pipeline.models import (
     PricePoint,
     PricesHistory,
     SimulationParameters,
+    compute_diesel_blended_lhv,
     get_current_iso_timestamp,
+    round_half_up,
 )
 
 
@@ -33,7 +35,7 @@ def _enrich_anp_points_with_energy(
             week=pt.week,
             date=pt.date,
             price_nominal=pt.price_nominal,
-            price_mj=round(pt.price_nominal / lhv, 4) if lhv > 0 else None,
+            price_mj=round_half_up(pt.price_nominal / lhv, 4) if lhv > 0 else None,
             is_fallback=pt.is_fallback,
             sample_size=pt.sample_size,
         )
@@ -52,10 +54,16 @@ def build_prices_history(
     """Build complete weekly PricesHistory dataset and return ANP ingestion metrics."""
     anp_series, stats = aggregate_anp_series(anp_files, config)
 
-    diesel_lhv = parameters.vehicles["diesel"].energy_density.value
-    gnv_lhv = parameters.vehicles["gnv"].energy_density.value
+    diesel_lhv = compute_diesel_blended_lhv(parameters)
+    gnv_density = parameters.vehicles["gnv"].energy_density
+    assert gnv_density is not None
+    gnv_lhv = gnv_density.value
     eletrico_vehicle = parameters.vehicles.get("eletrico")
-    eletrico_lhv = eletrico_vehicle.energy_density.value if eletrico_vehicle else 3.6
+    eletrico_lhv = (
+        eletrico_vehicle.energy_density.value
+        if eletrico_vehicle and eletrico_vehicle.energy_density is not None
+        else 3.6
+    )
 
     diesel_points = _enrich_anp_points_with_energy(
         anp_series.get("diesel_s10", []), diesel_lhv

@@ -76,6 +76,10 @@ class PipelineConfig:
 
 DEFAULT_CONFIG = PipelineConfig()
 
+# BEN/EPE reference Lower Heating Values (MJ/L) for commercial Diesel B energy blending
+BEN_DIESEL_FOSSIL_LHV_MJ_PER_L = 35.5
+BEN_BIODIESEL_LHV_MJ_PER_L = 33.14
+
 
 def get_repo_root() -> Path:
     """Return repository root path relative to this file."""

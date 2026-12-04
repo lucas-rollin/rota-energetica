@@ -10,6 +10,8 @@ interface VehicleParametersPanelProps {
   defaultParameters: VehicleParameters;
   dieselPurchasePrice: number;
   effectiveDieselCarbonIntensity?: number;
+  effectiveDieselEnergyDensity?: number;
+  effectiveBiomethaneConsumption?: number;
   biodieselBlend?: number;
   onChange: <K extends keyof VehicleParameters>(key: K, value: number) => void;
   onReset: <K extends keyof VehicleParameters>(key: K) => void;
@@ -21,15 +23,22 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
   defaultParameters,
   dieselPurchasePrice,
   effectiveDieselCarbonIntensity,
+  effectiveDieselEnergyDensity,
+  effectiveBiomethaneConsumption,
   biodieselBlend,
   onChange,
   onReset,
 }) => {
   const currentPurchasePrice = parameters.vehicle_purchase_price.value;
   const isDiesel = alternativeId === 'diesel';
+  const isBiometano = alternativeId === 'biometano';
   const dieselBlendPct = Math.round((biodieselBlend ?? 0.15) * 100);
   const displayedDieselCi =
-    effectiveDieselCarbonIntensity ?? parameters.carbon_intensity.value;
+    effectiveDieselCarbonIntensity ?? parameters.carbon_intensity?.value ?? 78.28;
+  const displayedDieselLhv =
+    effectiveDieselEnergyDensity ?? parameters.energy_density?.value ?? 35.146;
+  const displayedBioConsumption =
+    effectiveBiomethaneConsumption ?? parameters.consumption?.value ?? 2.17;
   const sobreprecoDiff = currentPurchasePrice - dieselPurchasePrice;
   const sobreprecoPct =
     dieselPurchasePrice > 0 ? (sobreprecoDiff / dieselPurchasePrice) * 100 : 0;
@@ -80,23 +89,90 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
           onReset={() => onReset('energy_price')}
         />
 
-        <ParameterControl
-          id={`${alternativeId}-consumption`}
-          label="Consumo operacional específico"
-          item={parameters.consumption}
-          defaultItem={defaultParameters.consumption}
-          onChange={(val) => onChange('consumption', val)}
-          onReset={() => onReset('consumption')}
-        />
+        {isBiometano ? (
+          <div className="bg-base-200/45 border-base-300/70 flex flex-col justify-between gap-2 rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-base-content text-xs font-semibold">
+                  Consumo operacional específico (derivado do GNV)
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="badge badge-xs badge-info badge-outline">
+                    Adaptada
+                  </span>
+                  <SourceRef
+                    id={parameters.energy_density?.source_id ?? 'E08'}
+                    context="Escalonamento volumétrico Biometano / GNV (BEN/EPE)"
+                  />
+                </div>
+              </div>
+              <div className="text-base-content shrink-0 font-mono text-sm font-bold">
+                {formatNumber(displayedBioConsumption, 2)}{' '}
+                <span className="text-base-content/65 text-[11px] font-normal">
+                  km/m³
+                </span>
+              </div>
+            </div>
+            <p className="text-base-content/65 text-[11px] leading-snug">
+              Calculado automaticamente como{' '}
+              <span className="font-mono">C_gnv × (PCI_biometano / PCI_gnv)</span> para
+              preservar a mesma demanda energética (MJ/km) do motor ciclo Otto a GNV.
+            </p>
+          </div>
+        ) : (
+          parameters.consumption &&
+          defaultParameters.consumption && (
+            <ParameterControl
+              id={`${alternativeId}-consumption`}
+              label="Consumo operacional específico"
+              item={parameters.consumption}
+              defaultItem={defaultParameters.consumption}
+              onChange={(val) => onChange('consumption', val)}
+              onReset={() => onReset('consumption')}
+            />
+          )
+        )}
 
-        <ParameterControl
-          id={`${alternativeId}-energy-density`}
-          label="Densidade energética (Poder Calorífico Inferior)"
-          item={parameters.energy_density}
-          defaultItem={defaultParameters.energy_density}
-          onChange={(val) => onChange('energy_density', val)}
-          onReset={() => onReset('energy_density')}
-        />
+        {isDiesel ? (
+          <div className="bg-base-200/45 border-base-300/70 flex flex-col justify-between gap-2 rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-base-content text-xs font-semibold">
+                  Densidade energética efetiva (Diesel B{dieselBlendPct})
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="badge badge-xs badge-info badge-outline">
+                    Adaptada
+                  </span>
+                  <SourceRef
+                    id="E08"
+                    context={`PCI ponderado — Diesel B${dieselBlendPct} (BEN/EPE)`}
+                  />
+                </div>
+              </div>
+              <div className="text-base-content shrink-0 font-mono text-sm font-bold">
+                {formatNumber(displayedDieselLhv, 2)}{' '}
+                <span className="text-base-content/65 text-[11px] font-normal">MJ/L</span>
+              </div>
+            </div>
+            <p className="text-base-content/65 text-[11px] leading-snug">
+              Calculada automaticamente pela mistura volumétrica B{dieselBlendPct} entre
+              Diesel A (35,50 MJ/L) e Biodiesel B100 (33,14 MJ/L).
+            </p>
+          </div>
+        ) : (
+          parameters.energy_density &&
+          defaultParameters.energy_density && (
+            <ParameterControl
+              id={`${alternativeId}-energy-density`}
+              label="Densidade energética (Poder Calorífico Inferior)"
+              item={parameters.energy_density}
+              defaultItem={defaultParameters.energy_density}
+              onChange={(val) => onChange('energy_density', val)}
+              onReset={() => onReset('energy_density')}
+            />
+          )
+        )}
 
         {isDiesel ? (
           <div className="bg-base-200/45 border-base-300/70 flex flex-col justify-between gap-2 rounded-lg border p-3">
@@ -110,7 +186,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                     Adaptada
                   </span>
                   <SourceRef
-                    id={parameters.carbon_intensity.source_id}
+                    id="E04"
                     context={`Intensidade efetiva WtW — Diesel B${dieselBlendPct}`}
                   />
                 </div>
@@ -118,7 +194,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               <div className="text-base-content shrink-0 font-mono text-sm font-bold">
                 {formatNumber(displayedDieselCi, 2)}{' '}
                 <span className="text-base-content/65 text-[11px] font-normal">
-                  {parameters.carbon_intensity.unit}
+                  gCO2eq/MJ
                 </span>
               </div>
             </div>
@@ -129,14 +205,17 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
             </p>
           </div>
         ) : (
-          <ParameterControl
-            id={`${alternativeId}-carbon-intensity`}
-            label="Intensidade de carbono (Well-to-Wheel)"
-            item={parameters.carbon_intensity}
-            defaultItem={defaultParameters.carbon_intensity}
-            onChange={(val) => onChange('carbon_intensity', val)}
-            onReset={() => onReset('carbon_intensity')}
-          />
+          parameters.carbon_intensity &&
+          defaultParameters.carbon_intensity && (
+            <ParameterControl
+              id={`${alternativeId}-carbon-intensity`}
+              label="Intensidade de carbono (Well-to-Wheel)"
+              item={parameters.carbon_intensity}
+              defaultItem={defaultParameters.carbon_intensity}
+              onChange={(val) => onChange('carbon_intensity', val)}
+              onReset={() => onReset('carbon_intensity')}
+            />
+          )
         )}
 
         <ParameterControl

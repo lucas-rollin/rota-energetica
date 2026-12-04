@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import defaultParametersJson from '../../../../data/parameters.json';
+import goldenVectorsJson from '../../../../data/golden_vectors.json';
 import type { SimulationParameters } from '../types/parameters';
 import {
   calculateAnnuityDiscountFactor,
   calculateDelta,
   calculateDieselBBlendEnergyShares,
   calculateDieselBBlendIntensity,
+  calculateDieselPaybackCrossovers,
   calculateEmissions,
   calculateOperationalCost,
   calculateTco,
+  calculateYearlyCumulativeCosts,
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
@@ -247,9 +250,15 @@ describe('Calculator Engine Unit Tests', () => {
       );
 
       const aboveParams: SimulationParameters = structuredClone(defaultParams);
-      aboveParams.vehicles.eletrico.consumption.value = 999;
+      aboveParams.vehicles.eletrico.consumption!.value = 999;
       expect(() => validateSimulationParameters(aboveParams, true)).toThrow(
         /above maximum allowed bound/
+      );
+
+      const nonIntHorizon: SimulationParameters = structuredClone(defaultParams);
+      nonIntHorizon.general.horizon_years.value = 3.5;
+      expect(() => validateSimulationParameters(nonIntHorizon, true)).toThrow(
+        /must be a positive integer/
       );
 
       const multiWarn: SimulationParameters = structuredClone(defaultParams);
@@ -259,7 +268,7 @@ describe('Calculator Engine Unit Tests', () => {
       multiWarn.general.biodiesel_blend.value = 0.99; // above max
       multiWarn.general.arla_price.value = 100; // above max
       multiWarn.vehicles.diesel.energy_price.value = 0.1; // below min
-      multiWarn.vehicles.gnv.consumption.value = 99; // above max
+      multiWarn.vehicles.gnv.consumption!.value = 99; // above max
       multiWarn.vehicles.biometano.vehicle_purchase_price.value = 9_999_999; // above max
       multiWarn.vehicles.eletrico.maintenance_cost_per_km.value = 99; // above max
       multiWarn.vehicles.gnv.residual_value_ratio.value = 0.95; // above max
@@ -282,6 +291,73 @@ describe('Calculator Engine Unit Tests', () => {
       expect(warnings.some((w) => w.includes('Valor residual (GNV)'))).toBe(true);
 
       expect(calculateDelta(5, 0)).toEqual({ diff: 5, pct: 0 });
+    });
+
+    it('matches shared golden test vectors for baseline 5y and 6y payback crossover', () => {
+      const case5 = goldenVectorsJson.baseline_5y;
+      const exp = case5.expected;
+      const res5 = simulate(defaultParams);
+
+      expect(res5.diesel.levelizedKm).toBeCloseTo(exp.levelized_km, 4);
+      expect(res5.diesel.operationalCostPerKm).toBeCloseTo(
+        exp.diesel.operational_cost_per_km,
+        6
+      );
+      expect(res5.diesel.tco).toBeCloseTo(exp.diesel.tco, 4);
+      expect(res5.diesel.emissionsGPerKm).toBeCloseTo(exp.diesel.emissions_g_per_km, 4);
+      expect(res5.eletrico.tco).toBeCloseTo(exp.eletrico.tco, 4);
+      expect(res5.eletrico.emissionsGPerKm).toBeCloseTo(
+        exp.eletrico.emissions_g_per_km,
+        4
+      );
+
+      const cum5 = calculateYearlyCumulativeCosts(res5, defaultParams, 1);
+      exp.diesel.cumulative_cash_outflow.forEach((v, idx) => {
+        expect(cum5.seriesData.diesel[idx]).toBeCloseTo(v, 4);
+      });
+      exp.eletrico.cumulative_cash_outflow.forEach((v, idx) => {
+        expect(cum5.seriesData.eletrico[idx]).toBeCloseTo(v, 4);
+      });
+      expect(
+        calculateDieselPaybackCrossovers(cum5.seriesData, 5, [
+          { id: 'diesel', name: 'Diesel B15' },
+          { id: 'eletrico', name: 'Elétrico' },
+        ])
+      ).toEqual([]);
+
+      const params6: SimulationParameters = structuredClone(defaultParams);
+      params6.general.horizon_years.value =
+        goldenVectorsJson.horizon_6y_payback_crossover.horizon_years;
+      const res6 = simulate(params6);
+      const cum6 = calculateYearlyCumulativeCosts(res6, params6, 1);
+      const crossovers = calculateDieselPaybackCrossovers(cum6.seriesData, 6, [
+        { id: 'diesel', name: 'Diesel B15' },
+        { id: 'eletrico', name: 'Elétrico' },
+      ]);
+      expect(crossovers).toHaveLength(1);
+      expect(crossovers[0].years).toBeCloseTo(
+        goldenVectorsJson.horizon_6y_payback_crossover.expected
+          .eletrico_payback_years_vs_diesel,
+        6
+      );
+    });
+
+    it('handles h = 1 unit horizon accurately', () => {
+      const params: SimulationParameters = structuredClone(defaultParams);
+      params.general.horizon_years.value = 1;
+      const res = simulate(params);
+      const r = params.general.discount_rate.value;
+      const v0 = params.vehicles.diesel.vehicle_purchase_price.value;
+      const fr = params.vehicles.diesel.residual_value_ratio.value;
+
+      expect(res.diesel.levelizedKm).toBeCloseTo(
+        params.general.annual_distance_km.value / (1 + r),
+        4
+      );
+      expect(res.diesel.tco).toBeCloseTo(
+        v0 + (res.diesel.annualOperationalCost - fr * v0) / (1 + r),
+        4
+      );
     });
 
     it('rejects non-positive horizon, annuity years, distance, or effective consumption', () => {

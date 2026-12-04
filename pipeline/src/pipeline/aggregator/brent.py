@@ -6,7 +6,7 @@ from pathlib import Path
 
 import polars as pl
 
-from pipeline.models import PricePoint
+from pipeline.models import PricePoint, round_half_up
 
 
 def parse_brent_csv(file_path: Path) -> list[PricePoint]:
@@ -49,7 +49,7 @@ def parse_brent_csv(file_path: Path) -> list[PricePoint]:
             PricePoint(
                 week=row["week"],
                 date=str(row["date"]),
-                price_nominal=round(float(row["price"]), 2),
+                price_nominal=round_half_up(float(row["price"]), 2),
                 price_mj=None,
                 is_fallback=False,
                 sample_size=1,

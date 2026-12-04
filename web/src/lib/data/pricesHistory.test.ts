@@ -55,10 +55,14 @@ const SYNTHETIC_HISTORY: PricesHistory = {
 };
 
 describe('pricesHistory helpers', () => {
-  it('computes rounded statistical medians for odd, even, and empty arrays', () => {
+  it('computes rounded statistical medians for odd, even, tie half-up, and empty arrays', () => {
     expect(computeRoundedMedian([])).toBeNull();
     expect(computeRoundedMedian([7.5, 7.1, 7.3])).toBe(7.3);
     expect(computeRoundedMedian([7.1, 7.2, 7.4, 7.9])).toBe(7.3);
+    // Exact decimal half-up tie-breaking matching Python Decimal ROUND_HALF_UP & Excel ROUND
+    expect(computeRoundedMedian([4.925, 4.925])).toBe(4.93);
+    expect(computeRoundedMedian([7.25, 7.26])).toBe(7.26);
+    expect(computeRoundedMedian([1.004, 1.006])).toBe(1.01);
   });
 
   it('adds calendar days in UTC safely across month boundaries', () => {

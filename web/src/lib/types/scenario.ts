@@ -58,9 +58,6 @@ export interface ScenarioResult {
   /** Total annual emissions (tCO₂eq/year = D × emissionsGPerKm / 1,000,000) */
   annualEmissionsTon: number;
 
-  /** Estimated operational driving range (km, or null when not modeled) */
-  estimatedRangeKm: number | null;
-
   /** Tare / payload penalty under Lei da Balança (kg vs diesel baseline) */
   payloadPenaltyKg?: number;
 

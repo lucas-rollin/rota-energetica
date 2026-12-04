@@ -57,25 +57,26 @@ function isoDateToUtcMs(isoDate: string): number {
   return Date.UTC(y, m - 1, d);
 }
 
-/** Round half-to-even (matches Python's `round(x, 2)` in `pipeline/defaults.py`). */
-function roundHalfToEven(value: number, decimals = 2): number {
-  const factor = 10 ** decimals;
-  const scaled = value * factor;
-  const floor = Math.floor(scaled);
-  const diff = scaled - floor;
-  if (Math.abs(diff - 0.5) < 1e-9) {
-    return (floor % 2 === 0 ? floor : floor + 1) / factor;
-  }
-  return Math.round(scaled) / factor;
+/** Round on exact decimal representation using half-up (matches Python Decimal ROUND_HALF_UP & Excel ROUND). */
+export function roundHalfUp(value: number, decimals = 2): number {
+  if (!Number.isFinite(value)) return value;
+  const sign = value < 0 ? -1 : 1;
+  const absStr = Math.abs(value).toFixed(decimals + 6);
+  const [intPart, fracPart = ''] = absStr.split('.');
+  const padded = fracPart.padEnd(decimals + 1, '0');
+  const keepDigits = padded.slice(0, decimals);
+  const nextDigit = Number(padded[decimals] ?? '0');
+  const scaled = BigInt(intPart + keepDigits) + (nextDigit >= 5 ? 1n : 0n);
+  return (sign * Number(scaled)) / 10 ** decimals;
 }
 
-/** Exact statistical median rounded to 2 decimal places (matches pipeline `defaults.py`). */
+/** Exact statistical median rounded to 2 decimal places via decimal half-up. */
 export function computeRoundedMedian(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   const med = sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-  return roundHalfToEven(med, 2);
+  return roundHalfUp(med, 2);
 }
 
 /** Returns valid date bounds and the default 12-week window for ANP/ANEEL series. */

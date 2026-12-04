@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from pipeline.config import BEN_BIODIESEL_LHV_MJ_PER_L, BEN_DIESEL_FOSSIL_LHV_MJ_PER_L
 from pipeline.models.common import JsonCatalogModel, QualityBadge, SourceId
 
 
@@ -121,19 +122,19 @@ class VehicleParameters(BaseModel):
         description="Preço de referência da energia (R$/L, R$/m³ ou R$/kWh).",
         title="Energy Price",
     )
-    consumption: ParameterItem = Field(
-        ...,
-        description="Eficiência de consumo de combustível ou eletricidade (km/L, km/m³ ou km/kWh).",
+    consumption: ParameterItem | None = Field(
+        default=None,
+        description="Eficiência de consumo de combustível ou eletricidade (km/L, km/m³ ou km/kWh). Derivado para biometano.",
         title="Consumption",
     )
-    energy_density: ParameterItem = Field(
-        ...,
-        description="Conteúdo energético (MJ por unidade de combustível/energia).",
+    energy_density: ParameterItem | None = Field(
+        default=None,
+        description="Conteúdo energético (MJ por unidade de combustível/energia). Derivado para diesel.",
         title="Energy Density",
     )
-    carbon_intensity: ParameterItem = Field(
-        ...,
-        description="Intensidade de carbono do ciclo poço à roda (gCO2eq/MJ).",
+    carbon_intensity: ParameterItem | None = Field(
+        default=None,
+        description="Intensidade de carbono do ciclo poço à roda (gCO2eq/MJ). Derivado para diesel.",
         title="Carbon Intensity",
     )
     vehicle_purchase_price: ParameterItem = Field(
@@ -194,6 +195,41 @@ class SimulationParameters(JsonCatalogModel):
         title="Vehicles",
     )
 
+    @model_validator(mode="after")
+    def _validate_input_vs_derived_fields(self) -> SimulationParameters:
+        """Enforce strict input-XOR-derived separation across vehicle parameters."""
+        for alt_id, vehicle in self.vehicles.items():
+            if alt_id == "diesel":
+                if vehicle.energy_density is not None:
+                    raise ValueError(
+                        "vehicles.diesel.energy_density is derived from general.biodiesel_blend and must not be stored as an input."
+                    )
+                if vehicle.carbon_intensity is not None:
+                    raise ValueError(
+                        "vehicles.diesel.carbon_intensity is derived from general.biodiesel_blend and must not be stored as an input."
+                    )
+                if vehicle.consumption is None:
+                    raise ValueError("vehicles.diesel.consumption is required.")
+            elif alt_id == "biometano":
+                if vehicle.consumption is not None:
+                    raise ValueError(
+                        "vehicles.biometano.consumption is derived from vehicles.gnv.consumption and must not be stored as an input."
+                    )
+                if vehicle.energy_density is None or vehicle.carbon_intensity is None:
+                    raise ValueError(
+                        "vehicles.biometano requires energy_density and carbon_intensity inputs."
+                    )
+            else:
+                if (
+                    vehicle.consumption is None
+                    or vehicle.energy_density is None
+                    or vehicle.carbon_intensity is None
+                ):
+                    raise ValueError(
+                        f"vehicles.{alt_id} requires consumption, energy_density, and carbon_intensity inputs."
+                    )
+        return self
+
     @classmethod
     def export_schema(cls, output_path: Path) -> None:
         """Export JSON Schema to file."""
@@ -203,3 +239,19 @@ class SimulationParameters(JsonCatalogModel):
         output_path.write_text(
             json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+
+
+def compute_diesel_blended_lhv(params: SimulationParameters) -> float:
+    """Compute volumetric blended LHV (MJ/L) for Diesel B from general.biodiesel_blend."""
+    b = params.general.biodiesel_blend.value
+    return (1.0 - b) * BEN_DIESEL_FOSSIL_LHV_MJ_PER_L + b * BEN_BIODIESEL_LHV_MJ_PER_L
+
+
+def compute_biomethane_consumption(params: SimulationParameters) -> float:
+    """Derive volumetric biomethane consumption (km/m³) preserving GNV MJ/km demand."""
+    gnv = params.vehicles["gnv"]
+    bio = params.vehicles["biometano"]
+    assert gnv.consumption is not None
+    assert gnv.energy_density is not None
+    assert bio.energy_density is not None
+    return gnv.consumption.value * (bio.energy_density.value / gnv.energy_density.value)

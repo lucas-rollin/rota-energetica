@@ -7,6 +7,11 @@ import parametersJson from '../../../data/parameters.json';
 import sourcesJson from '../../../data/sources.json';
 import type { ParameterItem, SimulationParameters } from '../lib/types/parameters';
 import type { SourcesData } from '../lib/types/sources';
+import {
+  resolveBiomethaneConsumption,
+  resolveDieselCarbonIntensity,
+  resolveDieselEnergyDensity,
+} from '../lib/calc';
 
 const paramsData = parametersJson as unknown as SimulationParameters;
 const sourcesData = sourcesJson as unknown as SourcesData;
@@ -71,7 +76,7 @@ const vehicleFieldLabels: Record<string, string> = {
 
 for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
   for (const [fieldKey, fieldVal] of Object.entries(vehicle)) {
-    if (fieldKey === 'label') continue;
+    if (fieldKey === 'label' || !fieldVal || typeof fieldVal !== 'object') continue;
     paramRows.push({
       group: vehicleLabels[altId] || altId,
       key: `${altId}.${fieldKey}`,
@@ -80,6 +85,49 @@ for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
     });
   }
 }
+
+// Derived vehicle parameters (computed from primary/general inputs per docs/metodologia.md)
+paramRows.push(
+  {
+    group: vehicleLabels.diesel,
+    key: 'diesel.energy_density',
+    name: `${vehicleFieldLabels.energy_density} (derivado)`,
+    item: {
+      value: Number(resolveDieselEnergyDensity(paramsData).toFixed(3)),
+      unit: 'MJ/L',
+      source_id: 'E08',
+      badge: 'Adaptada',
+      notes:
+        'Derivado de general.biodiesel_blend e PCIs BEN/EPE (Diesel A 35,50 e B100 33,14 MJ/L)',
+    },
+  },
+  {
+    group: vehicleLabels.diesel,
+    key: 'diesel.carbon_intensity',
+    name: `${vehicleFieldLabels.carbon_intensity} (derivado)`,
+    item: {
+      value: Number(resolveDieselCarbonIntensity(paramsData).toFixed(2)),
+      unit: 'gCO2eq/MJ',
+      source_id: 'E04',
+      badge: 'Adaptada',
+      notes:
+        'Derivado em base energética a partir de biodiesel_blend, diesel_fossil_carbon_intensity e biodiesel_carbon_intensity',
+    },
+  },
+  {
+    group: vehicleLabels.biometano,
+    key: 'biometano.consumption',
+    name: `${vehicleFieldLabels.consumption} (derivado)`,
+    item: {
+      value: Number(resolveBiomethaneConsumption(paramsData).toFixed(2)),
+      unit: 'km/m³',
+      source_id: 'V02',
+      badge: 'Adaptada',
+      notes:
+        'Derivado de gnv.consumption × (biometano.energy_density / gnv.energy_density)',
+    },
+  }
+);
 ---
 
 <Layout

@@ -1,4 +1,5 @@
 import type { SimulationParameters } from '../types/parameters';
+import { resolveVehicleConsumption, resolveVehicleEnergyDensity } from './cost';
 
 export const REFERENCE_DIESEL_THERMAL_EFFICIENCY = 0.42;
 export const REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY = 0.9;
@@ -41,8 +42,14 @@ export function calculateCrankshaftMetrics(
   const elecPriceBrl = eletrico.energy_price.value;
   const payloadPenaltyAbsKg = Math.abs(eletrico.payload_penalty_kg?.value ?? 2400);
 
-  const dieselMjPerKm = diesel.energy_density.value / diesel.consumption.value;
-  const bioMjPerKm = biometano.energy_density.value / biometano.consumption.value;
+  const dieselLhv = resolveVehicleEnergyDensity(params, 'diesel');
+  const bioLhv = resolveVehicleEnergyDensity(params, 'biometano');
+  const elecLhv = resolveVehicleEnergyDensity(params, 'eletrico');
+  const dieselConsumption = resolveVehicleConsumption(params, 'diesel');
+  const bioConsumption = resolveVehicleConsumption(params, 'biometano');
+
+  const dieselMjPerKm = dieselLhv / dieselConsumption;
+  const bioMjPerKm = bioLhv / bioConsumption;
   const bioImpliedEfficiency =
     REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm);
   const elecChargingEff = eletrico.charging_efficiency?.value ?? 0.9;
@@ -50,19 +57,11 @@ export function calculateCrankshaftMetrics(
 
   const dieselMwhEq = calculateMwhEqCost(
     dieselPriceBrl,
-    diesel.energy_density.value,
+    dieselLhv,
     REFERENCE_DIESEL_THERMAL_EFFICIENCY
   );
-  const bioMwhEq = calculateMwhEqCost(
-    bioPriceBrl,
-    biometano.energy_density.value,
-    bioImpliedEfficiency
-  );
-  const elecMwhEq = calculateMwhEqCost(
-    elecPriceBrl,
-    eletrico.energy_density.value,
-    elecGridToShaftEff
-  );
+  const bioMwhEq = calculateMwhEqCost(bioPriceBrl, bioLhv, bioImpliedEfficiency);
+  const elecMwhEq = calculateMwhEqCost(elecPriceBrl, elecLhv, elecGridToShaftEff);
 
   const cheapestBrIsElec = elecMwhEq <= bioMwhEq;
   const cheapestBrMwhEq = cheapestBrIsElec ? elecMwhEq : bioMwhEq;

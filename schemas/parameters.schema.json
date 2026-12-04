@@ -174,18 +174,42 @@
           "title": "Energy Price"
         },
         "consumption": {
-          "$ref": "#/$defs/ParameterItem",
-          "description": "Eficiência de consumo de combustível ou eletricidade (km/L, km/m³ ou km/kWh).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Eficiência de consumo de combustível ou eletricidade (km/L, km/m³ ou km/kWh). Derivado para biometano.",
           "title": "Consumption"
         },
         "energy_density": {
-          "$ref": "#/$defs/ParameterItem",
-          "description": "Conteúdo energético (MJ por unidade de combustível/energia).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Conteúdo energético (MJ por unidade de combustível/energia). Derivado para diesel.",
           "title": "Energy Density"
         },
         "carbon_intensity": {
-          "$ref": "#/$defs/ParameterItem",
-          "description": "Intensidade de carbono do ciclo poço à roda (gCO2eq/MJ).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Intensidade de carbono do ciclo poço à roda (gCO2eq/MJ). Derivado para diesel.",
           "title": "Carbon Intensity"
         },
         "vehicle_purchase_price": {
@@ -246,9 +270,6 @@
       "required": [
         "label",
         "energy_price",
-        "consumption",
-        "energy_density",
-        "carbon_intensity",
         "vehicle_purchase_price",
         "maintenance_cost_per_km",
         "residual_value_ratio"

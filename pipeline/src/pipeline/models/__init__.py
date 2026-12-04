@@ -21,6 +21,7 @@ from pipeline.models.common import (
     SourceId,
     get_current_iso_timestamp,
     has_payload_changed,
+    round_half_up,
     save_if_payload_changed,
 )
 from pipeline.models.corridors import (
@@ -38,6 +39,8 @@ from pipeline.models.parameters import (
     ParameterItem,
     SimulationParameters,
     VehicleParameters,
+    compute_biomethane_consumption,
+    compute_diesel_blended_lhv,
 )
 from pipeline.models.prices import (
     DefaultPriceItem,
@@ -108,6 +111,13 @@ __all__ = [
     "StationTechnology",
     "VehicleParameters",
     "WtwEmissionsBenchmark",
+    "compute_biomethane_consumption",
+    "compute_diesel_blended_lhv",
+    "export_all_schemas",
+    "get_current_iso_timestamp",
+    "has_payload_changed",
+    "round_half_up",
+    "save_if_payload_changed",
     "export_all_schemas",
     "get_current_iso_timestamp",
     "has_payload_changed",

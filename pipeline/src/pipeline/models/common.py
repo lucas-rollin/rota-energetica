@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Annotated, Literal, Self
 from zoneinfo import ZoneInfo
@@ -18,6 +19,13 @@ SourceId = Annotated[str, StringConstraints(pattern=r"^[A-Z][0-9]{2}$")]
 def get_current_iso_timestamp() -> str:
     """Return the current ISO timestamp in America/Sao_Paulo timezone."""
     return datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat()
+
+
+def round_half_up(value: float | Decimal, decimals: int = 2) -> float:
+    """Round a positive or signed decimal number using exact decimal ROUND_HALF_UP."""
+    dec = value if isinstance(value, Decimal) else Decimal(str(value))
+    quantizer = Decimal("1") if decimals == 0 else Decimal(f"1e-{decimals}")
+    return float(dec.quantize(quantizer, rounding=ROUND_HALF_UP))
 
 
 class JsonCatalogModel(BaseModel):

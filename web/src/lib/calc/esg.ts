@@ -63,7 +63,7 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
   const reductionPercent =
     annualDieselTon > 0 ? ((annualDieselTon - annualAltTon) / annualDieselTon) * 100 : 0;
 
-  const dieselConsumption = parameters.vehicles.diesel.consumption.value;
+  const dieselConsumption = parameters.vehicles.diesel.consumption?.value ?? 2.5;
   const dieselLitersAvoided =
     dieselConsumption > 0 ? (annualDistanceKm / dieselConsumption) * fleetSize : 0;
 

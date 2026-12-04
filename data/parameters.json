@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-29",
+  "generated_at": "2026-12-03",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -107,26 +107,6 @@
         "max": 4.0,
         "step": 0.1
       },
-      "energy_density": {
-        "value": 35.15,
-        "unit": "MJ/L",
-        "source_id": "E08",
-        "badge": "Adaptada",
-        "notes": "Poder calorífico inferior ponderado do Diesel B15 (BEN/EPE: 85% Diesel A a 35,50 MJ/L + 15% Biodiesel B100 a 33,14 MJ/L = 35,15 MJ/L)",
-        "min": 30.0,
-        "max": 42.0,
-        "step": 0.1
-      },
-      "carbon_intensity": {
-        "value": 78.28,
-        "unit": "gCO2eq/MJ",
-        "source_id": "E04",
-        "badge": "Adaptada",
-        "notes": "Intensidade WtW ponderada em base energética para B15 (85,86% fóssil a 86,50 + 14,14% biodiesel a 28,40 = 78,28 gCO₂eq/MJ; recalculada dinamicamente a partir das premissas globais)",
-        "min": 50.0,
-        "max": 100.0,
-        "step": 0.5
-      },
       "vehicle_purchase_price": {
         "value": 850000.0,
         "unit": "R$",
@@ -181,7 +161,7 @@
     "gnv": {
       "label": "GNV / GNC",
       "energy_price": {
-        "value": 4.92,
+        "value": 4.93,
         "unit": "R$/m³",
         "source_id": "P01",
         "badge": "Adaptada",
@@ -272,16 +252,6 @@
         "min": 3.0,
         "max": 7.5,
         "step": 0.05
-      },
-      "consumption": {
-        "value": 2.17,
-        "unit": "km/m³",
-        "source_id": "V02",
-        "badge": "Ilustrativa",
-        "notes": "Ajustado proporcionalmente ao PCI do biometano (34,8 vs 36,82 MJ/m³ a 20 °C/1 atm) para manter demanda energética equivalente (~16,0 MJ/km) à do motor a gás natural (2,3 km/m³)",
-        "min": 1.2,
-        "max": 3.5,
-        "step": 0.1
       },
       "energy_density": {
         "value": 34.8,

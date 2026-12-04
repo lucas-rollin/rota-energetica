@@ -1,0 +1,90 @@
+{
+  "description": "Independent golden test vectors derived from docs/metodologia.md and data/parameters.json for cross-language verification (Python, TypeScript, R, spreadsheets).",
+  "baseline_5y": {
+    "inputs": {
+      "annual_distance_km": 120000,
+      "horizon_years": 5,
+      "discount_rate": 0.1,
+      "biodiesel_blend": 0.15,
+      "diesel_fossil_carbon_intensity": 86.5,
+      "biodiesel_carbon_intensity": 28.4,
+      "arla_price": 3.5,
+      "diesel": {
+        "energy_price": 7.26,
+        "consumption": 2.5,
+        "vehicle_purchase_price": 850000,
+        "maintenance_cost_per_km": 0.85,
+        "residual_value_ratio": 0.5,
+        "arla_consumption_ratio": 0.05
+      },
+      "eletrico": {
+        "energy_price": 0.91,
+        "consumption": 0.8,
+        "charging_efficiency": 0.9,
+        "energy_density": 3.6,
+        "carbon_intensity": 20.85,
+        "vehicle_purchase_price": 1800000,
+        "maintenance_cost_per_km": 0.5,
+        "residual_value_ratio": 0.35
+      }
+    },
+    "expected": {
+      "pvifa": 3.7907867694084474,
+      "levelized_km": 454894.4123290137,
+      "diesel": {
+        "energy_density_mj_l": 35.146,
+        "biodiesel_energy_share": 0.14143857053434244,
+        "effective_carbon_intensity": 78.2824190519547,
+        "energy_cost_per_km": 2.904,
+        "arla_cost_per_km": 0.07,
+        "operational_cost_per_km": 3.824,
+        "annual_operational_cost": 458880.0,
+        "pv_operational": 1739516.2327461482,
+        "pv_residual": 263891.56230014085,
+        "tco": 2325624.6704460075,
+        "levelized_cost_per_km": 5.112449411148057,
+        "energy_mj_per_km": 14.0584,
+        "emissions_g_per_km": 1100.52556,
+        "annual_emissions_ton": 132.0630672,
+        "cumulative_cash_outflow": [
+          850000.0,
+          1267163.6363636362,
+          1646403.305785124,
+          1991166.6416228397,
+          2304587.8560207635,
+          2589516.2327461485
+        ]
+      },
+      "eletrico": {
+        "effective_consumption": 0.7200000000000001,
+        "energy_cost_per_km": 1.2638888888888888,
+        "operational_cost_per_km": 1.7638888888888888,
+        "annual_operational_cost": 211666.66666666666,
+        "pv_operational": 802383.199524788,
+        "pv_residual": 391180.4335272676,
+        "tco": 2211202.7659975206,
+        "levelized_cost_per_km": 4.8609143266376575,
+        "energy_mj_per_km": 5.0,
+        "emissions_g_per_km": 104.25,
+        "annual_emissions_ton": 12.51,
+        "cumulative_cash_outflow": [
+          1800000.0,
+          1992424.2424242424,
+          2167355.371900826,
+          2326383.671424994,
+          2470954.8528106003,
+          2602383.199524788
+        ],
+        "payback_years_vs_diesel": null
+      }
+    }
+  },
+  "horizon_6y_payback_crossover": {
+    "horizon_years": 6,
+    "expected": {
+      "diesel_year6_cumulative": 2848542.0297692255,
+      "eletrico_year6_cumulative": 2721863.505931625,
+      "eletrico_payback_years_vs_diesel": 5.092206258562107
+    }
+  }
+}

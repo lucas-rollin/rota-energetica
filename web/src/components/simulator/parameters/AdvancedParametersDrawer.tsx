@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import {
+  resolveBiomethaneConsumption,
+  resolveDieselEnergyDensity,
+} from '../../../lib/calc';
 import { FUEL_THEME } from '../../../lib/theme/fuels';
 import type {
   AlternativeId,
@@ -118,6 +122,8 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
               defaultParameters={defaults.vehicles[advancedTab]}
               dieselPurchasePrice={params.vehicles.diesel.vehicle_purchase_price.value}
               effectiveDieselCarbonIntensity={effectiveDieselCarbonIntensity}
+              effectiveDieselEnergyDensity={resolveDieselEnergyDensity(params)}
+              effectiveBiomethaneConsumption={resolveBiomethaneConsumption(params)}
               biodieselBlend={params.general.biodiesel_blend.value}
               onChange={(key, val) => onVehicleChange(advancedTab, key, val)}
               onReset={(key) => onVehicleReset(advancedTab, key)}

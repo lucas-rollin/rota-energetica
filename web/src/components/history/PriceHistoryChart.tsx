@@ -79,9 +79,9 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
         ? 'anp'
         : manualRange.mode;
 
-  const dieselConsumption = liveParams?.vehicles.diesel.consumption.value ?? 2.5;
-  const gnvConsumption = liveParams?.vehicles.gnv.consumption.value ?? 2.2;
-  const eletricoBaseConsumption = liveParams?.vehicles.eletrico.consumption.value ?? 0.8;
+  const dieselConsumption = liveParams?.vehicles.diesel.consumption?.value ?? 2.5;
+  const gnvConsumption = liveParams?.vehicles.gnv.consumption?.value ?? 2.2;
+  const eletricoBaseConsumption = liveParams?.vehicles.eletrico.consumption?.value ?? 0.8;
   const eletricoChargeEfficiency =
     liveParams?.vehicles.eletrico.charging_efficiency?.value ?? 0.9;
   const eletricoEffectiveConsumption = eletricoBaseConsumption * eletricoChargeEfficiency;

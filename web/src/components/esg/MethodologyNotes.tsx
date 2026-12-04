@@ -23,11 +23,11 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
 }) => {
   const sources: ChapterMethodologySource[] = [
     {
-      id: parameters.vehicles.eletrico.carbon_intensity.source_id,
+      id: parameters.vehicles.eletrico.carbon_intensity?.source_id ?? 'E09',
       context: 'Base WtW harmonizada — Programa MOVER / EPE',
     },
     {
-      id: parameters.vehicles.biometano.carbon_intensity.source_id,
+      id: parameters.vehicles.biometano.carbon_intensity?.source_id ?? 'E01',
       context: 'Metas de biometano e GNV — CNPE nº 4/2026',
     },
     {
@@ -39,7 +39,7 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       context: 'Mandato de biodiesel — Lei nº 14.993/2024',
     },
     {
-      id: parameters.vehicles.diesel.energy_density.source_id,
+      id: parameters.vehicles.gnv.energy_density?.source_id ?? 'E08',
       context: 'Poderes caloríficos inferiores — BEN/EPE',
     },
     {
@@ -47,7 +47,7 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       context: 'Fator de geração direta SIN — MCTI/SIRENE',
     },
     {
-      id: parameters.vehicles.diesel.consumption.source_id,
+      id: parameters.vehicles.diesel.consumption?.source_id ?? 'V02',
       context: 'Consumo ilustrativo de veículos pesados',
     },
     {

@@ -19,6 +19,8 @@ from pipeline.models import (
     PricesHistory,
     SimulationParameters,
     SourcesCatalog,
+    compute_biomethane_consumption,
+    compute_diesel_blended_lhv,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -65,14 +67,20 @@ def test_load_and_validate_real_parameters_file():
     assert "biometano" in params.vehicles
     assert "eletrico" in params.vehicles
 
-    # Check diesel properties
+    # Check diesel properties (energy_density and carbon_intensity are derived, not inputs)
     diesel = params.vehicles["diesel"]
     assert diesel.energy_price.unit == "R$/L"
     assert diesel.energy_price.badge in ("Primária", "Adaptada", "Ilustrativa")
-    assert diesel.carbon_intensity.unit == "gCO2eq/MJ"
+    assert diesel.energy_density is None
+    assert diesel.carbon_intensity is None
     assert diesel.residual_value_ratio.value == 0.50
     assert diesel.arla_consumption_ratio is not None
     assert diesel.arla_consumption_ratio.value == 0.05
+    assert compute_diesel_blended_lhv(params) == pytest.approx(35.146)
+
+    # Check biomethane consumption is derived rather than stored
+    assert params.vehicles["biometano"].consumption is None
+    assert compute_biomethane_consumption(params) == pytest.approx(2.3 * 34.8 / 36.82)
 
     # Check electric properties
     eletrico = params.vehicles["eletrico"]
@@ -111,17 +119,16 @@ def test_load_and_validate_real_sources_catalog():
             params.general.arla_price.source_id,
         }
         for vehicle in params.vehicles.values():
-            param_source_ids.update(
-                {
-                    vehicle.energy_price.source_id,
-                    vehicle.consumption.source_id,
-                    vehicle.energy_density.source_id,
-                    vehicle.carbon_intensity.source_id,
-                    vehicle.vehicle_purchase_price.source_id,
-                    vehicle.maintenance_cost_per_km.source_id,
-                    vehicle.residual_value_ratio.source_id,
-                }
-            )
+            param_source_ids.add(vehicle.energy_price.source_id)
+            param_source_ids.add(vehicle.vehicle_purchase_price.source_id)
+            param_source_ids.add(vehicle.maintenance_cost_per_km.source_id)
+            param_source_ids.add(vehicle.residual_value_ratio.source_id)
+            if vehicle.consumption is not None:
+                param_source_ids.add(vehicle.consumption.source_id)
+            if vehicle.energy_density is not None:
+                param_source_ids.add(vehicle.energy_density.source_id)
+            if vehicle.carbon_intensity is not None:
+                param_source_ids.add(vehicle.carbon_intensity.source_id)
             if vehicle.charging_efficiency is not None:
                 param_source_ids.add(vehicle.charging_efficiency.source_id)
             if vehicle.arla_consumption_ratio is not None:
@@ -247,3 +254,87 @@ def test_parameters_match_computed_defaults():
     assert eletrico_param.source_id == eletrico_disk.source_id
     assert eletrico_param.badge == eletrico_disk.badge
     assert eletrico_param.notes == eletrico_disk.notes
+
+
+def test_golden_vectors_match_normative_formulas():
+    """Verify worked examples in data/golden_vectors.json using pure Python math."""
+    vectors = json.loads(
+        (REPO_ROOT / "data" / "golden_vectors.json").read_text(encoding="utf-8")
+    )
+    case = vectors["baseline_5y"]
+    inp = case["inputs"]
+    exp = case["expected"]
+
+    D = inp["annual_distance_km"]
+    h = inp["horizon_years"]
+    r = inp["discount_rate"]
+    b = inp["biodiesel_blend"]
+    pvifa = sum((1 + r) ** -t for t in range(1, h + 1))
+    assert pvifa == pytest.approx(exp["pvifa"], rel=1e-9)
+    assert D * pvifa == pytest.approx(exp["levelized_km"], rel=1e-9)
+
+    # Diesel B15
+    d = inp["diesel"]
+    pci_d = (1 - b) * 35.5 + b * 33.14
+    e_bio = (b * 33.14) / pci_d
+    i_d = (1 - e_bio) * inp["diesel_fossil_carbon_intensity"] + e_bio * inp[
+        "biodiesel_carbon_intensity"
+    ]
+    ce_d = d["energy_price"] / d["consumption"]
+    ca_d = d["arla_consumption_ratio"] * inp["arla_price"] / d["consumption"]
+    co_d = ce_d + ca_d + d["maintenance_cost_per_km"]
+    anual_d = D * co_d
+    vp_op_d = anual_d * pvifa
+    vp_res_d = d["residual_value_ratio"] * d["vehicle_purchase_price"] * ((1 + r) ** -h)
+    tco_d = d["vehicle_purchase_price"] + vp_op_d - vp_res_d
+    cum_d = [d["vehicle_purchase_price"]] + [
+        d["vehicle_purchase_price"]
+        + anual_d * sum((1 + r) ** -k for k in range(1, t + 1))
+        for t in range(1, h + 1)
+    ]
+
+    assert pci_d == pytest.approx(exp["diesel"]["energy_density_mj_l"], rel=1e-9)
+    assert i_d == pytest.approx(exp["diesel"]["effective_carbon_intensity"], rel=1e-9)
+    assert co_d == pytest.approx(exp["diesel"]["operational_cost_per_km"], rel=1e-9)
+    assert tco_d == pytest.approx(exp["diesel"]["tco"], rel=1e-9)
+    assert (pci_d / d["consumption"]) * i_d == pytest.approx(
+        exp["diesel"]["emissions_g_per_km"], rel=1e-9
+    )
+    assert cum_d == pytest.approx(exp["diesel"]["cumulative_cash_outflow"], rel=1e-9)
+
+    # Electric BEV + 6-year payback crossover
+    e = inp["eletrico"]
+    c_rede = e["consumption"] * e["charging_efficiency"]
+    co_e = (e["energy_price"] / c_rede) + e["maintenance_cost_per_km"]
+    anual_e = D * co_e
+    vp_res_e = e["residual_value_ratio"] * e["vehicle_purchase_price"] * ((1 + r) ** -h)
+    tco_e = e["vehicle_purchase_price"] + anual_e * pvifa - vp_res_e
+    assert tco_e == pytest.approx(exp["eletrico"]["tco"], rel=1e-9)
+    assert ((e["energy_density"] / c_rede) * e["carbon_intensity"]) == pytest.approx(
+        exp["eletrico"]["emissions_g_per_km"], rel=1e-9
+    )
+
+    h6 = vectors["horizon_6y_payback_crossover"]["horizon_years"]
+    cum_d6 = [d["vehicle_purchase_price"]] + [
+        d["vehicle_purchase_price"]
+        + anual_d * sum((1 + r) ** -k for k in range(1, t + 1))
+        for t in range(1, h6 + 1)
+    ]
+    cum_e6 = [e["vehicle_purchase_price"]] + [
+        e["vehicle_purchase_price"]
+        + anual_e * sum((1 + r) ** -k for k in range(1, t + 1))
+        for t in range(1, h6 + 1)
+    ]
+    crossover = next(
+        (t - 1)
+        + (cum_e6[t - 1] - cum_d6[t - 1])
+        / ((cum_e6[t - 1] - cum_d6[t - 1]) - (cum_e6[t] - cum_d6[t]))
+        for t in range(1, h6 + 1)
+        if cum_e6[t] <= cum_d6[t]
+    )
+    assert crossover == pytest.approx(
+        vectors["horizon_6y_payback_crossover"]["expected"][
+            "eletrico_payback_years_vs_diesel"
+        ],
+        rel=1e-9,
+    )

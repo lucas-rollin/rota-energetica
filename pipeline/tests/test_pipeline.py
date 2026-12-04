@@ -276,6 +276,34 @@ def test_compute_and_apply_defaults(tmp_path: Path):
     assert defaults.defaults["eletrico"].value == 1.01
     assert defaults.defaults["eletrico"].badge == "Adaptada"
 
+    # Exact decimal ROUND_HALF_UP tie-breaking (matching Excel ROUND and frontend pricesHistory.ts)
+    tie_history = PricesHistory(
+        generated_at="2026-12-01T00:00:00-03:00",
+        fuels={
+            "diesel_s10": {
+                "source_id": "P01",
+                "unit_nominal": "R$/L",
+                "series": [
+                    {"week": "2026-W47", "date": "2026-11-16", "price_nominal": 7.25},
+                    {"week": "2026-W48", "date": "2026-11-23", "price_nominal": 7.26},
+                ],
+            },
+            "gnv": {
+                "source_id": "P01",
+                "unit_nominal": "R$/m³",
+                "series": [
+                    {"week": "2026-W47", "date": "2026-11-16", "price_nominal": 4.925},
+                    {"week": "2026-W48", "date": "2026-11-23", "price_nominal": 4.925},
+                ],
+            },
+        },
+    )
+    tie_defaults = compute_default_prices(
+        tie_history, PipelineConfig(baseline_window_weeks=2)
+    )
+    assert tie_defaults.defaults["diesel"].value == 7.26
+    assert tie_defaults.defaults["gnv"].value == 4.93
+
 
 def test_processed_files_referential_integrity():
     """Verify that committed processed datasets are valid against catalogs and schemas."""

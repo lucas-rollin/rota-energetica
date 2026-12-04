@@ -13,7 +13,12 @@ from pipeline.defaults import (
     apply_default_prices_to_parameters,
     compute_default_prices,
 )
-from pipeline.models import PricesHistory, SimulationParameters, save_if_payload_changed
+from pipeline.models import (
+    PricesHistory,
+    SimulationParameters,
+    compute_diesel_blended_lhv,
+    save_if_payload_changed,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -94,8 +99,9 @@ def test_build_prices_history_and_apply_defaults(tmp_path: Path):
     assert stats.kept_rows == 84
     assert set(history.fuels.keys()) == {"diesel_s10", "gnv", "brent", "eletrico"}
     assert history.fuels["diesel_s10"].retrieved_at == "2026-04-10"
+    diesel_lhv = compute_diesel_blended_lhv(params)
     assert history.fuels["diesel_s10"].series[0].price_mj == pytest.approx(
-        round(7.20 / params.vehicles["diesel"].energy_density.value, 4)
+        round(7.20 / diesel_lhv, 4)
     )
     assert history.fuels["eletrico"].series[0].price_nominal == pytest.approx(
         0.91, abs=1e-2

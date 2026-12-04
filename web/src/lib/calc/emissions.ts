@@ -1,3 +1,5 @@
+import type { SimulationParameters } from '../types/parameters';
+
 export interface EmissionsResult {
   /** Effective carbon intensity of energy source (gCO₂eq/MJ) */
   effectiveCarbonIntensity: number;
@@ -102,6 +104,26 @@ export function calculateDieselBBlendIntensity(
     biodieselLhv
   );
   return fossilEnergyShare * fossilIntensity + biodieselEnergyShare * biodieselIntensity;
+}
+
+/**
+ * Derives Diesel B volumetric Lower Heating Value (MJ/L) from `general.biodiesel_blend`.
+ */
+export function resolveDieselEnergyDensity(params: SimulationParameters): number {
+  return calculateDieselBBlendEnergyShares(params.general.biodiesel_blend.value)
+    .blendedLhvMjPerL;
+}
+
+/**
+ * Derives Diesel B energy-weighted WtW carbon intensity (gCO₂eq/MJ).
+ */
+export function resolveDieselCarbonIntensity(params: SimulationParameters): number {
+  const g = params.general;
+  return calculateDieselBBlendIntensity(
+    g.biodiesel_blend.value,
+    g.diesel_fossil_carbon_intensity.value,
+    g.biodiesel_carbon_intensity.value
+  );
 }
 
 /**

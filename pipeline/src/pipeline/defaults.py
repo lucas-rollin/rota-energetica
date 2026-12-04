@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import statistics
+from decimal import Decimal
 from pathlib import Path
 
 from pipeline.config import PipelineConfig
@@ -12,6 +13,7 @@ from pipeline.models import (
     PricesHistory,
     SimulationParameters,
     get_current_iso_timestamp,
+    round_half_up,
 )
 
 
@@ -29,11 +31,11 @@ def compute_default_prices(
         if not fuel_series or not fuel_series.series:
             continue
 
-        # Take last N weeks
+        # Take last N weeks using exact Decimal arithmetic so .xx5 ties match ROUND_HALF_UP
         recent_points = fuel_series.series[-config.baseline_window_weeks :]
-        prices = [pt.price_nominal for pt in recent_points]
+        prices = [Decimal(str(pt.price_nominal)) for pt in recent_points]
 
-        median_val = round(float(statistics.median(prices)), 2)
+        median_val = round_half_up(statistics.median(prices), 2)
         any_fallback = any(pt.is_fallback for pt in recent_points)
         first_week = recent_points[0].week
         last_week = recent_points[-1].week

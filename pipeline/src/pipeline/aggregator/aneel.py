@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 
 from pipeline.config import PipelineConfig
-from pipeline.models import PricePoint
+from pipeline.models import PricePoint, round_half_up
 
 
 def _extract_aneel_tariff_periods(
@@ -137,7 +137,7 @@ def parse_aneel_csv(
     effective_kwh = base_kwh / (
         1.0 - config.electricity_effective_tax_rate_on(vigencia)
     )
-    return round(effective_kwh, 2), reh, vigencia
+    return round_half_up(effective_kwh, 2), reh, vigencia
 
 
 def aggregate_aneel_series(
@@ -170,9 +170,9 @@ def aggregate_aneel_series(
 
         _, _, _, base_kwh = matched
         tax_rate = config.electricity_effective_tax_rate_on(ref_date)
-        price_kwh = round(base_kwh / (1.0 - tax_rate), 2)
+        price_kwh = round_half_up(base_kwh / (1.0 - tax_rate), 2)
         price_mj = (
-            round(price_kwh / eletrico_lhv, 4)
+            round_half_up(price_kwh / eletrico_lhv, 4)
             if eletrico_lhv and eletrico_lhv > 0
             else None
         )

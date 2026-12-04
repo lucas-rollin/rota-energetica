@@ -4,8 +4,12 @@ import type {
   VehicleParameters,
 } from '../types/parameters';
 import type { MetricComparison, SimulationResults } from '../types/scenario';
-import { calculateOperationalCost } from './cost';
-import { calculateEmissions } from './emissions';
+import {
+  calculateOperationalCost,
+  resolveVehicleConsumption,
+  resolveVehicleEnergyDensity,
+} from './cost';
+import { calculateEmissions, resolveDieselCarbonIntensity } from './emissions';
 import { calculateTco } from './tco';
 
 export const ALTERNATIVE_IDS: AlternativeId[] = [
@@ -124,13 +128,15 @@ export function getParameterWarnings(params: SimulationParameters): string[] {
       v.energy_price.max,
       v.energy_price.unit
     );
-    check(
-      `Consumo (${vName})`,
-      v.consumption.value,
-      v.consumption.min,
-      v.consumption.max,
-      v.consumption.unit
-    );
+    if (v.consumption) {
+      check(
+        `Consumo (${vName})`,
+        v.consumption.value,
+        v.consumption.min,
+        v.consumption.max,
+        v.consumption.unit
+      );
+    }
     check(
       `Preço do caminhão (${vName})`,
       v.vehicle_purchase_price.value,
@@ -179,6 +185,11 @@ export function validateSimulationParameters(
     g.horizon_years.max,
     strict
   );
+  if (strict && !Number.isInteger(g.horizon_years.value)) {
+    throw new Error(
+      `Parameter 'horizon_years' must be a positive integer (received: ${g.horizon_years.value})`
+    );
+  }
   validateBounds(
     'discount_rate',
     g.discount_rate.value,
@@ -238,27 +249,40 @@ export function validateSimulationParameters(
       v.energy_price.max,
       strict
     );
-    validateBounds(
-      `${alt}.consumption`,
-      v.consumption.value,
-      v.consumption.min,
-      v.consumption.max,
-      strict
-    );
-    validateBounds(
-      `${alt}.energy_density`,
-      v.energy_density.value,
-      v.energy_density.min,
-      v.energy_density.max,
-      strict
-    );
-    validateBounds(
-      `${alt}.carbon_intensity`,
-      v.carbon_intensity.value,
-      v.carbon_intensity.min,
-      v.carbon_intensity.max,
-      strict
-    );
+    if (alt !== 'biometano') {
+      if (!v.consumption) {
+        throw new Error(`Parameter '${alt}.consumption' is required`);
+      }
+      validateBounds(
+        `${alt}.consumption`,
+        v.consumption.value,
+        v.consumption.min,
+        v.consumption.max,
+        strict
+      );
+    }
+    if (alt !== 'diesel') {
+      if (!v.energy_density) {
+        throw new Error(`Parameter '${alt}.energy_density' is required`);
+      }
+      validateBounds(
+        `${alt}.energy_density`,
+        v.energy_density.value,
+        v.energy_density.min,
+        v.energy_density.max,
+        strict
+      );
+      if (!v.carbon_intensity) {
+        throw new Error(`Parameter '${alt}.carbon_intensity' is required`);
+      }
+      validateBounds(
+        `${alt}.carbon_intensity`,
+        v.carbon_intensity.value,
+        v.carbon_intensity.min,
+        v.carbon_intensity.max,
+        strict
+      );
+    }
     validateBounds(
       `${alt}.vehicle_purchase_price`,
       v.vehicle_purchase_price.value,
@@ -372,7 +396,7 @@ export function simulate(params: SimulationParameters): SimulationResults {
 
   const g = params.general;
   const annualDistanceKm = g.annual_distance_km.value;
-  const horizonYears = g.horizon_years.value;
+  const horizonYears = Math.max(1, Math.round(g.horizon_years.value));
   const discountRate = g.discount_rate.value;
   const biodieselBlend = g.biodiesel_blend.value;
   const dieselFossilCarbonIntensity = g.diesel_fossil_carbon_intensity.value;
@@ -384,11 +408,16 @@ export function simulate(params: SimulationParameters): SimulationResults {
   for (const alt of ALTERNATIVE_IDS) {
     const v: VehicleParameters = params.vehicles[alt];
     const isDiesel = alt === 'diesel';
+    const consumptionValue = resolveVehicleConsumption(params, alt);
+    const energyDensityValue = resolveVehicleEnergyDensity(params, alt);
+    const carbonIntensityValue = isDiesel
+      ? resolveDieselCarbonIntensity(params)
+      : (v.carbon_intensity?.value ?? 0);
 
     // 1. Operational Cost
     const cost = calculateOperationalCost({
       energyPrice: v.energy_price.value,
-      consumption: v.consumption.value,
+      consumption: consumptionValue,
       maintenanceCostPerKm: v.maintenance_cost_per_km.value,
       annualDistanceKm,
       chargingEfficiency: v.charging_efficiency?.value,
@@ -411,9 +440,9 @@ export function simulate(params: SimulationParameters): SimulationResults {
 
     // 3. Emissions and Energy
     const emissionsResult = calculateEmissions({
-      energyDensity: v.energy_density.value,
+      energyDensity: energyDensityValue,
       effectiveConsumption: cost.effectiveConsumption,
-      carbonIntensity: v.carbon_intensity.value,
+      carbonIntensity: carbonIntensityValue,
       annualDistanceKm,
       isDiesel,
       biodieselBlend,
@@ -437,7 +466,6 @@ export function simulate(params: SimulationParameters): SimulationResults {
       energyMjPerKm: emissionsResult.energyMjPerKm,
       emissionsGPerKm: emissionsResult.emissionsGPerKm,
       annualEmissionsTon: emissionsResult.annualEmissionsTon,
-      estimatedRangeKm: null,
     };
   }
 

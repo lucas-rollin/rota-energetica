@@ -27,9 +27,9 @@ export interface GeneralParameters {
 export interface VehicleParameters {
   label: string;
   energy_price: ParameterItem;
-  consumption: ParameterItem;
-  energy_density: ParameterItem;
-  carbon_intensity: ParameterItem;
+  consumption?: ParameterItem;
+  energy_density?: ParameterItem;
+  carbon_intensity?: ParameterItem;
   vehicle_purchase_price: ParameterItem;
   maintenance_cost_per_km: ParameterItem;
   residual_value_ratio: ParameterItem;

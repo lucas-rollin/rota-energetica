@@ -1,3 +1,6 @@
+import type { AlternativeId, SimulationParameters } from '../types/parameters';
+import { resolveDieselEnergyDensity } from './emissions';
+
 export interface CostResult {
   /** Effective fuel/grid consumption efficiency (km/unit) */
   effectiveConsumption: number;
@@ -81,4 +84,56 @@ export function calculateOperationalCost(params: CalculateCostParams): CostResul
     operationalCostPerKm,
     annualOperationalCost,
   };
+}
+
+/**
+ * Derives volumetric biomethane consumption (km/m³) from GNV consumption and the
+ * BEN/EPE LHV ratio (`PCI_biometano / PCI_gnv`), keeping MJ/km equal across both Otto gases.
+ */
+export function resolveBiomethaneConsumption(params: SimulationParameters): number {
+  const gnv = params.vehicles.gnv;
+  const bio = params.vehicles.biometano;
+  const gnvConsumption = gnv.consumption?.value ?? 0;
+  const gnvLhv = gnv.energy_density?.value ?? 0;
+  const bioLhv = bio.energy_density?.value ?? 0;
+  if (gnvConsumption <= 0 || gnvLhv <= 0 || bioLhv <= 0) {
+    throw new Error(
+      'GNV consumption and gas energy densities must be positive to derive biomethane consumption'
+    );
+  }
+  return gnvConsumption * (bioLhv / gnvLhv);
+}
+
+/**
+ * Resolves vehicle fuel/energy consumption (input for diesel/gnv/eletrico, derived for biometano).
+ */
+export function resolveVehicleConsumption(
+  params: SimulationParameters,
+  alt: AlternativeId
+): number {
+  if (alt === 'biometano') {
+    return resolveBiomethaneConsumption(params);
+  }
+  const value = params.vehicles[alt]?.consumption?.value;
+  if (value === undefined) {
+    throw new Error(`Missing required consumption input for '${alt}'`);
+  }
+  return value;
+}
+
+/**
+ * Resolves vehicle energy density (derived from biodiesel blend for diesel, input otherwise).
+ */
+export function resolveVehicleEnergyDensity(
+  params: SimulationParameters,
+  alt: AlternativeId
+): number {
+  if (alt === 'diesel') {
+    return resolveDieselEnergyDensity(params);
+  }
+  const value = params.vehicles[alt]?.energy_density?.value;
+  if (value === undefined) {
+    throw new Error(`Missing required energy_density input for '${alt}'`);
+  }
+  return value;
 }

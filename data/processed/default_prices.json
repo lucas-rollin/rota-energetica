@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/default_prices.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-29T14:31:42.665789-03:00",
+  "generated_at": "2026-12-03T22:28:21.616446-03:00",
   "defaults": {
     "diesel": {
       "value": 7.26,
@@ -14,7 +14,7 @@
       "is_fallback": false
     },
     "gnv": {
-      "value": 4.92,
+      "value": 4.93,
       "unit": "R$/m³",
       "source_id": "P01",
       "badge": "Adaptada",

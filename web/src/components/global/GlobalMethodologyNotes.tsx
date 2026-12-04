@@ -42,11 +42,11 @@ export const GlobalMethodologyNotes: React.FC<GlobalMethodologyNotesProps> = ({
       context: 'Referência de biometano (Brasil)',
     },
     {
-      id: biometano.carbon_intensity.source_id,
+      id: biometano.carbon_intensity?.source_id ?? 'E01',
       context: 'Intensidade regulatória de biometano (CNPE 4/2026)',
     },
     {
-      id: diesel.energy_density.source_id,
+      id: parameters.vehicles.gnv.energy_density?.source_id ?? 'E08',
       context: 'Poderes caloríficos inferiores (BEN/EPE)',
     },
   ];
@@ -62,7 +62,7 @@ export const GlobalMethodologyNotes: React.FC<GlobalMethodologyNotesProps> = ({
         frente ao Diesel fóssil de referência. A barra de biometano de vinhaça exibe
         crédito ilustrativo de metano evitado da literatura internacional, distinto do
         fator regulatório conservador CNPE nº 4/2026 (
-        {formatNumber(biometano.carbon_intensity.value, 2)} gCO₂eq/MJ) adotado no
+        {formatNumber(biometano.carbon_intensity?.value ?? 8.55, 2)} gCO₂eq/MJ) adotado no
         simulador nacional.
       </p>
       <p>

@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 
 from pipeline.config import PipelineConfig
-from pipeline.models import PricePoint
+from pipeline.models import PricePoint, round_half_up
 
 logger = logging.getLogger(__name__)
 
@@ -254,7 +254,7 @@ def aggregate_anp_series(
                 PricePoint(
                     week=week_str,
                     date=start_date_val,
-                    price_nominal=round(float(weekly_median), 3),
+                    price_nominal=round_half_up(float(weekly_median), 3),
                     price_mj=None,
                     is_fallback=use_fallback,
                     sample_size=total_samples,
