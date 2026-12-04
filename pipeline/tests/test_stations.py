@@ -33,6 +33,17 @@ def test_ingest_stations_csv_strips_pii_and_filters_low_power(tmp_path: Path):
     assert stations[0].high_flow_truck_ready is True
     assert stations[1].power_kw == 300.0
 
+    # Verify omitted high_flow_truck_ready defaults conservatively to False
+    omitted_csv = tmp_path / "stations_omitted.csv"
+    omitted_csv.write_text(
+        "id;name;technology;corridor_ids;highway;city;state;latitude;longitude;capacity_spec;source_id\n"
+        "st-4;Posto Sem Dado;biomethane_cng;sp-rio;BR-116;Resende;RJ;-22.46;-44.44;GNC;I07\n",
+        encoding="utf-8",
+    )
+    omitted_stations = ingest_stations_csv(omitted_csv)
+    assert len(omitted_stations) == 1
+    assert omitted_stations[0].high_flow_truck_ready is False
+
 
 def test_build_brazil_states_geojson(tmp_path: Path):
     raw_geojson = tmp_path / "raw.geo.json"

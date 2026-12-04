@@ -101,7 +101,7 @@
           "title": "Power (kW)"
         },
         "high_flow_truck_ready": {
-          "default": true,
+          "default": false,
           "description": "Indica se o ponto dispõe de acesso/bico/vaga compatível com caminhões pesados.",
           "title": "High Flow Truck Ready",
           "type": "boolean"

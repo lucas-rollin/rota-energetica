@@ -14,6 +14,8 @@ interface MapControlsBarProps {
   onShowBiomethaneCngChange: (checked: boolean) => void;
   showElectricHpc: boolean;
   onShowElectricHpcChange: (checked: boolean) => void;
+  onlyHighFlowTruckReady: boolean;
+  onOnlyHighFlowTruckReadyChange: (checked: boolean) => void;
   onlySelectedCorridorStations: boolean;
   onOnlySelectedCorridorStationsChange: (checked: boolean) => void;
   autonomyKm: number;
@@ -27,6 +29,8 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
   onShowBiomethaneCngChange,
   showElectricHpc,
   onShowElectricHpcChange,
+  onlyHighFlowTruckReady,
+  onOnlyHighFlowTruckReadyChange,
   onlySelectedCorridorStations,
   onOnlySelectedCorridorStationsChange,
   autonomyKm,
@@ -74,15 +78,27 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           </label>
         </div>
 
-        <label className="text-base-content/80 inline-flex cursor-pointer items-center gap-1.5 pt-0.5 text-xs">
-          <input
-            type="checkbox"
-            className="checkbox checkbox-xs checkbox-primary"
-            checked={onlySelectedCorridorStations}
-            onChange={(e) => onOnlySelectedCorridorStationsChange(e.target.checked)}
-          />
-          <span>Apenas pontos do eixo selecionado</span>
-        </label>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 pt-0.5">
+          <label className="text-base-content/80 inline-flex cursor-pointer items-center gap-1.5 text-xs">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-xs checkbox-primary"
+              checked={onlyHighFlowTruckReady}
+              onChange={(e) => onOnlyHighFlowTruckReadyChange(e.target.checked)}
+            />
+            <span>Apenas alta vazão / pesados</span>
+          </label>
+
+          <label className="text-base-content/80 inline-flex cursor-pointer items-center gap-1.5 text-xs">
+            <input
+              type="checkbox"
+              className="checkbox checkbox-xs checkbox-primary"
+              checked={onlySelectedCorridorStations}
+              onChange={(e) => onOnlySelectedCorridorStationsChange(e.target.checked)}
+            />
+            <span>Apenas pontos do eixo selecionado</span>
+          </label>
+        </div>
       </div>
 
       <div className="space-y-2 lg:col-span-7">

@@ -118,6 +118,14 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await hpcToggle.check();
     await expect(hpcToggle).toBeChecked();
 
+    const highFlowToggle = corredoresSection.getByRole('checkbox', {
+      name: /Apenas alta vazão/,
+    });
+    await expect(highFlowToggle).toBeChecked();
+    await highFlowToggle.uncheck();
+    await expect(highFlowToggle).not.toBeChecked();
+    await highFlowToggle.check();
+
     const tableBtn = corredoresSection.getByRole('button', { name: /^Tabela \(/ });
     await tableBtn.click();
     await expect(tableBtn).toHaveAttribute('aria-pressed', 'true');

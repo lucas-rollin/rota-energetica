@@ -236,7 +236,7 @@ class FuelStation(BaseModel):
         title="Power (kW)",
     )
     high_flow_truck_ready: bool = Field(
-        default=True,
+        default=False,
         description="Indica se o ponto dispõe de acesso/bico/vaga compatível com caminhões pesados.",
         title="High Flow Truck Ready",
     )

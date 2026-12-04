@@ -60,6 +60,7 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
   const [viewMode, setViewMode] = useState<'map' | 'table'>('map');
   const [showBiomethaneCng, setShowBiomethaneCng] = useState<boolean>(true);
   const [showElectricHpc, setShowElectricHpc] = useState<boolean>(false);
+  const [onlyHighFlowTruckReady, setOnlyHighFlowTruckReady] = useState<boolean>(true);
   const [onlySelectedCorridorStations, setOnlySelectedCorridorStations] =
     useState<boolean>(false);
   const [autonomyKm, setAutonomyKm] = useState<number>(650);
@@ -77,9 +78,10 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
     return stations.filter((st) => {
       if (st.technology === 'biomethane_cng' && !showBiomethaneCng) return false;
       if (st.technology === 'electric_hpc' && !showElectricHpc) return false;
+      if (onlyHighFlowTruckReady && !st.high_flow_truck_ready) return false;
       return true;
     });
-  }, [stations, showBiomethaneCng, showElectricHpc]);
+  }, [stations, showBiomethaneCng, showElectricHpc, onlyHighFlowTruckReady]);
 
   const visibleStations = useMemo(() => {
     if (!onlySelectedCorridorStations) return networkFilteredStations;
@@ -238,6 +240,8 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
         onShowBiomethaneCngChange={setShowBiomethaneCng}
         showElectricHpc={showElectricHpc}
         onShowElectricHpcChange={setShowElectricHpc}
+        onlyHighFlowTruckReady={onlyHighFlowTruckReady}
+        onOnlyHighFlowTruckReadyChange={setOnlyHighFlowTruckReady}
         onlySelectedCorridorStations={onlySelectedCorridorStations}
         onOnlySelectedCorridorStationsChange={setOnlySelectedCorridorStations}
         autonomyKm={autonomyKm}
