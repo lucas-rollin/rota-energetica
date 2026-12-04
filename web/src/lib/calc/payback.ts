@@ -15,7 +15,8 @@ export interface PaybackCrossoverEstimate {
 }
 
 /**
- * Compute cumulative discounted TCO cashflow per year (t = 0..horizonYears) for all alternatives.
+ * Compute cumulative discounted cash outflow per year (t = 0..horizonYears) excluding
+ * terminal residual value (reported separately in TCO) so liquidation does not distort payback.
  */
 export function calculateYearlyCumulativeCosts(
   results: SimulationResults,
@@ -40,7 +41,6 @@ export function calculateYearlyCumulativeCosts(
 
     const v0 = vehicle.vehicle_purchase_price.value * fleetSize;
     const annualOpex = res.annualOperationalCost * fleetSize;
-    const residualRatio = vehicle.residual_value_ratio.value;
 
     for (let t = 0; t <= horizonYears; t++) {
       if (t === 0) {
@@ -49,15 +49,7 @@ export function calculateYearlyCumulativeCosts(
       }
 
       const pvifa = calculateAnnuityDiscountFactor(discountRate, t);
-      let cumulative = v0 + annualOpex * pvifa;
-
-      // At final year h, subtract discounted residual value
-      if (t === horizonYears) {
-        const residualDiscountFactor =
-          Math.abs(discountRate) < 1e-12 ? 1 : Math.pow(1 + discountRate, -horizonYears);
-        cumulative -= residualRatio * v0 * residualDiscountFactor;
-      }
-
+      const cumulative = v0 + annualOpex * pvifa;
       seriesData[altId].push(cumulative);
     }
   }

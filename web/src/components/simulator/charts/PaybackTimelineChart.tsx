@@ -78,9 +78,9 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       const formatted = estimates.map(
         (est) => `${est.name}: ~${formatNumber(est.years, 1)} anos`
       );
-      return `Ponto de equilíbrio (payback) frente ao Diesel — ${formatted.join(' · ')}.`;
+      return `Ponto de equilíbrio (payback) frente ao Diesel (fluxo descontado sem valor residual) — ${formatted.join(' · ')}.`;
     }
-    return `No cenário configurado, o sobrepreço inicial das alternativas não é compensado dentro do horizonte de ${horizonYears} anos.`;
+    return `No cenário configurado, o sobrepreço inicial das alternativas não é compensado pelo fluxo operacional descontado (sem valor residual) no horizonte de ${horizonYears} anos.`;
   }, [yearlyData, horizonYears]);
 
   // Table Data for accessibility
@@ -208,7 +208,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   return (
     <ChartContainer
       id="payback-timeline"
-      title="Evolução dos Custos e Payback"
+      title="Evolução dos Custos Acumulados e Payback"
       caption={paybackText}
       summaryText={paybackText}
       tableData={tableData}
@@ -217,7 +217,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
         ref={chartRef}
         className="h-76 w-full sm:h-80 md:h-84"
         role="img"
-        aria-label="Gráfico de linhas mostrando a evolução cumulativa dos custos e ponto de cruzamento de payback"
+        aria-label="Gráfico de linhas mostrando a evolução cumulativa dos custos descontados (CAPEX e OPEX, sem valor residual) e ponto de cruzamento de payback"
       />
     </ChartContainer>
   );

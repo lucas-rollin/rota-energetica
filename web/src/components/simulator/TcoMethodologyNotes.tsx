@@ -45,7 +45,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       context: 'Especificações Sany SE 588 (Elétrico)',
     },
     {
-      id: vehicles.diesel.consumption.source_id,
+      id: vehicles.diesel.consumption?.source_id ?? 'V02',
       context: 'Consumo ilustrativo de veículos pesados',
     },
     {
@@ -75,8 +75,10 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         durante o horizonte.
       </p>
       <p>
-        <strong>Valor residual e exclusões:</strong> os cenários Baixo (-15 p.p.), Base e
-        Alto (+15 p.p.) ilustram a incerteza de revenda. O TCO não inclui infraestrutura
+        <strong>Valor residual, payback e exclusões:</strong> o TCO deduz o valor residual
+        em três cenários (Baixo -15 p.p., Base e Alto +15 p.p.), enquanto a curva de{' '}
+        <em>payback</em> acompanha apenas o fluxo acumulado descontado de aquisição e
+        operação (excluindo o valor residual terminal). O modelo não inclui infraestrutura
         própria de abastecimento ou recarga, reforço de rede, financiamento, seguros, IPVA
         ou impacto de carga útil na receita.
       </p>

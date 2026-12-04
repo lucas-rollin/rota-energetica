@@ -14,7 +14,7 @@ function cloneParams(): SimulationParameters {
 }
 
 describe('payback.ts', () => {
-  it('computes yearly cumulative costs converging at the final horizon to TCO * fleetSize', () => {
+  it('computes yearly cumulative discounted cash outflow without terminal residual cliff', () => {
     const params = cloneParams();
     const fleetSize = 3;
     const results = simulate(params);
@@ -35,16 +35,22 @@ describe('payback.ts', () => {
       params.vehicles.diesel.vehicle_purchase_price.value * fleetSize,
       6
     );
-    // At t = horizon, after subtracting discounted residual value, cumulative equals tco * fleetSize
-    expect(seriesData.diesel[horizon]).toBeCloseTo(results.diesel.tco * fleetSize, 4);
-    expect(seriesData.biometano[horizon]).toBeCloseTo(
-      results.biometano.tco * fleetSize,
+    // At t = horizon, cumulative cash outflow equals TCO + PV_residual (no year-h residual cliff)
+    expect(seriesData.diesel[horizon]).toBeCloseTo(
+      (results.diesel.tco + results.diesel.tcoBreakdown.pvResidual) * fleetSize,
       4
     );
-    expect(seriesData.eletrico[horizon]).toBeCloseTo(results.eletrico.tco * fleetSize, 4);
+    expect(seriesData.biometano[horizon]).toBeCloseTo(
+      (results.biometano.tco + results.biometano.tcoBreakdown.pvResidual) * fleetSize,
+      4
+    );
+    expect(seriesData.eletrico[horizon]).toBeCloseTo(
+      (results.eletrico.tco + results.eletrico.tcoBreakdown.pvResidual) * fleetSize,
+      4
+    );
   });
 
-  it('handles zero discount rate without NaN and subtracts undiscounted residual value', () => {
+  it('handles zero discount rate without NaN and excludes residual value from cumulative curve', () => {
     const params = cloneParams();
     params.general.discount_rate.value = 0;
     params.general.horizon_years.value = 4;
@@ -54,11 +60,22 @@ describe('payback.ts', () => {
 
     expect(years).toEqual([0, 1, 2, 3, 4]);
     const v0 = params.vehicles.diesel.vehicle_purchase_price.value;
-    const expectedYear4 =
-      v0 +
-      results.diesel.annualOperationalCost * 4 -
-      params.vehicles.diesel.residual_value_ratio.value * v0;
+    const expectedYear4 = v0 + results.diesel.annualOperationalCost * 4;
     expect(seriesData.diesel[4]).toBeCloseTo(expectedYear4, 4);
+  });
+
+  it('supports h = 1 positive integer horizon edge case', () => {
+    const params = cloneParams();
+    params.general.horizon_years.value = 1;
+    const results = simulate(params);
+
+    const { years, seriesData } = calculateYearlyCumulativeCosts(results, params, 1);
+    expect(years).toEqual([0, 1]);
+    const r = params.general.discount_rate.value;
+    const expectedYear1 =
+      params.vehicles.diesel.vehicle_purchase_price.value +
+      results.diesel.annualOperationalCost / (1 + r);
+    expect(seriesData.diesel[1]).toBeCloseTo(expectedYear1, 4);
   });
 
   it('interpolates linear diesel payback crossover year accurately', () => {
