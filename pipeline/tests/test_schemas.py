@@ -50,3 +50,28 @@ def test_no_schema_drift():
             "The committed schema does not match the Pydantic model. "
             "Run 'pipeline export-schemas' to synchronize schemas."
         )
+
+
+def test_committed_json_schema_paths_resolve():
+    """Verify every committed data JSON declares a $schema path that resolves on disk."""
+    data_files = [
+        REPO_ROOT / "data" / "manifest.json",
+        REPO_ROOT / "data" / "parameters.json",
+        REPO_ROOT / "data" / "sources.json",
+        REPO_ROOT / "data" / "processed" / "prices_history.json",
+        REPO_ROOT / "data" / "processed" / "default_prices.json",
+        REPO_ROOT / "data" / "processed" / "corridors.json",
+        REPO_ROOT / "data" / "processed" / "corridor_fuel_stations.json",
+        REPO_ROOT / "data" / "processed" / "local_pollutants.json",
+        REPO_ROOT / "data" / "processed" / "global_benchmarks.json",
+    ]
+    for json_path in data_files:
+        payload = json.loads(json_path.read_text(encoding="utf-8"))
+        schema_rel = payload.get("$schema")
+        assert isinstance(schema_rel, str) and schema_rel.endswith(".schema.json"), (
+            f"{json_path} must declare a valid $schema reference"
+        )
+        resolved = (json_path.parent / schema_rel).resolve()
+        assert resolved.exists() and resolved.parent == SCHEMAS_DIR, (
+            f"$schema '{schema_rel}' in {json_path} does not resolve to schemas/ ({resolved})"
+        )
