@@ -76,23 +76,26 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
 
       <div>
         <p className="text-base-content font-semibold">
-          Escopos GHG Protocol (quem emite onde na cadeia):
+          Enquadramento por Escopo (Programa Brasileiro GHG Protocol):
         </p>
         <ul className="mt-1 list-disc space-y-1 pl-4">
           <li>
-            <strong>Escopo 1 (escapamento do veículo):</strong> queima de combustível
-            fóssil ({dieselBlendLabel} e GNV). Como os fatores adotados são WtW integrais,
-            incluem aqui também a etapa de produção/transporte.
+            <strong>
+              Escopo 1* (combustão fóssil direta — {dieselBlendLabel} e GNV):
+            </strong>{' '}
+            emissões no escapamento da frota própria. Por convenção WtW harmonizada, os
+            valores exibidos agregam a etapa upstream (WtT) sem desagregação para o Escopo
+            3.
           </li>
           <li>
-            <strong>Escopo 2 (eletricidade comprada):</strong> energia da rede (SIN) para
-            recarga de caminhões elétricos em base WtW MOVER/EPE (inclui perdas de rede;
-            geração direta SIRENE 2025: 46,1 kg CO₂/MWh).
+            <strong>Escopo 2 (eletricidade adquirida — Elétrico BEV):</strong> geração
+            elétrica do SIN em base WtW MOVER/EPE (inclui perdas de rede; geração direta
+            SIRENE 2025: 46,1 kg CO₂/MWh).
           </li>
           <li>
-            <strong>Escopo 3 (produção do combustível / WtT):</strong> purificação,
-            compressão e entrega do biometano (sua queima no escape é biogênica e não
-            conta no Escopo 1).
+            <strong>Escopo 3 (cadeia upstream — Biometano):</strong> produção, purificação
+            e compressão (CNPE nº 4/2026). O CO₂ da queima no escapamento é biogênico e
+            neutro no inventário.
           </li>
         </ul>
       </div>
@@ -101,7 +104,7 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
         <strong>Poluentes locais:</strong> valores por propulsão são referências
         indicativas comparadas aos tetos WHTC do PROCONVE P8 (CONAMA 490/2018); CH₄ é
         exibido em g/km conforme a base catalogada. Em veículos elétricos (BEV), não há
-        emissão de escapamento — o material particulado residual restringe-se ao desgaste
+        emissão de escapamento, o material particulado residual restringe-se ao desgaste
         de pneus e freios.
       </p>
     </ChapterMethodology>

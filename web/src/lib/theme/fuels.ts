@@ -105,7 +105,7 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
   },
   gnv: {
     id: 'gnv',
-    label: 'GNV / GNC',
+    label: 'GNV',
     hex: '#4f46e5',
     fillRgba: 'rgba(79, 70, 229, 0.15)',
     strokeRgba: 'rgba(79, 70, 229, 0.54)',

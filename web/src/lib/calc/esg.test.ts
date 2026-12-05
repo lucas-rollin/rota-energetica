@@ -54,6 +54,17 @@ describe('calculateFleetEsg', () => {
     expect(res.netEmissionsDeltaTon).toBeGreaterThan(0);
   });
 
+  it('exposes annual fleet emissions for every powertrain, independent of the target', () => {
+    const input = { parameters: defaultParams, fleetSize: 45, monthlyMileage: 10000 };
+    const bio = calculateFleetEsg({ ...input, targetFuel: 'biometano' });
+    const gnv = calculateFleetEsg({ ...input, targetFuel: 'gnv' });
+
+    expect(bio.annualTonByFuel).toEqual(gnv.annualTonByFuel);
+    expect(bio.annualTonByFuel.diesel).toBeCloseTo(bio.annualDieselTon, 6);
+    expect(bio.annualTonByFuel.biometano).toBeCloseTo(bio.annualAltTon, 6);
+    expect(gnv.annualTonByFuel.gnv).toBeCloseTo(gnv.annualAltTon, 6);
+  });
+
   it('captures the per-MJ vs per-km inversion for GNV and BEV under harmonized WtW defaults', () => {
     const sim = simulate(defaultParams);
 

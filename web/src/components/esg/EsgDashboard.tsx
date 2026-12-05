@@ -126,26 +126,14 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
       />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-        <div className="space-y-5">
-          <WtwChart
-            rows={wtwRows}
-            unit={wtwUnit}
-            onUnitChange={setWtwUnit}
-            dieselEnergyMjPerKm={simResults.diesel.energyMjPerKm}
-            bevEnergyMjPerKm={simResults.eletrico.energyMjPerKm}
-            gnvEnergyMjPerKm={simResults.gnv.energyMjPerKm}
-          />
-
-          <ScopeBreakdown
-            targetFuel={targetFuel}
-            dieselBlendLabel={dieselBlendLabel}
-            annualDieselTon={esg.annualDieselTon}
-            annualAltTon={esg.annualAltTon}
-            scope1Ton={esg.scope1Ton}
-            scope2Ton={esg.scope2Ton}
-            scope3Ton={esg.scope3Ton}
-          />
-        </div>
+        <WtwChart
+          rows={wtwRows}
+          unit={wtwUnit}
+          onUnitChange={setWtwUnit}
+          dieselEnergyMjPerKm={simResults.diesel.energyMjPerKm}
+          bevEnergyMjPerKm={simResults.eletrico.energyMjPerKm}
+          gnvEnergyMjPerKm={simResults.gnv.energyMjPerKm}
+        />
 
         <PollutantsTable
           pollutantsData={pollutantsData}
@@ -153,6 +141,12 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
           dieselBlendLabel={dieselBlendLabel}
         />
       </div>
+
+      <ScopeBreakdown
+        targetFuel={targetFuel}
+        dieselBlendLabel={dieselBlendLabel}
+        annualTonByFuel={esg.annualTonByFuel}
+      />
 
       <MethodologyNotes
         parameters={liveParameters}

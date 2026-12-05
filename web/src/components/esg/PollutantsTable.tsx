@@ -47,7 +47,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
             ? 'Biometano'
             : id === 'eletrico'
               ? 'Elétrico (BEV)'
-              : 'GNV / GNL',
+              : 'GNV',
       data: pollutantsData.powertrains[id],
     }))
     .filter((r) => Boolean(r.data));

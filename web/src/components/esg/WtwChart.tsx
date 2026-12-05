@@ -49,7 +49,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
   };
 
   return (
-    <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
+    <div className="bg-base-100 border-base-300/70 h-[-webkit-fill-available] rounded-xl border p-4">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base-content text-sm font-bold">
           {unit === 'km'

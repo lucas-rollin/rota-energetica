@@ -1,4 +1,4 @@
-import type { SimulationParameters } from '../types/parameters';
+import type { AlternativeId, SimulationParameters } from '../types/parameters';
 import { simulate } from './simulator';
 
 export type EsgTargetFuel = 'biometano' | 'eletrico' | 'gnv';
@@ -16,6 +16,8 @@ export interface EsgFleetResult {
   altEmissionsGPerKm: number;
   annualDieselTon: number;
   annualAltTon: number;
+  /** Annual fleet WtW emissions for every powertrain at the same fleet size/mileage (tCO2e/year). */
+  annualTonByFuel: Record<AlternativeId, number>;
   tonsAvoided: number;
   /** Unclamped net annual change vs Diesel B (negative = avoided, positive = increase, tCO2e/year). */
   netEmissionsDeltaTon: number;
@@ -55,8 +57,14 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
   const diesel = sim.diesel;
   const alt = sim[targetFuel];
 
-  const annualDieselTon = diesel.annualEmissionsTon * fleetSize;
-  const annualAltTon = alt.annualEmissionsTon * fleetSize;
+  const annualTonByFuel: Record<AlternativeId, number> = {
+    diesel: diesel.annualEmissionsTon * fleetSize,
+    biometano: sim.biometano.annualEmissionsTon * fleetSize,
+    eletrico: sim.eletrico.annualEmissionsTon * fleetSize,
+    gnv: sim.gnv.annualEmissionsTon * fleetSize,
+  };
+  const annualDieselTon = annualTonByFuel.diesel;
+  const annualAltTon = annualTonByFuel[targetFuel];
   const netEmissionsDeltaTon = annualAltTon - annualDieselTon;
   const tonsAvoided = Math.max(0, annualDieselTon - annualAltTon);
 
@@ -101,6 +109,7 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
     altEmissionsGPerKm: alt.emissionsGPerKm,
     annualDieselTon,
     annualAltTon,
+    annualTonByFuel,
     tonsAvoided,
     netEmissionsDeltaTon,
     reductionPercent,

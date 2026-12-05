@@ -1,171 +1,212 @@
 import React from 'react';
-import { Info } from 'lucide-react';
+import { Info, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
+import type { AlternativeId } from '../../lib/types/parameters';
+import { FUEL_THEME, type FuelThemeConfig } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 
 interface ScopeBreakdownProps {
   targetFuel: EsgTargetFuel;
   dieselBlendLabel: string;
-  annualDieselTon: number;
-  annualAltTon: number;
-  scope1Ton: number;
-  scope2Ton: number;
-  scope3Ton: number;
+  annualTonByFuel: Record<AlternativeId, number>;
 }
 
-const FUEL_LABEL: Record<EsgTargetFuel, string> = {
-  biometano: 'Biometano',
-  eletrico: 'Elétrico (BEV)',
-  gnv: 'GNV',
+type Scope = 1 | 2 | 3;
+
+const SCOPES: Record<Scope, { label: string; legend: string; theme: FuelThemeConfig }> = {
+  1: {
+    label: 'Escopo 1*',
+    legend: 'Escopo 1* (Escapamento)',
+    theme: FUEL_THEME.diesel,
+  },
+  2: {
+    label: 'Escopo 2',
+    legend: 'Escopo 2 (Eletricidade)',
+    theme: FUEL_THEME.eletrico,
+  },
+  3: {
+    label: 'Escopo 3',
+    legend: 'Escopo 3 (Produção)',
+    theme: FUEL_THEME.biometano,
+  },
 };
 
-const SCOPE_STYLES = {
-  scope1: 'bg-stone-600 dark:bg-stone-500 text-white',
-  scope2: 'bg-sky-700 dark:bg-sky-600 text-white',
-  scope3: 'bg-green-700 dark:bg-green-600 text-white',
-} as const;
+const OVERVIEW_TIP =
+  'Classificação no GHG Protocol (base WtW): separa emissões fósseis diretas da frota (Escopo 1) das indiretas na rede elétrica (Escopo 2) ou produção do combustível (Escopo 3).';
 
-const SCOPE_TOOLTIP = {
-  overview:
-    'GHG Protocol: Escopo 1 (escapamento), Escopo 2 (eletricidade da rede) e Escopo 3 (produção do combustível).',
-  scope1: 'Queima fóssil no veículo (fatores WtW integrais para Diesel e GNV).',
-  scope2: 'Eletricidade da rede (SIN) usada na recarga do BEV (base WtW).',
-  scope3: 'Produção e compressão do biometano (queima biogênica fora do Escopo 1).',
-} as const;
+const FUELS: AlternativeId[] = ['diesel', 'biometano', 'eletrico', 'gnv'];
 
-const SCOPE_SUMMARY: Record<EsgTargetFuel, string> = {
-  biometano:
-    'Zera o Escopo 1 (combustão biogênica neutra); restam apenas emissões de produção e compressão no Escopo 3.',
-  eletrico:
-    'Zera o Escopo 1 (sem escapamento); transfere uma fração menor para a eletricidade da rede no Escopo 2.',
-  gnv: 'Permanece 100% no Escopo 1 como combustível fóssil (fator CNPE inclui produção + escapamento).',
+const FUEL_SCOPE: Record<AlternativeId, Scope> = {
+  diesel: 1,
+  biometano: 3,
+  eletrico: 2,
+  gnv: 1,
 };
 
-interface ScopeSegment {
-  key: 'Escopo 1' | 'Escopo 2' | 'Escopo 3';
-  ton: number;
-  cls: string;
-}
-
-const ScopeBar: React.FC<{
-  label: string;
-  segments: ScopeSegment[];
-  max: number;
-}> = ({ label, segments, max }) => {
-  const totalTon = segments.reduce((sum, s) => sum + s.ton, 0);
-  const activeSegments = segments.filter((s) => s.ton > 0);
-  const activeLabels = activeSegments.map((s) => s.key).join(' + ');
-
-  return (
-    <div>
-      <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-        <span className="text-base-content font-semibold">{label}</span>
-        <span className="text-base-content font-mono font-bold">
-          {activeLabels && (
-            <span className="text-base-content/65 mr-1.5 font-sans text-[11px] font-medium">
-              {activeLabels} ·
-            </span>
-          )}
-          {formatNumber(totalTon, 0)} tCO₂e/ano
-        </span>
-      </div>
-      <div className="bg-base-200 flex h-5 w-full overflow-hidden rounded-full">
-        {activeSegments.map((seg) => {
-          const rawPct = Math.round((seg.ton / max) * 100);
-          const widthPct =
-            activeSegments.length === 1
-              ? Math.min(100, Math.max(8, rawPct))
-              : Math.min(100, Math.max(0, rawPct));
-          return (
-            <div
-              key={seg.key}
-              className={`${seg.cls} flex h-full items-center justify-center px-2 text-[10px] font-semibold whitespace-nowrap`}
-              style={{ width: `${widthPct}%` }}
-              title={`${seg.key}: ${formatNumber(seg.ton, 0)} tCO₂e/ano`}
-            >
-              {widthPct >= 24 ? seg.key : ''}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
+const TAKEAWAY: Record<EsgTargetFuel, { title: string; body: string; tag: string }> = {
+  biometano: {
+    title: 'Zera o CO₂ fóssil no Escopo 1',
+    body: 'Combustão biogênica é neutra no inventário; emissões de produção e compressão migram para o Escopo 3.',
+    tag: 'Elegível para metas SBTi de Escopo 1',
+  },
+  eletrico: {
+    title: 'Zera o CO₂ fóssil no Escopo 1',
+    body: 'Emissão zero no escapamento; a geração elétrica do SIN é reportada no Escopo 2.',
+    tag: 'Zerável no Escopo 2 via I-REC ou PPA',
+  },
+  gnv: {
+    title: 'Mantém carga fóssil no Escopo 1',
+    body: 'Combustível fóssil permanece integralmente no inventário direto da frota, sem ganho frente ao Diesel.',
+    tag: 'Não abate metas de Escopo 1',
+  },
 };
+
+const ScopeBadge: React.FC<{ scope: Scope; children?: React.ReactNode }> = ({
+  scope,
+  children,
+}) => (
+  <span
+    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${SCOPES[scope].theme.badgeClass}`}
+  >
+    {SCOPES[scope].label}
+    {children}
+  </span>
+);
 
 export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
   targetFuel,
   dieselBlendLabel,
-  annualDieselTon,
-  annualAltTon,
-  scope1Ton,
-  scope2Ton,
-  scope3Ton,
+  annualTonByFuel,
 }) => {
-  const max = Math.max(annualDieselTon, annualAltTon, 1);
-
-  const altSegments: ScopeSegment[] = [
-    { key: 'Escopo 1', ton: scope1Ton, cls: SCOPE_STYLES.scope1 },
-    { key: 'Escopo 2', ton: scope2Ton, cls: SCOPE_STYLES.scope2 },
-    { key: 'Escopo 3', ton: scope3Ton, cls: SCOPE_STYLES.scope3 },
-  ];
+  const targetScope = FUEL_SCOPE[targetFuel];
+  const targetTon = annualTonByFuel[targetFuel];
+  const zeroesScope1 = targetScope !== 1;
+  const scope1AfterTon = zeroesScope1 ? 0 : targetTon;
+  const statusCls = zeroesScope1 ? 'text-success' : 'text-warning';
+  const StatusIcon = zeroesScope1 ? CheckCircle2 : AlertTriangle;
+  const takeaway = TAKEAWAY[targetFuel];
 
   return (
     <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      {/* Header + compact legend */}
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5">
           <h3 className="text-base-content text-sm font-bold">
             Enquadramento por Escopo (GHG Protocol)
           </h3>
           <button
             type="button"
-            className="tooltip tooltip-top text-base-content/60 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-56 before:text-left before:leading-snug before:font-normal focus:outline-none"
-            data-tip={SCOPE_TOOLTIP.overview}
-            aria-label={SCOPE_TOOLTIP.overview}
+            className="tooltip tooltip-top text-base-content/60 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
+            data-tip={OVERVIEW_TIP}
+            aria-label={OVERVIEW_TIP}
           >
             <Info className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="text-base-content/75 flex flex-wrap items-center gap-3 text-[11px]">
-          <span
-            tabIndex={0}
-            className="tooltip tooltip-top inline-flex cursor-help items-center gap-1 underline decoration-dotted underline-offset-2 before:max-w-56 before:text-left before:leading-snug before:font-normal focus:outline-none"
-            data-tip={SCOPE_TOOLTIP.scope1}
-          >
-            <span className="h-2 w-2 rounded-full bg-stone-600 dark:bg-stone-500" />
-            Escopo 1 (Escapamento)
-          </span>
-          <span
-            tabIndex={0}
-            className="tooltip tooltip-top inline-flex cursor-help items-center gap-1 underline decoration-dotted underline-offset-2 before:max-w-56 before:text-left before:leading-snug before:font-normal focus:outline-none"
-            data-tip={SCOPE_TOOLTIP.scope2}
-          >
-            <span className="h-2 w-2 rounded-full bg-sky-700 dark:bg-sky-600" />
-            Escopo 2 (Eletricidade)
-          </span>
-          <span
-            tabIndex={0}
-            className="tooltip tooltip-top inline-flex cursor-help items-center gap-1 underline decoration-dotted underline-offset-2 before:max-w-56 before:text-left before:leading-snug before:font-normal focus:outline-none"
-            data-tip={SCOPE_TOOLTIP.scope3}
-          >
-            <span className="h-2 w-2 rounded-full bg-green-700 dark:bg-green-600" />
-            Escopo 3 (Produção)
-          </span>
+        <div className="text-base-content/70 flex flex-wrap items-center gap-3.5 text-[11px]">
+          {([1, 2, 3] as const).map((s) => (
+            <span key={s} className="inline-flex items-center gap-1.5">
+              <span className={`h-2 w-2 rounded-full ${SCOPES[s].theme.dotClass}`} />
+              {SCOPES[s].legend}
+            </span>
+          ))}
         </div>
       </div>
 
-      <div className="space-y-2.5">
-        <ScopeBar
-          label={`${dieselBlendLabel} (base)`}
-          segments={[{ key: 'Escopo 1', ton: annualDieselTon, cls: SCOPE_STYLES.scope1 }]}
-          max={max}
-        />
-        <ScopeBar label={FUEL_LABEL[targetFuel]} segments={altSegments} max={max} />
-      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* All fuels: scope allocation */}
+        <div className="divide-base-300/40 border-base-300/60 divide-y rounded-lg border lg:col-span-5">
+          {FUELS.map((id) => {
+            const theme = FUEL_THEME[id];
+            const isSelected = id === targetFuel;
+            return (
+              <div
+                key={id}
+                className={`flex items-center justify-between gap-2 px-3 py-2 text-xs ${
+                  isSelected ? 'bg-base-200/70' : ''
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-2 font-semibold ${theme.textClass}`}
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dotClass}`} />
+                  {id === 'diesel' ? `${dieselBlendLabel} (Base)` : theme.label}
+                  {isSelected && (
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[9px] ${theme.pillClass}`}
+                    >
+                      Selecionado
+                    </span>
+                  )}
+                </div>
 
-      <p className="border-base-300/60 text-base-content/70 mt-3 border-t pt-2.5 text-[11px] leading-relaxed">
-        {SCOPE_SUMMARY[targetFuel]}
-      </p>
+                <div className="flex items-center gap-2.5">
+                  <ScopeBadge scope={FUEL_SCOPE[id]} />
+                  <span className="text-base-content w-20 text-right font-mono font-semibold">
+                    {formatNumber(annualTonByFuel[id], 0)}{' '}
+                    <span className="text-base-content/50 text-[10px]">t</span>
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Inventory reclassification: base vs selected */}
+        <div className="bg-base-200/40 border-base-300/60 flex flex-col justify-between rounded-lg border p-3 lg:col-span-4">
+          <div className="text-base-content/60 mb-2 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase">
+            <span>Reclassificação no Inventário</span>
+            <span>tCO₂e/ano</span>
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-base-content/80">Escopo 1 (CO₂ fóssil direto)</span>
+              <div className="flex items-center gap-1.5 font-mono">
+                <span className="text-base-content/45 text-[11px] line-through">
+                  {formatNumber(annualTonByFuel.diesel, 0)}
+                </span>
+                <ArrowRight className="text-base-content/40 h-3 w-3" aria-hidden="true" />
+                <span className={`font-bold ${statusCls}`}>
+                  {formatNumber(scope1AfterTon, 0)} t
+                </span>
+              </div>
+            </div>
+
+            <div className="border-base-300/50 flex items-center justify-between border-t pt-2">
+              <span className="text-base-content/80">Enquadramento predominante</span>
+              <ScopeBadge scope={targetScope}>
+                {' '}
+                ({formatNumber(targetTon, 0)} t)
+              </ScopeBadge>
+            </div>
+          </div>
+
+          <p className="text-base-content/55 mt-2.5 text-[10px] leading-snug">
+            *Base WtW: Diesel B e GNV agregam WtT+TtW.
+          </p>
+        </div>
+
+        {/* Strategic & reporting takeaway */}
+        <div className="bg-base-200/40 border-base-300/60 flex flex-col justify-between rounded-lg border p-3 lg:col-span-3">
+          <div>
+            <div
+              className={`mb-1.5 flex items-center gap-1.5 text-xs font-bold ${statusCls}`}
+            >
+              <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {takeaway.title}
+            </div>
+            <p className="text-base-content/75 text-[11px] leading-relaxed">
+              {takeaway.body}
+            </p>
+          </div>
+
+          <p className="border-base-300/50 text-base-content/65 mt-2 border-t pt-2 text-[10px] font-medium">
+            {takeaway.tag}
+          </p>
+        </div>
+      </div>
     </div>
   );
 };
