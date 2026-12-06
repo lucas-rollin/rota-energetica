@@ -67,11 +67,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
   const minTco = Math.min(
     ...ALTERNATIVES_ORDER.map((id) => results[id]?.tco ?? Number.POSITIVE_INFINITY)
   );
-  const minEmissions = Math.min(
-    ...ALTERNATIVES_ORDER.map(
-      (id) => results[id]?.annualEmissionsTon ?? Number.POSITIVE_INFINITY
-    )
-  );
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,10 +80,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
         const fuelTheme = FUEL_THEME[alt];
         const energyPrice = energyPrices?.[alt];
         const isLowestTco = Math.abs(res.tco - minTco) < 1e-2;
-        const isLowestEmissions = Math.abs(res.annualEmissionsTon - minEmissions) < 1e-4;
-        const winnerBadges: string[] = [];
-        if (isLowestTco) winnerBadges.push('Menor TCO');
-        if (isLowestEmissions) winnerBadges.push('Menor Emissão WtW');
 
         return (
           <div
@@ -97,7 +88,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
           >
             <div className="card-body flex flex-col justify-between gap-2.5 p-3.5">
               <div>
-                {/* Header: Icon + Label + Energy Price */}
+                {/* Header: Icon + Label + Menor TCO badge */}
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-1.5">
                     {POWERTRAIN_ICONS[alt]}
@@ -105,10 +96,11 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                       {res.label}
                     </h3>
                   </div>
-                  {energyPrice && (
-                    <span className="text-base-content/65 shrink-0 font-mono text-[11px]">
-                      R$ {formatNumber(energyPrice.value, 2)}
-                      {energyPrice.unit.replace('R$', '')}
+                  {isLowestTco && (
+                    <span
+                      className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] whitespace-nowrap ${fuelTheme.pillClass}`}
+                    >
+                      Menor TCO
                     </span>
                   )}
                 </div>
@@ -150,6 +142,16 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                     </span>
                   </div>
 
+                  {energyPrice && (
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-base-content/70">Energia</span>
+                      <span className="text-base-content/85 font-mono">
+                        R$ {formatNumber(energyPrice.value, 2)}
+                        {energyPrice.unit.replace('R$', '')}
+                      </span>
+                    </div>
+                  )}
+
                   {!isDiesel && (
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-base-content/70">Sobrepreço</span>
@@ -181,20 +183,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
                 </div>
               </div>
-
-              {/* Winner Highlight Pills (all winning categories shown) */}
-              {winnerBadges.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {winnerBadges.map((badge) => (
-                    <div
-                      key={badge}
-                      className={`flex-1 rounded-md px-2 py-1 text-center text-[11px] whitespace-nowrap ${fuelTheme.pillClass}`}
-                    >
-                      {badge}
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         );

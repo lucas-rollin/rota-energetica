@@ -321,7 +321,7 @@
         "unit": "R$/kWh",
         "source_id": "P06",
         "badge": "Adaptada",
-        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW / 40 MWh-mês) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
+        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
         "min": 0.3,
         "max": 3.5,
         "step": 0.02
@@ -331,7 +331,7 @@
         "unit": "km/kWh",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Equivalente a 1.25 kWh/km para cavalo mecânico rodoviário",
+        "notes": "Equivalente a 1,25 kWh/km em cavalo mecânico rodoviário. Em pack nominal de 588 kWh (V08) com janela operacional de 80% (~470 kWh úteis), corresponde a ~376 km; a autonomia declarada de ~350 km carregado inclui margem topográfica/reserva (~0,74 km/kWh líquidos).",
         "min": 0.4,
         "max": 1.5,
         "step": 0.05

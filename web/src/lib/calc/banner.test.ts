@@ -68,7 +68,7 @@ describe('calculateFleetImpactSummary and simulator banners', () => {
     expect(summary.maxSavings).toBe(0);
   });
 
-  it('renders both "Menor TCO" and "Menor Emissão WtW" badges when one powertrain wins both', () => {
+  it('renders only "Menor TCO" beside the winning powertrain and omits "Menor Emissão WtW"', () => {
     const elecWinsBothParams = structuredClone(defaultParams);
     elecWinsBothParams.vehicles.eletrico.energy_price.value = 0.25;
     elecWinsBothParams.vehicles.eletrico.vehicle_purchase_price.value = 900000;
@@ -89,6 +89,6 @@ describe('calculateFleetImpactSummary and simulator banners', () => {
     );
 
     expect(html).toContain('Menor TCO');
-    expect(html).toContain('Menor Emissão WtW');
+    expect(html).not.toContain('Menor Emissão WtW');
   });
 });

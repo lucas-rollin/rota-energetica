@@ -89,7 +89,9 @@ def compute_default_prices(
             badge="Adaptada",
             notes=(
                 f"Tarifa homologada ANEEL {config.aneel_depot_subgroup} {config.aneel_depot_modality} "
-                f"(Fora Ponta + demanda {config.depot_charger_kw:.0f} kW / {config.depot_monthly_kwh_reference / 1000:.0f} MWh-mês) "
+                f"(Fora Ponta + demanda {config.depot_charger_kw:.0f} kW amortizada em "
+                f"{config.depot_monthly_kwh_reference / 1000:.0f} MWh-mês, ~3 caminhões por carregador; "
+                f"para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) "
                 f"para base própria ({config.aneel_distributor}, {reh}, vigência {vigencia}) "
                 f"com tributos por dentro ({tax_pct_str}%: ICMS {icms_pct_str}% + PIS/COFINS efetivo {pis_pct_str}%; sem bandeiras)"
             ),
