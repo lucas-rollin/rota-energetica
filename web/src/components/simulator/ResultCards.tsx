@@ -86,11 +86,9 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
         const energyPrice = energyPrices?.[alt];
         const isLowestTco = Math.abs(res.tco - minTco) < 1e-2;
         const isLowestEmissions = Math.abs(res.annualEmissionsTon - minEmissions) < 1e-4;
-        const winnerBadge = isLowestTco
-          ? 'Menor TCO'
-          : isLowestEmissions
-            ? 'Menor Emissão WtW'
-            : null;
+        const winnerBadges: string[] = [];
+        if (isLowestTco) winnerBadges.push('Menor TCO');
+        if (isLowestEmissions) winnerBadges.push('Menor Emissão WtW');
 
         return (
           <div
@@ -184,12 +182,17 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                 </div>
               </div>
 
-              {/* Winner Highlight Pill (only when winning) */}
-              {winnerBadge && (
-                <div
-                  className={`rounded-md px-2 py-1 text-center text-[11px] ${fuelTheme.pillClass}`}
-                >
-                  {winnerBadge}
+              {/* Winner Highlight Pills (all winning categories shown) */}
+              {winnerBadges.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {winnerBadges.map((badge) => (
+                    <div
+                      key={badge}
+                      className={`flex-1 rounded-md px-2 py-1 text-center text-[11px] whitespace-nowrap ${fuelTheme.pillClass}`}
+                    >
+                      {badge}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

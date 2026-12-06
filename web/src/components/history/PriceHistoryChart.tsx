@@ -25,6 +25,7 @@ import {
   type ChapterMethodologySource,
 } from '../common/ChapterMethodology';
 import { ChartContainer } from '../common/ChartContainer';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { useEChartsInstance } from '../common/useEChartsInstance';
 import {
   buildPriceHistoryTableData,
@@ -52,7 +53,7 @@ interface PriceHistoryChartProps {
   defaults?: SimulationParameters;
 }
 
-export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
+const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
   pricesHistory,
   defaults,
 }) => {
@@ -337,3 +338,8 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     </div>
   );
 };
+
+export const PriceHistoryChart = withErrorBoundary(
+  PriceHistoryChartContent,
+  'Histórico de Preços'
+);

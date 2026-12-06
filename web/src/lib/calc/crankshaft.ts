@@ -47,12 +47,17 @@ export function calculateCrankshaftMetrics(
   const elecLhv = resolveVehicleEnergyDensity(params, 'eletrico');
   const dieselConsumption = resolveVehicleConsumption(params, 'diesel');
   const bioConsumption = resolveVehicleConsumption(params, 'biometano');
+  const elecChargingEff = eletrico.charging_efficiency?.value ?? 0.9;
+  if (!Number.isFinite(elecChargingEff) || elecChargingEff <= 0) {
+    throw new Error(
+      `Electric charging efficiency must be positive (received: ${elecChargingEff})`
+    );
+  }
 
   const dieselMjPerKm = dieselLhv / dieselConsumption;
   const bioMjPerKm = bioLhv / bioConsumption;
   const bioImpliedEfficiency =
     REFERENCE_DIESEL_THERMAL_EFFICIENCY * (dieselMjPerKm / bioMjPerKm);
-  const elecChargingEff = eletrico.charging_efficiency?.value ?? 0.9;
   const elecGridToShaftEff = elecChargingEff * REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY;
 
   const dieselMwhEq = calculateMwhEqCost(

@@ -46,7 +46,7 @@ const FUEL_SCOPE: Record<AlternativeId, Scope> = {
 const TAKEAWAY: Record<EsgTargetFuel, { title: string; body: string; tag: string }> = {
   biometano: {
     title: 'Zera o CO₂ fóssil no Escopo 1',
-    body: 'Combustão biogênica é neutra no inventário; emissões de produção e compressão migram para o Escopo 3.',
+    body: 'Combustão de CO₂ biogênico é neutra no inventário; emissões de produção e compressão migram para o Escopo 3. Escorregamento residual de CH₄ no escapamento é listado nos poluentes locais e não entra no Escopo 1 WtW.',
     tag: 'Elegível para metas SBTi de Escopo 1',
   },
   eletrico: {
@@ -184,7 +184,9 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           </div>
 
           <p className="text-base-content/55 mt-2.5 text-[10px] leading-snug">
-            *Base WtW: Diesel B e GNV agregam WtT+TtW.
+            *Base WtW: Diesel B e GNV agregam WtT+TtW; o escorregamento de CH₄ no
+            escapamento (E07) é reportado na tabela de poluentes e não é somado ao
+            inventário GHG acima.
           </p>
         </div>
 

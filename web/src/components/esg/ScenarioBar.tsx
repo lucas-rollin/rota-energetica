@@ -12,6 +12,10 @@ interface ScenarioBarProps {
   onMonthlyMileageChange: (km: number) => void;
   dieselLitersAvoided: number;
   annualDistanceKm: number;
+  canSyncWithSimulator?: boolean;
+  simFleetSize?: number;
+  simMonthlyMileage?: number;
+  onSyncWithSimulator?: () => void;
 }
 
 const FUEL_OPTIONS: { id: EsgTargetFuel; label: string }[] = [
@@ -29,6 +33,10 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
   onMonthlyMileageChange,
   dieselLitersAvoided,
   annualDistanceKm,
+  canSyncWithSimulator = false,
+  simFleetSize = 1,
+  simMonthlyMileage = 10000,
+  onSyncWithSimulator,
 }) => {
   const totalMillionKm = (annualDistanceKm * fleetSize) / 1_000_000;
 
@@ -37,6 +45,30 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
       aria-label="Controles da simulação de frota ESG"
       className="bg-base-100/95 border-base-300/70 z-20 rounded-xl border p-3.5 shadow-xs backdrop-blur lg:sticky lg:top-16"
     >
+      <div className="border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="badge badge-outline badge-xs border-primary/40 text-primary font-semibold">
+            Cenário independente de frota
+          </span>
+          <span className="text-base-content/70">
+            Usa as premissas técnicas do simulador acima, com tamanho de frota e rodagem
+            próprios desta seção.
+          </span>
+        </div>
+
+        {canSyncWithSimulator && onSyncWithSimulator && (
+          <button
+            type="button"
+            onClick={onSyncWithSimulator}
+            className="btn btn-ghost btn-xs border-base-300 text-primary hover:bg-primary/10 shrink-0 border font-medium"
+          >
+            Igualar ao simulador ({simFleetSize}{' '}
+            {simFleetSize === 1 ? 'caminhão' : 'caminhões'} ·{' '}
+            {formatNumber(simMonthlyMileage, 0)} km/mês)
+          </button>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[auto_1fr_1fr]">
         <div
           className="join flex-wrap"

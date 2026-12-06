@@ -3,8 +3,10 @@ import defaultParametersJson from '../../../../data/parameters.json';
 import type { ActivePriceWindow } from '../data/pricesHistory';
 import type { SimulationParameters } from '../types/parameters';
 import {
+  setSharedFleetSize,
   setSharedPriceWindow,
   setSharedSimulationParams,
+  useSharedFleetSize,
   useSharedPriceWindow,
   useSharedSimulationParams,
 } from './paramsStore';
@@ -155,6 +157,33 @@ describe('paramsStore.ts (pure Node)', () => {
     expect(calls).toBe(2);
     expect(latestHook?.getSnapshot()).toBeNull();
 
+    unsub?.();
+  });
+
+  it('dispatches fleet size updates and handles SSR defaults', () => {
+    delete (globalThis as GlobalWindowStub).window;
+    expect(useSharedFleetSize(4)).toBe(4);
+    expect(latestHook?.getServerSnapshot()).toBe(4);
+    expect(() => setSharedFleetSize(10)).not.toThrow();
+    expect(useSharedFleetSize(4)).toBe(10);
+    expect(latestHook?.getServerSnapshot()).toBe(4);
+
+    const win = installWindowStub();
+    let eventCount = 0;
+    win.addEventListener('rota:fleet-size-change', () => {
+      eventCount++;
+    });
+
+    useSharedFleetSize(1);
+    let calls = 0;
+    const unsub = latestHook?.subscribe(() => {
+      calls++;
+    });
+
+    setSharedFleetSize(25);
+    expect(eventCount).toBe(1);
+    expect(calls).toBe(1);
+    expect(latestHook?.getSnapshot()).toBe(25);
     unsub?.();
   });
 });

@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { Truck } from 'lucide-react';
+import { calculateFleetImpactSummary } from '../../lib/calc';
 import { FUEL_THEME } from '../../lib/theme/fuels';
-import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import type { SimulationParameters } from '../../lib/types/parameters';
 import type { SimulationResults } from '../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../lib/utils/format';
 
@@ -17,49 +18,12 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
   fleetSize,
 }) => {
   const horizonYears = Math.round(params.general.horizon_years.value);
-  const dieselRes = results.diesel;
 
   // Find the alternative with maximum cumulative TCO savings vs Diesel
-  const { bestAlt, maxSavings, co2AbatedTon, annualOpexSavings } = useMemo(() => {
-    if (!dieselRes) {
-      return {
-        bestAlt: null,
-        maxSavings: 0,
-        co2AbatedTon: 0,
-        annualOpexSavings: 0,
-      };
-    }
-
-    const alts: AlternativeId[] = ['biometano', 'eletrico', 'gnv'];
-    let best: { id: AlternativeId; name: string } | null = null;
-    let maxDiff = 0;
-    let co2Abated = 0;
-    let opexSavings = 0;
-
-    for (const alt of alts) {
-      const res = results[alt];
-      if (!res) continue;
-
-      const tcoDiff = (dieselRes.tco - res.tco) * fleetSize;
-      if (tcoDiff > maxDiff) {
-        maxDiff = tcoDiff;
-        best = { id: alt, name: res.label };
-        co2Abated =
-          (dieselRes.annualEmissionsTon - res.annualEmissionsTon) *
-          horizonYears *
-          fleetSize;
-        opexSavings =
-          (dieselRes.annualOperationalCost - res.annualOperationalCost) * fleetSize;
-      }
-    }
-
-    return {
-      bestAlt: best,
-      maxSavings: maxDiff,
-      co2AbatedTon: co2Abated,
-      annualOpexSavings: opexSavings,
-    };
-  }, [results, dieselRes, fleetSize, horizonYears]);
+  const { bestAlt, maxSavings, co2AbatedTon, annualOpexSavings } = useMemo(
+    () => calculateFleetImpactSummary(results, fleetSize, horizonYears),
+    [results, fleetSize, horizonYears]
+  );
 
   if (!bestAlt || maxSavings <= 0) {
     return (
@@ -81,6 +45,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
   }
 
   const fuelTheme = FUEL_THEME[bestAlt.id];
+  const isCo2Increase = co2AbatedTon < 0;
 
   return (
     <div
@@ -124,10 +89,17 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
         <div className="flex shrink-0 flex-wrap gap-2">
           <div className="bg-base-100/85 border-base-300/70 rounded-lg border px-3 py-2 text-center">
             <span className="text-base-content/65 block text-[10px] font-semibold tracking-wider uppercase">
-              CO₂ evitado (WtW)
+              {isCo2Increase ? 'CO₂ adicional (WtW)' : 'CO₂ evitado (WtW)'}
             </span>
-            <span className="text-base-content font-mono text-sm font-bold sm:text-base">
-              {formatNumber(co2AbatedTon, 0)} t
+            <span
+              className={`font-mono text-sm font-bold sm:text-base ${
+                isCo2Increase ? 'text-warning' : 'text-base-content'
+              }`}
+            >
+              {isCo2Increase
+                ? `+${formatNumber(Math.abs(co2AbatedTon), 0)}`
+                : formatNumber(co2AbatedTon, 0)}{' '}
+              t
             </span>
           </div>
 

@@ -4,9 +4,11 @@ import type { SimulationParameters } from '../types/parameters';
 
 const PARAMS_CHANGE_EVENT = 'rota:params-change';
 const PRICE_WINDOW_CHANGE_EVENT = 'rota:price-window-change';
+const FLEET_SIZE_CHANGE_EVENT = 'rota:fleet-size-change';
 
 let currentSharedParams: SimulationParameters | null = null;
 let currentSharedPriceWindow: ActivePriceWindow | null = null;
+let currentSharedFleetSize: number | null = null;
 
 /**
  * Publishes updated simulation parameters across Astro islands on the main scroll page.
@@ -73,5 +75,35 @@ export function useSharedPriceWindow(): ActivePriceWindow | null {
     subscribePriceWindow,
     () => currentSharedPriceWindow,
     () => null
+  );
+}
+
+/**
+ * Publishes the simulator fleet size so downstream sections (such as ESG) can inspect or
+ * opt-in to sync with the active simulator fleet size.
+ */
+export function setSharedFleetSize(fleetSize: number): void {
+  currentSharedFleetSize = fleetSize;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(FLEET_SIZE_CHANGE_EVENT));
+  }
+}
+
+function subscribeFleetSize(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(FLEET_SIZE_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener(FLEET_SIZE_CHANGE_EVENT, callback);
+  };
+}
+
+/**
+ * Subscribes to the live fleet size edited in the Simulator sidebar.
+ */
+export function useSharedFleetSize(defaultFleetSize = 1): number {
+  return useSyncExternalStore(
+    subscribeFleetSize,
+    () => currentSharedFleetSize ?? defaultFleetSize,
+    () => defaultFleetSize
   );
 }

@@ -118,6 +118,9 @@ export function resolveVehicleConsumption(
   if (value === undefined) {
     throw new Error(`Missing required consumption input for '${alt}'`);
   }
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`Consumption for '${alt}' must be positive (received: ${value})`);
+  }
   return value;
 }
 
@@ -134,6 +137,9 @@ export function resolveVehicleEnergyDensity(
   const value = params.vehicles[alt]?.energy_density?.value;
   if (value === undefined) {
     throw new Error(`Missing required energy_density input for '${alt}'`);
+  }
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`Energy density for '${alt}' must be positive (received: ${value})`);
   }
   return value;
 }

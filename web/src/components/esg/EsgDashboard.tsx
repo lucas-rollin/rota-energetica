@@ -1,9 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { calculateFleetEsg, type EsgTargetFuel } from '../../lib/calc/esg';
 import { simulate } from '../../lib/calc/simulator';
-import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
+import {
+  useSharedFleetSize,
+  useSharedSimulationParams,
+} from '../../lib/calc/paramsStore';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { MethodologyNotes } from './MethodologyNotes';
 import { PollutantsTable } from './PollutantsTable';
@@ -18,16 +22,33 @@ interface EsgDashboardProps {
   showDisclaimer?: boolean;
 }
 
-export const EsgDashboard: React.FC<EsgDashboardProps> = ({
+const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
   parameters,
   pollutantsData,
   showDisclaimer = true,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
+  const simFleetSize = useSharedFleetSize(1);
   const [fleetSize, setFleetSize] = useState<number>(45);
   const [monthlyMileage, setMonthlyMileage] = useState<number>(10000);
   const [targetFuel, setTargetFuel] = useState<EsgTargetFuel>('biometano');
   const [wtwUnit, setWtwUnit] = useState<'km' | 'mj'>('km');
+
+  const simFleetSizeSynced = Math.min(250, Math.max(1, Math.round(simFleetSize)));
+  const simMonthlyMileageSynced = Math.min(
+    18000,
+    Math.max(
+      4000,
+      Math.round(liveParameters.general.annual_distance_km.value / 12 / 500) * 500
+    )
+  );
+  const canSyncWithSimulator =
+    fleetSize !== simFleetSizeSynced || monthlyMileage !== simMonthlyMileageSynced;
+
+  const handleSyncWithSimulator = () => {
+    setFleetSize(simFleetSizeSynced);
+    setMonthlyMileage(simMonthlyMileageSynced);
+  };
 
   const cbioPrice = liveParameters.general.cbio_price?.value ?? 102;
   const cbioSourceId = liveParameters.general.cbio_price?.source_id ?? 'P11';
@@ -36,18 +57,38 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
   );
   const dieselBlendLabel = `Diesel B${biodieselBlendPct}`;
 
-  const esg = useMemo(
-    () =>
-      calculateFleetEsg({
-        parameters: liveParameters,
-        targetFuel,
-        fleetSize,
-        monthlyMileage,
-      }),
-    [liveParameters, targetFuel, fleetSize, monthlyMileage]
-  );
+  const { esg, simResults, calcError } = useMemo(() => {
+    try {
+      return {
+        esg: calculateFleetEsg({
+          parameters: liveParameters,
+          targetFuel,
+          fleetSize,
+          monthlyMileage,
+        }),
+        simResults: simulate(liveParameters),
+        calcError: null as string | null,
+      };
+    } catch (err: unknown) {
+      return {
+        esg: null,
+        simResults: null,
+        calcError:
+          err instanceof Error
+            ? err.message
+            : 'Erro ao calcular emissões ESG para os parâmetros informados.',
+      };
+    }
+  }, [liveParameters, targetFuel, fleetSize, monthlyMileage]);
 
-  const simResults = useMemo(() => simulate(liveParameters), [liveParameters]);
+  if (calcError || !esg || !simResults) {
+    return (
+      <div role="alert" className="alert alert-error rounded-xl text-xs">
+        <span className="font-bold">Erro no cálculo ESG:</span>
+        <span>{calcError ?? 'Parâmetros inválidos para cálculo de emissões.'}</span>
+      </div>
+    );
+  }
 
   const wtwRows: WtwRow[] = [
     {
@@ -110,6 +151,10 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
         onMonthlyMileageChange={setMonthlyMileage}
         dieselLitersAvoided={esg.dieselLitersAvoided}
         annualDistanceKm={esg.annualDistanceKm}
+        canSyncWithSimulator={canSyncWithSimulator}
+        simFleetSize={simFleetSizeSynced}
+        simMonthlyMileage={simMonthlyMileageSynced}
+        onSyncWithSimulator={handleSyncWithSimulator}
       />
 
       <ResultStrip
@@ -160,3 +205,5 @@ export const EsgDashboard: React.FC<EsgDashboardProps> = ({
     </div>
   );
 };
+
+export const EsgDashboard = withErrorBoundary(EsgDashboardContent, 'Emissões & ESG');

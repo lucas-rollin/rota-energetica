@@ -12,6 +12,7 @@ import {
   ChapterMethodology,
   type ChapterMethodologySource,
 } from '../common/ChapterMethodology';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { useSharedCorridorSelection } from './corridorSelection';
 
 interface CorridorsDashboardProps {
@@ -28,7 +29,7 @@ const POWERTRAIN_ROWS = [
 const REFERENCE_METRICS_NOTE =
   'Classificação baseada nos parâmetros padrão de referência (Bio-GNC 650 km · BEV 350 km), podendo divergir da cobertura personalizada exibida no mapa.';
 
-export const CorridorsDashboard: React.FC<CorridorsDashboardProps> = ({
+const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   corridorsData,
   stationSourceIds = [],
 }) => {
@@ -239,3 +240,8 @@ export const CorridorsDashboard: React.FC<CorridorsDashboardProps> = ({
     </div>
   );
 };
+
+export const CorridorsDashboard = withErrorBoundary(
+  CorridorsDashboardContent,
+  'Viabilidade de Corredores'
+);

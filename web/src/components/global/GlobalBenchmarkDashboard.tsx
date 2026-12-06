@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   calculateCrankshaftMetrics,
   REFERENCE_DIESEL_THERMAL_EFFICIENCY,
@@ -6,6 +6,7 @@ import {
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { CrankshaftCostGrid } from './CrankshaftCostGrid';
 import { GlobalKpiStrip } from './GlobalKpiStrip';
@@ -19,7 +20,7 @@ interface GlobalBenchmarkDashboardProps {
   showDisclaimer?: boolean;
 }
 
-export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> = ({
+const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> = ({
   benchmarksData,
   parameters,
   showDisclaimer = true,
@@ -45,6 +46,32 @@ export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> =
     ...foreignRegions.map((r) => r.renewable_grid_share_percent)
   );
 
+  const { crankshaftMetrics, calcError } = useMemo(() => {
+    try {
+      return {
+        crankshaftMetrics: calculateCrankshaftMetrics(liveParameters),
+        calcError: null as string | null,
+      };
+    } catch (err: unknown) {
+      return {
+        crankshaftMetrics: null,
+        calcError:
+          err instanceof Error
+            ? err.message
+            : 'Erro ao calcular o custo no eixo para comparação global.',
+      };
+    }
+  }, [liveParameters]);
+
+  if (calcError || !crankshaftMetrics) {
+    return (
+      <div role="alert" className="alert alert-error rounded-xl text-xs">
+        <span className="font-bold">Erro no benchmark global:</span>
+        <span>{calcError ?? 'Parâmetros inválidos para comparação global.'}</span>
+      </div>
+    );
+  }
+
   const {
     dieselPriceBrl,
     bioPriceBrl,
@@ -57,7 +84,7 @@ export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> =
     elecMwhEq,
     cheapestBrIsElec,
     cheapestBrMwhEq,
-  } = calculateCrankshaftMetrics(liveParameters);
+  } = crankshaftMetrics;
 
   return (
     <div className="space-y-5">
@@ -112,3 +139,8 @@ export const GlobalBenchmarkDashboard: React.FC<GlobalBenchmarkDashboardProps> =
     </div>
   );
 };
+
+export const GlobalBenchmarkDashboard = withErrorBoundary(
+  GlobalBenchmarkDashboardContent,
+  'Contexto Internacional'
+);

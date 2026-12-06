@@ -3,6 +3,7 @@ import { TriangleAlert } from 'lucide-react';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { FleetImpactBanner } from './FleetImpactBanner';
 import { ResultCards } from './ResultCards';
 import { ScenarioPresets } from './ScenarioPresets';
@@ -18,7 +19,7 @@ interface SimulatorProps {
   showDisclaimer?: boolean;
 }
 
-export const Simulator: React.FC<SimulatorProps> = ({
+const SimulatorContent: React.FC<SimulatorProps> = ({
   defaults,
   showDisclaimer = true,
 }) => {
@@ -169,5 +170,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
     </div>
   );
 };
+
+export const Simulator = withErrorBoundary(SimulatorContent, 'Simulador TCO');
 
 export default Simulator;

@@ -13,6 +13,7 @@ import {
 } from '../../lib/utils/geo';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import type { HoveredStationRing } from './corridorMapOption';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { CorridorMapCanvas, type ViewportScope } from './CorridorMapCanvas';
 import { useSharedCorridorSelection } from './corridorSelection';
 import { CoverageDiagnosticsStrip } from './CoverageDiagnosticsStrip';
@@ -25,7 +26,7 @@ interface CorridorInfrastructureMapProps {
   initialCorridorId?: string;
 }
 
-export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps> = ({
+const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps> = ({
   corridors,
   stations,
   initialCorridorId,
@@ -289,3 +290,8 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
     </section>
   );
 };
+
+export const CorridorInfrastructureMap = withErrorBoundary(
+  CorridorInfrastructureMapContent,
+  'Mapa de Infraestrutura'
+);

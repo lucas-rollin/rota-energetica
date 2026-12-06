@@ -134,6 +134,52 @@ test.describe('Rota Energética E2E smoke suite', () => {
     ).toBeVisible();
   });
 
+  test('typing zero in consumption inputs triggers no page errors and keeps islands healthy', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    const drawerSummary = page.getByText(
+      'Parâmetros Completos, Selos de Qualidade e Fontes'
+    );
+    await drawerSummary.scrollIntoViewIfNeeded();
+    await drawerSummary.click();
+
+    const drawerSection = page.locator(
+      'section[aria-label="Editor Avançado de Premissas e Proveniência"]'
+    );
+
+    const checks: { tabLabel: RegExp; inputId: string }[] = [
+      { tabLabel: /Diesel B/, inputId: '#diesel-consumption-number' },
+      { tabLabel: /^GNV$/, inputId: '#gnv-consumption-number' },
+      { tabLabel: /Elétrico \(BEV\)/, inputId: '#eletrico-consumption-number' },
+    ];
+
+    for (const { tabLabel, inputId } of checks) {
+      await drawerSection.getByRole('tab', { name: tabLabel }).click();
+      const input = drawerSection.locator(inputId);
+      await input.fill('0');
+      await expect(
+        drawerSection.getByText(/Valor deve ser maior que zero/)
+      ).toBeVisible();
+      await input.blur();
+    }
+
+    for (const id of ['#emissoes', '#benchmark-global']) {
+      const section = page.locator(id);
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toBeVisible();
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
   test('sources and parameters route renders transparently under /rota-energetica/fontes', async ({
     page,
   }) => {

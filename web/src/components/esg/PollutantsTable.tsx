@@ -35,6 +35,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
 }) => {
   const noxLimitGKwh = pollutantsData.legal_limits_whtc.nox_g_kwh || 0.4;
   const pmLimitMgKwh = (pollutantsData.legal_limits_whtc.pm_g_kwh || 0.01) * 1000;
+  const ch4SlipLimitGKwh = pollutantsData.legal_limits_whtc.ch4_slip_g_kwh || 0.5;
   const dieselNoiseDb = pollutantsData.powertrains.diesel?.noise_db ?? 78.5;
 
   const rows = (['diesel', 'biometano', 'eletrico', 'gnv'] as AlternativeId[])
@@ -178,8 +179,11 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
 
       <p className="border-base-300/60 text-base-content/65 mt-3 border-t pt-2.5 text-[11px] leading-relaxed">
         Limites P8 (WHTC — CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh ·
-        MP ≤ {formatNumber(pmLimitMgKwh, 1)} mg/kWh (0,010 g/kWh). Escala de ruído é
-        logarítmica (-10 dB ≈ metade do ruído percebido).
+        MP ≤ {formatNumber(pmLimitMgKwh, 1)} mg/kWh (0,010 g/kWh) · CH₄ (escorregamento em
+        motores a gás) ≤ {formatNumber(ch4SlipLimitGKwh, 1)} g/kWh. CH₄ (g/km) é
+        referência estática de escapamento e não é somado como CO₂e (GWP100/GWP20) no
+        inventário WtW acima. Escala de ruído é logarítmica (-10 dB ≈ metade do ruído
+        percebido).
       </p>
     </div>
   );

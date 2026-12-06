@@ -33,9 +33,14 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
   const arlaPrice = params.general.arla_price.value;
   const isBiometano = selectedAltTab === 'biometano';
   const consumptionUnit = selectedVehicle.consumption?.unit ?? 'km/m³';
-  const consumptionValue = isBiometano
-    ? resolveBiomethaneConsumption(params)
-    : (selectedVehicle.consumption?.value ?? 0);
+  let consumptionValue = selectedVehicle.consumption?.value ?? 0;
+  if (isBiometano) {
+    try {
+      consumptionValue = resolveBiomethaneConsumption(params);
+    } catch {
+      consumptionValue = selectedVehicle.consumption?.value ?? 0;
+    }
+  }
 
   return (
     <div className="border-base-300/60 border-t pt-2">
@@ -84,11 +89,12 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
             <span className="text-base-content/75 text-[11px]">Aquisição (R$)</span>
             <input
               type="number"
+              min="0"
               step="20000"
               value={selectedVehicle.vehicle_purchase_price.value}
               onChange={(e) => {
                 const val = parseFloat(e.target.value);
-                if (!isNaN(val))
+                if (!isNaN(val) && val >= 0)
                   onVehicleChange(selectedAltTab, 'vehicle_purchase_price', val);
               }}
               className="bg-base-100 text-base-content border-base-300 w-24 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
