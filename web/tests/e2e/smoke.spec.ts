@@ -58,6 +58,9 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const longHaulPreset = page.getByRole('button', { name: /Longa Distância/ });
     await longHaulPreset.click();
     await expect(longHaulPreset).toHaveAttribute('aria-pressed', 'true');
+
+    await expect(cardsRegion).toContainText('Menor TCO');
+    await expect(cardsRegion).not.toContainText('Menor Emissão WtW');
   });
 
   test('price history island loads JSON series, switches units, and displays accessible table', async ({
@@ -176,6 +179,11 @@ test.describe('Rota Energética E2E smoke suite', () => {
       await section.scrollIntoViewIfNeeded();
       await expect(section).toBeVisible();
     }
+
+    const globalSection = page.locator('#benchmark-global');
+    await expect(globalSection).toContainText(/gCO₂eq\/km/);
+    await expect(globalSection).not.toContainText('-18,4');
+    await expect(globalSection).not.toContainText('Europa MCS');
 
     expect(pageErrors).toEqual([]);
   });

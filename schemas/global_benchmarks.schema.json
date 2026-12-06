@@ -1,60 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
-    "EnergyCostBenchmark": {
-      "additionalProperties": false,
-      "description": "Levelized cost of mechanical energy at the crankshaft.",
-      "properties": {
-        "biomethane": {
-          "description": "Custo nivelado do biometano útil no virabrequim (R$/MWh-eq).",
-          "title": "Biomethane",
-          "type": "number"
-        },
-        "offpeak_electricity": {
-          "description": "Custo de eletricidade fora ponta no virabrequim (R$/MWh-eq).",
-          "title": "Off-Peak Electricity",
-          "type": "number"
-        },
-        "diesel_s10": {
-          "description": "Custo do diesel fóssil útil no virabrequim (R$/MWh-eq).",
-          "title": "Diesel S10",
-          "type": "number"
-        },
-        "hpc_electricity": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Custo em eletroposto público de alta potência (R$/MWh-eq).",
-          "title": "HPC Electricity"
-        },
-        "commercial_electricity": {
-          "anyOf": [
-            {
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Custo comercial de eletricidade (R$/MWh-eq).",
-          "title": "Commercial Electricity"
-        }
-      },
-      "required": [
-        "biomethane",
-        "offpeak_electricity",
-        "diesel_s10"
-      ],
-      "title": "EnergyCostBenchmark",
-      "type": "object"
-    },
     "RegionBenchmark": {
       "additionalProperties": false,
       "description": "Macroeconomic and decarbonization benchmark profile for a region.",
@@ -69,15 +15,17 @@
           "title": "Code",
           "type": "string"
         },
-        "currency": {
-          "description": "Moeda local.",
-          "title": "Currency",
-          "type": "string"
-        },
         "flag": {
           "description": "Emoji da bandeira nacional.",
           "title": "Flag",
           "type": "string"
+        },
+        "grid_reference_year": {
+          "description": "Ano-base dos indicadores de intensidade e renovabilidade da matriz elétrica.",
+          "maximum": 2030,
+          "minimum": 2020,
+          "title": "Grid Reference Year",
+          "type": "integer"
         },
         "renewable_grid_share_percent": {
           "description": "Participação de renováveis na matriz elétrica (%).",
@@ -92,23 +40,10 @@
           "title": "Grid Carbon Intensity (gCO2eq/kWh)",
           "type": "number"
         },
-        "diesel_price_usd_per_liter": {
-          "description": "Preço médio de bomba do diesel (US$/L).",
-          "minimum": 0,
-          "title": "Diesel Price (US$/L)",
-          "type": "number"
-        },
-        "electricity_price_usd_per_kwh": {
-          "description": "Tarifa média comercial/industrial de eletricidade (US$/kWh).",
-          "minimum": 0,
-          "title": "Electricity Price (US$/kWh)",
-          "type": "number"
-        },
-        "capex_subsidy_max_usd": {
-          "description": "Valor máximo de subsídio governamental direto por caminhão (US$).",
-          "minimum": 0,
-          "title": "Max CAPEX Subsidy (US$)",
-          "type": "number"
+        "grid_intensity_boundary": {
+          "description": "Fronteira metodológica do fator elétrico (WtW incl. T&D vs. geração direta).",
+          "title": "Grid Intensity Boundary",
+          "type": "string"
         },
         "battery_weight_allowance_kg": {
           "description": "Compensação legal de peso para baterias na balança (kg).",
@@ -120,16 +55,6 @@
           "description": "Rota tecnológica prioritária na política pública do país.",
           "title": "Dominant Pathway",
           "type": "string"
-        },
-        "wtw_emissions_g_co2eq_tkm": {
-          "$ref": "#/$defs/WtwEmissionsBenchmark",
-          "description": "Emissões de ciclo de vida Well-to-Wheel (gCO2eq/t.km).",
-          "title": "WtW Emissions (gCO2eq/t.km)"
-        },
-        "energy_cost_levelized_mwh_eq": {
-          "$ref": "#/$defs/EnergyCostBenchmark",
-          "description": "Custo da energia nivelada no eixo mecânico (R$/MWh-eq).",
-          "title": "Energy Cost Levelized (R$/MWh-eq)"
         },
         "regulatory_mechanism": {
           "description": "Instrumentos regulatórios e mercados de carbono em vigor.",
@@ -150,50 +75,18 @@
       "required": [
         "name",
         "code",
-        "currency",
         "flag",
+        "grid_reference_year",
         "renewable_grid_share_percent",
         "grid_carbon_intensity_g_kwh",
-        "diesel_price_usd_per_liter",
-        "electricity_price_usd_per_kwh",
-        "capex_subsidy_max_usd",
+        "grid_intensity_boundary",
         "battery_weight_allowance_kg",
         "dominant_pathway",
-        "wtw_emissions_g_co2eq_tkm",
-        "energy_cost_levelized_mwh_eq",
         "regulatory_mechanism",
         "capex_subsidy_status",
         "battery_weight_regulation"
       ],
       "title": "RegionBenchmark",
-      "type": "object"
-    },
-    "WtwEmissionsBenchmark": {
-      "additionalProperties": false,
-      "description": "Lifecycle Well-to-Wheel emissions benchmark by powertrain.",
-      "properties": {
-        "diesel_baseline": {
-          "description": "Emissão WtW do diesel fóssil de referência (gCO2eq/t.km).",
-          "title": "Diesel Baseline",
-          "type": "number"
-        },
-        "biomethane_vinasse": {
-          "description": "Emissão WtW do biometano agroindustrial (gCO2eq/t.km).",
-          "title": "Biomethane Vinasse",
-          "type": "number"
-        },
-        "bev_grid": {
-          "description": "Emissão WtW de caminhão elétrico recarregado na rede local (gCO2eq/t.km).",
-          "title": "BEV Grid",
-          "type": "number"
-        }
-      },
-      "required": [
-        "diesel_baseline",
-        "biomethane_vinasse",
-        "bev_grid"
-      ],
-      "title": "WtwEmissionsBenchmark",
       "type": "object"
     }
   },

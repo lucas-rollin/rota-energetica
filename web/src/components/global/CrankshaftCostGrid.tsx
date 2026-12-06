@@ -9,11 +9,9 @@ interface CrankshaftCostGridProps {
   elecMwhEq: number;
   bioMwhEq: number;
   dieselMwhEq: number;
-  euHpcMwhEq: number;
   elecPriceBrl: number;
   bioPriceBrl: number;
   dieselPriceBrl: number;
-  euElecPriceUsd: number;
   cheapestBrIsElec: boolean;
 }
 
@@ -24,45 +22,45 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
   elecMwhEq,
   bioMwhEq,
   dieselMwhEq,
-  euHpcMwhEq,
   elecPriceBrl,
   bioPriceBrl,
   dieselPriceBrl,
-  euElecPriceUsd,
   cheapestBrIsElec,
 }) => {
   return (
     <div className="bg-base-100 border-base-300/70 flex flex-col justify-between rounded-xl border p-4 lg:col-span-5">
       <div>
         <h3 className="text-base-content text-sm font-bold">
-          Custo no Virabrequim (R$/MWh-eq)
+          Custo no Virabrequim Brasil (R$/MWh-eq)
         </h3>
-        <p className="text-base-content/65 mt-0.5 mb-3 text-[11px]">
+        <p className="text-base-content/75 mt-0.5 mb-3 text-xs">
           Eficiência: Diesel {formatNumber(dieselThermalEfficiency * 100, 0)}% · Otto gás{' '}
           {formatNumber(bioImpliedEfficiency * 100, 0)}% · BEV{' '}
           {formatNumber(elecGridToShaftEff * 100, 0)}%
         </p>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5">
           <div
             className={`rounded-lg border p-3 ${FUEL_THEME.eletrico.surfaceCardClass}`}
           >
             <div className="flex items-center justify-between gap-1">
               <span className={`text-xs font-bold ${FUEL_THEME.eletrico.textClass}`}>
-                🇧🇷 Eletricidade A4
+                🇧🇷 Eletricidade A4 (pátio multi-frota)
               </span>
               {cheapestBrIsElec && (
                 <span className="badge badge-xs badge-success">Menor BR</span>
               )}
             </div>
-            <div
-              className={`mt-1.5 font-mono text-lg font-black ${FUEL_THEME.eletrico.textClass}`}
-            >
-              R$ {formatNumber(elecMwhEq, 0)}
+            <div className="mt-1 flex items-baseline justify-between gap-2">
+              <span
+                className={`font-mono text-lg font-black ${FUEL_THEME.eletrico.textClass}`}
+              >
+                R$ {formatNumber(elecMwhEq, 0)}
+              </span>
+              <span className="text-base-content/75 text-xs">
+                R$ {formatNumber(elecPriceBrl, 2)}/kWh
+              </span>
             </div>
-            <span className="text-base-content/65 text-[11px]">
-              R$ {formatNumber(elecPriceBrl, 2)}/kWh
-            </span>
           </div>
 
           <div
@@ -76,38 +74,32 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
                 <span className="badge badge-xs badge-success">Menor BR</span>
               )}
             </div>
-            <div
-              className={`mt-1.5 font-mono text-lg font-black ${FUEL_THEME.biometano.textClass}`}
-            >
-              R$ {formatNumber(bioMwhEq, 0)}
+            <div className="mt-1 flex items-baseline justify-between gap-2">
+              <span
+                className={`font-mono text-lg font-black ${FUEL_THEME.biometano.textClass}`}
+              >
+                R$ {formatNumber(bioMwhEq, 0)}
+              </span>
+              <span className="text-base-content/75 text-xs">
+                R$ {formatNumber(bioPriceBrl, 2)}/m³
+              </span>
             </div>
-            <span className="text-base-content/65 text-[11px]">
-              R$ {formatNumber(bioPriceBrl, 2)}/m³
-            </span>
           </div>
 
           <div className={`rounded-lg border p-3 ${FUEL_THEME.diesel.surfaceCardClass}`}>
             <span className={`text-xs font-bold ${FUEL_THEME.diesel.textClass}`}>
               🇧🇷 Diesel B15
             </span>
-            <div
-              className={`mt-1.5 font-mono text-lg font-black ${FUEL_THEME.diesel.textClass}`}
-            >
-              R$ {formatNumber(dieselMwhEq, 0)}
+            <div className="mt-1 flex items-baseline justify-between gap-2">
+              <span
+                className={`font-mono text-lg font-black ${FUEL_THEME.diesel.textClass}`}
+              >
+                R$ {formatNumber(dieselMwhEq, 0)}
+              </span>
+              <span className="text-base-content/75 text-xs">
+                R$ {formatNumber(dieselPriceBrl, 2)}/L
+              </span>
             </div>
-            <span className="text-base-content/65 text-[11px]">
-              R$ {formatNumber(dieselPriceBrl, 2)}/L
-            </span>
-          </div>
-
-          <div className="bg-base-200/50 border-base-300/70 rounded-lg border p-3">
-            <span className="text-base-content text-xs font-bold">🇪🇺 Europa MCS</span>
-            <div className="text-base-content mt-1.5 font-mono text-lg font-black">
-              R$ {formatNumber(euHpcMwhEq, 0)}
-            </div>
-            <span className="text-base-content/65 text-[11px]">
-              US$ {formatNumber(euElecPriceUsd, 2)}/kWh
-            </span>
           </div>
         </div>
       </div>

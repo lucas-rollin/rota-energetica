@@ -197,6 +197,18 @@
       "notes": "Base harmonizada WtW (gCO₂eq/MJ, ref. 2024): Diesel A 86,50; Biodiesel B100 28,40; GNV 76,85; Biometano 8,35–8,55; Eletricidade SIN 20,85 (≈75,1 kg CO₂eq/MWh, incluindo geração no SIN, perdas de transmissão e distribuição e efeito corona)."
     },
     {
+      "id": "E10",
+      "name": "Balanço Energético Nacional (BEN 2025 — ano-base 2024)",
+      "publisher": "EPE / MME",
+      "description": "Participação de fontes renováveis na oferta interna de energia elétrica brasileira",
+      "url": "https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/balanco-energetico-nacional-2025",
+      "badge": "Primária",
+      "category": "A",
+      "terms": "Dados abertos / publicação governamental federal (Lei nº 9.610/1998, art. 8º, IV)",
+      "attribution": "Fonte: EPE, Balanço Energético Nacional (BEN 2025).",
+      "notes": "Participação oficial de renováveis na matriz elétrica do Brasil: 88,2% no ano-base 2024 (BEN 2025), após 87,9% em 2023 (BEN 2024)."
+    },
+    {
       "id": "V01",
       "name": "Piso Mínimo de Transporte Rodoviário de Carga (Resolução nº 6.084/2026)",
       "publisher": "ANTT",
@@ -493,6 +505,18 @@
       "terms": "Divulgação institucional / regulação ARSESP",
       "attribution": "Fonte: Naturgy (Gás Natural São Paulo Sul) / ARSESP.",
       "notes": "Atende efetivamente 18 municípios do Sul/Centro-Sul paulista ao longo das rodovias SP-280, SP-270, SP-075 e SP-127 (Sorocaba, Itu, Araçariguama, Boituva, Itapetininga, Botucatu, Tatuí etc.). A malha canalizada não alcança o Vale do Ribeira (trecho paulista da BR-116 Régis Bittencourt)."
+    },
+    {
+      "id": "I17",
+      "name": "Global & European Electricity Review 2025 e Estatísticas EIA (ano-base 2024)",
+      "publisher": "Ember / U.S. EIA",
+      "description": "Intensidade média de carbono de geração elétrica e participação renovável na União Europeia, Estados Unidos e China",
+      "url": "https://ember-energy.org/latest-insights/global-electricity-review-2025/",
+      "badge": "Primária",
+      "category": "B",
+      "terms": "Dados abertos de pesquisa energética (CC BY 4.0 / uso público EIA)",
+      "attribution": "Fonte: Ember (2025) e U.S. EIA, ano-base 2024.",
+      "notes": "Valores de referência para geração elétrica direta (ano-base 2024): União Europeia (EU-27) 213 gCO₂/kWh e 47,0% renovável (Ember European Electricity Review 2025); Estados Unidos 384 gCO₂/kWh (Ember 2025) e 24,2% renovável (EIA Electric Power Annual); China 555 gCO₂/kWh e 32,8% renovável (Ember 2025)."
     }
   ]
 }

@@ -99,6 +99,10 @@ describe('sources integrity', () => {
     }
 
     expect(getSource(localPollutantsJson.source_id)).toBeDefined();
+    expect(globalBenchmarksJson.source_ids).toContain('E01');
+    expect(globalBenchmarksJson.source_ids).toContain('E10');
+    expect(globalBenchmarksJson.source_ids).toContain('I17');
+    expect(globalBenchmarksJson.source_ids).toContain('P11');
     for (const id of globalBenchmarksJson.source_ids) {
       expect(getSource(id), `Benchmark source '${id}' not found`).toBeDefined();
     }

@@ -6,13 +6,11 @@ import json
 from pathlib import Path
 
 from pipeline.models.benchmarks import (
-    EnergyCostBenchmark,
     GlobalBenchmarksCatalog,
     LegalLimitsWhtc,
     LocalPollutantsCatalog,
     PowertrainPollutants,
     RegionBenchmark,
-    WtwEmissionsBenchmark,
 )
 from pipeline.models.common import (
     JsonCatalogModel,
@@ -83,7 +81,6 @@ __all__ = [
     "CorridorsCatalog",
     "DefaultPriceItem",
     "DefaultPricesCatalog",
-    "EnergyCostBenchmark",
     "Entry",
     "FreightCorridor",
     "FuelSeries",
@@ -110,7 +107,6 @@ __all__ = [
     "StationStatus",
     "StationTechnology",
     "VehicleParameters",
-    "WtwEmissionsBenchmark",
     "compute_biomethane_consumption",
     "compute_diesel_blended_lhv",
     "export_all_schemas",

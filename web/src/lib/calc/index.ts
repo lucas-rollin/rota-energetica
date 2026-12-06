@@ -6,3 +6,4 @@ export * from './banner';
 export * from './simulator';
 export * from './payback';
 export * from './crankshaft';
+export * from './globalWtw';
