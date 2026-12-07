@@ -13,7 +13,8 @@
       "terms": "Creative Commons Attribution (CC BY 4.0) / Dados Abertos ANP",
       "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: ANP, Série Histórica de Preços de Combustíveis.",
-      "notes": "Pesquisa semanal (LPC) em 459 localidades, com arquivos CSV por semestre. Diesel em R$/L e GNV em R$/m³: converter para R$/MJ. Download manual sem automatizar login. Publicar apenas agregados em data/processed/."
+      "notes": "Pesquisa semanal (LPC) em 459 localidades, com arquivos CSV por semestre. Diesel em R$/L e GNV em R$/m³: converter para R$/MJ. Download manual sem automatizar login. Publicar apenas agregados em data/processed/.",
+      "accessed_at": "2026-11-29"
     },
     {
       "id": "P02",
@@ -26,7 +27,8 @@
       "terms": "Domínio público (governo dos EUA); citação solicitada pela política EIA (espelho DataHub declara ODC-PDDL 1.0)",
       "terms_url": "https://www.eia.gov/about/copyrights_reuse.cfm",
       "attribution": "Fonte: U.S. Energy Information Administration.",
-      "notes": "Série semanal FOB do petróleo Brent (RBRTE) em US$/barril, obtida via espelho DataHub (alinhado ao manifest.json) com atribuição à EIA."
+      "notes": "Série semanal FOB do petróleo Brent (RBRTE) em US$/barril, obtida via espelho DataHub (alinhado ao manifest.json) com atribuição à EIA.",
+      "accessed_at": "2026-11-29"
     },
     {
       "id": "P05",
@@ -38,7 +40,8 @@
       "category": "D",
       "terms": "Síntese editorial adaptada (fatos públicos de planta local + atos oficiais ARESC/SCGÁS P09 e dados abertos ANP P01)",
       "attribution": "Fonte: H2A Bioenergia / Copercampos (Campos Novos-SC, via Biocombustíveis News, 2026), combinado com ARESC/SCGÁS (P09) e ANP (P01).",
-      "notes": "Estimativa estática adaptada (R$ 5,92/m³) na ausência de série oficial de revenda na ANP: soma ao GNV em SC (R$ 4,93/m³, mediana ANP 12 semanas P01) o prêmio da molécula em Campos Novos-SC (R$ 3,00/m³, H2A/Copercampos contratada pela SCGÁS) frente à parcela PV+PR de gás natural da SCGÁS (R$ 2,2084/m³, Res. ARESC nº 410/2026, P09), com os tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sobre base sem ICMS; fator 0,7986 -> +R$ 0,99/m³)."
+      "notes": "Estimativa estática adaptada (R$ 5,92/m³) na ausência de série oficial de revenda na ANP: soma ao GNV em SC (R$ 4,93/m³, mediana ANP 12 semanas P01) o prêmio da molécula em Campos Novos-SC (R$ 3,00/m³, H2A/Copercampos contratada pela SCGÁS) frente à parcela PV+PR de gás natural da SCGÁS (R$ 2,2084/m³, Res. ARESC nº 410/2026, P09), com os tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sobre base sem ICMS; fator 0,7986 -> +R$ 0,99/m³).",
+      "accessed_at": "2026-12-07"
     },
     {
       "id": "P06",
@@ -51,7 +54,8 @@
       "terms": "Open Data Commons Open Database License (ODbL)",
       "terms_url": "http://www.opendefinition.org/licenses/odc-odbl",
       "attribution": "Fonte: ANEEL, Portal de Dados Abertos.",
-      "notes": "A ODbL exige atribuição e compartilhamento pela mesma licença em bases derivadas publicadas. Visualização alternativa: https://portalrelatorios.aneel.gov.br/luznatarifa/basestarifas"
+      "notes": "A ODbL exige atribuição e compartilhamento pela mesma licença em bases derivadas publicadas. Visualização alternativa: https://portalrelatorios.aneel.gov.br/luznatarifa/basestarifas",
+      "accessed_at": "2026-10-18"
     },
     {
       "id": "P09",
@@ -268,7 +272,8 @@
       "category": "D",
       "terms": "Ficha técnica / divulgação comercial",
       "attribution": "Fonte: Scania Brasil.",
-      "notes": "R 460 gás: ~80% dos emplacamentos a gás; autonomia até 650 km; prêmio de 5% a 10% sobre o diesel. Faltam na ficha: capacidade dos cilindros, consumo oficial e peso em ordem de marcha."
+      "notes": "R 460 gás: ~80% dos emplacamentos a gás; autonomia até 650 km; prêmio de 5% a 10% sobre o diesel. Faltam na ficha: capacidade dos cilindros, consumo oficial e peso em ordem de marcha.",
+      "accessed_at": "2026-10-22"
     },
     {
       "id": "V08",
@@ -280,7 +285,8 @@
       "category": "D",
       "terms": "Ficha técnica / divulgação comercial",
       "attribution": "Fonte: Sany Brasil.",
-      "notes": "Bateria de 588 kWh; preço estimado de R$ 1,5 a 1,8 milhão; recarga 20% a 80% em ~55 min (400 kW); autonomia declarada ~350 km carregado; peso 12,9 t; PBTC 80 t (75 t no BR, +1 t no eixo dianteiro). Valores informados pelo fabricante."
+      "notes": "Bateria de 588 kWh; preço estimado de R$ 1,5 a 1,8 milhão; recarga 20% a 80% em ~55 min (400 kW); autonomia declarada ~350 km carregado; peso 12,9 t; PBTC 80 t (75 t no BR, +1 t no eixo dianteiro). Valores informados pelo fabricante.",
+      "accessed_at": "2026-10-22"
     },
     {
       "id": "V10",
@@ -392,7 +398,8 @@
       "terms": "Dados abertos governamentais (CC BY 4.0 / uso livre com atribuição ao IBGE)",
       "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: IBGE, Malha Territorial Digital (API de Malhas v3).",
-      "notes": "GeoJSON simplificado das 27 UFs obtido via servicodados.ibge.gov.br para base cartográfica estática do mapa de corredores."
+      "notes": "GeoJSON simplificado das 27 UFs obtido via servicodados.ibge.gov.br para base cartográfica estática do mapa de corredores.",
+      "accessed_at": "2026-11-20"
     },
     {
       "id": "I15",

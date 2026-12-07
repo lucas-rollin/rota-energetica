@@ -81,6 +81,19 @@ class Source(BaseModel):
         description="Notas metodológicas, conversões ou ressalvas técnicas.",
         title="Notes",
     )
+    accessed_at: Annotated[
+        str | None,
+        StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    ] = Field(
+        default=None,
+        description="Data de última verificação ou acesso da referência (AAAA-MM-DD).",
+        title="Accessed At",
+    )
+    archive_url: str | None = Field(
+        default=None,
+        description="Link arquivado (Wayback Machine / Zenodo) para preservação de longo prazo.",
+        title="Archive Url",
+    )
 
 
 class SourcesCatalog(JsonCatalogModel):

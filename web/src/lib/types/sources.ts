@@ -12,6 +12,8 @@ export interface SourceItem {
   attribution?: string | null;
   notes?: string;
   terms_url?: string;
+  accessed_at?: string | null;
+  archive_url?: string | null;
 }
 
 export interface SourcesData {

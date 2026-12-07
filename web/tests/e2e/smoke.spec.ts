@@ -1,4 +1,31 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+
+async function assertNoSeriousA11yViolations(
+  page: import('@playwright/test').Page,
+  label: string
+) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  const seriousOrCritical = results.violations.filter(
+    (v) => v.impact === 'critical' || v.impact === 'serious'
+  );
+
+  expect(
+    seriousOrCritical,
+    `Expected zero critical/serious WCAG AA violations (${label}), got:\n${seriousOrCritical
+      .map(
+        (v) =>
+          `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes: ${v.nodes
+            .slice(0, 3)
+            .map((n) => n.target.join(' '))
+            .join(', ')})`
+      )
+      .join('\n')}`
+  ).toEqual([]);
+}
 
 test.describe('Rota Energética E2E smoke suite', () => {
   test('home page renders all major sections with zero uncaught errors', async ({
@@ -203,5 +230,149 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('table').first()).toBeVisible();
+  });
+
+  test('negative and empty simulator inputs clamp gracefully without NaN or page errors', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    const fleetInput = page.locator('#tuner-fleet-size');
+    await fleetInput.fill('-5');
+    await expect(fleetInput).toHaveValue('1');
+
+    await fleetInput.fill('');
+    await expect(fleetInput).toHaveValue('1');
+
+    const mileageInput = page.locator('#tuner-mileage');
+    await mileageInput.fill('-10000');
+    await mileageInput.blur();
+
+    const cardsRegion = page.locator(
+      'section[aria-label="Métricas Comparativas por Trem de Força"]'
+    );
+    await expect(cardsRegion).toBeVisible();
+    const cardsText = await cardsRegion.innerText();
+    expect(cardsText).not.toMatch(/NaN|Infinity/);
+
+    const drawerSummary = page.getByText(
+      'Parâmetros Completos, Selos de Qualidade e Fontes'
+    );
+    await drawerSummary.scrollIntoViewIfNeeded();
+    await drawerSummary.click();
+
+    const drawerSection = page.locator(
+      'section[aria-label="Editor Avançado de Premissas e Proveniência"]'
+    );
+    await drawerSection.getByRole('tab', { name: /Diesel B/ }).click();
+
+    const dieselConsumption = drawerSection.locator('#diesel-consumption-number');
+    await dieselConsumption.fill('-3');
+    await expect(drawerSection.getByText(/Valor deve ser maior que zero/)).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('dark mode toggle updates theme attribute and persists across reload', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    await page.locator('label[title="Alternar tema claro/escuro"]').click();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#theme-controller')).toBeChecked();
+
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#theme-controller')).toBeChecked();
+  });
+
+  test('mobile viewport renders without horizontal overflow and keeps controls interactive', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    const overflowInfo = await page.evaluate(() => {
+      const cw = document.documentElement.clientWidth;
+      const sw = document.documentElement.scrollWidth;
+      const isClippedByAncestor = (el: Element): boolean => {
+        let p = el.parentElement;
+        while (p && p !== document.documentElement) {
+          const ox = getComputedStyle(p).overflowX;
+          if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') {
+            return true;
+          }
+          p = p.parentElement;
+        }
+        return false;
+      };
+      const offenders = Array.from(document.querySelectorAll('*'))
+        .filter(
+          (el) => el.getBoundingClientRect().right > cw + 1 && !isClippedByAncestor(el)
+        )
+        .slice(0, 8)
+        .map(
+          (el) =>
+            `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${Array.from(el.classList).slice(0, 3).join('.')} (right=${Math.round(el.getBoundingClientRect().right)})`
+        );
+      return { cw, sw, offenders };
+    });
+    expect(
+      overflowInfo.sw,
+      `Overflow offenders: ${overflowInfo.offenders.join(', ')}`
+    ).toBeLessThanOrEqual(overflowInfo.cw);
+
+    const regionalPreset = page.getByRole('button', { name: /Regional/ });
+    await regionalPreset.scrollIntoViewIfNeeded();
+    await regionalPreset.click();
+    await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('accessibility audit passes WCAG 2.1 AA in light and dark modes on / and /fontes', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    for (const id of ['#historico', '#emissoes', '#corredores', '#benchmark-global']) {
+      const section = page.locator(id);
+      await section.scrollIntoViewIfNeeded();
+    }
+    await page.locator('#topo').scrollIntoViewIfNeeded();
+
+    await assertNoSeriousA11yViolations(page, '/ light');
+
+    await page.locator('label[title="Alternar tema claro/escuro"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await assertNoSeriousA11yViolations(page, '/ dark');
+
+    await page.goto('/rota-energetica/fontes');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await assertNoSeriousA11yViolations(page, '/fontes dark');
+
+    await page.locator('label[title="Alternar tema claro/escuro"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await assertNoSeriousA11yViolations(page, '/fontes light');
   });
 });
