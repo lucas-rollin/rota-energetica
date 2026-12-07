@@ -1,11 +1,14 @@
 import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
+import { simulate } from '../../lib/calc';
 import { getSource } from '../../lib/data/sources';
 import { FUEL_THEME } from '../../lib/theme/fuels';
+import type { SimulationParameters } from '../../lib/types';
 import type { CorridorsCatalog } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
 import {
   DEFAULT_CORRIDOR_DETOUR_KM,
+  MINOR_COVERAGE_GAP_KM,
   OPERATIONAL_DESERT_MIN_GAP_KM,
 } from '../../lib/utils/geo';
 import {
@@ -18,13 +21,10 @@ import { useSharedCorridorSelection } from './corridorSelection';
 interface CorridorsDashboardProps {
   corridorsData: CorridorsCatalog;
   stationSourceIds?: string[];
+  parameters?: SimulationParameters;
 }
 
-const POWERTRAIN_ROWS = [
-  { id: 'biometano', label: 'Biometano' },
-  { id: 'eletrico', label: 'Elétrico (BEV)' },
-  { id: 'diesel', label: 'Diesel B15' },
-] as const;
+const POWERTRAIN_ORDER = ['biometano', 'eletrico', 'diesel'] as const;
 
 const REFERENCE_METRICS_NOTE =
   'Classificação baseada nos parâmetros padrão de referência (Bio-GNC 650 km · BEV 350 km), podendo divergir da cobertura personalizada exibida no mapa.';
@@ -32,6 +32,7 @@ const REFERENCE_METRICS_NOTE =
 const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   corridorsData,
   stationSourceIds = [],
+  parameters,
 }) => {
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
@@ -42,6 +43,46 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       corridorsData.corridors[0]
     );
   }, [corridorsData, selectedCorridorId]);
+
+  const syncedEvaluationDefaults = useMemo(() => {
+    const blendPct = Math.round(
+      (parameters?.general.biodiesel_blend.value ?? 0.15) * 100
+    );
+    const labels: Record<(typeof POWERTRAIN_ORDER)[number], string> = {
+      biometano: 'Biometano',
+      eletrico: 'Elétrico (BEV)',
+      diesel: `Diesel B${blendPct}`,
+    };
+
+    if (!parameters) {
+      return { labels, metrics: null };
+    }
+
+    const sim = simulate(parameters);
+    const dieselGPerKm = sim.diesel.emissionsGPerKm;
+    const toReductionPct = (gPerKm: number) =>
+      dieselGPerKm > 0 ? Math.round((1 - gPerKm / dieselGPerKm) * 1000) / 10 : 0;
+
+    return {
+      labels,
+      metrics: {
+        biometano: {
+          payloadPenaltyKg:
+            parameters.vehicles.biometano.payload_penalty_kg?.value ?? -280,
+          emissionReductionPercent: toReductionPct(sim.biometano.emissionsGPerKm),
+        },
+        eletrico: {
+          payloadPenaltyKg:
+            parameters.vehicles.eletrico.payload_penalty_kg?.value ?? -2400,
+          emissionReductionPercent: toReductionPct(sim.eletrico.emissionsGPerKm),
+        },
+        diesel: {
+          payloadPenaltyKg: parameters.vehicles.diesel.payload_penalty_kg?.value ?? 0,
+          emissionReductionPercent: 0,
+        },
+      },
+    };
+  }, [parameters]);
 
   const corridorSources = useMemo<ChapterMethodologySource[]>(() => {
     const baseSources: ChapterMethodologySource[] = [
@@ -148,20 +189,29 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-base-300/50 divide-y text-xs">
-                  {POWERTRAIN_ROWS.map((row) => {
-                    const evalData = selectedCorridor.powertrain_evaluations[row.id];
+                  {POWERTRAIN_ORDER.map((powertrainId) => {
+                    const evalData =
+                      selectedCorridor.powertrain_evaluations[powertrainId];
                     if (!evalData) return null;
-                    const theme = FUEL_THEME[row.id];
+                    const theme = FUEL_THEME[powertrainId];
+                    const synced = syncedEvaluationDefaults.metrics?.[powertrainId];
+                    const payloadPenaltyKg =
+                      synced?.payloadPenaltyKg ?? evalData.payload_penalty_kg;
+                    const emissionReductionPercent =
+                      synced?.emissionReductionPercent ??
+                      evalData.emission_reduction_percent;
 
                     return (
-                      <tr key={row.id} className="hover:bg-base-200/35">
+                      <tr key={powertrainId} className="hover:bg-base-200/35">
                         <td className="font-semibold whitespace-nowrap">
                           <span className="inline-flex items-center gap-1.5">
                             <span
                               className={`h-2 w-2 shrink-0 rounded-full ${theme.dotClass}`}
                               aria-hidden="true"
                             />
-                            <span className="text-base-content">{row.label}</span>
+                            <span className="text-base-content">
+                              {syncedEvaluationDefaults.labels[powertrainId]}
+                            </span>
                           </span>
                         </td>
                         <td className="text-base-content/85 font-medium">
@@ -178,27 +228,27 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                         <td className="text-right font-mono whitespace-nowrap">
                           <span
                             className={
-                              evalData.payload_penalty_kg < 0
+                              payloadPenaltyKg < 0
                                 ? 'text-warning font-semibold'
                                 : 'text-base-content/80'
                             }
                           >
-                            {evalData.payload_penalty_kg > 0 ? '+' : ''}
-                            {formatNumber(evalData.payload_penalty_kg, 0)} kg
+                            {payloadPenaltyKg > 0 ? '+' : ''}
+                            {formatNumber(payloadPenaltyKg, 0)} kg
                           </span>
                         </td>
                         <td className="text-right whitespace-nowrap">
                           <div className="inline-flex flex-col items-end gap-1">
                             <span className={`font-mono font-bold ${theme.textClass}`}>
-                              {evalData.emission_reduction_percent > 0
-                                ? `-${formatNumber(evalData.emission_reduction_percent, 1)}%`
+                              {emissionReductionPercent > 0
+                                ? `-${formatNumber(emissionReductionPercent, 1)}%`
                                 : '0%'}
                             </span>
                             <div className="bg-base-300/80 h-1.5 w-16 overflow-hidden rounded-full">
                               <div
                                 className={`h-full ${theme.barClass}`}
                                 style={{
-                                  width: `${Math.max(0, Math.min(100, evalData.emission_reduction_percent))}%`,
+                                  width: `${Math.max(0, Math.min(100, emissionReductionPercent))}%`,
                                 }}
                               />
                             </div>
@@ -221,20 +271,33 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         <p>
           <strong>Cobertura espacial e desertos operacionais:</strong> considera apenas
           pontos dentro de um buffer lateral máximo de {DEFAULT_CORRIDOR_DETOUR_KM} km
-          perpendicular ao traçado da rota. Trechos contínuos descobertos iguais ou
-          superiores a {OPERATIONAL_DESERT_MIN_GAP_KM} km para o raio selecionado
-          (autonomia plena ou ida e volta) são classificados como desertos operacionais.
+          perpendicular ao traçado da rota. Trechos descobertos entre{' '}
+          {MINOR_COVERAGE_GAP_KM} km e {OPERATIONAL_DESERT_MIN_GAP_KM - 1} km aparecem
+          como lacuna parcial; vãos iguais ou superiores a {OPERATIONAL_DESERT_MIN_GAP_KM}{' '}
+          km para o raio selecionado (autonomia plena ou ida e volta) são classificados
+          como desertos operacionais.
         </p>
         <p>
-          <strong>Hubs agregados:</strong> os marcadores do mapa consolidam entroncamentos
-          rodoviários a partir de redes públicas e distribuidoras — não representam
-          inventário exaustivo de postos individuais nem disponibilidade em tempo real.
+          <strong>Hubs agregados e escopo regional:</strong> os marcadores operacionais do
+          mapa consolidam entroncamentos rodoviários a partir de redes públicas e
+          distribuidoras — não representam inventário exaustivo de postos individuais nem
+          endereços privados (ver <code>LICENSE-DATA.md</code> §5), e pontos não
+          operacionais não contam na cobertura. Cerca de 80% dos hubs mapeados ficam no
+          Sudeste e Sul; não há carregadores HPC cadastrados no Centro-Oeste e a Região
+          Norte ainda não conta com eixos ou estações mapeadas nesta versão.
+        </p>
+        <p>
+          <strong>Proxies HPC para elétricos:</strong> todos os pontos{' '}
+          <code>electric_hpc</code> são referências ilustrativas derivadas de mapeamento
+          predominantemente de automóveis de passeio (<code>I01</code>, máx. 350 kW, nomes
+          genéricos de rede e nenhum carregador pesado MCS ≥400 kW).
         </p>
         <p>
           <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa
-          usa autonomias padrão (Bio-GNC 650 km · BEV 350 km) e penalidades de carga útil
-          sob a Lei da Balança (CONTRAN 882/2021), podendo divergir da simulação
-          personalizada de autonomia no mapa.
+          usa autonomias padrão (Bio-GNC 650 km · BEV 350 km), penalidades de carga útil
+          sob a Lei da Balança (CONTRAN 882/2021) e reduções de CO₂eq sincronizadas às
+          premissas do simulador TCO, podendo divergir da cobertura personalizada exibida
+          no mapa.
         </p>
       </ChapterMethodology>
     </div>

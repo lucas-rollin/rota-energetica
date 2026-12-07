@@ -46,12 +46,12 @@ Cada alternativa usa um modelo nominal como referência para comparar cenários 
 
 | Alternativa | Modelo | Configuração | Fonte |
 | --- | --- | --- | --- |
-| Diesel B | [Scania R 460 A6x2NA (Super)](https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf) | 6x2 | V06, V07 |
-| GNV (GNC) | [Scania G 460 A6x2NA](https://www.solucoesscania.com.br/wp-content/uploads/2026/04/especificacoes-tecnicas-g460-6x2-gas-cng.pdf) | 6x2 | V06, V07 |
-| Biometano | Mesmo veículo de referência do GNV | 6x2 | V06, V07 |
+| Diesel B | [Scania R 460 A6x2NA (Super)](https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf) | 6x2 | V02, V06, V07 |
+| GNV (GNC) | [Scania G 460 A6x2NA](https://www.solucoesscania.com.br/wp-content/uploads/2026/04/especificacoes-tecnicas-g460-6x2-gas-cng.pdf) | 6x2 | V04, V06, V07 |
+| Biometano | Mesmo veículo de referência do GNV | 6x2 | V04, V06, V07 |
 | Elétrico | [Sany SE 588 Standard](https://mail.sanydobrasil.com/wp-content/uploads/2026/04/7-SE588-Standard.pdf) | 6x4 | V08 |
 
-O biometano usa a plataforma do GNV com massa específica de cilindros (`-280 kg` em compósito tipo 4 contra `-350 kg` no GNV). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
+O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). O biometano usa a plataforma do GNV com massa específica de cilindros (`-280 kg` em compósito tipo 4 contra `-350 kg` no GNV). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
 
 ### Limitações apresentadas junto dos resultados
 

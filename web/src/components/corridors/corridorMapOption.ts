@@ -108,17 +108,38 @@ export function buildCorridorMapOption({
       coords: seg.coords,
     }));
 
-  const toScatterPoints = (tech: FuelStation['technology']) =>
+  const toScatterPoints = (tech: FuelStation['technology'], color: string) =>
     visibleStations
       .filter((s) => s.technology === tech)
-      .map((s) => ({
-        name: s.name,
-        value: [s.longitude, s.latitude],
-        station: s,
-      }));
+      .map((s) => {
+        const isOperational = s.status === 'Operacional';
+        return {
+          name: s.name,
+          value: [s.longitude, s.latitude],
+          station: s,
+          symbol: isOperational ? 'circle' : 'diamond',
+          symbolSize: isOperational ? 9 : 10,
+          itemStyle: isOperational
+            ? {
+                color,
+                borderColor: '#ffffff',
+                borderWidth: 1.5,
+              }
+            : {
+                color: isDark ? '#1c1917' : '#ffffff',
+                borderColor: color,
+                borderWidth: 2,
+                borderType: 'dashed',
+              },
+        };
+      });
 
-  const bioPoints = showBiomethaneCng ? toScatterPoints('biomethane_cng') : [];
-  const hpcPoints = showElectricHpc ? toScatterPoints('electric_hpc') : [];
+  const bioPoints = showBiomethaneCng
+    ? toScatterPoints('biomethane_cng', MAP_COLORS.biomethane)
+    : [];
+  const hpcPoints = showElectricHpc
+    ? toScatterPoints('electric_hpc', MAP_COLORS.electric)
+    : [];
 
   const geoConfig: Record<string, unknown> = {
     map: 'brasil_uf',

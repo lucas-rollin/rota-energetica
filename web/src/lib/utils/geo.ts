@@ -30,7 +30,10 @@ export interface CorridorCoverageSegment {
 }
 
 export const DEFAULT_CORRIDOR_DETOUR_KM = 15;
-export const OPERATIONAL_DESERT_MIN_GAP_KM = 20;
+export const MINOR_COVERAGE_GAP_KM = 20;
+export const OPERATIONAL_DESERT_MIN_GAP_KM = 100;
+
+export type CorridorCoverageTier = 'continuous' | 'partial' | 'desert';
 
 export interface CorridorCoverageStats {
   activeStationsCount: number;
@@ -39,6 +42,23 @@ export interface CorridorCoverageStats {
   maxUncoveredSpanKm: number;
   sampledRouteKm: number;
   hasOperationalDesert: boolean;
+  coverageTier: CorridorCoverageTier;
+}
+
+/**
+ * Classify route coverage health uniformly across covered percentage and longest uncovered span.
+ */
+export function classifyCoverageTier(
+  coveredPercent: number,
+  maxUncoveredSpanKm: number
+): CorridorCoverageTier {
+  if (maxUncoveredSpanKm >= OPERATIONAL_DESERT_MIN_GAP_KM || coveredPercent < 60) {
+    return 'desert';
+  }
+  if (maxUncoveredSpanKm >= MINOR_COVERAGE_GAP_KM || coveredPercent < 90) {
+    return 'partial';
+  }
+  return 'continuous';
 }
 
 export interface MapViewport {
@@ -184,6 +204,13 @@ export function distanceStationToCorridorKm(
 }
 
 /**
+ * Restrict a station list to active operational infrastructure (`status === 'Operacional'`).
+ */
+export function filterOperationalStations(stations: FuelStation[]): FuelStation[] {
+  return stations.filter((st) => st.status === 'Operacional');
+}
+
+/**
  * Filter stations to those physically within `maxDetourKm` of the corridor polyline.
  */
 export function filterStationsNearCorridor(
@@ -231,7 +258,8 @@ export function sampleCorridorRoute(
 
 /**
  * Compute route-based coverage percentage and longest uncovered gap along a corridor polyline.
- * Only stations within `maxDetourKm` (default 15 km) of the route are considered reachable.
+ * Only operational (`status === 'Operacional'`) stations within `maxDetourKm` (default 15 km)
+ * of the route are considered reachable.
  */
 export function computeCorridorCoverageStats(
   corridor: FreightCorridor,
@@ -241,27 +269,35 @@ export function computeCorridorCoverageStats(
 ): CorridorCoverageStats {
   const waypoints = corridor.route_waypoints ?? [];
   const { points, totalKm } = sampleCorridorRoute(waypoints, 10);
-  const onRouteStations = filterStationsNearCorridor(corridor, stations, maxDetourKm);
+  const operationalStations = filterOperationalStations(stations);
+  const onRouteStations = filterStationsNearCorridor(
+    corridor,
+    operationalStations,
+    maxDetourKm
+  );
 
   if (points.length === 0) {
     return {
-      activeStationsCount: stations.length,
+      activeStationsCount: operationalStations.length,
       onRouteStationsCount: onRouteStations.length,
       coveredPercent: 0,
       maxUncoveredSpanKm: corridor.distance_km,
       sampledRouteKm: corridor.distance_km,
       hasOperationalDesert: true,
+      coverageTier: 'desert',
     };
   }
 
   if (onRouteStations.length === 0) {
+    const roundedTotal = Math.round(totalKm);
     return {
-      activeStationsCount: stations.length,
+      activeStationsCount: operationalStations.length,
       onRouteStationsCount: 0,
       coveredPercent: 0,
-      maxUncoveredSpanKm: Math.round(totalKm),
-      sampledRouteKm: Math.round(totalKm),
-      hasOperationalDesert: Math.round(totalKm) >= OPERATIONAL_DESERT_MIN_GAP_KM,
+      maxUncoveredSpanKm: roundedTotal,
+      sampledRouteKm: roundedTotal,
+      hasOperationalDesert: roundedTotal >= OPERATIONAL_DESERT_MIN_GAP_KM,
+      coverageTier: classifyCoverageTier(0, roundedTotal),
     };
   }
 
@@ -295,18 +331,19 @@ export function computeCorridorCoverageStats(
   const maxUncoveredSpanKm = Math.round(maxUncoveredRun * avgStepKm);
 
   return {
-    activeStationsCount: stations.length,
+    activeStationsCount: operationalStations.length,
     onRouteStationsCount: onRouteStations.length,
     coveredPercent,
     maxUncoveredSpanKm,
     sampledRouteKm: Math.round(totalKm),
     hasOperationalDesert: maxUncoveredSpanKm >= OPERATIONAL_DESERT_MIN_GAP_KM,
+    coverageTier: classifyCoverageTier(coveredPercent, maxUncoveredSpanKm),
   };
 }
 
 /**
  * Split a corridor's polyline into contiguous covered vs uncovered segments
- * using only stations within `maxDetourKm` of the corridor.
+ * using only operational stations within `maxDetourKm` of the corridor.
  */
 export function buildCorridorCoverageSegments(
   corridor: FreightCorridor,
@@ -316,7 +353,12 @@ export function buildCorridorCoverageSegments(
 ): CorridorCoverageSegment[] {
   const waypoints = corridor.route_waypoints ?? [];
   const { points } = sampleCorridorRoute(waypoints, 10);
-  const onRouteStations = filterStationsNearCorridor(corridor, stations, maxDetourKm);
+  const operationalStations = filterOperationalStations(stations);
+  const onRouteStations = filterStationsNearCorridor(
+    corridor,
+    operationalStations,
+    maxDetourKm
+  );
 
   if (points.length < 2) {
     return [];

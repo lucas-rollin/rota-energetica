@@ -144,4 +144,50 @@ describe('geo utilities', () => {
     const height = Math.max(...ys) - Math.min(...ys);
     expect(width / height).toBeCloseTo(1.0, 2);
   });
+
+  it('excludes non-operational ("Em Expansão" / "Planejado") stations from coverage stats and segments', () => {
+    const rjExpanding: FuelStation = {
+      ...MOCK_STATION_SP,
+      id: 'st-rj-exp',
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      latitude: -22.907,
+      longitude: -43.173,
+      status: 'Em Expansão',
+      badge: 'Ilustrativa',
+    };
+
+    const stats = computeCorridorCoverageStats(
+      MOCK_CORRIDOR,
+      [MOCK_STATION_SP, rjExpanding],
+      180
+    );
+    expect(stats.activeStationsCount).toBe(1);
+    expect(stats.onRouteStationsCount).toBe(1);
+    expect(stats.hasOperationalDesert).toBe(true);
+
+    const segs = buildCorridorCoverageSegments(
+      MOCK_CORRIDOR,
+      [MOCK_STATION_SP, rjExpanding],
+      180
+    );
+    expect(segs[segs.length - 1].covered).toBe(false);
+  });
+
+  it('distinguishes continuous, partial gap (20-99 km), and operational desert (>=100 km)', () => {
+    // SP-RJ ~361 km: radius 315 km leaves a ~46 km uncovered tail (< 100 km) -> partial
+    const partialStats = computeCorridorCoverageStats(
+      MOCK_CORRIDOR,
+      [MOCK_STATION_SP],
+      315
+    );
+    expect(partialStats.coveredPercent).toBeGreaterThanOrEqual(80);
+    expect(partialStats.maxUncoveredSpanKm).toBeGreaterThanOrEqual(20);
+    expect(partialStats.maxUncoveredSpanKm).toBeLessThan(100);
+    expect(partialStats.hasOperationalDesert).toBe(false);
+    expect(partialStats.coverageTier).toBe('partial');
+
+    const fullStats = computeCorridorCoverageStats(MOCK_CORRIDOR, [MOCK_STATION_SP], 400);
+    expect(fullStats.coverageTier).toBe('continuous');
+  });
 });

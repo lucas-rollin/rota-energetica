@@ -120,6 +120,8 @@ test.describe('Rota Energética E2E smoke suite', () => {
     });
     await hpcToggle.check();
     await expect(hpcToggle).toBeChecked();
+    await expect(corredoresSection).toContainText('Ressalva para eletropostos HPC');
+    await expect(corredoresSection).toContainText('MCS (≥400 kW)');
 
     const highFlowToggle = corredoresSection.getByRole('checkbox', {
       name: /Apenas alta vazão/,
@@ -128,6 +130,10 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await highFlowToggle.uncheck();
     await expect(highFlowToggle).not.toBeChecked();
     await highFlowToggle.check();
+
+    await expect(corredoresSection).toContainText('Diesel B15');
+    await expect(corredoresSection).toContainText('-90,5%');
+    await expect(corredoresSection).toContainText('-87,6%');
 
     const tableBtn = corredoresSection.getByRole('button', { name: /^Tabela \(/ });
     await tableBtn.click();

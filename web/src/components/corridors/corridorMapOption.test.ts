@@ -173,7 +173,10 @@ describe('corridorMapOption.ts', () => {
     expect((elecSeries[1].lineStyle as Record<string, unknown>).color).toBe(
       MAP_COLORS.corridorCoveredElectric
     );
-    expect((elecSeries[5].data as unknown[]).length).toBe(1);
+    const hpcData = elecSeries[5].data as Array<Record<string, unknown>>;
+    expect(hpcData.length).toBe(1);
+    expect(hpcData[0].symbol).toBe('diamond');
+    expect((hpcData[0].itemStyle as Record<string, unknown>).borderType).toBe('dashed');
 
     const customRenderElec = elecSeries[3].renderItem as (
       p: { dataIndex: number },

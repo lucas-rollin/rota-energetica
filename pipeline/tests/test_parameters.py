@@ -163,7 +163,44 @@ def test_load_and_validate_new_processed_datasets():
     sources_catalog = SourcesCatalog.load(REPO_ROOT / "data" / "sources.json")
     known_source_ids = {s.id for s in sources_catalog.sources}
 
-    # 1. Corridors
+    # 1. Corridors & parity with parameters.json
+    params_catalog = SimulationParameters.load(REPO_ROOT / "data" / "parameters.json")
+    diesel_v = params_catalog.vehicles["diesel"]
+    gnv_v = params_catalog.vehicles["gnv"]
+    bio_v = params_catalog.vehicles["biometano"]
+    bev_v = params_catalog.vehicles["eletrico"]
+    assert diesel_v.consumption is not None
+    assert gnv_v.consumption is not None and gnv_v.energy_density is not None
+    assert bio_v.carbon_intensity is not None and bio_v.payload_penalty_kg is not None
+    assert (
+        bev_v.consumption is not None
+        and bev_v.charging_efficiency is not None
+        and bev_v.energy_density is not None
+        and bev_v.carbon_intensity is not None
+        and bev_v.payload_penalty_kg is not None
+    )
+    blend = params_catalog.general.biodiesel_blend.value
+    blended_lhv = compute_diesel_blended_lhv(params_catalog)
+    biodiesel_share = (blend * 33.14) / blended_lhv
+    diesel_ci = (
+        (1.0 - biodiesel_share)
+        * params_catalog.general.diesel_fossil_carbon_intensity.value
+        + biodiesel_share * params_catalog.general.biodiesel_carbon_intensity.value
+    )
+    diesel_g_km = (1.0 / diesel_v.consumption.value) * blended_lhv * diesel_ci
+    bio_g_km = (
+        (1.0 / gnv_v.consumption.value)
+        * gnv_v.energy_density.value
+        * bio_v.carbon_intensity.value
+    )
+    bev_g_km = (
+        (1.0 / (bev_v.consumption.value * bev_v.charging_efficiency.value))
+        * bev_v.energy_density.value
+        * bev_v.carbon_intensity.value
+    )
+    expected_bio_red = round((1.0 - bio_g_km / diesel_g_km) * 100.0, 1)
+    expected_bev_red = round((1.0 - bev_g_km / diesel_g_km) * 100.0, 1)
+
     corridors_path = REPO_ROOT / "data" / "processed" / "corridors.json"
     assert corridors_path.exists(), "data/processed/corridors.json must exist"
     corridors = CorridorsCatalog.load(corridors_path)
@@ -177,7 +214,37 @@ def test_load_and_validate_new_processed_datasets():
         assert "biometano" in c.powertrain_evaluations
         assert "diesel" in c.powertrain_evaluations
         assert "eletrico" in c.powertrain_evaluations
-        assert c.route_waypoints is not None and len(c.route_waypoints) >= 2
+        assert c.route_waypoints is not None and len(c.route_waypoints) >= 9
+        assert (
+            abs(
+                c.powertrain_evaluations["biometano"].emission_reduction_percent
+                - expected_bio_red
+            )
+            <= 0.1
+        )
+        assert (
+            abs(
+                c.powertrain_evaluations["eletrico"].emission_reduction_percent
+                - expected_bev_red
+            )
+            <= 0.1
+        )
+        assert (
+            c.powertrain_evaluations["biometano"].payload_penalty_kg
+            == bio_v.payload_penalty_kg.value
+        )
+        assert (
+            c.powertrain_evaluations["eletrico"].payload_penalty_kg
+            == bev_v.payload_penalty_kg.value
+        )
+        assert (
+            c.powertrain_evaluations["eletrico"].emission_reduction_percent
+            > c.powertrain_evaluations["biometano"].emission_reduction_percent
+        )
+
+    for src in sources_catalog.sources:
+        if src.category == "B":
+            assert src.terms_url, f"Category B source '{src.id}' must declare terms_url"
 
     # 2. Corridor Fuel Stations
     stations_path = REPO_ROOT / "data" / "processed" / "corridor_fuel_stations.json"

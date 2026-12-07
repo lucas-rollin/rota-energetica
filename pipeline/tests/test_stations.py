@@ -91,3 +91,22 @@ def test_committed_stations_and_geojson():
     sources = SourcesCatalog.load(REPO_ROOT / "data" / "sources.json")
     errors = validate_stations_catalog(stations, corridors, sources)
     assert errors == []
+
+
+def test_validate_stations_catalog_flags_corridor_buffer_drift():
+    sources = SourcesCatalog.load(REPO_ROOT / "data" / "sources.json")
+    corridors = CorridorsCatalog.load(
+        REPO_ROOT / "data" / "processed" / "corridors.json"
+    )
+    stations = CorridorFuelStationsCatalog.load(
+        REPO_ROOT / "data" / "processed" / "corridor_fuel_stations.json"
+    )
+    # Force an off-route corridor assignment on a Curitiba station
+    st = next(
+        s for s in stations.stations if s.id == "gnv-pr-campo-largo-277"
+    ).model_copy(
+        update={"corridor_ids": ["curitiba-paranagua", "eixo-nordeste-litoral"]}
+    )
+    drifted = stations.model_copy(update={"stations": [st]})
+    errors = validate_stations_catalog(drifted, corridors, sources)
+    assert any("eixo-nordeste-litoral" in e and "> 15 km" in e for e in errors)

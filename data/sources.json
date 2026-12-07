@@ -10,7 +10,8 @@
       "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
       "badge": "Primária",
       "category": "B",
-      "terms": "Creative Commons Attribution",
+      "terms": "Creative Commons Attribution (CC BY 4.0) / Dados Abertos ANP",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: ANP, Série Histórica de Preços de Combustíveis.",
       "notes": "Pesquisa semanal (LPC) em 459 localidades, com arquivos CSV por semestre. Diesel em R$/L e GNV em R$/m³: converter para R$/MJ. Download manual sem automatizar login. Publicar apenas agregados em data/processed/."
     },
@@ -96,7 +97,8 @@
       "url": "https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/creditos-de-descarbonizacao-cbio.htm",
       "badge": "Ilustrativa",
       "category": "B",
-      "terms": "Dados públicos de mercado e boletins diários B3 / ANP",
+      "terms": "Dados públicos de mercado e boletins diários B3 / ANP (Lei nº 12.527/2011 e Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: B3 / ANP (referência estática).",
       "notes": "Valor estático de sensibilidade (não ingerido automaticamente pelo pipeline). No RenovaBio, CBIOs são emitidos a produtores de biocombustíveis (1 CBIO = 1 tCO2eq evitada), não diretamente a transportadores."
     },
@@ -120,7 +122,8 @@
       "url": "https://sirene.mcti.gov.br",
       "badge": "Primária",
       "category": "B",
-      "terms": "Dados abertos governamentais",
+      "terms": "Dados abertos governamentais (Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: MCTI, SIRENE.",
       "notes": "Fator médio anual de geração direta (apenas CO₂ na geração, sem perdas de transmissão/distribuição) em kg CO₂/MWh: 38,5 em 2023, 54,5 em 2024 e 46,1 em 2025. Referência oficial para inventários corporativos de Escopo 2 (GHG Protocol Brasil); para emissões WtW completas do SIN, o simulador usa E09 (Programa MOVER / EPE)."
     },
@@ -180,7 +183,8 @@
       "url": "https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/balanco-energetico-nacional-ben",
       "badge": "Primária",
       "category": "B",
-      "terms": "Dados abertos governamentais (EPE)",
+      "terms": "Dados abertos governamentais EPE (Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: EPE, Balanço Energético Nacional (BEN).",
       "notes": "Anexo de fatores de conversão de energia (20 °C / 1 atm): Diesel A 35,50 MJ/L (10.100 kcal/kg × 0,84 kg/L), Biodiesel B100 33,14 MJ/L (9.000 kcal/kg × 0,88 kg/L), Diesel B15 ponderado 35,15 MJ/L, Gás Natural Seco 36,82 MJ/m³ (8.800 kcal/m³), Biometano ≥96% CH₄ ~34,8 MJ/m³ e equivalência exata 1 kWh = 3,6 MJ."
     },
@@ -394,7 +398,8 @@
       "url": "https://www.gov.br/anp/pt-br",
       "badge": "Primária",
       "category": "B",
-      "terms": "Dados abertos governamentais",
+      "terms": "Dados abertos governamentais ANP (Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: ANP, cadastro de revendedores.",
       "notes": "Cadastro oficial de postos com GNV. O total não indica quais contam com bico de alta vazão para caminhões."
     },
@@ -442,7 +447,8 @@
       "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/paineis-dinamicos-da-anp/painel-dinamico-de-produtores-de-biocombustiveis",
       "badge": "Primária",
       "category": "B",
-      "terms": "Dados abertos governamentais",
+      "terms": "Dados abertos governamentais ANP (Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: ANP.",
       "notes": "Localização geográfica, substratos agroindustriais (vinhaça, resíduos urbanos) e capacidade diária autorizada em Nm³/dia."
     },
@@ -454,9 +460,10 @@
       "url": "https://www.epe.gov.br/pt/areas-de-atuacao/planejamento-energetico/infraestrutura-e-logistica/plano-nacional-de-logistica-pnl",
       "badge": "Primária",
       "category": "B",
-      "terms": "Planejamento setorial público",
+      "terms": "Planejamento setorial público (Decreto nº 8.777/2016)",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: EPE / Ministério dos Transportes.",
-      "notes": "Caracterização dos principais eixos de transporte (BR-163, BR-277, BR-116/Dutra, BR-010 e BR-101/470 SC)."
+      "notes": "Base de referência para os 10 corredores mapeados no site (Centro-Oeste–Santos BR-163/364/050, Sul–Sudeste BR-116/101/277/282/470, MG–SP/RJ BR-381/040 e Nordeste Litoral BR-101/116/324). O PNL inclui também eixos do Norte (ex.: BR-010 / Arco Norte), ainda não mapeados no catálogo interativo."
     },
     {
       "id": "I13",
@@ -466,7 +473,8 @@
       "url": "https://www.iea.org/reports/global-ev-outlook-2024",
       "badge": "Primária",
       "category": "B",
-      "terms": "Relatório institucional internacional",
+      "terms": "Termos de uso IEA (CC BY 4.0 para conteúdos indicados; atribuição obrigatória e uso não comercial para bases completas)",
+      "terms_url": "https://www.iea.org/terms",
       "attribution": "Fonte: IEA / ICCT.",
       "notes": "Comparativo internacional Well-to-Wheel de emissões da rede elétrica (Brasil SIN vs Europa, EUA e China) e incentivos como IRA e EU ETS."
     },
@@ -478,7 +486,8 @@
       "url": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
       "badge": "Primária",
       "category": "B",
-      "terms": "Dados abertos governamentais (CC BY / uso livre com atribuição ao IBGE)",
+      "terms": "Dados abertos governamentais (CC BY 4.0 / uso livre com atribuição ao IBGE)",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: IBGE, Malha Territorial Digital (API de Malhas v3).",
       "notes": "GeoJSON simplificado das 27 UFs obtido via servicodados.ibge.gov.br para base cartográfica estática do mapa de corredores."
     },
@@ -515,6 +524,7 @@
       "badge": "Primária",
       "category": "B",
       "terms": "Dados abertos de pesquisa energética (CC BY 4.0 / uso público EIA)",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: Ember (2025) e U.S. EIA, ano-base 2024.",
       "notes": "Valores de referência para geração elétrica direta (ano-base 2024): União Europeia (EU-27) 213 gCO₂/kWh e 47,0% renovável (Ember European Electricity Review 2025); Estados Unidos 384 gCO₂/kWh (Ember 2025) e 24,2% renovável (EIA Electric Power Annual); China 555 gCO₂/kWh e 32,8% renovável (Ember 2025)."
     }

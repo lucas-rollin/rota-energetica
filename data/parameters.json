@@ -112,7 +112,7 @@
         "unit": "R$",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Preço médio de aquisição de cavalo mecânico diesel Euro 6",
+        "notes": "Preço médio de aquisição de cavalo mecânico diesel Euro 6 (referência de fichas técnicas V02/V07 e referência FIPE V06 em metodologia)",
         "min": 600000.0,
         "max": 1300000.0,
         "step": 25000.0
@@ -205,7 +205,7 @@
         "unit": "R$",
         "source_id": "V04",
         "badge": "Ilustrativa",
-        "notes": "Sobrepreço estimado de ~20% em relação ao diesel",
+        "notes": "Ponto intermediário ilustrativo (+20% sobre o diesel): literatura de mercado varia de +5%–10% (ficha Scania G460, V07) até +30% (declaração à imprensa, V04)",
         "min": 700000.0,
         "max": 1500000.0,
         "step": 25000.0
@@ -278,7 +278,7 @@
         "unit": "R$",
         "source_id": "V04",
         "badge": "Ilustrativa",
-        "notes": "Mesmo veículo do cenário GNV",
+        "notes": "Mesmo veículo do cenário GNV (+20% intermediário na faixa de +5%–10% [V07] a +30% [V04])",
         "min": 700000.0,
         "max": 1500000.0,
         "step": 25000.0

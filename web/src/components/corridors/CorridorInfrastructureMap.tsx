@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { AlertTriangle, Map as MapIcon, Table as TableIcon } from 'lucide-react';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
@@ -93,8 +93,9 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
 
   const corridorStationsCount = useMemo(
     () =>
-      networkFilteredStations.filter((st) =>
-        st.corridor_ids.includes(selectedCorridor.id)
+      networkFilteredStations.filter(
+        (st) =>
+          st.status === 'Operacional' && st.corridor_ids.includes(selectedCorridor.id)
       ).length,
     [networkFilteredStations, selectedCorridor.id]
   );
@@ -256,6 +257,26 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
         corridorStationsCount={corridorStationsCount}
         effectiveRadiusKm={effectiveRadiusKm}
       />
+
+      {showElectricHpc && (
+        <div
+          role="note"
+          className="border-warning/40 bg-warning/10 text-base-content/90 flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs leading-relaxed"
+        >
+          <AlertTriangle
+            className="text-warning mt-0.5 h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
+          <p>
+            <strong>Ressalva para eletropostos HPC (proxies ilustrativos):</strong> os
+            pontos exibidos provêm majoritariamente de mapeamento orientado a carros de
+            passeio (fonte <code>I01</code>, máx. 350 kW, redes genéricas) e{' '}
+            <strong>não há carregadores pesados MCS (≥400 kW)</strong> na base. O
+            Centro-Oeste não possui pontos HPC cadastrados e a Região Norte ainda não
+            possui corredores nem estações mapeadas.
+          </p>
+        </div>
+      )}
 
       <div className="sr-only" aria-live="polite">
         {liveSummaryText}
