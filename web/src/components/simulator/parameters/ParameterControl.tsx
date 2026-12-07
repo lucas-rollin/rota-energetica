@@ -110,7 +110,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {isModified && (
             <div className="flex items-center gap-1">
-              <span className="badge badge-primary badge-xs px-2 py-1.5 font-medium tracking-tight">
+              <span className="badge badge-primary badge-sm px-2 py-1 font-medium tracking-tight">
                 alterado
               </span>
               {onReset && (
@@ -128,7 +128,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
           )}
 
           <span
-            className={`badge badge-xs px-2 py-1.5 font-medium ${badgeColorClass}`}
+            className={`badge badge-sm px-2 py-1 font-medium ${badgeColorClass}`}
             title={`Qualidade do dado: ${item.badge}`}
           >
             {item.badge}
@@ -159,7 +159,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
               aria-valuenow={item.value}
               className="range range-primary range-sm focus:outline-primary w-full cursor-pointer"
             />
-            <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-[11px]">
+            <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-xs">
               <span>{min}</span>
               <span>{max}</span>
             </div>

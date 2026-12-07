@@ -55,7 +55,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase ${fuelTheme.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold tracking-wider uppercase ${fuelTheme.badgeClass}`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${fuelTheme.dotClass}`}
@@ -80,7 +80,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
             </span>
           </div>
 
-          <p className="text-base-content/65 mt-1 text-[11px]">
+          <p className="text-base-content/75 mt-1 text-xs">
             Valor presente líquido · exclui infraestrutura de garagem e financiamento.
           </p>
         </div>
@@ -88,7 +88,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
         {/* Compact Aggregate KPI Chips */}
         <div className="flex shrink-0 flex-wrap gap-2">
           <div className="bg-base-100/85 border-base-300/70 rounded-lg border px-3 py-2 text-center">
-            <span className="text-base-content/65 block text-[10px] font-semibold tracking-wider uppercase">
+            <span className="text-base-content/75 block text-xs font-semibold tracking-wider uppercase">
               {isCo2Increase ? 'CO₂ adicional (WtW)' : 'CO₂ evitado (WtW)'}
             </span>
             <span
@@ -104,7 +104,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
           </div>
 
           <div className="bg-base-100/85 border-base-300/70 rounded-lg border px-3 py-2 text-center">
-            <span className="text-base-content/65 block text-[10px] font-semibold tracking-wider uppercase">
+            <span className="text-base-content/75 block text-xs font-semibold tracking-wider uppercase">
               Economia OPEX/ano
             </span>
             <span className="text-base-content font-mono text-sm font-bold sm:text-base">

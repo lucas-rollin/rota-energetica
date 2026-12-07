@@ -60,7 +60,7 @@ export const StationsTable: React.FC<StationsTableProps> = ({
                 <td className="text-xs font-semibold">
                   {st.name}
                   {st.operator_network && (
-                    <span className="text-base-content/65 block text-[11px] font-normal">
+                    <span className="text-base-content/75 block text-xs font-normal">
                       {st.operator_network}
                     </span>
                   )}
@@ -68,13 +68,13 @@ export const StationsTable: React.FC<StationsTableProps> = ({
                 <td className="text-xs whitespace-nowrap">
                   {st.technology === 'biomethane_cng' ? (
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${FUEL_THEME.biometano.badgeClass}`}
+                      className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.biometano.badgeClass}`}
                     >
                       GNV / Biometano
                     </span>
                   ) : (
                     <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${FUEL_THEME.eletrico.badgeClass}`}
+                      className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.eletrico.badgeClass}`}
                     >
                       HPC &gt;150 kW
                     </span>
@@ -93,7 +93,7 @@ export const StationsTable: React.FC<StationsTableProps> = ({
                   <span className="text-base-content/85 font-medium">
                     {getSource(st.source_id)?.publisher ?? st.source_id}
                   </span>{' '}
-                  <span className="text-base-content/65 text-[11px]">({st.badge})</span>
+                  <span className="text-base-content/75 text-xs">({st.badge})</span>
                 </td>
               </tr>
             ))}

@@ -23,7 +23,7 @@ interface DeltaBadgeProps {
 const DeltaBadge: React.FC<DeltaBadgeProps> = ({ delta, lowerIsBetter = true }) => {
   if (!delta || Math.abs(delta.diff) < 1e-6) {
     return (
-      <span className="text-base-content/70 bg-base-200 rounded px-1.5 py-0.5 text-[11px] font-medium">
+      <span className="text-base-content/75 bg-base-200 rounded px-1.5 py-0.5 text-xs font-medium">
         Ref.
       </span>
     );
@@ -36,7 +36,7 @@ const DeltaBadge: React.FC<DeltaBadgeProps> = ({ delta, lowerIsBetter = true }) 
 
   return (
     <span
-      className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${colorClass}`}
+      className={`rounded px-1.5 py-0.5 font-mono text-xs font-bold ${colorClass}`}
       title={`Diferença absoluta: ${delta.diff > 0 ? '+' : ''}${formatNumber(delta.diff, 2)}`}
     >
       {formatPercent(delta.pct, 1)}
@@ -98,7 +98,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   </div>
                   {isLowestTco && (
                     <span
-                      className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] whitespace-nowrap ${fuelTheme.pillClass}`}
+                      className={`shrink-0 rounded-md px-2 py-0.5 text-xs whitespace-nowrap ${fuelTheme.pillClass}`}
                     >
                       Menor TCO
                     </span>
@@ -111,7 +111,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                     <span className="text-base-content font-mono text-xl font-black">
                       {formatCurrency(res.operationalCostPerKm, 2)}
                     </span>
-                    <span className="text-base-content/65 text-[11px]">/km</span>
+                    <span className="text-base-content/75 text-xs">/km</span>
                   </div>
                   <DeltaBadge delta={res.deltas?.operationalCostPerKm} />
                 </div>
@@ -119,32 +119,32 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                 {/* Secondary Metrics */}
                 <div className="space-y-1 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-base-content/70 text-[11px]">TCO Total</span>
+                    <span className="text-base-content/75 text-xs">TCO Total</span>
                     <span className="text-base-content font-mono font-bold">
                       {formatCurrency(res.tco, 0)}
                     </span>
                   </div>
 
                   {residualBand?.[alt] && (
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-base-content/65">Faixa residual</span>
-                      <span className="text-base-content/75 font-mono">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-base-content/75">Faixa residual</span>
+                      <span className="text-base-content/80 font-mono">
                         {formatCurrency(residualBand[alt].highTco, 0)} –{' '}
                         {formatCurrency(residualBand[alt].lowTco, 0)}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-base-content/70">Emissões WtW</span>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-base-content/75">Emissões WtW</span>
                     <span className="text-base-content/85 font-mono">
                       {formatNumber(res.annualEmissionsTon, 0)} tCO₂e/ano
                     </span>
                   </div>
 
                   {energyPrice && (
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-base-content/70">Energia</span>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-base-content/75">Energia</span>
                       <span className="text-base-content/85 font-mono">
                         R$ {formatNumber(energyPrice.value, 2)}
                         {energyPrice.unit.replace('R$', '')}
@@ -153,8 +153,8 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
 
                   {!isDiesel && (
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-base-content/70">Sobrepreço</span>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-base-content/75">Sobrepreço</span>
                       <span
                         className={`font-mono font-medium ${
                           sobreprecoDiff > 0 ? 'text-warning' : 'text-success'
@@ -167,8 +167,8 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
 
                   {res.payloadPenaltyKg !== undefined && res.payloadPenaltyKg !== 0 && (
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-base-content/70">Carga útil</span>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-base-content/75">Carga útil</span>
                       <span
                         className={`font-mono font-medium ${
                           res.payloadPenaltyKg < 0

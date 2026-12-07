@@ -48,7 +48,7 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
                 🇧🇷 Eletricidade A4 (pátio multi-frota)
               </span>
               {cheapestBrIsElec && (
-                <span className="badge badge-xs badge-success">Menor BR</span>
+                <span className="badge badge-sm badge-success">Menor BR</span>
               )}
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-2">
@@ -71,7 +71,7 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
                 🇧🇷 Biometano BR
               </span>
               {!cheapestBrIsElec && (
-                <span className="badge badge-xs badge-success">Menor BR</span>
+                <span className="badge badge-sm badge-success">Menor BR</span>
               )}
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-2">

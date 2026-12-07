@@ -41,7 +41,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
   return (
     <div className="bg-base-200/45 border-base-300/60 grid grid-cols-1 gap-4 rounded-xl border p-3.5 lg:grid-cols-12">
       <div className="space-y-2 lg:col-span-5">
-        <div className="text-base-content/65 text-[11px] font-bold tracking-wider uppercase">
+        <div className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
           Redes no Mapa
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,7 +106,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           <div className="flex items-center gap-2">
             <label
               htmlFor="autonomy-slider"
-              className="text-base-content/65 text-[11px] font-bold tracking-wider uppercase"
+              className="text-base-content/75 text-xs font-bold tracking-wider uppercase"
             >
               Autonomia
             </label>

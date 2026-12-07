@@ -120,7 +120,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
               </div>
               <div className="bg-base-200 flex h-5 w-full overflow-hidden rounded-full">
                 <div
-                  className={`${theme.barClass} ${theme.barTextClass} flex h-full items-center justify-center px-2 text-[11px] font-semibold`}
+                  className={`${theme.barClass} ${theme.barTextClass} flex h-full items-center justify-center px-2 text-xs font-semibold`}
                   style={{ width: `${widthPct}%` }}
                 >
                   {formatNumber(metricValue, decimals)}
@@ -132,7 +132,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
         })}
       </div>
 
-      <p className="border-base-300/60 text-base-content/70 mt-3 border-t pt-2.5 text-[11px] leading-relaxed">
+      <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
         {unit === 'km'
           ? 'Combina intensidade do energético (gCO₂eq/MJ) com demanda do veículo (MJ/km). Por isso o GNV supera o Diesel B por km mesmo tendo intensidade por MJ ligeiramente menor.'
           : `Compara apenas a intensidade do combustível (sem eficiência do motor): BEVs consomem ~${formatNumber(bevEfficiencyMultiple, 1)}× menos MJ/km que diesel (${formatNumber(bevEnergyMjPerKm, 1)} vs. ${formatNumber(dieselEnergyMjPerKm, 1)}), e o ciclo Otto a gás consome ${gnvEnergyPenaltyPct >= 0 ? '+' : ''}${formatNumber(gnvEnergyPenaltyPct, 0)}% mais MJ/km (${formatNumber(gnvEnergyMjPerKm, 1)}).`}

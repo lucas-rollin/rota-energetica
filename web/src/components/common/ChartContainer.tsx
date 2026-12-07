@@ -144,7 +144,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
         </div>
 
         {sourceAttribution && (
-          <div className="border-base-200/80 text-base-content/70 mt-3 flex flex-wrap items-center gap-1.5 border-t pt-2.5 text-[11px]">
+          <div className="border-base-200/80 text-base-content/75 mt-3 flex flex-wrap items-center gap-1.5 border-t pt-2.5 text-xs">
             {sourceAttribution}
           </div>
         )}

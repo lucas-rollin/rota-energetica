@@ -25,7 +25,7 @@ export const SourceRef: React.FC<SourceRefProps> = ({
   const sizeClasses =
     size === 'sm'
       ? 'px-2 py-0.5 text-xs leading-tight'
-      : 'px-1.5 py-0.5 text-[11px] leading-none';
+      : 'px-1.5 py-0.5 text-xs leading-none';
 
   if (!source) {
     return (

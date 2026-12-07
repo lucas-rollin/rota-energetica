@@ -65,26 +65,24 @@ export const CoverageDiagnosticsStrip: React.FC<CoverageDiagnosticsStripProps> =
     <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
       <div className="bg-base-200/45 border-base-300/60 flex items-center justify-between rounded-lg border p-3">
         <div>
-          <span className="text-base-content/65 block text-[11px]">
+          <span className="text-base-content/75 block text-xs">
             Hubs na Rota (≤{DEFAULT_CORRIDOR_DETOUR_KM} km)
           </span>
           <span className="text-base-content font-mono text-sm font-bold">
             {coverageStats.onRouteStationsCount} elegíveis{' '}
-            <span className="text-base-content/60 font-sans text-[11px] font-normal">
+            <span className="text-base-content/75 font-sans text-xs font-normal">
               ({corridorStationsCount} no eixo)
             </span>
           </span>
         </div>
-        <span className="text-base-content/70 font-mono text-[11px]">
+        <span className="text-base-content/75 font-mono text-xs">
           R: {formatNumber(effectiveRadiusKm, 0)} km
         </span>
       </div>
 
       <div className="bg-base-200/45 border-base-300/60 flex items-center justify-between rounded-lg border p-3">
         <div>
-          <span className="text-base-content/65 block text-[11px]">
-            Cobertura no Traçado
-          </span>
+          <span className="text-base-content/75 block text-xs">Cobertura no Traçado</span>
           <span className="text-base-content font-mono text-sm font-bold">
             {formatNumber(coverageStats.coveredPercent, 0)}%
           </span>
@@ -100,7 +98,7 @@ export const CoverageDiagnosticsStrip: React.FC<CoverageDiagnosticsStripProps> =
       <div className={`flex items-center gap-2.5 rounded-lg border p-3 ${cardClass}`}>
         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         <div>
-          <span className="block text-[11px] font-bold tracking-wider uppercase">
+          <span className="block text-xs font-bold tracking-wider uppercase">
             {statusHeading}
           </span>
           <span className="font-mono text-xs font-semibold">{statusDetail}</span>

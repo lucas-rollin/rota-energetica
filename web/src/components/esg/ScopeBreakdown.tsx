@@ -66,7 +66,7 @@ const ScopeBadge: React.FC<{ scope: Scope; children?: React.ReactNode }> = ({
   children,
 }) => (
   <span
-    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${SCOPES[scope].theme.badgeClass}`}
+    className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${SCOPES[scope].theme.badgeClass}`}
   >
     {SCOPES[scope].label}
     {children}
@@ -96,7 +96,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           </h3>
           <button
             type="button"
-            className="tooltip tooltip-top text-base-content/60 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
+            className="tooltip tooltip-top text-base-content/75 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
             data-tip={OVERVIEW_TIP}
             aria-label={OVERVIEW_TIP}
           >
@@ -104,7 +104,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           </button>
         </div>
 
-        <div className="text-base-content/70 flex flex-wrap items-center gap-3.5 text-[11px]">
+        <div className="text-base-content/75 flex flex-wrap items-center gap-3.5 text-xs">
           {([1, 2, 3] as const).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${SCOPES[s].theme.dotClass}`} />
@@ -133,9 +133,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
                   <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dotClass}`} />
                   {id === 'diesel' ? `${dieselBlendLabel} (Base)` : theme.label}
                   {isSelected && (
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[9px] ${theme.pillClass}`}
-                    >
+                    <span className={`rounded px-1.5 py-0.5 text-xs ${theme.pillClass}`}>
                       Selecionado
                     </span>
                   )}
@@ -145,7 +143,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
                   <ScopeBadge scope={FUEL_SCOPE[id]} />
                   <span className="text-base-content w-20 text-right font-mono font-semibold">
                     {formatNumber(annualTonByFuel[id], 0)}{' '}
-                    <span className="text-base-content/50 text-[10px]">t</span>
+                    <span className="text-base-content/75 text-xs">t</span>
                   </span>
                 </div>
               </div>
@@ -155,7 +153,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
 
         {/* Inventory reclassification: base vs selected */}
         <div className="bg-base-200/40 border-base-300/60 flex flex-col justify-between rounded-lg border p-3 lg:col-span-4">
-          <div className="text-base-content/60 mb-2 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase">
+          <div className="text-base-content/75 mb-2 flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
             <span>Reclassificação no Inventário</span>
             <span>tCO₂e/ano</span>
           </div>
@@ -164,10 +162,10 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-base-content/80">Escopo 1 (CO₂ fóssil direto)</span>
               <div className="flex items-center gap-1.5 font-mono">
-                <span className="text-base-content/45 text-[11px] line-through">
+                <span className="text-base-content/75 text-xs line-through">
                   {formatNumber(annualTonByFuel.diesel, 0)}
                 </span>
-                <ArrowRight className="text-base-content/40 h-3 w-3" aria-hidden="true" />
+                <ArrowRight className="text-base-content/75 h-3 w-3" aria-hidden="true" />
                 <span className={`font-bold ${statusCls}`}>
                   {formatNumber(scope1AfterTon, 0)} t
                 </span>
@@ -183,7 +181,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
             </div>
           </div>
 
-          <p className="text-base-content/55 mt-2.5 text-[10px] leading-snug">
+          <p className="text-base-content/75 mt-2.5 text-xs leading-snug">
             *Base WtW: Diesel B e GNV agregam WtT+TtW; o escorregamento de CH₄ no
             escapamento (E07) é reportado na tabela de poluentes e não é somado ao
             inventário GHG acima.
@@ -199,12 +197,12 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
               <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {takeaway.title}
             </div>
-            <p className="text-base-content/75 text-[11px] leading-relaxed">
+            <p className="text-base-content/80 text-xs leading-relaxed">
               {takeaway.body}
             </p>
           </div>
 
-          <p className="border-base-300/50 text-base-content/65 mt-2 border-t pt-2 text-[10px] font-medium">
+          <p className="border-base-300/50 text-base-content/75 mt-2 border-t pt-2 text-xs font-medium">
             {takeaway.tag}
           </p>
         </div>

@@ -19,7 +19,7 @@ const REGION_BAR_META: Record<
   'eu-bev': {
     title: '🇪🇺 União Europeia · BEV',
     labelClass: 'text-base-content',
-    barClass: 'bg-base-content/55 text-base-100',
+    barClass: 'bg-base-content/75 text-base-100',
   },
   'us-bev': {
     title: '🇺🇸 Estados Unidos · BEV',
@@ -48,7 +48,7 @@ export const GlobalWtwBars: React.FC<GlobalWtwBarsProps> = ({ comparison }) => {
     `${Math.min(100, Math.max(6, Math.round((Math.max(0, val) / maxEmissions) * 1000) / 10))}%`;
 
   return (
-    <div className="bg-base-100 border-base-300/70 rounded-xl border p-4 lg:col-span-7">
+    <div className="bg-base-100 border-base-300/70 min-w-0 rounded-xl border p-4 lg:col-span-7">
       <h3 className="text-base-content text-sm font-bold">
         Emissões WtW de Caminhão Elétrico por Matriz Elétrica (gCO₂eq/km)
       </h3>

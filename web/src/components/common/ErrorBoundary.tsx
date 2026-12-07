@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component<
             <div className="space-y-1">
               <p className="font-bold">{heading}</p>
               {this.state.message && (
-                <p className="text-base-content/75 font-mono text-[11px]">
+                <p className="text-base-content/75 font-mono text-xs">
                   {this.state.message}
                 </p>
               )}

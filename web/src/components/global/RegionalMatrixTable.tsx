@@ -23,7 +23,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
   payloadPenaltyAbsKg,
 }) => {
   return (
-    <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
+    <div className="bg-base-100 border-base-300/70 min-w-0 rounded-xl border p-4">
       <div className="-mx-1 overflow-x-auto sm:mx-0">
         <table className="table-xs sm:table-sm table w-full border-collapse">
           <thead>
@@ -60,7 +60,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
               <td className="text-base-content/85 px-3 py-2 font-semibold">
                 <div className="flex items-center gap-1.5">
                   <Leaf
-                    className="text-base-content/60 h-3.5 w-3.5 shrink-0"
+                    className="text-base-content/75 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
                   <span>Matriz Renovável &amp; Carbono</span>
@@ -89,7 +89,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
               <td className="text-base-content/85 px-3 py-2 font-semibold">
                 <div className="flex items-center gap-1.5">
                   <Banknote
-                    className="text-base-content/60 h-3.5 w-3.5 shrink-0"
+                    className="text-base-content/75 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
                   <span>Subsídio CAPEX</span>
@@ -111,7 +111,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
               <td className="text-base-content/85 px-3 py-2 font-semibold">
                 <div className="flex items-center gap-1.5">
                   <Scale
-                    className="text-base-content/60 h-3.5 w-3.5 shrink-0"
+                    className="text-base-content/75 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
                   <span>Tolerância PBTC (Bateria)</span>
@@ -148,7 +148,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
               <td className="text-base-content/85 px-3 py-2 font-semibold">
                 <div className="flex items-center gap-1.5">
                   <Globe
-                    className="text-base-content/60 h-3.5 w-3.5 shrink-0"
+                    className="text-base-content/75 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
                   <span>Direção Dominante</span>
@@ -172,7 +172,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
               <td className="text-base-content/85 px-3 py-2 font-semibold">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck
-                    className="text-base-content/60 h-3.5 w-3.5 shrink-0"
+                    className="text-base-content/75 h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   />
                   <span>Marco Regulatório</span>

@@ -68,8 +68,8 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
           type="button"
           onClick={onResetAll}
           disabled={alteredCount === 0 && fleetSize === 1 && residualScenario === 'base'}
-          aria-label="Restaurar parâmetros para os padrões originais"
-          className="btn btn-ghost btn-xs text-base-content/70 hover:text-base-content text-[11px]"
+          aria-label="Padrão — restaurar parâmetros para os valores originais"
+          className="btn btn-ghost btn-xs text-base-content/75 hover:text-base-content text-xs"
         >
           ↺ Padrão
         </button>
@@ -97,7 +97,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 }}
                 className="text-base-content w-10 bg-transparent text-right font-mono font-bold focus:outline-none"
               />
-              <span className="text-base-content/65 text-[11px]">un</span>
+              <span className="text-base-content/75 text-xs">un</span>
             </div>
           </div>
           <input
@@ -133,7 +133,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 }}
                 className="text-base-content w-16 bg-transparent text-right font-mono font-bold focus:outline-none"
               />
-              <span className="text-base-content/65 text-[11px]">km</span>
+              <span className="text-base-content/75 text-xs">km</span>
             </div>
           </div>
           <input
@@ -153,7 +153,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
         <div className="grid grid-cols-2 gap-2">
           <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
             <div className="mb-1.5 flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-[11px] font-semibold">
+              <span className="text-base-content/75 text-xs font-semibold">
                 Horizonte
               </span>
             </div>
@@ -163,7 +163,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                   key={h}
                   type="button"
                   onClick={() => onGeneralChange('horizon_years', h)}
-                  className={`flex-1 cursor-pointer rounded py-1 font-mono text-[11px] font-bold transition-colors ${
+                  className={`flex-1 cursor-pointer rounded py-1 font-mono text-xs font-bold transition-colors ${
                     horizonYears === h
                       ? 'bg-primary text-primary-content'
                       : 'bg-base-100 text-base-content/75 hover:bg-base-200'
@@ -177,9 +177,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
 
           <div className="bg-base-200/45 border-base-300/60 flex flex-col justify-between rounded-lg border p-2.5">
             <div className="mb-1 flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-[11px] font-semibold">
-                Desconto
-              </span>
+              <span className="text-base-content/75 text-xs font-semibold">Desconto</span>
             </div>
             <div className="bg-base-100 border-base-300 flex items-center justify-end gap-1 rounded border px-2 py-1">
               <DecimalInput
@@ -197,14 +195,14 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 className="text-base-content min-w-0 flex-1 bg-transparent text-right font-mono font-bold focus:outline-none"
                 aria-label="Taxa de desconto anual real (% a.a.)"
               />
-              <span className="text-base-content/65 shrink-0 text-[11px]">% a.a.</span>
+              <span className="text-base-content/75 shrink-0 text-xs">% a.a.</span>
             </div>
           </div>
         </div>
 
         <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-1">
-            <span className="text-base-content/80 text-[11px] font-semibold">
+            <span className="text-base-content/80 text-xs font-semibold">
               Cenário Residual
             </span>
           </div>
@@ -225,7 +223,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 type="button"
                 onClick={() => onResidualScenarioChange(opt.id)}
                 aria-pressed={residualScenario === opt.id}
-                className={`cursor-pointer rounded py-1 text-[11px] font-bold transition-colors ${
+                className={`cursor-pointer rounded py-1 text-xs font-bold transition-colors ${
                   residualScenario === opt.id
                     ? 'bg-primary text-primary-content'
                     : 'bg-base-100 text-base-content/75 hover:bg-base-200'

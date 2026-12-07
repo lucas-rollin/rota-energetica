@@ -103,7 +103,7 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                 </div>
 
                 <div className="bg-base-100 border-base-300 flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5">
-                  <span className="text-base-content/65 font-mono text-[11px]">R$</span>
+                  <span className="text-base-content/75 font-mono text-xs">R$</span>
                   <DecimalInput
                     step={fuel.step}
                     decimals={2}
@@ -117,14 +117,14 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                     className="text-base-content w-12 bg-transparent text-right font-mono text-xs font-bold focus:outline-none"
                     aria-label={`Preço do ${fuel.label}`}
                   />
-                  <span className="text-base-content/65 font-mono text-[11px]">
+                  <span className="text-base-content/75 font-mono text-xs">
                     {fuel.unit.replace('R$', '')}
                   </span>
                 </div>
               </div>
 
               {isOutOfRange && (
-                <div className="border-warning/30 text-warning flex items-center justify-between border-t pt-0.5 font-mono text-[11px]">
+                <div className="border-warning/30 text-warning flex items-center justify-between border-t pt-0.5 font-mono text-xs">
                   <span>Fora da ref. ANP/ANEEL</span>
                   <span>
                     [{minVal} – {maxVal}]

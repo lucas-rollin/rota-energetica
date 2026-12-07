@@ -69,16 +69,16 @@ export const TransparencyDisclaimer: React.FC<TransparencyDisclaimerProps> = ({
               financiamento.
             </span>
           </div>
-          <span className="text-primary shrink-0 text-[11px] font-semibold group-open:hidden">
+          <span className="text-primary shrink-0 text-xs font-semibold group-open:hidden">
             Detalhes ▾
           </span>
-          <span className="text-primary hidden shrink-0 text-[11px] font-semibold group-open:inline">
+          <span className="text-primary hidden shrink-0 text-xs font-semibold group-open:inline">
             Ocultar ▴
           </span>
         </summary>
 
         <div className="border-base-300/60 mt-3 space-y-3 border-t pt-3">
-          <ol className="grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2 lg:grid-cols-3">
             {METHODOLOGY_LIMITATIONS.map((item) => (
               <li
                 key={item.id}
@@ -92,7 +92,7 @@ export const TransparencyDisclaimer: React.FC<TransparencyDisclaimerProps> = ({
           <div className="flex justify-end">
             <a
               href={`${baseUrl}fontes`}
-              className="link link-primary inline-flex items-center gap-1 text-[11px] font-semibold"
+              className="link link-primary inline-flex items-center gap-1 text-xs font-semibold"
             >
               <span>Consultar fontes completas e licenças</span>
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

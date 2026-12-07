@@ -91,7 +91,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
   return (
     <div className="bg-base-100 border-base-300/70 flex flex-col gap-2.5 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base-content/65 text-[11px] font-bold tracking-wider uppercase">
+        <span className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
           Cenário
         </span>
 
@@ -113,8 +113,8 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
               >
                 <span>{preset.label}</span>
                 <span
-                  className={`font-mono text-[11px] ${
-                    isActive ? 'text-primary-content/85' : 'text-base-content/60'
+                  className={`font-mono text-xs ${
+                    isActive ? 'text-primary-content/90' : 'text-base-content/75'
                   }`}
                 >
                   {preset.getBadge(defaults)}
@@ -126,7 +126,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
       </div>
 
       {activePresetId === 'custom' && (
-        <span className="badge badge-outline badge-warning badge-sm gap-1 self-start text-[11px] font-medium sm:self-auto">
+        <span className="badge badge-outline badge-warning badge-sm gap-1 self-start text-xs font-medium sm:self-auto">
           <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Personalizado</span>
         </span>

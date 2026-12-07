@@ -79,7 +79,7 @@ export const GlobalKpiStrip: React.FC<GlobalKpiStripProps> = ({
       <div className="bg-base-100 border-base-300/70 rounded-xl border p-3.5">
         <div className="text-base-content/75 mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
           <Banknote
-            className="text-base-content/65 h-3.5 w-3.5 shrink-0"
+            className="text-base-content/75 h-3.5 w-3.5 shrink-0"
             aria-hidden="true"
           />
           <span>Subsídio CAPEX BR</span>

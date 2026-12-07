@@ -47,7 +47,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
     >
       <div className="border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="badge badge-outline badge-xs border-primary/40 text-primary font-semibold">
+          <span className="badge badge-outline badge-sm border-primary/40 text-primary font-semibold">
             Cenário independente de frota
           </span>
           <span className="text-base-content/70">
@@ -147,7 +147,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
         </div>
       </div>
 
-      <p className="text-base-content/65 mt-2.5 text-[11px]">
+      <p className="text-base-content/75 mt-2.5 text-xs">
         {formatNumber(dieselLitersAvoided, 0)} L/ano de diesel substituído ·{' '}
         {formatNumber(totalMillionKm, 2)}M km/ano rodados pela frota
       </p>
