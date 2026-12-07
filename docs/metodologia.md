@@ -68,7 +68,7 @@ O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração resi
 | --- | --- | --- | --- |
 | Diesel S10 | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/L | Série semanal por estado e referência nacional |
 | GNV | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/m³ | Série semanal por estado e referência nacional |
-| Biometano | Fonte pública documentada, quando disponível (P05) | Preço de referência em R$/m³ (20 °C / 1 atm) | Valor ilustrativo editável quando não houver série representativa |
+| Biometano | Referência adaptada SC (H2A/Campos Novos + ARESC/SCGÁS + ANP, P05) | Preço de referência em R$/m³ (20 °C / 1 atm) | Estimativa estática adaptada somando o prêmio tributado da molécula em SC ao GNV ANP (sem série oficial em bomba) |
 | Eletricidade | ANEEL — tarifas homologadas das distribuidoras (P06) | Referência em R$/kWh | Tarifa e tributos aplicáveis conforme as hipóteses documentadas |
 
 Preços públicos de referência não equivalem a contratos negociados por frotas. Revenda de combustíveis e fornecimento de eletricidade ocupam etapas distintas da cadeia e não são diretamente comparáveis sem ajuste. Na eletricidade, a soma de TE, TUSD e tributos só vale como preço final estimado quando calculada de forma consistente (tarifa isolada não é o valor final da conta, nem equivale ao preço médio de recarga pública). No biometano, referências de produtor ou fornecimento não equivalem ao preço médio de revenda.
@@ -87,7 +87,7 @@ Todos os arredondamentos monetários e de séries derivadas usam **arredondament
 #### Preço padrão de referência
 
 1. **Diesel S10 e GNV (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais pela regra *half-up*.
-2. **Biometano (`P05`):** valor ilustrativo em `R$/m³` (20 °C / 1 atm), sem série semanal.
+2. **Biometano (`P05`):** estimativa estática adaptada em `R$/m³` (20 °C / 1 atm), sem série semanal, obtida somando à mediana ANP de GNV em SC (`P01`) o prêmio da molécula local em Campos Novos-SC (`R$ 3,00/m³`, H2A/Copercampos contratada pela SCGÁS) frente à parcela `PV+PR` de gás natural da SCGÁS (`R$ 2,2084/m³`, Res. ARESC nº 410/2026, `P09`), com tributação por dentro em SC (`ICMS 12% + PIS/COFINS 9,25%` sobre base sem ICMS; fator `0,7986`).
 3. **Eletricidade (`P06`):** usa o **período tarifário homologado mais recente da CELESC em ordem cronológica de início de vigência** e a regra tarifária/tributária da Seção 3.3, não uma mediana de 12 semanas.
 
 Cada preço padrão deve registrar unidade, data ou janela de referência, origem, transformação e classificação de confiabilidade.

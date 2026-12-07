@@ -26,7 +26,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
     {
       id: vehicles.biometano.energy_price.source_id,
-      context: 'Referência ilustrativa de biometano',
+      context: 'Referência adaptada de biometano em bomba (SC)',
     },
     {
       id: vehicles.diesel.maintenance_cost_per_km.source_id,

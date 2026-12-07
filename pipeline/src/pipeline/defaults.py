@@ -62,9 +62,11 @@ def compute_default_prices(
             is_fallback=any_fallback,
         )
 
-    # Biomethane: illustrative reference with no historical series
+    # Biomethane: static adapted SC reference with no historical pump series
     default_bio_notes = (
-        "Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)"
+        "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC "
+        "(H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) "
+        "com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)"
     )
     if biomethane_price is not None:
         bio_value = biomethane_price
@@ -73,9 +75,7 @@ def compute_default_prices(
             if biomethane_item is not None
             else config.biomethane_source_id
         )
-        bio_badge = (
-            biomethane_item.badge if biomethane_item is not None else "Ilustrativa"
-        )
+        bio_badge = biomethane_item.badge if biomethane_item is not None else "Adaptada"
         bio_notes = (
             (biomethane_item.notes or default_bio_notes)
             if biomethane_item is not None
@@ -85,13 +85,11 @@ def compute_default_prices(
         bio_value = biomethane_item.value
         bio_source_id = biomethane_item.source_id
         bio_badge = biomethane_item.badge
-        bio_notes = (
-            biomethane_item.notes or "Premissa ilustrativa em data/parameters.json"
-        )
+        bio_notes = biomethane_item.notes or default_bio_notes
     else:
-        bio_value = 4.60
+        bio_value = 5.92
         bio_source_id = config.biomethane_source_id
-        bio_badge = "Ilustrativa"
+        bio_badge = "Adaptada"
         bio_notes = default_bio_notes
 
     defaults["biometano"] = DefaultPriceItem(

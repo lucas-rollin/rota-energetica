@@ -91,12 +91,12 @@ uv run pipeline defaults
 uv run pipeline defaults --apply
 
 # Opcional: sobrescrever explicitamente o preço de referência do biometano (R$/m³)
-uv run pipeline defaults --apply --biomethane-price 4.60
+uv run pipeline defaults --apply --biomethane-price 5.92
 ```
 
 - Diesel B (S10): Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
 - GNV: Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
-- Biometano: Referência ilustrativa de R$ 4,60/m³ (`P05`, **Ilustrativa**).
+- Biometano: Referência estática adaptada de R$ 5,92/m³ para SC (`P05`, **Adaptada**).
 - Eletricidade: Grupo A4 Verde CELESC/ANEEL (fora de ponta + 400 kW / 40 MWh-mês) com 22,5% de tributos por dentro (`ICMS 17% + PIS/COFINS efetivo 5,5%`; `P06`, **Adaptada**).
 
 ### 3.3 `pipeline export-schemas`

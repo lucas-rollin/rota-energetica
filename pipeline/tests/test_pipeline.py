@@ -264,7 +264,7 @@ def test_compute_and_apply_defaults(tmp_path: Path):
         history,
         config,
         aneel_data=(1.01, "RESOLUÇÃO 3.602/2026", "2026-08-22"),
-        biomethane_price=4.60,
+        biomethane_price=5.92,
     )
     assert "diesel" in defaults.defaults
     diesel_default = defaults.defaults["diesel"]
@@ -275,8 +275,8 @@ def test_compute_and_apply_defaults(tmp_path: Path):
 
     # Check biomethane and electric additions
     assert "biometano" in defaults.defaults
-    assert defaults.defaults["biometano"].value == 4.60
-    assert defaults.defaults["biometano"].badge == "Ilustrativa"
+    assert defaults.defaults["biometano"].value == 5.92
+    assert defaults.defaults["biometano"].badge == "Adaptada"
 
     assert "eletrico" in defaults.defaults
     assert defaults.defaults["eletrico"].value == 1.01

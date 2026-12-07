@@ -244,11 +244,11 @@
     "biometano": {
       "label": "Biometano",
       "energy_price": {
-        "value": 4.6,
+        "value": 5.92,
         "unit": "R$/m³",
         "source_id": "P05",
-        "badge": "Ilustrativa",
-        "notes": "Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)",
+        "badge": "Adaptada",
+        "notes": "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC (H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)",
         "min": 3.0,
         "max": 7.5,
         "step": 0.05

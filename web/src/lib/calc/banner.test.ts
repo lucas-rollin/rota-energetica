@@ -11,9 +11,28 @@ import { simulate } from './simulator';
 const defaultParams = defaultParametersJson as unknown as SimulationParameters;
 
 describe('calculateFleetImpactSummary and simulator banners', () => {
-  it('picks lowest-TCO alternative with positive CO2 avoidance under default params', () => {
+  it('picks lowest-TCO alternative under default params and scales linearly with fleet size', () => {
     const results = simulate(defaultParams);
     const horizonYears = Math.round(defaultParams.general.horizon_years.value);
+    const summary = calculateFleetImpactSummary(results, 1, horizonYears);
+
+    expect(summary.bestAlt?.id).toBe('gnv');
+    expect(summary.maxSavings).toBeGreaterThan(0);
+    expect(summary.co2AbatedTon).toBeLessThan(0);
+    expect(summary.annualOpexSavings).toBeGreaterThan(0);
+
+    const scaled = calculateFleetImpactSummary(results, 10, horizonYears);
+    expect(scaled.maxSavings).toBeCloseTo(summary.maxSavings * 10, 6);
+    expect(scaled.co2AbatedTon).toBeCloseTo(summary.co2AbatedTon * 10, 6);
+    expect(scaled.annualOpexSavings).toBeCloseTo(summary.annualOpexSavings * 10, 6);
+  });
+
+  it('reports positive co2AbatedTon and renders "CO₂ evitado (WtW)" when Biomethane wins TCO', () => {
+    const bioWinsParams = structuredClone(defaultParams);
+    bioWinsParams.vehicles.biometano.energy_price.value = 3.2;
+
+    const results = simulate(bioWinsParams);
+    const horizonYears = Math.round(bioWinsParams.general.horizon_years.value);
     const summary = calculateFleetImpactSummary(results, 1, horizonYears);
 
     expect(summary.bestAlt?.id).toBe('biometano');
@@ -21,10 +40,15 @@ describe('calculateFleetImpactSummary and simulator banners', () => {
     expect(summary.co2AbatedTon).toBeGreaterThan(0);
     expect(summary.annualOpexSavings).toBeGreaterThan(0);
 
-    const scaled = calculateFleetImpactSummary(results, 10, horizonYears);
-    expect(scaled.maxSavings).toBeCloseTo(summary.maxSavings * 10, 6);
-    expect(scaled.co2AbatedTon).toBeCloseTo(summary.co2AbatedTon * 10, 6);
-    expect(scaled.annualOpexSavings).toBeCloseTo(summary.annualOpexSavings * 10, 6);
+    const html = renderToStaticMarkup(
+      React.createElement(FleetImpactBanner, {
+        results,
+        params: bioWinsParams,
+        fleetSize: 1,
+      })
+    );
+    expect(html).toContain('CO₂ evitado (WtW)');
+    expect(html).not.toContain('CO₂ adicional (WtW)');
   });
 
   it('reports negative co2AbatedTon and renders "CO₂ adicional (WtW)" when GNV wins TCO', () => {

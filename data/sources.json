@@ -30,15 +30,15 @@
     },
     {
       "id": "P05",
-      "name": "Referência ilustrativa de preço do biometano para frotas",
-      "publisher": "Copersucar via AutoData (referência ilustrativa)",
-      "description": "Preço de referência editável do biometano na ausência de série oficial em bomba",
-      "url": "https://www.autodata.com.br/revistas/flipbook/429-2026-02/83/",
-      "badge": "Ilustrativa",
+      "name": "Referência adaptada de preço do biometano em bomba (SC)",
+      "publisher": "H2A Bioenergia / Copercampos (via Biocombustíveis News) + ARESC/SCGÁS + ANP",
+      "description": "Estimativa adaptada de preço final do biometano em bomba em SC na ausência de série oficial ANP",
+      "url": "https://biocombustiveisnews.com.br/usina-de-biometano-da-h2a-atinge-paridade-com-gas-natural-em-sc/",
+      "badge": "Adaptada",
       "category": "D",
-      "terms": "Citação jornalística / estudo setorial (premissa editável)",
-      "attribution": "Fonte: Copersucar, citado na AutoData (fev/2026).",
-      "notes": "Premissa ilustrativa editável (R$ 4,60/m³) na ausência de série pública oficial de revenda de biometano na ANP; usar o controle do simulador para testar contratos reais."
+      "terms": "Síntese editorial adaptada (fatos públicos de planta local + atos oficiais ARESC/SCGÁS P09 e dados abertos ANP P01)",
+      "attribution": "Fonte: H2A Bioenergia / Copercampos (Campos Novos-SC, via Biocombustíveis News, 2026), combinado com ARESC/SCGÁS (P09) e ANP (P01).",
+      "notes": "Estimativa estática adaptada (R$ 5,92/m³) na ausência de série oficial de revenda na ANP: soma ao GNV em SC (R$ 4,93/m³, mediana ANP 12 semanas P01) o prêmio da molécula em Campos Novos-SC (R$ 3,00/m³, H2A/Copercampos contratada pela SCGÁS) frente à parcela PV+PR de gás natural da SCGÁS (R$ 2,2084/m³, Res. ARESC nº 410/2026, P09), com os tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sobre base sem ICMS; fator 0,7986 -> +R$ 0,99/m³)."
     },
     {
       "id": "P06",
