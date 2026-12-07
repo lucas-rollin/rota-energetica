@@ -1,6 +1,11 @@
 import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
+import {
+  CORRIDORS_DATA,
+  DEFAULT_PARAMETERS,
+  STATION_SOURCE_IDS,
+} from '../../lib/data/catalogs';
 import { getSource } from '../../lib/data/sources';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types';
@@ -19,7 +24,7 @@ import { withErrorBoundary } from '../common/ErrorBoundary';
 import { useSharedCorridorSelection } from './corridorSelection';
 
 interface CorridorsDashboardProps {
-  corridorsData: CorridorsCatalog;
+  corridorsData?: CorridorsCatalog;
   stationSourceIds?: string[];
   parameters?: SimulationParameters;
 }
@@ -30,9 +35,9 @@ const REFERENCE_METRICS_NOTE =
   'Classificação baseada nos parâmetros padrão de referência (Bio-GNC 650 km · BEV 350 km), podendo divergir da cobertura personalizada exibida no mapa.';
 
 const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
-  corridorsData,
-  stationSourceIds = [],
-  parameters,
+  corridorsData = CORRIDORS_DATA,
+  stationSourceIds = STATION_SOURCE_IDS,
+  parameters = DEFAULT_PARAMETERS,
 }) => {
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
@@ -107,10 +112,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Column 1: Corridor Physical Profile */}
-          <div className="bg-base-200/45 border-base-300/70 space-y-2.5 rounded-lg border p-3.5 lg:col-span-5">
+          <div className="bg-base-200/45 border-base-300/70 min-w-0 space-y-2.5 rounded-lg border p-3.5 lg:col-span-5">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="bg-base-300/70 text-base-content mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                <span className="bg-base-300/70 text-base-content mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium">
                   <span>{selectedCorridor.origin}</span>
                   <span className="font-mono opacity-70">→</span>
                   <span>{selectedCorridor.destination}</span>
@@ -123,7 +128,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                 <span className="text-primary block font-mono text-sm font-black">
                   {formatNumber(selectedCorridor.distance_km, 0)} km
                 </span>
-                <span className="text-base-content/65 block text-[11px]">
+                <span className="text-base-content/75 block text-xs">
                   {selectedCorridor.typical_pbtc}
                 </span>
               </div>
@@ -134,27 +139,23 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
             </p>
 
             <div className="border-base-300/60 space-y-1.5 border-t pt-2 text-xs">
-              <div className="text-base-content/65 text-[11px] font-bold tracking-wider uppercase">
+              <div className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
                 Rede na Rota
               </div>
               <div>
-                <span className="text-base-content/65 text-[11px]">Diesel: </span>
+                <span className="text-base-content/75 text-xs">Diesel: </span>
                 <span className="text-base-content font-medium">
                   {selectedCorridor.refueling_points.diesel}
                 </span>
               </div>
               <div>
-                <span className="text-base-content/65 text-[11px]">
-                  Gás / Biometano:{' '}
-                </span>
+                <span className="text-base-content/75 text-xs">Gás / Biometano: </span>
                 <span className={`font-medium ${FUEL_THEME.biometano.textClass}`}>
                   {selectedCorridor.refueling_points.biomethane_cng}
                 </span>
               </div>
               <div>
-                <span className="text-base-content/65 text-[11px]">
-                  HPC (&gt;150 kW):{' '}
-                </span>
+                <span className="text-base-content/75 text-xs">HPC (&gt;150 kW): </span>
                 <span className={`font-medium ${FUEL_THEME.eletrico.textClass}`}>
                   {selectedCorridor.refueling_points.electric_hpc}
                 </span>
@@ -163,11 +164,11 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           </div>
 
           {/* Column 2: Reference Operational Comparison by Powertrain */}
-          <div className="border-base-300/70 overflow-hidden rounded-lg border lg:col-span-7">
+          <div className="border-base-300/70 min-w-0 overflow-hidden rounded-lg border lg:col-span-7">
             <div className="overflow-x-auto">
               <table className="table-xs sm:table-sm table w-full">
                 <thead>
-                  <tr className="bg-base-200/50 border-base-300/70 text-base-content/70 border-b text-[11px] font-semibold uppercase">
+                  <tr className="bg-base-200/50 border-base-300/70 text-base-content/75 border-b text-xs font-semibold uppercase">
                     <th>Tecnologia</th>
                     <th>
                       <span className="inline-flex items-center gap-1">
@@ -177,7 +178,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                           role="note"
                           title={REFERENCE_METRICS_NOTE}
                           aria-label={REFERENCE_METRICS_NOTE}
-                          className="text-base-content/60 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center focus:outline-none"
+                          className="text-base-content/75 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center focus:outline-none"
                         >
                           <Info className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>
@@ -221,7 +222,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                           <span className="text-base-content font-mono font-semibold">
                             ~{evalData.refuel_time_minutes} min
                           </span>
-                          <span className="text-base-content/65 block text-[11px]">
+                          <span className="text-base-content/75 block text-xs">
                             {evalData.stops_description}
                           </span>
                         </td>

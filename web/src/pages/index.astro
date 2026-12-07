@@ -14,25 +14,6 @@ import { EsgDashboard } from '../components/esg/EsgDashboard';
 import { CorridorsDashboard } from '../components/corridors/CorridorsDashboard';
 import { CorridorInfrastructureMap } from '../components/corridors/CorridorInfrastructureMap';
 import { GlobalBenchmarkDashboard } from '../components/global/GlobalBenchmarkDashboard';
-import parametersJson from '../../../data/parameters.json';
-import pollutantsJson from '../../../data/processed/local_pollutants.json';
-import corridorsJson from '../../../data/processed/corridors.json';
-import stationsJson from '../../../data/processed/corridor_fuel_stations.json';
-import benchmarksJson from '../../../data/processed/global_benchmarks.json';
-import type { SimulationParameters } from '../lib/types';
-import type {
-  CorridorFuelStationsCatalog,
-  CorridorsCatalog,
-  GlobalBenchmarksCatalog,
-  LocalPollutantsCatalog,
-} from '../lib/types/catalogs';
-
-const defaults = parametersJson as unknown as SimulationParameters;
-const pollutantsData = pollutantsJson as unknown as LocalPollutantsCatalog;
-const corridorsData = corridorsJson as unknown as CorridorsCatalog;
-const stationsData = stationsJson as unknown as CorridorFuelStationsCatalog;
-const benchmarksData = benchmarksJson as unknown as GlobalBenchmarksCatalog;
-const stationSourceIds = [...new Set(stationsData.stations.map((s) => s.source_id))];
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -55,7 +36,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       >
         <div class="max-w-3xl space-y-3.5">
           <span class="text-primary block text-xs font-semibold tracking-wider uppercase">
-            Projeto de Extensão Universitária
+            Transição Energética · Frotas Pesadas
           </span>
 
           <h1
@@ -172,7 +153,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </h2>
       </div>
 
-      <Simulator client:load defaults={defaults} showDisclaimer={true} />
+      <Simulator client:load showDisclaimer={true} />
     </div>
   </section>
 
@@ -195,7 +176,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </h2>
       </div>
 
-      <PriceHistoryChart client:visible defaults={defaults} />
+      <PriceHistoryChart client:visible />
     </div>
   </section>
 
@@ -218,12 +199,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </h2>
       </div>
 
-      <EsgDashboard
-        client:visible
-        parameters={defaults}
-        pollutantsData={pollutantsData}
-        showDisclaimer={false}
-      />
+      <EsgDashboard client:visible showDisclaimer={false} />
     </div>
   </section>
 
@@ -246,18 +222,9 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </h2>
       </div>
 
-      <CorridorInfrastructureMap
-        client:visible
-        corridors={corridorsData.corridors}
-        stations={stationsData.stations}
-      />
+      <CorridorInfrastructureMap client:visible />
 
-      <CorridorsDashboard
-        client:visible
-        corridorsData={corridorsData}
-        stationSourceIds={stationSourceIds}
-        parameters={defaults}
-      />
+      <CorridorsDashboard client:visible />
     </div>
   </section>
 
@@ -280,12 +247,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </h2>
       </div>
 
-      <GlobalBenchmarkDashboard
-        client:visible
-        benchmarksData={benchmarksData}
-        parameters={defaults}
-        showDisclaimer={false}
-      />
+      <GlobalBenchmarkDashboard client:visible showDisclaimer={false} />
     </div>
   </section>
 </Layout>

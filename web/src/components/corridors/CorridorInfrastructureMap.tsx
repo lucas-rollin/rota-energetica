@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { CORRIDORS_DATA, STATIONS_DATA } from '../../lib/data/catalogs';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
@@ -21,14 +22,14 @@ import { MapControlsBar } from './MapControlsBar';
 import { StationsTable } from './StationsTable';
 
 interface CorridorInfrastructureMapProps {
-  corridors: FreightCorridor[];
-  stations: FuelStation[];
+  corridors?: FreightCorridor[];
+  stations?: FuelStation[];
   initialCorridorId?: string;
 }
 
 const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps> = ({
-  corridors,
-  stations,
+  corridors = CORRIDORS_DATA.corridors,
+  stations = STATIONS_DATA.stations,
   initialCorridorId,
 }) => {
   const defaultCorridorId =
@@ -196,7 +197,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
               id="map-corridor-select"
               value={selectedCorridor.id}
               onChange={(e) => handleSelectCorridor(e.target.value)}
-              className="select select-xs select-bordered max-w-65 text-xs font-medium"
+              className="select select-xs select-bordered w-full max-w-65 min-w-0 text-xs font-medium"
             >
               {corridors.map((c) => (
                 <option key={c.id} value={c.id}>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { TriangleAlert } from 'lucide-react';
+import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
@@ -15,12 +16,12 @@ import { FleetTunerSidebar } from './tuner/FleetTunerSidebar';
 import { useSimulationState } from './useSimulationState';
 
 interface SimulatorProps {
-  defaults: SimulationParameters;
+  defaults?: SimulationParameters;
   showDisclaimer?: boolean;
 }
 
 const SimulatorContent: React.FC<SimulatorProps> = ({
-  defaults,
+  defaults = DEFAULT_PARAMETERS,
   showDisclaimer = true,
 }) => {
   const {
@@ -78,7 +79,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             <span className="text-base-content block font-semibold">
               Parâmetro fora da faixa de referência
             </span>
-            <ul className="text-base-content/80 list-inside list-disc space-y-0.5 text-[11px]">
+            <ul className="text-base-content/80 list-inside list-disc space-y-0.5 text-xs">
               {simulationWarnings.map((w, idx) => (
                 <li key={idx}>{w}</li>
               ))}
@@ -107,7 +108,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
-        <div className="xl:sticky xl:top-18 xl:col-span-4">
+        <div className="min-w-0 xl:sticky xl:top-18 xl:col-span-4">
           <FleetTunerSidebar
             params={params}
             fleetSize={fleetSize}
@@ -123,7 +124,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           />
         </div>
 
-        <div className="space-y-5 xl:col-span-8">
+        <div className="min-w-0 space-y-5 xl:col-span-8">
           {results && (
             <>
               <FleetImpactBanner

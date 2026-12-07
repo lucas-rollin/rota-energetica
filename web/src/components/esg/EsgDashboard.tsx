@@ -5,6 +5,7 @@ import {
   useSharedFleetSize,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
+import { DEFAULT_PARAMETERS, LOCAL_POLLUTANTS_DATA } from '../../lib/data/catalogs';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -17,14 +18,14 @@ import { ScopeBreakdown } from './ScopeBreakdown';
 import { WtwChart, type WtwRow } from './WtwChart';
 
 interface EsgDashboardProps {
-  parameters: SimulationParameters;
-  pollutantsData: LocalPollutantsCatalog;
+  parameters?: SimulationParameters;
+  pollutantsData?: LocalPollutantsCatalog;
   showDisclaimer?: boolean;
 }
 
 const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
-  parameters,
-  pollutantsData,
+  parameters = DEFAULT_PARAMETERS,
+  pollutantsData = LOCAL_POLLUTANTS_DATA,
   showDisclaimer = true,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);

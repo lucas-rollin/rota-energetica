@@ -4,6 +4,7 @@ import {
   calculateGlobalGridWtw,
   REFERENCE_DIESEL_THERMAL_EFFICIENCY,
 } from '../../lib/calc';
+import { DEFAULT_PARAMETERS, GLOBAL_BENCHMARKS_DATA } from '../../lib/data/catalogs';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
@@ -16,14 +17,14 @@ import { GlobalWtwBars } from './GlobalWtwBars';
 import { RegionalMatrixTable } from './RegionalMatrixTable';
 
 interface GlobalBenchmarkDashboardProps {
-  benchmarksData: GlobalBenchmarksCatalog;
-  parameters: SimulationParameters;
+  benchmarksData?: GlobalBenchmarksCatalog;
+  parameters?: SimulationParameters;
   showDisclaimer?: boolean;
 }
 
 const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> = ({
-  benchmarksData,
-  parameters,
+  benchmarksData = GLOBAL_BENCHMARKS_DATA,
+  parameters = DEFAULT_PARAMETERS,
   showDisclaimer = true,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
