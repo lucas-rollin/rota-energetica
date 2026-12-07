@@ -183,7 +183,7 @@ class SimulationParameters(JsonCatalogModel):
     )
     generated_at: str = Field(
         ...,
-        description="Data de geração ou última revisão dos parâmetros (AAAA-MM-DD).",
+        description="Data de geração ou última revisão dos parâmetros (timestamp ISO-8601, ex.: AAAA-MM-DDTHH:MM:SS-03:00).",
         title="Generated At",
     )
     general: GeneralParameters = Field(

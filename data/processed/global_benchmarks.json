@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/global_benchmarks.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-06",
+  "generated_at": "2026-12-06T00:00:00-03:00",
   "source_ids": [
     "E01",
     "E02",

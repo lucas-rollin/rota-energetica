@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from pipeline.cli import verify_cmd
 from pipeline.inspector import compute_sha256, inspect_csv
 from pipeline.models import Entry, Manifest
 from pipeline.register import main as register_main
+from pipeline.register import verify_manifest
 
 
 def test_entry_validation():
@@ -158,3 +160,59 @@ def test_register_cli_execution(tmp_path: Path):
     assert content["entries"][0]["source_id"] == "P02"
     assert content["entries"][0]["rows"] == 2
     assert content["entries"][0]["date_range"] == ["2026-01-01", "2026-02-01"]
+
+
+def test_verify_manifest_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+    raw_file = tmp_path / "data" / "raw" / "eia" / "brent-weekly.csv"
+    raw_file.parent.mkdir(parents=True)
+    raw_file.write_text("Date,Price\n2026-01-01,75.0\n", encoding="utf-8")
+
+    manifest_file = tmp_path / "data" / "manifest.json"
+    manifest = Manifest(
+        generated_at="2026-12-07T10:00:00-03:00",
+        entries=[
+            Entry(
+                source_id="P02",
+                file="data/raw/eia/brent-weekly.csv",
+                origin_url="https://datahub.io/core/oil-prices",
+                acquisition="manual",
+                retrieved_at="2026-11-29",
+                sha256=compute_sha256(raw_file),
+                rows=1,
+            )
+        ],
+    )
+    manifest.save(manifest_file)
+
+    assert verify_cmd(["--manifest", str(manifest_file), "--root", str(tmp_path)]) == 0
+    assert "Verified 1/1 manifest entries." in capsys.readouterr().out
+
+    # Tampered file triggers SHA-256 mismatch
+    raw_file.write_text("Date,Price\n2026-01-01,99.0\n", encoding="utf-8")
+    assert verify_cmd(["--manifest", str(manifest_file), "--root", str(tmp_path)]) == 1
+    assert "SHA-256 mismatch" in capsys.readouterr().err
+
+    # Missing file triggers error
+    raw_file.unlink()
+    assert verify_cmd(["--manifest", str(manifest_file), "--root", str(tmp_path)]) == 1
+    assert "Missing file" in capsys.readouterr().err
+
+    # Empty manifest fails
+    empty_manifest = tmp_path / "empty_manifest.json"
+    Manifest(generated_at="2026-12-07T10:00:00-03:00", entries=[]).save(empty_manifest)
+    verified, total, errs = verify_manifest(empty_manifest, tmp_path)
+    assert (verified, total) == (0, 0)
+    assert any("no entries" in e for e in errs)
+
+    # Malformed JSON manifest fails
+    bad_manifest = tmp_path / "bad_manifest.json"
+    bad_manifest.write_text("{not valid json", encoding="utf-8")
+    verified, total, errs = verify_manifest(bad_manifest, tmp_path)
+    assert (verified, total) == (0, 0)
+    assert any("Invalid manifest" in e for e in errs)
+
+    # Missing manifest fails (without silently initializing empty manifest)
+    missing_manifest = tmp_path / "does_not_exist.json"
+    verified, total, errs = verify_manifest(missing_manifest, tmp_path)
+    assert (verified, total) == (0, 0)
+    assert any("not found" in e for e in errs)

@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
 
 from pipeline.models import (
     CorridorFuelStationsCatalog,
@@ -10,6 +14,7 @@ from pipeline.models import (
 )
 from pipeline.stations import (
     build_brazil_states_geojson,
+    build_stations_catalog_from_csv,
     ingest_stations_csv,
     validate_stations_catalog,
 )
@@ -43,6 +48,58 @@ def test_ingest_stations_csv_strips_pii_and_filters_low_power(tmp_path: Path):
     omitted_stations = ingest_stations_csv(omitted_csv)
     assert len(omitted_stations) == 1
     assert omitted_stations[0].high_flow_truck_ready is False
+    assert omitted_stations[0].badge == "Ilustrativa"
+    assert omitted_stations[0].status == "Operacional"
+
+
+def test_ingest_stations_csv_requires_technology_and_rejects_duplicates(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+):
+    missing_tech_csv = tmp_path / "missing_tech.csv"
+    missing_tech_csv.write_text(
+        "id;name;corridor_ids;highway;city;state;latitude;longitude;capacity_spec;source_id\n"
+        "st-1;Sem Tecnologia;sp-rio;BR-116;Resende;RJ;-22.46;-44.44;GNC;I07\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValidationError):
+        ingest_stations_csv(missing_tech_csv)
+
+    dup_csv = tmp_path / "dup_stations.csv"
+    dup_csv.write_text(
+        "id;name;technology;corridor_ids;highway;city;state;latitude;longitude;capacity_spec;source_id;badge\n"
+        "st-dup;Posto A;biomethane_cng;sp-rio;BR-116;Resende;RJ;-22.46;-44.44;GNC;I07;Ilustrativa\n"
+        "st-dup;Posto B;biomethane_cng;sp-rio;BR-116;Taubaté;SP;-23.02;-45.55;GNC;I07;Ilustrativa\n",
+        encoding="utf-8",
+    )
+    with caplog.at_level("ERROR"):
+        with pytest.raises(ValueError, match="Duplicate station ID 'st-dup'"):
+            ingest_stations_csv(dup_csv)
+    assert "st-dup" in caplog.text
+
+
+def test_build_stations_catalog_from_csv_stabilizes_timestamp(tmp_path: Path):
+    csv_file = tmp_path / "stations.csv"
+    csv_file.write_text(
+        "id;name;technology;corridor_ids;highway;city;state;latitude;longitude;capacity_spec;source_id;badge\n"
+        "st-1;Posto A;biomethane_cng;sp-rio;BR-116;Resende;RJ;-22.46;-44.44;GNC;I07;Ilustrativa\n",
+        encoding="utf-8",
+    )
+    out_json = tmp_path / "stations.json"
+    c1 = build_stations_catalog_from_csv(csv_file, out_json)
+    assert re.match(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$",
+        c1.generated_at,
+    )
+
+    # Seed a distinct timestamp on disk with identical stations payload
+    seeded = c1.model_copy(update={"generated_at": "2026-01-01T00:00:00-03:00"})
+    seeded.save(out_json)
+
+    build_stations_catalog_from_csv(csv_file, out_json)
+    assert (
+        CorridorFuelStationsCatalog.load(out_json).generated_at
+        == "2026-01-01T00:00:00-03:00"
+    )
 
 
 def test_build_brazil_states_geojson(tmp_path: Path):

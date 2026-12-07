@@ -20,6 +20,8 @@ from pipeline.models import (
     SourcesCatalog,
 )
 
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+
 ANEEL_HEADER = (
     "DatGeracaoConjuntoDados;DscREH;SigAgente;NumCNPJDistribuidora;"
     "DatInicioVigencia;DatFimVigencia;DscBaseTarifaria;DscSubGrupo;"
@@ -66,6 +68,100 @@ def test_aneel_b3_fallback_and_error_paths(tmp_path: Path):
         parse_aneel_csv(empty_csv, cfg)
 
 
+def test_aneel_celesc_fixture_and_class_filtering():
+    """Verify CELESC A4 Verde fixture extracts REH 3.602/2026 and filters Ponta/Residencial rows."""
+    fixture_csv = FIXTURES_DIR / "celesc_a4_verde.csv"
+    assert fixture_csv.exists()
+    cfg = PipelineConfig()
+
+    price, reh, vigencia = parse_aneel_csv(fixture_csv, cfg)
+    assert reh == "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026"
+    assert vigencia == "2026-08-22"
+    assert price == pytest.approx(0.91, abs=1e-2)
+
+    refs = [
+        PricePoint(week="2026-W20", date="2026-05-11", price_nominal=7.0),
+        PricePoint(week="2026-W35", date="2026-08-24", price_nominal=7.0),
+    ]
+    pts = aggregate_aneel_series(fixture_csv, refs, cfg, eletrico_lhv=3.6)
+    assert [p.week for p in pts] == ["2026-W20", "2026-W35"]
+    # REH 3.511/2025: (144.35+301.23)/1000 + (18.09*400)/40000 = 0.62648; / 0.775 = 0.808 -> 0.81
+    assert pts[0].price_nominal == pytest.approx(0.81, abs=1e-2)
+    assert pts[1].price_nominal == pytest.approx(0.91, abs=1e-2)
+
+
+def test_aneel_explicit_class_filters_and_duplicate_vigencia_errors(tmp_path: Path):
+    """Verify DscClasse/DscSubClasse filters and duplicate DatInicioVigencia failure."""
+    cfg = PipelineConfig()
+
+    # Non-'Não se aplica' class/subclass must be excluded even when DscDetalhe == 'Não se aplica'
+    filtered_csv = tmp_path / "aneel_class_filter.csv"
+    filtered_csv.write_text(
+        ANEEL_HEADER
+        + (
+            "2026-01-01;REH 3.602/2026;CELESC;000;2026-08-22;2027-08-21;"
+            "Tarifa de Aplicação;A4;Verde;Industrial;Industrial;"
+            "Não se aplica;Fora ponta;MWh;;171,19;329,08\n"
+        )
+        + (
+            "2026-01-01;REH 3.602/2026;CELESC;000;2026-08-22;2027-08-21;"
+            "Tarifa de Aplicação;A4;Verde;Industrial;Industrial;"
+            "Não se aplica;Não se aplica;kW;;20,27;,00\n"
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="No valid A4/B3"):
+        parse_aneel_csv(filtered_csv, cfg)
+
+    # Duplicate DatInicioVigencia in A4 join must raise ValueError listing date & distributor
+    dup_a4_csv = tmp_path / "aneel_dup_a4.csv"
+    dup_a4_csv.write_text(
+        ANEEL_HEADER
+        + (
+            "2026-01-01;REH 3.500/2025;CELESC;000;2026-08-22;2026-12-31;"
+            "Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;"
+            "Não se aplica;Fora ponta;MWh;;150,00;300,00\n"
+        )
+        + (
+            "2026-01-01;REH 3.500/2025;CELESC;000;2026-08-22;2026-12-31;"
+            "Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;"
+            "Não se aplica;Não se aplica;kW;;18,00;,00\n"
+        )
+        + (
+            "2026-01-01;REH 3.602/2026;CELESC;000;2026-08-22;2027-08-21;"
+            "Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;"
+            "Não se aplica;Fora ponta;MWh;;171,19;329,08\n"
+        )
+        + (
+            "2026-01-01;REH 3.602/2026;CELESC;000;2026-08-22;2027-08-21;"
+            "Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;"
+            "Não se aplica;Não se aplica;kW;;20,27;,00\n"
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="CELESC.*2026-08-22"):
+        parse_aneel_csv(dup_a4_csv, cfg)
+
+    # Duplicate DatInicioVigencia in B3 fallback must also raise ValueError
+    dup_b3_csv = tmp_path / "aneel_dup_b3.csv"
+    dup_b3_csv.write_text(
+        ANEEL_HEADER
+        + (
+            "2026-01-01;REH 3.500/2025;CELESC;000;2025-08-22;2026-08-21;"
+            "Tarifa de Aplicação;B3;Convencional;Não se aplica;Não se aplica;"
+            "Não se aplica;Não se aplica;MWh;;300,00;400,00\n"
+        )
+        + (
+            "2026-01-01;REH 3.501/2025;CELESC;000;2025-08-22;2026-09-21;"
+            "Tarifa de Aplicação;B3;Convencional;Não se aplica;Não se aplica;"
+            "Não se aplica;Não se aplica;MWh;;310,00;410,00\n"
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="CELESC.*2025-08-22"):
+        parse_aneel_csv(dup_b3_csv, cfg)
+
+
 def _valid_history() -> PricesHistory:
     pts = [
         PricePoint(
@@ -79,7 +175,7 @@ def _valid_history() -> PricesHistory:
         for w in range(1, 13)
     ]
     return PricesHistory(
-        generated_at="2026-01-20T00:00:00",
+        generated_at="2026-01-20T00:00:00-03:00",
         reference_uf="SC",
         fuels={
             "diesel_s10": FuelSeries(source_id="P01", unit_nominal="R$/L", series=pts),

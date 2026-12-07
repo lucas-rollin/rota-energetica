@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import math
 from pathlib import Path
 from typing import Any
@@ -15,10 +16,11 @@ from pipeline.models import (
     FuelStation,
     QualityBadge,
     SourcesCatalog,
-    StationStatus,
-    StationTechnology,
     get_current_iso_timestamp,
+    save_if_payload_changed,
 )
+
+logger = logging.getLogger(__name__)
 
 EARTH_RADIUS_KM = 6371.0
 DEFAULT_CORRIDOR_DETOUR_KM = 15.0
@@ -167,23 +169,23 @@ def ingest_stations_csv(
         delimiter = ";" if sample.count(";") >= sample.count(",") else ","
         reader = csv.DictReader(f, delimiter=delimiter)
 
-        for row in reader:
+        for row_num, row in enumerate(reader, start=2):
             cleaned = sanitize_station_record(dict(row))
-            tech_val: StationTechnology = cleaned.get("technology", "biomethane_cng")
+            tech_val = cleaned.get("technology")
             power_val = cleaned.get("power_kw")
             if tech_val == "electric_hpc" and (
                 power_val is None or float(power_val) <= min_hpc_power_kw
             ):
                 continue
 
-            status_val: StationStatus = cleaned.get("status", "Operacional")
-            badge_val: QualityBadge = cleaned.get("badge", "Adaptada")
-            cleaned["status"] = status_val
+            badge_val: QualityBadge = cleaned.get("badge", "Ilustrativa")
             cleaned["badge"] = badge_val
 
             station = FuelStation.model_validate(cleaned)
             if station.id in seen_ids:
-                continue
+                msg = f"Duplicate station ID '{station.id}' in '{csv_path}' (row {row_num})."
+                logger.error(msg)
+                raise ValueError(msg)
             seen_ids.add(station.id)
             stations.append(station)
 
@@ -315,8 +317,8 @@ def build_stations_catalog_from_csv(
     """Build and save ``corridor_fuel_stations.json`` from a sanitized CSV input."""
     stations = ingest_stations_csv(csv_path)
     catalog = CorridorFuelStationsCatalog(
-        generated_at=get_current_iso_timestamp()[:10],
+        generated_at=get_current_iso_timestamp(),
         stations=stations,
     )
-    catalog.save(output_path)
+    save_if_payload_changed(catalog, output_path)
     return catalog

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import shutil
 from datetime import date, timedelta
 from pathlib import Path
@@ -180,9 +181,37 @@ def test_cli_build_check_defaults_and_export_schemas(
     )
     assert cli.build_cmd(["--raw-dir", str(raw_dir), "--output", str(out_history)]) == 0
 
-    # 3. defaults dry-run & --apply
+    # 3. defaults dry-run & --apply (preserves biomethane unless --biomethane-price is passed)
+    seeded_params = SimulationParameters.load(data_dir / "parameters.json")
+    seeded_params.vehicles["biometano"].energy_price.value = 5.45
+    seeded_params.save(data_dir / "parameters.json")
+
     assert cli.defaults_cmd(["--history", str(out_history)]) == 0
     assert (processed_dir / "default_prices.json").exists()
     assert cli.defaults_cmd(["--history", str(out_history), "--apply"]) == 0
     updated_params = SimulationParameters.load(data_dir / "parameters.json")
     assert updated_params.vehicles["diesel"].energy_price.value == pytest.approx(7.20)
+    assert updated_params.vehicles["biometano"].energy_price.value == pytest.approx(
+        5.45
+    )
+    assert re.match(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$",
+        updated_params.generated_at,
+    )
+
+    assert (
+        cli.defaults_cmd(
+            [
+                "--history",
+                str(out_history),
+                "--apply",
+                "--biomethane-price",
+                "4.90",
+            ]
+        )
+        == 0
+    )
+    overridden_params = SimulationParameters.load(data_dir / "parameters.json")
+    assert overridden_params.vehicles["biometano"].energy_price.value == pytest.approx(
+        4.90
+    )

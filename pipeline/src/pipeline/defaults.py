@@ -10,18 +10,22 @@ from pipeline.config import PipelineConfig
 from pipeline.models import (
     DefaultPriceItem,
     DefaultPricesCatalog,
+    ParameterItem,
     PricesHistory,
     SimulationParameters,
     get_current_iso_timestamp,
     round_half_up,
 )
 
+AUTOMATED_FUEL_KEYS = frozenset({"diesel", "gnv", "eletrico"})
+
 
 def compute_default_prices(
     history: PricesHistory,
     config: PipelineConfig,
     aneel_data: tuple[float, str, str] | None = None,
-    biomethane_price: float = 4.60,
+    biomethane_price: float | None = None,
+    biomethane_item: ParameterItem | None = None,
 ) -> DefaultPricesCatalog:
     """Calculate rolling median of the last N weeks for fuels, plus ANEEL and biomethane defaults."""
     defaults: dict[str, DefaultPriceItem] = {}
@@ -59,12 +63,43 @@ def compute_default_prices(
         )
 
     # Biomethane: illustrative reference with no historical series
+    default_bio_notes = (
+        "Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)"
+    )
+    if biomethane_price is not None:
+        bio_value = biomethane_price
+        bio_source_id = (
+            biomethane_item.source_id
+            if biomethane_item is not None
+            else config.biomethane_source_id
+        )
+        bio_badge = (
+            biomethane_item.badge if biomethane_item is not None else "Ilustrativa"
+        )
+        bio_notes = (
+            (biomethane_item.notes or default_bio_notes)
+            if biomethane_item is not None
+            else default_bio_notes
+        )
+    elif biomethane_item is not None:
+        bio_value = biomethane_item.value
+        bio_source_id = biomethane_item.source_id
+        bio_badge = biomethane_item.badge
+        bio_notes = (
+            biomethane_item.notes or "Premissa ilustrativa em data/parameters.json"
+        )
+    else:
+        bio_value = 4.60
+        bio_source_id = config.biomethane_source_id
+        bio_badge = "Ilustrativa"
+        bio_notes = default_bio_notes
+
     defaults["biometano"] = DefaultPriceItem(
-        value=biomethane_price,
+        value=bio_value,
         unit="R$/m³",
-        source_id=config.biomethane_source_id,
-        badge="Ilustrativa",
-        notes="Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)",
+        source_id=bio_source_id,
+        badge=bio_badge,
+        notes=bio_notes,
         weeks_window=None,
         reference_uf=config.reference_uf,
         is_fallback=False,
@@ -109,12 +144,16 @@ def compute_default_prices(
 def apply_default_prices_to_parameters(
     parameters_path: Path,
     defaults_catalog: DefaultPricesCatalog,
+    *,
+    overwrite_biomethane: bool = False,
 ) -> tuple[SimulationParameters, list[str]]:
     """Update data/parameters.json with calculated default prices and return diff summary."""
     params = SimulationParameters.load(parameters_path)
     diffs: list[str] = []
 
     for fuel_key, default_item in defaults_catalog.defaults.items():
+        if fuel_key not in AUTOMATED_FUEL_KEYS and not overwrite_biomethane:
+            continue
         if fuel_key in params.vehicles:
             old_item = params.vehicles[fuel_key].energy_price
             old_val = old_item.value
@@ -143,5 +182,5 @@ def apply_default_prices_to_parameters(
                     f"badge '{old_badge}' -> '{default_item.badge}'"
                 )
 
-    params.generated_at = get_current_iso_timestamp()[:10]
+    params.generated_at = get_current_iso_timestamp()
     return params, diffs

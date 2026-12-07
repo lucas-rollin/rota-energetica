@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 import json
+import re
+import struct
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
+from pipeline.aggregator import parse_aneel_csv
 from pipeline.config import DEFAULT_CONFIG
-from pipeline.defaults import compute_default_prices
+from pipeline.defaults import (
+    apply_default_prices_to_parameters,
+    compute_default_prices,
+)
 from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
@@ -24,6 +30,10 @@ from pipeline.models import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+CELESC_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "fixtures" / "celesc_a4_verde.csv"
+)
+ISO_TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00$")
 
 
 def test_parameter_item_validation():
@@ -118,6 +128,8 @@ def test_load_and_validate_real_sources_catalog():
             params.general.biodiesel_carbon_intensity.source_id,
             params.general.arla_price.source_id,
         }
+        if params.general.cbio_price is not None:
+            param_source_ids.add(params.general.cbio_price.source_id)
         for vehicle in params.vehicles.values():
             param_source_ids.add(vehicle.energy_price.source_id)
             param_source_ids.add(vehicle.vehicle_purchase_price.source_id)
@@ -133,6 +145,8 @@ def test_load_and_validate_real_sources_catalog():
                 param_source_ids.add(vehicle.charging_efficiency.source_id)
             if vehicle.arla_consumption_ratio is not None:
                 param_source_ids.add(vehicle.arla_consumption_ratio.source_id)
+            if vehicle.payload_penalty_kg is not None:
+                param_source_ids.add(vehicle.payload_penalty_kg.source_id)
         for sid in param_source_ids:
             assert sid in source_ids, (
                 f"Source ID '{sid}' from parameters.json missing from sources.json"
@@ -169,7 +183,7 @@ def test_load_and_validate_new_processed_datasets():
     gnv_v = params_catalog.vehicles["gnv"]
     bio_v = params_catalog.vehicles["biometano"]
     bev_v = params_catalog.vehicles["eletrico"]
-    assert diesel_v.consumption is not None
+    assert diesel_v.consumption is not None and diesel_v.payload_penalty_kg is not None
     assert gnv_v.consumption is not None and gnv_v.energy_density is not None
     assert bio_v.carbon_intensity is not None and bio_v.payload_penalty_kg is not None
     assert (
@@ -230,6 +244,10 @@ def test_load_and_validate_new_processed_datasets():
             <= 0.1
         )
         assert (
+            c.powertrain_evaluations["diesel"].payload_penalty_kg
+            == diesel_v.payload_penalty_kg.value
+        )
+        assert (
             c.powertrain_evaluations["biometano"].payload_penalty_kg
             == bio_v.payload_penalty_kg.value
         )
@@ -275,8 +293,26 @@ def test_load_and_validate_new_processed_datasets():
     assert pollutants.source_id in known_source_ids
     assert pollutants.legal_limits_whtc.nox_g_kwh == 0.40
     assert "diesel" in pollutants.powertrains
+    assert "gnv" in pollutants.powertrains
     assert "biometano" in pollutants.powertrains
     assert "eletrico" in pollutants.powertrains
+
+    diesel_pt = pollutants.powertrains["diesel"]
+    for pt_key in ("gnv", "biometano", "eletrico"):
+        pt = pollutants.powertrains[pt_key]
+        expected_nox_red = round((1.0 - pt.nox_g_km / diesel_pt.nox_g_km) * 100.0, 1)
+        expected_pm_red = round((1.0 - pt.pm25_g_km / diesel_pt.pm25_g_km) * 100.0, 1)
+        assert abs(pt.nox_reduction_percent - expected_nox_red) <= 0.1, (
+            f"{pt_key} nox_reduction_percent {pt.nox_reduction_percent} != {expected_nox_red}"
+        )
+        assert abs(pt.pm_reduction_percent - expected_pm_red) <= 0.1, (
+            f"{pt_key} pm_reduction_percent {pt.pm_reduction_percent} != {expected_pm_red}"
+        )
+
+    assert "80,0%" in pollutants.powertrains["gnv"].urban_impact
+    assert "64,1%" in pollutants.powertrains["gnv"].urban_impact
+    assert "88,6%" in pollutants.powertrains["biometano"].urban_impact
+    assert "71,0%" in pollutants.powertrains["biometano"].urban_impact
 
     # 4. Global Benchmarks
     benchmarks_path = REPO_ROOT / "data" / "processed" / "global_benchmarks.json"
@@ -291,9 +327,10 @@ def test_load_and_validate_new_processed_datasets():
     assert "china" in benchmarks.regions
 
 
-def test_parameters_match_computed_defaults():
-    """Verify committed parameters.json defaults match prices_history.json + default_prices.json (CI parity)."""
-    params = SimulationParameters.load(REPO_ROOT / "data" / "parameters.json")
+def test_parameters_match_computed_defaults(tmp_path: Path):
+    """Verify committed parameters.json defaults match prices_history.json + default_prices.json + CELESC fixture."""
+    params_path = REPO_ROOT / "data" / "parameters.json"
+    params = SimulationParameters.load(params_path)
     history = PricesHistory.load(
         REPO_ROOT / "data" / "processed" / "prices_history.json"
     )
@@ -301,9 +338,16 @@ def test_parameters_match_computed_defaults():
         REPO_ROOT / "data" / "processed" / "default_prices.json"
     )
 
-    computed = compute_default_prices(history, DEFAULT_CONFIG, aneel_data=None)
+    assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
+    aneel_data = parse_aneel_csv(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
+    computed = compute_default_prices(
+        history,
+        DEFAULT_CONFIG,
+        aneel_data=aneel_data,
+        biomethane_item=params.vehicles["biometano"].energy_price,
+    )
 
-    for fuel_key in ("diesel", "gnv", "biometano"):
+    for fuel_key in ("diesel", "gnv", "biometano", "eletrico"):
         expected = computed.defaults[fuel_key]
         param_item = params.vehicles[fuel_key].energy_price
         disk_item = defaults_disk.defaults[fuel_key]
@@ -313,14 +357,77 @@ def test_parameters_match_computed_defaults():
         assert param_item.badge == expected.badge
         assert param_item.notes == expected.notes
         assert disk_item.value == expected.value
+        assert disk_item.source_id == expected.source_id
+        assert disk_item.badge == expected.badge
         assert disk_item.notes == expected.notes
 
-    eletrico_disk = defaults_disk.defaults["eletrico"]
-    eletrico_param = params.vehicles["eletrico"].energy_price
-    assert eletrico_param.value == eletrico_disk.value
-    assert eletrico_param.source_id == eletrico_disk.source_id
-    assert eletrico_param.badge == eletrico_disk.badge
-    assert eletrico_param.notes == eletrico_disk.notes
+    # Verify apply_default_prices_to_parameters preserves custom biomethane unless overwrite_biomethane=True
+    custom_params_path = tmp_path / "parameters.json"
+    custom_params = SimulationParameters.load(params_path)
+    custom_params.vehicles["biometano"].energy_price.value = 3.85
+    custom_params.vehicles["biometano"].energy_price.notes = "Contrato agroindustrial"
+    custom_params.save(custom_params_path)
+
+    preserved, _ = apply_default_prices_to_parameters(custom_params_path, computed)
+    assert preserved.vehicles["biometano"].energy_price.value == 3.85
+    assert (
+        preserved.vehicles["biometano"].energy_price.notes == "Contrato agroindustrial"
+    )
+
+
+def test_committed_catalog_timestamps_iso_format():
+    """Verify every committed JSON catalog uses standardized YYYY-MM-DDTHH:MM:SS-03:00 timestamps."""
+    processed_catalogs = sorted(
+        p
+        for p in (REPO_ROOT / "data" / "processed").glob("*.json")
+        if not p.name.endswith(".geo.json")
+    )
+    catalog_paths = [
+        REPO_ROOT / "data" / "manifest.json",
+        REPO_ROOT / "data" / "parameters.json",
+        *processed_catalogs,
+    ]
+    assert len(catalog_paths) == 8
+    for path in catalog_paths:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        generated_at = payload.get("generated_at")
+        assert isinstance(generated_at, str), f"{path} missing string generated_at"
+        assert ISO_TIMESTAMP_RE.match(generated_at), (
+            f"{path} generated_at '{generated_at}' does not match YYYY-MM-DDTHH:MM:SS-03:00"
+        )
+
+
+def test_web_brand_assets_binary_format():
+    """Verify web/public/favicon.ico and web/public/og-image.png binary headers and dimensions."""
+    ico_path = REPO_ROOT / "web" / "public" / "favicon.ico"
+    assert ico_path.exists(), "web/public/favicon.ico must exist"
+    ico_bytes = ico_path.read_bytes()
+    assert len(ico_bytes) >= 6
+    reserved, icon_type, entry_count = struct.unpack_from("<HHH", ico_bytes, 0)
+    assert (reserved, icon_type) == (0, 1), (
+        "favicon.ico must start with ICO magic 00 00 01 00"
+    )
+    assert entry_count >= 3, f"Expected >= 3 ICO entries, got {entry_count}"
+    sizes: set[tuple[int, int]] = set()
+    for i in range(entry_count):
+        width_byte, height_byte = struct.unpack_from("<BB", ico_bytes, 6 + i * 16)
+        sizes.add((width_byte or 256, height_byte or 256))
+    assert {(16, 16), (32, 32), (48, 48)}.issubset(sizes), (
+        f"favicon.ico missing required sizes (found {sorted(sizes)})"
+    )
+
+    og_path = REPO_ROOT / "web" / "public" / "og-image.png"
+    assert og_path.exists(), "web/public/og-image.png must exist"
+    png_bytes = og_path.read_bytes()
+    assert len(png_bytes) >= 24
+    assert png_bytes[:8] == b"\x89PNG\r\n\x1a\n", (
+        "og-image.png must have valid PNG signature"
+    )
+    assert png_bytes[12:16] == b"IHDR", "og-image.png first chunk must be IHDR"
+    width, height = struct.unpack_from(">II", png_bytes, 16)
+    assert (width, height) == (1200, 630), (
+        f"og-image.png must be 1200x630 (got {width}x{height})"
+    )
 
 
 def test_golden_vectors_match_normative_formulas():

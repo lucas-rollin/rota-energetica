@@ -300,7 +300,7 @@
       "type": "integer"
     },
     "generated_at": {
-      "description": "Data de geração ou última revisão dos parâmetros (AAAA-MM-DD).",
+      "description": "Data de geração ou última revisão dos parâmetros (timestamp ISO-8601, ex.: AAAA-MM-DDTHH:MM:SS-03:00).",
       "title": "Generated At",
       "type": "string"
     },
