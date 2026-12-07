@@ -72,7 +72,7 @@ const SAMPLE_HISTORY: PricesHistory = {
       ],
     },
     brent: {
-      source_id: 'P03',
+      source_id: 'P02',
       unit_nominal: 'US$/bbl',
       series: [
         {
@@ -220,13 +220,7 @@ describe('priceHistoryData.ts', () => {
       eletricoEffectiveConsumption: 0,
     });
     expect(nominalSparse.headers).toContain('Diesel S10 (R$/L)');
-    expect(nominalSparse.rows[0]).toEqual([
-      '2025-W06',
-      '—',
-      '—',
-      'US$ —'.replace('US$ —', '—'),
-      'RJ',
-    ]);
+    expect(nominalSparse.rows[0]).toEqual(['2025-W06', '—', '—', '—', 'RJ']);
 
     const perKmZeroEff = buildPriceHistoryTableData({
       indexed,

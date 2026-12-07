@@ -26,19 +26,7 @@
       "terms": "Domínio público (governo dos EUA); citação solicitada pela política EIA (espelho DataHub declara ODC-PDDL 1.0)",
       "terms_url": "https://www.eia.gov/about/copyrights_reuse.cfm",
       "attribution": "Fonte: U.S. Energy Information Administration.",
-      "notes": "Preferir a EIA direta ao espelho. Média semanal em US$/barril."
-    },
-    {
-      "id": "P03",
-      "name": "Portaria SUROC nº 3/2026 e Resolução nº 6.084/2026",
-      "publisher": "ANTT",
-      "description": "Diesel S10 de referência da tabela regulatória de frete",
-      "url": "https://www.gov.br/antt/pt-br/assuntos/cargas/piso-minimo-de-frete",
-      "badge": "Adaptada",
-      "category": "A",
-      "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
-      "attribution": "Fonte: ANTT, Portaria SUROC nº 3/2026 e Resolução nº 6.084/2026.",
-      "notes": "Marco regulatório de piso de frete (R$ 6,11/L na Portaria SUROC nº 3/2026; Res. 6.084/2026 usa R$ 6,97/L). Citar texto oficial da norma e data."
+      "notes": "Série semanal FOB do petróleo Brent (RBRTE) em US$/barril, obtida via espelho DataHub (alinhado ao manifest.json) com atribuição à EIA."
     },
     {
       "id": "P05",
@@ -50,7 +38,7 @@
       "category": "D",
       "terms": "Citação jornalística / estudo setorial (premissa editável)",
       "attribution": "Fonte: Copersucar, citado na AutoData (fev/2026).",
-      "notes": "Premissa ilustrativa editável (R$ 4,60/m³). O trecho original citado estava truncado e sem série pública oficial na ANP; usar o controle do simulador para testar contratos reais."
+      "notes": "Premissa ilustrativa editável (R$ 4,60/m³) na ausência de série pública oficial de revenda de biometano na ANP; usar o controle do simulador para testar contratos reais."
     },
     {
       "id": "P06",
@@ -76,18 +64,6 @@
       "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
       "attribution": "Fonte: ARESC, resoluções tarifárias da SCGÁS.",
       "notes": "Resoluções nº 289/2024 (criação segmento frotista), 377/2025, 407/2026 e 410/2026. As tabelas da SCGÁS reproduzem os atos regulatórios. Tratar como série por vigência (degraus)."
-    },
-    {
-      "id": "P10",
-      "name": "Tabelas tarifárias da Compagás",
-      "publisher": "AGEPAR / Compagás",
-      "description": "Tarifas de gás natural canalizado no Paraná por segmento",
-      "url": "https://www.agepar.pr.gov.br",
-      "badge": "Primária",
-      "category": "A",
-      "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
-      "attribution": "Fonte: AGEPAR, tarifas da Compagás.",
-      "notes": "Segunda opção de estado (PR). Verificar com a Compagás/AGEPAR se há tarifa frotista homologada."
     },
     {
       "id": "P11",
@@ -307,18 +283,6 @@
       "notes": "Bateria de 588 kWh; preço estimado de R$ 1,5 a 1,8 milhão; recarga 20% a 80% em ~55 min (400 kW); autonomia declarada ~350 km carregado; peso 12,9 t; PBTC 80 t (75 t no BR, +1 t no eixo dianteiro). Valores informados pelo fabricante."
     },
     {
-      "id": "V09",
-      "name": "Ficha Técnica Iveco S-Way NG 460",
-      "publisher": "Iveco Brasil",
-      "description": "Especificações de modelo alternativo a gás (Iveco S-Way NG 460)",
-      "url": "https://mecanicaonline.com.br/2023/05/iveco-s-way-na-versao-gnv-e-destaque-da-iveco-na-agrishow-2023/",
-      "badge": "Ilustrativa",
-      "category": "D",
-      "terms": "Ficha técnica comercial",
-      "attribution": "Fonte: Iveco Brasil.",
-      "notes": "Modelo de reserva. 460 cv, 240 m³ de gás, ~550 km de autonomia."
-    },
-    {
       "id": "V10",
       "name": "Resolução CONTRAN nº 882/2021 e Lei nº 14.229/2021 (Lei da Balança)",
       "publisher": "Ministério dos Transportes / CONTRAN",
@@ -355,18 +319,6 @@
       "notes": "Elétricos são 0,4% da frota; poucas estações adequadas a pesados; reforços de rede de média/alta tensão levam de 6 a 24 meses. Citar como estudo de consultoria."
     },
     {
-      "id": "I03",
-      "name": "Informativo de Emplacamentos de Caminhões Elétricos",
-      "publisher": "Fenabrave via imprensa",
-      "description": "Vendas de caminhões elétricos",
-      "url": "https://garagem360.com.br/?p=318536",
-      "badge": "Adaptada",
-      "category": "D",
-      "terms": "Estatística de mercado divulgada na imprensa",
-      "attribution": "Fonte: Dados setoriais via imprensa (Fenabrave).",
-      "notes": "Emplacamentos semestrais de pesados elétricos. Citar com data e veículo."
-    },
-    {
       "id": "I05",
       "name": "Mapeamento do Biometano no Brasil",
       "publisher": "ABiogás",
@@ -377,18 +329,6 @@
       "terms": "Estudo setorial institucional",
       "attribution": "Fonte: ABiogás.",
       "notes": "Potencial de 120 mi Nm³/dia; capacidade projetada de 4,5 mi m³/dia em 2026. Citar com atribuição; não reproduzir tabelas. Diferenciar potencial de produção efetiva."
-    },
-    {
-      "id": "I06",
-      "name": "Mandato de Descarbonização do Gás Natural e Certificados CGOB",
-      "publisher": "Governo Federal / ANP",
-      "description": "Mandato do biometano",
-      "url": "https://eixos.com.br/gas-natural/biogas/meta-de-descarbonizacao-do-gas-natural-traz-novo-componente-a-formacao-de-precos-do-setor/",
-      "badge": "Primária",
-      "category": "A",
-      "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
-      "attribution": "Fonte: Lei nº 14.993/2024 e regulação ANP.",
-      "notes": "Meta de 0,5% em 2026 e criação dos certificados CGOB. Trajetória futura divulgada por entidades é tratada como expectativa, não norma."
     },
     {
       "id": "I07",
@@ -404,18 +344,6 @@
       "notes": "Cadastro oficial de postos com GNV. O total não indica quais contam com bico de alta vazão para caminhões."
     },
     {
-      "id": "I08",
-      "name": "Acordo de Integração de Biometano na Rede Canalizada",
-      "publisher": "Abegás / ABiogás",
-      "description": "Rede de gás e distribuição de biometano",
-      "url": "https://eixos.com.br/combustiveis-e-bioenergia/biocombustiveis/distribuidoras-de-gas-e-produtores-de-biometano-formam-parceria/",
-      "badge": "Primária",
-      "category": "D",
-      "terms": "Comunicado institucional conjunto",
-      "attribution": "Fonte: Abegás e ABiogás.",
-      "notes": "Citar anúncio de parceria e integração de biometano à rede canalizada."
-    },
-    {
       "id": "I09",
       "name": "Programa Corredores Sustentáveis do Paraná",
       "publisher": "Compagás",
@@ -426,31 +354,6 @@
       "terms": "Divulgação institucional / imprensa",
       "attribution": "Fonte: Compagás.",
       "notes": "33 postos no PR, 11 preparados para caminhões (ex.: Ponta Grossa na BR-376 e Campina Grande do Sul na BR-116 Régis Bittencourt). Para SC: obter lista equivalente com a SCGÁS."
-    },
-    {
-      "id": "I10",
-      "name": "Consulta Pública ANEEL nº 42/2025 (Conexão de VE à Rede)",
-      "publisher": "ANEEL",
-      "description": "Regras de conexão de carregadores de VE à rede",
-      "url": "https://canalve.com.br/aneel-quer-aprimorar-regras-conexao-carregadores-ves/",
-      "badge": "Primária",
-      "category": "A",
-      "terms": "Ato oficial (consulta pública ANEEL)",
-      "attribution": "Fonte: ANEEL, Consulta Pública nº 42/2025.",
-      "notes": "Discussão de norma nacional de conexão de carregadores de alta potência à rede das distribuidoras."
-    },
-    {
-      "id": "I11",
-      "name": "Painel Dinâmico de Produtores de Biocombustíveis e Autorizações de Biometano",
-      "publisher": "ANP",
-      "description": "Relação e cadastro de usinas produtoras de biometano autorizadas pela ANP para comercialização",
-      "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/paineis-dinamicos-da-anp/painel-dinamico-de-produtores-de-biocombustiveis",
-      "badge": "Primária",
-      "category": "B",
-      "terms": "Dados abertos governamentais ANP (Decreto nº 8.777/2016)",
-      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
-      "attribution": "Fonte: ANP.",
-      "notes": "Localização geográfica, substratos agroindustriais (vinhaça, resíduos urbanos) e capacidade diária autorizada em Nm³/dia."
     },
     {
       "id": "I12",

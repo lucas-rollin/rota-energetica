@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import parametersJson from '../../../../data/parameters.json';
+import corridorsJson from '../../../../data/processed/corridors.json';
+import globalBenchmarksJson from '../../../../data/processed/global_benchmarks.json';
+import localPollutantsJson from '../../../../data/processed/local_pollutants.json';
+import { simulate } from '../calc';
+import type { SimulationParameters } from '../types/parameters';
+
+describe('processed catalogs parity with simulation parameters', () => {
+  const params = parametersJson as unknown as SimulationParameters;
+  const sim = simulate(params);
+
+  it('matches corridors.json emission reductions and payload penalties against simulate(parameters)', () => {
+    expect(sim.biometano.deltas).toBeDefined();
+    expect(sim.eletrico.deltas).toBeDefined();
+    if (!sim.biometano.deltas || !sim.eletrico.deltas) {
+      throw new Error('Expected comparative deltas on biometano and eletrico results');
+    }
+    const expectedBioReduction = -sim.biometano.deltas.annualEmissionsTon.pct;
+    const expectedBevReduction = -sim.eletrico.deltas.annualEmissionsTon.pct;
+
+    expect(corridorsJson.corridors.length).toBeGreaterThanOrEqual(4);
+
+    for (const corridor of corridorsJson.corridors) {
+      const dieselEval = corridor.powertrain_evaluations.diesel;
+      const bioEval = corridor.powertrain_evaluations.biometano;
+      const bevEval = corridor.powertrain_evaluations.eletrico;
+
+      expect(dieselEval).toBeDefined();
+      expect(bioEval).toBeDefined();
+      expect(bevEval).toBeDefined();
+
+      expect(
+        Math.abs(bioEval.emission_reduction_percent - expectedBioReduction)
+      ).toBeLessThanOrEqual(0.1);
+      expect(
+        Math.abs(bevEval.emission_reduction_percent - expectedBevReduction)
+      ).toBeLessThanOrEqual(0.1);
+
+      expect(dieselEval.payload_penalty_kg).toBe(
+        params.vehicles.diesel.payload_penalty_kg?.value
+      );
+      expect(bioEval.payload_penalty_kg).toBe(
+        params.vehicles.biometano.payload_penalty_kg?.value
+      );
+      expect(bevEval.payload_penalty_kg).toBe(
+        params.vehicles.eletrico.payload_penalty_kg?.value
+      );
+    }
+  });
+
+  it('keeps local_pollutants.json reduction percentages, urban_impact copy, and WHTC limits consistent', () => {
+    const limits = localPollutantsJson.legal_limits_whtc;
+    const diesel = localPollutantsJson.powertrains.diesel;
+
+    expect(diesel).toBeDefined();
+
+    for (const [key, pt] of Object.entries(localPollutantsJson.powertrains)) {
+      expect(pt.nox_g_kwh).toBeLessThanOrEqual(limits.nox_g_kwh);
+      expect(pt.pm25_g_kwh).toBeLessThanOrEqual(limits.pm_g_kwh);
+
+      if (key === 'diesel') continue;
+
+      const expectedNoxRed = Math.round((1 - pt.nox_g_km / diesel.nox_g_km) * 1000) / 10;
+      const expectedPmRed = Math.round((1 - pt.pm25_g_km / diesel.pm25_g_km) * 1000) / 10;
+
+      expect(Math.abs(pt.nox_reduction_percent - expectedNoxRed)).toBeLessThanOrEqual(
+        0.1
+      );
+      expect(Math.abs(pt.pm_reduction_percent - expectedPmRed)).toBeLessThanOrEqual(0.1);
+    }
+
+    const gnv = localPollutantsJson.powertrains.gnv;
+    const biometano = localPollutantsJson.powertrains.biometano;
+    expect(gnv.urban_impact).toContain('80,0%');
+    expect(gnv.urban_impact).toContain('64,1%');
+    expect(biometano.urban_impact).toContain('88,6%');
+    expect(biometano.urban_impact).toContain('71,0%');
+  });
+
+  it('matches global_benchmarks.json Brasil grid carbon intensity with parameters.json SIN WtW intensity', () => {
+    const brasil = globalBenchmarksJson.regions.brasil;
+    const expectedGridGPerKwh = sim.eletrico.effectiveCarbonIntensity * 3.6;
+
+    expect(
+      Math.abs(brasil.grid_carbon_intensity_g_kwh - expectedGridGPerKwh)
+    ).toBeLessThanOrEqual(0.5);
+  });
+});
