@@ -77,42 +77,42 @@ Preços públicos de referência não equivalem a contratos negociados por frota
 
 #### Regra canônica de arredondamento
 
-Todos os arredondamentos monetários e de séries derivadas usam **arredondamento decimal exato *half-up*** (`ROUND_HALF_UP` sobre a representação decimal exata; para positivos, `x,xx5` arredonda para cima, ex.: `4,925 -> 4,93` e `7,255 -> 7,26`):
+Todos os arredondamentos monetários e de séries derivadas usam **arredondamento decimal exato para o mais próximo com empates para cima (*half-up*)** sobre a representação decimal exata (para positivos, `x,xx5` arredonda para cima, ex.: `4,925 -> 4,93` e `7,255 -> 7,26`):
 
-- **Série semanal ANP (`price_nominal`):** 3 casas decimais (`R$ 0,001`).
-- **Série semanal ANEEL (`price_nominal`) e Brent (`US$/bbl`):** 2 casas decimais (`0,01`).
-- **Séries normalizadas por energia (`price_mj`, em `R$/MJ`):** 4 casas decimais (`price_nominal / PCI`).
+- **Série semanal ANP (preço nominal na série semanal):** 3 casas decimais (`R$ 0,001`).
+- **Série semanal ANEEL (preço nominal na série semanal) e Brent (`US$/bbl`):** 2 casas decimais (`0,01`).
+- **Séries normalizadas por energia (em `R$/MJ`):** 4 casas decimais (preço nominal dividido pelo `PCI`).
 - **Preços padrão e medianas por janela histórica (`R$/L`, `R$/m³`, `R$/kWh`):** 2 casas decimais (`R$ 0,01`).
 
 #### Preço padrão de referência
 
-1. **Diesel S10 e GNV (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais com `ROUND_HALF_UP`.
+1. **Diesel S10 e GNV (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais pela regra *half-up*.
 2. **Biometano (`P05`):** valor ilustrativo em `R$/m³` (20 °C / 1 atm), sem série semanal.
-3. **Eletricidade (`P06`):** usa o **período tarifário homologado mais recente** da CELESC (`periods[-1]`, avaliado em `DatInicioVigencia`) e a regra tarifária/tributária da Seção 3.3, não uma mediana de 12 semanas.
+3. **Eletricidade (`P06`):** usa o **período tarifário homologado mais recente da CELESC em ordem cronológica de início de vigência** e a regra tarifária/tributária da Seção 3.3, não uma mediana de 12 semanas.
 
 Cada preço padrão deve registrar unidade, data ou janela de referência, origem, transformação e classificação de confiabilidade.
 
 ### 3.3 Histórico de preços e derivação semanal
 
 1. **Diesel S10 e GNV (`P01`):**
-   - Filtrar registros com data válida e `Valor de Venda > 0`.
-   - Atribuir a semana ISO (`AAAA-Wss`) de `Data da Coleta`; a data âncora (`date`) é `min(data_coleta)` na semana.
-   - Calcular a mediana por par `(uf, municipio)` para não fundir municípios homônimos.
-   - Se `SC` tiver ao menos 3 municípios únicos na semana, usar a mediana das medianas municipais de `SC`; caso contrário (menos de 3 municípios), ativar o fallback nacional (`is_fallback = true`) sobre **todas as medianas municipais `(uf, municipio)` do Brasil** na semana (não sobre medianas estaduais). Arredondar a 3 casas decimais (`ROUND_HALF_UP`).
+   - Filtrar registros com data válida e preço de venda positivo.
+   - Atribuir a semana ISO (`AAAA-Wss`) pela data da coleta; a data âncora da semana (`d_semana`) é a menor data de coleta na semana.
+   - Calcular a mediana por par `(UF, município)` para não fundir municípios homônimos.
+   - Se `SC` tiver ao menos 3 municípios únicos na semana, usar a mediana das medianas municipais de `SC`; caso contrário (menos de 3 municípios), ativar a contingência nacional sobre **todas as medianas municipais `(UF, município)` do Brasil** na semana (não sobre medianas estaduais). Arredondar a 3 casas decimais pela regra *half-up*.
 2. **Petróleo Brent (`P02`):** série semanal em `US$/bbl`, arredondada a 2 casas decimais.
 3. **Eletricidade (`P06`):**
-   - Selecionar na ANEEL os registros da `CELESC` com `DscBaseTarifaria = "Tarifa de Aplicação"` e `DscDetalhe = "Não se aplica"`.
-   - Priorizar **Grupo A4 Verde** (média tensão, energia `Fora ponta` em `MWh` + demanda contratada em `kW` amortizada em carregador de `400 kW` com referência de `40.000 kWh/mês`):
-     `base_kWh = (VlrTUSD_MWh + VlrTE_MWh) / 1000 + (VlrTUSD_kW * 400) / 40000`.
-   - Sem A4 completo, usar **Grupo B3 Convencional** (`MWh`) como fallback:
-     `base_kWh = (VlrTUSD_MWh + VlrTE_MWh) / 1000`.
-   - Para cada semana de referência (`ref_date` da série ANP), escolher o período tarifário mais recente com `DatInicioVigencia <= ref_date <= DatFimVigencia` (ou, sem data final compatível, o mais recente com `DatInicioVigencia <= ref_date`).
-   - Aplicar tributação *por dentro* vigente em `ref_date`: `t(d) = 0,25 + 0,055 = 0,305` para `d < 2022-07-01` (ICMS-SC 25% pré-LC nº 194/2022 + PIS/COFINS efetivo médio de 5,5%) e `t(d) = 0,17 + 0,055 = 0,225` para `d >= 2022-07-01` (Lei Estadual SC nº 18.521/2022), com `preço_final = round_half_up(base_kWh / (1 - t(d)), 2)`.
+   - Selecionar na ANEEL os registros da `CELESC` correspondentes à tarifa de aplicação sem detalhamento específico (classes e subclasses não aplicáveis).
+   - Priorizar **Grupo A4 Verde** (média tensão, parcela de energia fora ponta em `MWh` + demanda contratada em `kW` amortizada em carregador de `400 kW` com referência de `40.000 kWh/mês`):
+     `base_kWh = (TUSD_energia + TE_energia) / 1000 + (TUSD_demanda × 400) / 40.000`.
+   - Sem A4 completo, usar **Grupo B3 Convencional** (`MWh`) como contingência:
+     `base_kWh = (TUSD_energia + TE_energia) / 1000`.
+   - Para cada data de referência `d` da semana na série ANP, escolher o período tarifário mais recente cuja vigência abrange `d` (`início ≤ d ≤ fim`, ou, na ausência de data final compatível, a vigência mais recente com `início ≤ d`).
+   - Aplicar tributação *por dentro* vigente na data de referência `d`: `t(d) = 0,25 + 0,055 = 0,305` para `d < 2022-07-01` (ICMS-SC 25% pré-LC nº 194/2022 + PIS/COFINS efetivo médio de 5,5%) e `t(d) = 0,17 + 0,055 = 0,225` para `d >= 2022-07-01` (Lei Estadual SC nº 18.521/2022), com `preço_final = arred_half_up(base_kWh / (1 − t(d)), 2)`.
 4. **Seleção por janela de datas histórica:**
-   - Cada ponto semanal cobre `[date, min(date + 6 dias, próxima_date - 1 dia)]`.
+   - Cada ponto semanal cobre `[d_semana, min(d_semana + 6 dias, d_próxima_semana − 1 dia)]`.
    - Uma janela `[data_início, data_fim]` seleciona todas as semanas que intersectam o intervalo.
    - Sem interseção, escolhe-se a semana cujo ponto médio fica mais próximo do ponto médio da janela solicitada.
-   - O preço da janela é a mediana exata das observações selecionadas, arredondada a 2 casas decimais (`ROUND_HALF_UP`), mantida constante em termos reais no horizonte.
+   - O preço da janela é a mediana exata das observações selecionadas, arredondada a 2 casas decimais pela regra *half-up*, mantida constante em termos reais no horizonte.
 
 ## 4. Modelo econômico
 
@@ -205,17 +205,15 @@ O modelo de TCO não inclui financiamento, seguros, impostos sobre propriedade, 
 
 Créditos de Descarbonização (**CBIOs** / RenovaBio) não são descontados do TCO do transportador, pois na regulamentação brasileira são emitidos aos produtores de biocombustíveis certificados (e aposentados por distribuidoras), não ao frotista; na leitura ambiental, a equivalência em CBIOs do biometano aparece apenas como indicador educativo de abatimento de emissões.
 
-O simulador também exibe o custo operacional/km sem desconto. O TCO exclui financiamento, seguros, impostos sobre propriedade, infraestrutura energética, paradas monetizadas e perda de receita por carga útil. CBIOs (RenovaBio) não reduzem o TCO do frotista; aparecem apenas como leitura educativa de abatimento ambiental.
-
 ### 4.4 Valor residual
 
 - Diesel: baseado em referências de mercado disponíveis.
 - GNV, biometano e elétrico: parametrizados, sem assumir revenda igual à do Diesel nem curva consolidada para o elétrico.
 
-A sensibilidade aplica três deslocamentos determinísticos sobre `fr`, respeitando `[min, max]` em `data/parameters.json`:
+A sensibilidade aplica três deslocamentos determinísticos sobre `fr`, respeitando os limites `[fr_mín, fr_máx]` definidos nos parâmetros de entrada:
 
 ```text
-fr' = min(max, max(min, fr + δ)),    com δ ∈ {−0,15; 0; +0,15}
+fr' = min(fr_máx, max(fr_mín, fr + δ)),    com δ ∈ {−0,15; 0; +0,15}
 ```
 
 Corresponde aos cenários Conservador (`-15 p.p.`), Base (`0 p.p.`) e Otimista (`+15 p.p.`).
@@ -226,13 +224,11 @@ O cenário-base utiliza os valores padrão registrados em `data/parameters.json`
 
 - Quilometragem anual: `120.000 km/ano`.
 - Horizonte financeiro: `5` anos (obrigatoriamente inteiro positivo `h ∈ ℤ₊`).
-- Taxa de desconto real: `10%` ao ano (`0,10`), editável dentro dos limites definidos em `data/parameters.json` (`general.discount_rate.min` a `general.discount_rate.max`).
+- Taxa de desconto real: `10%` ao ano (`0,10`), editável dentro dos limites mínimo e máximo configurados nos parâmetros de entrada.
 - Preços de energia constantes em termos reais.
 - Compra à vista, sem financiamento.
 
 Esses valores são premissas ilustrativas de cenário, não médias representativas de todas as transportadoras.
-
-Padrões do cenário-base em `data/parameters.json` (premissas ilustrativas de cenário, não médias gerais de frotas): `120.000 km/ano`, horizonte `h = 5` anos (`h` inteiro positivo), taxa de desconto real de `10%` a.a. (`0,10`, dentro de `general.discount_rate`), preços constantes em termos reais e compra à vista.
 
 ### 4.6 Curva acumulada de desembolso e tempo de retorno (*payback*)
 
@@ -248,8 +244,7 @@ Fluxo_acum(0) = N × V₀
 Fluxo_acum(t) = N × (V₀ + custo anual × PVIFA(r, t)),    para t = 1, ..., h
 ```
 
-Consequentemente, ao final do horizonte `h`, vale a identidade `Fluxo_acum(h) = N × (TCO + VP residual)`.
-`Fluxo_acum(t)` exclui o valor residual terminal; ao final de `h`, `Fluxo_acum(h) = N * (TCO + VP residual)`.
+Consequentemente, `Fluxo_acum(t)` não considera o valor residual terminal; ao final do horizonte `h`, vale a identidade `Fluxo_acum(h) = N × (TCO + VP residual)`.
 
 O payback frente ao Diesel B é o primeiro ano inteiro `t` em `1..h` com `Fluxo_acum,alt(t) <= Fluxo_acum,diesel(t)`. Com `D_k = Fluxo_acum,alt(k) - Fluxo_acum,diesel(k)`:
 
@@ -293,7 +288,7 @@ Os fatores padrão seguem a matriz WtW do Programa MOVER / EPE / RenovaCalc / Re
 
 ### 5.3 Escopos GEE (GHG Protocol), poluentes locais e limitações ambientais
 
-Para `N` veículos e `D = 12 * quilometragem_mensal` (com emissões anuais em `tCO₂eq/ano` dividindo `gCO₂eq/ano` por `10^6` e abatimento `max(0, emissões_diesel - emissões_alternativa)`):
+Para `N` veículos e `D = 12 × km_mensal` (com emissões anuais em `tCO₂eq/ano` dividindo `gCO₂eq/ano` por `10⁶` e abatimento `max(0, E_diesel − E_alt)`):
 
 - **Elétrico (BEV):** Escopo 1 = 0; eletricidade WtW do SIN (`E09`, incluindo perdas de T&D) no Escopo 2, com referência cruzada ao MCTI/SIRENE (`E02`).
 - **Biometano:** Escopo 1 = 0 para CO₂ fóssil direto; fator WtW agregado (`8,55 gCO₂eq/MJ`, `E01`) reportado no Escopo 3, com escorregamento de `CH₄` em `g/km` nos poluentes locais (`E07`).
@@ -313,15 +308,15 @@ Autonomias nominais de referência (`350 km` no elétrico em `V08`; `650 km` no 
 
 Sobre uma polilinha de vértices `(lon, lat)`:
 
-1. **Elegibilidade:** por padrão, apenas estações com `high_flow_truck_ready = true` (com opção exploratória de incluir demais pontos).
-2. **Distância geodésica:** Haversine com raio `R = 6.371 km`.
-3. **Buffer de 15 km:** projeta-se a estação em cada segmento `AB` em coordenadas equiretangulares locais centradas na latitude média (`cos(lat_média)`), com parâmetro restrito a `[0, 1]`, e mede-se a distância de Haversine ao ponto projetado. Consideram-se apenas estações a distância menor ou igual a `15 km`.
-4. **Amostragem (~10 km):** cada segmento de comprimento `segKm` divide-se em `max(1, ceil(segKm / 10))` partes iguais, gerando `points` e `totalKm = soma(segKm)`.
+1. **Elegibilidade:** por padrão, apenas estações compatíveis com alta vazão para veículos pesados (com opção exploratória de incluir demais pontos).
+2. **Distância geodésica:** fórmula de Haversine com raio `R = 6.371 km`.
+3. **Buffer de 15 km:** projeta-se a estação em cada segmento `AB` em coordenadas equiretangulares locais centradas na latitude média (`cos(φ_média)`), com parâmetro restrito a `[0, 1]`, e mede-se a distância geodésica de Haversine ao ponto projetado. Consideram-se apenas estações a distância menor ou igual a `15 km`.
+4. **Amostragem (~10 km):** cada segmento de comprimento `L_seg` divide-se em `max(1, ⌈L_seg / 10⌉)` partes iguais, gerando `N_pontos` pontos amostrais ao longo da rota e extensão total `L_total = Σ L_seg`.
 5. **Cobertura e vãos:** dado o raio operacional `R_op` (`autonomia` ou `autonomia / 2`), um ponto é coberto se há estação elegível no buffer a distância menor ou igual a `R_op`:
-   - `cobertura (%) = (pontos_cobertos / total_pontos) * 100`
-   - `passo_médio = totalKm / (total_pontos - 1)`
-   - `maior_vão_descoberto (km) = round_half_up(maior_sequência_contínua_não_coberta * passo_médio, 0)`
-   - Há **deserto operacional** quando `maior_vão_descoberto >= 20 km` (ou `round_half_up(totalKm, 0) >= 20 km` sem estações elegíveis no buffer).
+   - `cobertura (%) = (N_cobertos / N_pontos) × 100`
+   - `Δs_médio = L_total / (N_pontos − 1)`
+   - `maior_vão (km) = arred_half_up(k_máx × Δs_médio, 0)`, onde `k_máx` é o maior número consecutivo de pontos não cobertos
+   - Há **deserto operacional** quando `maior_vão ≥ 20 km` (ou `arred_half_up(L_total, 0) ≥ 20 km` na ausência de estações elegíveis no buffer).
 
 Como as rotas usam polilinhas esquemáticas, coberturas e vãos são aproximações comparativas, não medições rodoviárias oficiais.
 
@@ -363,9 +358,9 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 
 ### 8.2 Validação dos dados de entrada e agregação
 
-- **Erros bloqueantes:** esquema ou `$schema` inválido nos JSONs; ausência de linhas válidas ou mais de `5%` de linhas descartadas; preços `<= 0` ou `sample_size < 1`; menos de `12` semanas na série ANP ou fallback nacional acima de `25%` em 12 semanas ou `40%` na série completa; `source_id` inexistente ou data final inválida.
+- **Erros bloqueantes:** violação de esquema nos conjuntos de dados; ausência de linhas válidas ou mais de `5%` de linhas descartadas; preços `≤ 0` ou tamanho amostral inferior a `1`; menos de `12` semanas na série ANP ou contingência nacional acima de `25%` em 12 semanas ou `40%` na série completa; identificador de fonte inexistente ou data final inválida.
 - **Aviso não bloqueante:** defasagem da última observação maior que `45` dias frente à data de execução (não bloqueia reconstruções históricas).
-- **Reprodutibilidade:** saídas determinísticas para as mesmas entradas, preservando `generated_at` quando não há alteração do payload e sem alterar premissas silenciosamente.
+- **Reprodutibilidade:** saídas determinísticas para as mesmas entradas, preservando a marca temporal de geração quando o conteúdo não se altera e sem modificar premissas silenciosamente.
 
 ## 9. Fronteira do modelo e evolução futura
 
@@ -378,7 +373,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Finanças | Compra à vista, TCO descontado, *payback* sem residual e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
 | Sensibilidade | Edição de parâmetros, janelas históricas e comparação de cenários | Gráfico tornado e equilíbrios multi-variável |
-| Infraestrutura | Cobertura em corredores (`15 km`, `high_flow_truck_ready` e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |
+| Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |
 | Operação | Custos/km, km/ano e impacto informativo de carga útil (`kg`) | Monetização de paradas, jornada e perda de frete |
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências PROCONVE P8 (`NOx`/`MP2,5`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
 | Geografia | Preços padrão em SC (fallback BR), corredores e benchmark global | Preços padrão por UF/corredor |

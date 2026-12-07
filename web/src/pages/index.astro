@@ -1,6 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { ArrowDown, ArrowRight, Calculator, Leaf, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  Calculator,
+  ExternalLink,
+  Leaf,
+  ShieldCheck,
+} from 'lucide-react';
 import Simulator from '../components/simulator/Simulator';
 import { PriceHistoryChart } from '../components/history/PriceHistoryChart';
 import { EsgDashboard } from '../components/esg/EsgDashboard';
@@ -92,11 +99,13 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             Como o modelo calcula
           </h2>
           <a
-            href={`${baseUrl}fontes`}
+            href="https://github.com/lucas-rollin/rota-energetica/blob/main/docs/metodologia.md"
+            target="_blank"
+            rel="noopener noreferrer"
             class="link link-primary inline-flex items-center gap-1 text-xs font-medium"
           >
             <span>Metodologia completa</span>
-            <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         </div>
 
