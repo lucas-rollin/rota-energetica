@@ -1,8 +1,8 @@
 # Licenças e termos dos dados
 
-Este arquivo define as **regras gerais** de uso e republicação dos dados do **Rota Energética**. A categoria, os termos e a atribuição de cada fonte estão em [`data/sources.json`](data/sources.json); a descrição das fontes está em [`docs/fontes.md`](docs/fontes.md). Complementa o [`README`](README.md).
+Este arquivo define as **regras de licenciamento, redistribuição e governança** dos dados do **Rota Energética**, complementando o [`README`](README.md). A taxonomia de domínios, os selos metodológicos (*Primária*, *Adaptada*, *Ilustrativa*) e a definição das categorias jurídicas (**A–D**) estão em [`docs/fontes.md`](docs/fontes.md); os metadados, termos e atribuições de cada fonte constam em [`data/sources.json`](data/sources.json).
 
-> **Aviso:** este documento descreve a política do projeto e não é aconselhamento jurídico. Os termos devem ser lidos nas páginas oficiais das fontes antes de cada publicação.
+> **Aviso:** este documento descreve a política do projeto e não constitui aconselhamento jurídico. Verifique os termos vigentes nas páginas oficiais das fontes antes de publicar alterações.
 
 ## 1. Regra geral
 
@@ -27,11 +27,7 @@ Os JSONs em `data/processed/` e os escalares em `data/parameters.json` combinam 
    - **Bases restritas não ingeridas (`E03`, `P04`, `P07`, `P08`):** foram removidas do catálogo ativo e dos artefatos publicados; os fatores de emissão adotados provêm de `E02` (SIRENE), `E04`/`E05` (ANP RenovaBio/RenovaCalc), `E06` (Lei nº 14.993/2024) e `E08` (BEN/EPE).
 4. **Agregar, não republicar linhas brutas:** Os arquivos de `data/raw/` são ignorados pelo git. Os arquivos processados trazem apenas séries agregadas ou catálogos de referência pública, nunca registros individuais de postos (CNPJ/revenda).
 
-## 3. Categorias de fonte
-
-[Eixo Jurídico: Categorias de Reuso e Direitos Autorais](docs/fontes.md#3-eixo-jurídico-categorias-de-reuso-e-direitos-autorais)
-
-## 4. Atribuição no site
+## 3. Atribuição no site
 
 O site mantém uma página dedicada **Fontes e licenças** (`web/src/pages/fontes.astro`) e proveniência integrada por capítulo com:
 
@@ -40,16 +36,16 @@ O site mantém uma página dedicada **Fontes e licenças** (`web/src/pages/fonte
 - bloco expansível de fontes e metodologia (`ChapterMethodology`) em cada seção temática do site (mantendo badges pontuais no texto apenas onde necessário para não poluir a leitura);
 - Indicação de data de atualização/acesso (`retrieved_at`) na série histórica de preços.
 
-## 5. Privacidade
+## 4. Privacidade
 
 A série da ANP é por estabelecimento revendedor e traz razão social, CNPJ e endereço. O projeto **não publica registros por posto**, só agregados por estado ou por semana, o que também limita a exposição de dados de pessoas que operam como empresa individual.
 
-## 6. Como adicionar uma fonte
+## 5. Como adicionar uma fonte
 
 1. Ler a licença ou os termos de uso na **página oficial** da fonte.
 2. Registrar a fonte em [`data/sources.json`](data/sources.json) (metadados, categoria, termos, atribuição e `terms_url`).
 3. Registrar cada download de arquivo bruto em `data/manifest.json`.
 
-## 7. Remoção
+## 6. Remoção
 
 Quem detiver direitos sobre algum dado aqui usado e quiser sua remoção pode abrir uma issue no repositório. O dado será retirado de `data/processed/` e do site na próxima publicação.
