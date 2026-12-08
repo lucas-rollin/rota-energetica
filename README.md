@@ -5,7 +5,7 @@
 
 **Simulador educacional de alternativas energéticas para frotas pesadas.**
 
-**Acesse online:** [https://lucas-rollin.github.io/rota-energetica](https://lucas-rollin.github.io/rota-energetica)
+**Acesse online:** [https://lucas-rollin.github.io/rota-energetica/](https://lucas-rollin.github.io/rota-energetica/)
 
 Compara Diesel B15, GNV/GNC, Biometano e Elétrico (BEV) em custo por km, Custo Total de Propriedade (TCO) e emissões estimadas conforme as premissas ajustadas.
 

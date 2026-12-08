@@ -91,7 +91,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
 
   const corridorSources = useMemo<ChapterMethodologySource[]>(() => {
     const baseSources: ChapterMethodologySource[] = [
-      { id: 'I12', context: 'Corredores Logísticos (PNL 2035 — EPE)' },
+      { id: 'I12', context: 'Corredores Logísticos (PNL 2035 — Infra S.A.)' },
       { id: 'V10', context: 'Lei da Balança / Tolerância PBTC (CONTRAN)' },
       { id: 'V01', context: 'Piso Mínimo de Frete Rodoviário (ANTT)' },
       { id: 'V07', context: 'Autonomia de referência Bio-GNC (Scania G 460)' },
