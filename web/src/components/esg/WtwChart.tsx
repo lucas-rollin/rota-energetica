@@ -85,7 +85,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         {rows.map((row) => {
           const theme = FUEL_THEME[row.id];
           const metricValue =
@@ -99,7 +99,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
 
           return (
             <div key={row.id}>
-              <div className="mb-1 flex justify-between gap-2 text-xs">
+              <div className="mb-1.5 flex justify-between gap-2 text-xs">
                 <span
                   className={`inline-flex items-center gap-1.5 font-semibold ${theme.textClass}`}
                 >

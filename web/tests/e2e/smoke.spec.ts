@@ -343,6 +343,20 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await regionalPreset.scrollIntoViewIfNeeded();
     await regionalPreset.click();
     await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
+
+    const esgSection = page.locator('#emissoes');
+    await esgSection.scrollIntoViewIfNeeded();
+    await esgSection.getByRole('button', { name: /Elétrico \(BEV\)/ }).click();
+    const scopeCard = esgSection
+      .getByRole('heading', { name: /Enquadramento por Escopo/ })
+      .locator('xpath=ancestor::div[contains(@class, "rounded-xl")]');
+    const scopeOverflows = await scopeCard.evaluate((el) => {
+      const cardRect = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll('span')).some(
+        (span) => span.getBoundingClientRect().right > cardRect.right + 1
+      );
+    });
+    expect(scopeOverflows).toBe(false);
   });
 
   test('accessibility audit passes WCAG 2.1 AA in light and dark modes on / and /fontes', async ({

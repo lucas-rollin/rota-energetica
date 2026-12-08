@@ -176,12 +176,10 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
       </div>
 
       <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
-        Limites P8 (WHTC — CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh ·
-        MP ≤ {formatNumber(pmLimitMgKwh, 1)} mg/kWh (0,010 g/kWh) · CH₄ (escorregamento em
-        motores a gás) ≤ {formatNumber(ch4SlipLimitGKwh, 1)} g/kWh. CH₄ (g/km) é
-        referência estática de escapamento e não é somado como CO₂e (GWP100/GWP20) no
-        inventário WtW acima. Escala de ruído é logarítmica (-10 dB ≈ metade do ruído
-        percebido).
+        Tetos P8 (CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh · MP ≤{' '}
+        {formatNumber(pmLimitMgKwh, 1)} mg/kWh · CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)}{' '}
+        g/kWh. CH₄ (g/km) é referência de escapamento fora do inventário WtW; ruído em
+        escala logarítmica (-10 dB ≈ metade do som percebido).
       </p>
     </div>
   );
