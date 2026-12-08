@@ -230,9 +230,13 @@ O cenário-base utiliza os valores padrão registrados em `data/parameters.json`
 
 Esses valores são premissas ilustrativas de cenário, não médias representativas de todas as transportadoras.
 
-### 4.6 Curva acumulada de desembolso e tempo de retorno (*payback*)
+### 4.6 Curva acumulada de desembolso, *payback* operacional e equilíbrio em TCO
 
-Para `N` veículos nos anos `t = 0, 1, ..., h` (`h` inteiro positivo):
+A análise temporal distingue o retorno obtido apenas pela economia operacional (*payback* operacional) do equilíbrio econômico total após a revenda do veículo ao fim do horizonte (*payback* em TCO).
+
+**1. Trajetória operacional e *payback* operacional (`t = 0, 1, ..., h`):**
+
+Para `N` veículos e horizonte inteiro positivo `h`:
 
 ```text
 PVIFA(r, t) =
@@ -244,17 +248,27 @@ Fluxo_acum(0) = N × V₀
 Fluxo_acum(t) = N × (V₀ + custo anual × PVIFA(r, t)),    para t = 1, ..., h
 ```
 
-Consequentemente, `Fluxo_acum(t)` não considera o valor residual terminal; ao final do horizonte `h`, vale a identidade `Fluxo_acum(h) = N × (TCO + VP residual)`.
+`Fluxo_acum(t)` mede o desembolso descontado acumulado antes da liquidação do ativo, valendo `Fluxo_acum(h) = N × (TCO + VP residual)`.
 
-O payback frente ao Diesel B é o primeiro ano inteiro `t` em `1..h` com `Fluxo_acum,alt(t) <= Fluxo_acum,diesel(t)`. Com `D_k = Fluxo_acum,alt(k) - Fluxo_acum,diesel(k)`:
+O ***payback* operacional** frente ao Diesel B ocorre no primeiro ano inteiro `t ∈ 1..h` em que `Fluxo_acum,alt(t) ≤ Fluxo_acum,diesel(t)`. Definindo `Δ_k = Fluxo_acum,alt(k) − Fluxo_acum,diesel(k)`:
 
 ```text
-payback (anos) =
+payback operacional (anos) =
     max(0, (t − 1) + Δ_{t−1} / (Δ_{t−1} − Δ_t)),  se |Δ_{t−1} − Δ_t| > 10⁻⁹
     t − 1,                                         caso contrário
 ```
 
-Se `Fluxo_acum,alt(t) > Fluxo_acum,diesel(t)` em todo `1..h`, não há payback operacional no horizonte.
+Se `Δ_t > 0` para todo `t ∈ 1..h`, não há *payback* operacional no horizonte.
+
+**2. Etapa terminal de revenda e *payback* em TCO:**
+
+Ao término do horizonte `h`, a dedução do valor residual define o custo líquido acumulado:
+
+```text
+Fluxo_líq(h) = Fluxo_acum(h) − N × VP residual = N × TCO
+```
+
+Como a revenda ocorre somente ao fim de `h`, a parcela `−N × VP residual` não é amortizada nem interpolada nos anos `1..h`. Quando uma alternativa não atinge *payback* operacional em `1..h`, mas satisfaz `TCO_alt < TCO_diesel`, considera-se que o equilíbrio frente ao Diesel ocorre no ano `h` mediante a revenda (*payback* em TCO).
 
 ## 5. Emissões e energia
 
@@ -354,7 +368,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 **Exemplo de referência ([`data/golden_vectors.json`](../data/golden_vectors.json), caso `baseline_5y` — `D = 120.000 km/ano`, `h = 5`, `r = 0,10`):**
 
 - **Diesel B15:** `TCO = R$ 2.325.624,67` (`R$ 5,1124/km`), `1.100,53 gCO₂eq/km` (`132,06 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.589.516,23`.
-- **Elétrico BEV:** `TCO = R$ 2.211.202,77` (`R$ 4,8609/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.602.383,20` (sem *payback* em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,09` anos).
+- **Elétrico BEV:** `TCO = R$ 2.211.202,77` (`R$ 4,8609/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.602.383,20` (sem *payback* operacional em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,09` anos).
 
 ### 8.2 Validação dos dados de entrada e agregação
 
@@ -370,7 +384,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Eletricidade | Tarifa homologada média tensão (A4 Verde + demanda amortizada + tributos efetivos) | Alta tensão dedicada, mercado livre e recarga pública em rodovia |
 | GNV e biometano | Preço de referência, sem infraestrutura própria | Tarifas/contratos para frotas, compressão e transporte |
 | Diesel | Preço médio de revenda (ANP) | Compras a granel e contratos corporativos |
-| Finanças | Compra à vista, TCO descontado, *payback* sem residual e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
+| Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
 | Sensibilidade | Edição de parâmetros, janelas históricas e comparação de cenários | Gráfico tornado e equilíbrios multi-variável |
 | Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |

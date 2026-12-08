@@ -32,7 +32,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 | **Seção 4.3** TCO e nivelado | `PVIFA`, VP operacional, VP residual e custo nivelado/km | `calculateAnnuityDiscountFactor` e `calculateTco` (`web/src/lib/calc/tco.ts`) |
 | **Seção 4.4** Valor residual | Cenários `-15 p.p.`, `0 p.p.` e `+15 p.p.` com `clamp` | `applyResidualScenario` e `simulateResidualSensitivity` (`web/src/lib/calc/simulator.ts`) |
 | **Seção 4.5** Financeiro base | Padrões de `D`, `h` inteiro positivo e `r` | `data/parameters.json`, `validateSimulationParameters` (`simulator.ts`) |
-| **Seção 4.6** *Payback* | `Fluxo_acum(t)` sem residual terminal e cruzamento vs. Diesel | `calculateYearlyCumulativeCosts` e `calculateDieselPaybackCrossovers` (`web/src/lib/calc/payback.ts`), `PaybackTimelineChart.tsx` (`#simulador`) |
+| **Seção 4.6** *Payback* | `Fluxo_acum(t)` (`0..h`), cruzamento operacional vs. Diesel e etapa final de revenda (`TCO`) | `calculateYearlyCumulativeCosts`, `calculateDieselPaybackCrossovers` e `getDieselPaybackOutcomes` (`web/src/lib/calc/payback.ts`), `PaybackTimelineChart.tsx` (`#simulador`) |
 | **Seção 5.1** Fronteira WtW | Alinhamento de fronteiras regulatórias | `data/sources.json` (`E01`, `E02`, `E04`, `E09`), `web/src/components/esg/MethodologyNotes.tsx` |
 | **Seção 5.2** Emissões e Diesel B | Ponderação energética (`35.5` e `33.14` MJ/L) | `web/src/lib/calc/emissions.ts`, `compute_diesel_blended_lhv` (`models/parameters.py`) |
 | **Seção 5.3** Escopos e poluentes | Escopos 1/2/3 e limites WHTC / PROCONVE P8 | `calculateFleetEsg` (`web/src/lib/calc/esg.ts`), `EsgDashboard.tsx` (`#emissoes`), `local_pollutants.json` |
