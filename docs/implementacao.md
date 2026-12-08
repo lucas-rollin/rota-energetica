@@ -53,4 +53,4 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 
 ## 4. Verificação Integrada
 
-A execução contínua completa (lint, tipos, testes com cobertura mínima de 80%, build e E2E) roda via [`scripts/ci.sh`](../scripts/ci.sh) e [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+A execução contínua completa (lint, tipos, testes com cobertura mínima de 80%, build e E2E) roda via [`scripts/ci.py`](../scripts/ci.py) e [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

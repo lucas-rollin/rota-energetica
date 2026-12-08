@@ -92,7 +92,7 @@ cd ../web && pnpm install && pnpm dev              # site
 
 ## Contribuição e citação
 
-Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para diretrizes de desenvolvimento, verificação local (`./scripts/ci.sh`) e atualização de dados/fontes. Para citar este software, utilize o arquivo [`CITATION.cff`](CITATION.cff).
+Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para diretrizes de desenvolvimento, verificação local (`python3 scripts/ci.py`) e atualização de dados/fontes. Para citar este software, utilize o arquivo [`CITATION.cff`](CITATION.cff).
 
 ## Limitações
 
