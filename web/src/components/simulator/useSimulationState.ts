@@ -4,9 +4,11 @@ import {
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
+  validateSimulationParameters,
   type ResidualScenarioId,
 } from '../../lib/calc';
 import {
+  setSharedFleetSize,
   setSharedPriceWindow,
   setSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
@@ -74,8 +76,19 @@ export function useSimulationState(defaults: SimulationParameters) {
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
 
   useEffect(() => {
-    setSharedSimulationParams(params);
+    try {
+      validateSimulationParameters(params, true);
+      setSharedSimulationParams(params);
+    } catch {
+      // Preserve last valid shared params so downstream islands never crash on bad/out-of-range inputs
+    }
   }, [params]);
+
+  useEffect(() => {
+    if (Number.isFinite(fleetSize) && fleetSize >= 1) {
+      setSharedFleetSize(fleetSize);
+    }
+  }, [fleetSize]);
 
   useEffect(() => {
     setSharedPriceWindow(activePriceWindow);

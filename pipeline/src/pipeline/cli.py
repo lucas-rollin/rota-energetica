@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -25,7 +26,12 @@ from pipeline.models import (
     has_payload_changed,
     save_if_payload_changed,
 )
-from pipeline.register import configure_register_parser, run_register
+from pipeline.register import (
+    configure_register_parser,
+    configure_verify_parser,
+    run_register,
+    run_verify,
+)
 from pipeline.stations import (
     build_brazil_states_geojson,
     build_stations_catalog_from_csv,
@@ -235,9 +241,23 @@ def configure_defaults_parser(parser: argparse.ArgumentParser) -> None:
         default=None,
         help="Path to prices_history.json (default: <repo_root>/data/processed/prices_history.json)",
     )
+    parser.add_argument(
+        "--biomethane-price",
+        type=float,
+        default=None,
+        help="Explicit biomethane reference price (R$/m³); only overwrites parameters.json when passed.",
+    )
 
 
 def _run_defaults(parsed: argparse.Namespace) -> int:
+    if parsed.biomethane_price is not None and (
+        not math.isfinite(parsed.biomethane_price) or parsed.biomethane_price <= 0
+    ):
+        print(
+            f"Error: --biomethane-price must be a finite positive number (got {parsed.biomethane_price}).",
+            file=sys.stderr,
+        )
+        return 1
 
     repo_root = get_repo_root()
     history_path = parsed.history or (
@@ -271,7 +291,20 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
         except Exception as e:
             print(f"Warning: Failed to parse ANEEL data ({e})", file=sys.stderr)
 
-    catalog = compute_default_prices(history, DEFAULT_CONFIG, aneel_data=aneel_data)
+    biomethane_item = None
+    if params_path.exists():
+        params = SimulationParameters.load(params_path)
+        bio_vehicle = params.vehicles.get("biometano")
+        if bio_vehicle is not None:
+            biomethane_item = bio_vehicle.energy_price
+
+    catalog = compute_default_prices(
+        history,
+        DEFAULT_CONFIG,
+        aneel_data=aneel_data,
+        biomethane_price=parsed.biomethane_price,
+        biomethane_item=biomethane_item,
+    )
     wrote_defaults = save_if_payload_changed(catalog, defaults_path)
     if wrote_defaults:
         print(f"Saved default baseline prices to '{defaults_path}':")
@@ -286,7 +319,11 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
         )
 
     if parsed.apply:
-        updated_params, diffs = apply_default_prices_to_parameters(params_path, catalog)
+        updated_params, diffs = apply_default_prices_to_parameters(
+            params_path,
+            catalog,
+            overwrite_biomethane=(parsed.biomethane_price is not None),
+        )
         wrote_params = save_if_payload_changed(updated_params, params_path)
         if wrote_params:
             print(f"\nApplied updates to '{params_path}':")
@@ -372,6 +409,16 @@ def stations_cmd(args: Sequence[str] | None = None) -> int:
     )
 
 
+def verify_cmd(args: Sequence[str] | None = None) -> int:
+    return _run_subcommand(
+        "pipeline verify",
+        "Verify raw data files against data/manifest.json SHA-256 digests.",
+        configure_verify_parser,
+        run_verify,
+        args,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the top-level pipeline CLI argument parser with all subcommands."""
     parser = argparse.ArgumentParser(
@@ -399,6 +446,12 @@ def build_parser() -> argparse.ArgumentParser:
             "Register raw data files in data/manifest.json",
             configure_register_parser,
             run_register,
+        ),
+        (
+            "verify",
+            "Verify raw data files against data/manifest.json SHA-256 digests",
+            configure_verify_parser,
+            run_verify,
         ),
         (
             "export-schemas",

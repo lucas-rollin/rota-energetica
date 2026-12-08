@@ -46,7 +46,7 @@ pipeline/
 │   ├── config.py          # Parâmetros e portas da seção 8.2 (`PipelineConfig`)
 │   ├── defaults.py        # Mediana de 12 semanas e update de `parameters.json`
 │   ├── inspector.py       # SHA-256, contagem de linhas e intervalo de datas
-│   ├── register.py        # Registro de brutos em `data/manifest.json`
+│   ├── register.py        # Registro e verificação SHA-256 de brutos em `data/manifest.json`
 │   ├── stations.py        # GeoJSON do IBGE e validação de postos em corredores
 │   ├── aggregator/        # Ingestão ANP/EIA/ANEEL, encoding e gates (seção 8.2)
 │   └── models/            # Schemas Pydantic e exportação dos 9 JSON Schemas
@@ -87,13 +87,16 @@ cd pipeline
 # Grava data/processed/default_prices.json sem alterar data/parameters.json
 uv run pipeline defaults
 
-# Atualiza também data/parameters.json
+# Atualiza também data/parameters.json (preserva vehicles.biometano.energy_price)
 uv run pipeline defaults --apply
+
+# Opcional: sobrescrever explicitamente o preço de referência do biometano (R$/m³)
+uv run pipeline defaults --apply --biomethane-price 5.92
 ```
 
 - Diesel B (S10): Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
 - GNV: Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
-- Biometano: Referência ilustrativa de R$ 4,60/m³ (`P05`, **Ilustrativa**).
+- Biometano: Referência estática adaptada de R$ 5,92/m³ para SC (`P05`, **Adaptada**).
 - Eletricidade: Grupo A4 Verde CELESC/ANEEL (fora de ponta + 400 kW / 40 MWh-mês) com 22,5% de tributos por dentro (`ICMS 17% + PIS/COFINS efetivo 5,5%`; `P06`, **Adaptada**).
 
 ### 3.3 `pipeline export-schemas`
@@ -120,7 +123,26 @@ uv run pipeline register \
   --file ../data/raw/anp/ca-2026-02.csv
 ```
 
-### 3.5 `pipeline stations`
+#### Subconjuntos filtrados da ANP (`ca-2026-*-diesel-gnv.csv`)
+
+Os arquivos mensais/semanais `data/raw/anp/ca-2026-m*-diesel-gnv.csv` foram gerados a partir dos CSVs oficiais do Levantamento de Preços de Combustíveis (LPC) da ANP antes do `pipeline register`, filtrando apenas as linhas cujo campo `Produto` pertence ao conjunto `{'DIESEL', 'DIESEL S10', 'GNV'}`. O filtro preserva integralmente o delimitador (`;`), o cabeçalho original de colunas e a codificação de caracteres do arquivo de origem, reduzindo cada arquivo mensal de ~70 MB para ~4 MB sem omitir nenhum registro de `DIESEL S10` ou `GNV`.
+
+### 3.5 `pipeline verify`
+
+Verifica a integridade dos arquivos brutos em `data/raw/` comparando a existência no disco e o hash SHA-256 de cada entrada registrada em `data/manifest.json`.
+
+```bash
+cd pipeline
+uv run pipeline verify
+
+# Opcional: apontar outro manifesto ou diretório raiz
+uv run pipeline verify --manifest ../data/manifest.json --root ..
+```
+
+- Retorna código `0` e exibe o total de entradas verificadas quando todos os arquivos existem e os hashes conferem.
+- Retorna código `1` com diagnóstico em `stderr` se o manifesto estiver ausente, inválido, vazio ou se algum arquivo estiver faltando ou com divergência de SHA-256.
+
+### 3.6 `pipeline stations`
 
 Gera o GeoJSON simplificado das UFs (IBGE) e valida/ingere o catálogo em `data/processed/corridor_fuel_stations.json`.
 

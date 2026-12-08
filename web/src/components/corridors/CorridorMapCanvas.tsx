@@ -212,7 +212,7 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
           )}
         </div>
 
-        <div className="border-base-300/60 bg-base-100/95 text-base-content/80 flex flex-wrap items-center gap-4 border-t px-3.5 py-2 text-[11px]">
+        <div className="border-base-300/60 bg-base-100/95 text-base-content/80 flex flex-wrap items-center gap-4 border-t px-3.5 py-2 text-xs">
           <span className="inline-flex items-center gap-1.5">
             <span className="bg-primary inline-block h-1 w-3.5 rounded-full" />
             <span>Trecho Coberto</span>
@@ -233,7 +233,7 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
             />
             <span>Eletroposto HPC</span>
           </span>
-          <span className="text-base-content/65 ml-auto text-[11px]">
+          <span className="text-base-content/75 ml-auto text-xs">
             Passe o mouse no posto para ver o raio ({formatNumber(effectiveRadiusKm, 0)}{' '}
             km)
           </span>

@@ -4,19 +4,26 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
+import math
 from pathlib import Path
 from typing import Any
 
 from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
+    FreightCorridor,
     FuelStation,
     QualityBadge,
     SourcesCatalog,
-    StationStatus,
-    StationTechnology,
     get_current_iso_timestamp,
+    save_if_payload_changed,
 )
+
+logger = logging.getLogger(__name__)
+
+EARTH_RADIUS_KM = 6371.0
+DEFAULT_CORRIDOR_DETOUR_KM = 15.0
 
 # Official IBGE 2-digit state codes mapped to (UF, Name)
 IBGE_UF_MAP: dict[str, tuple[str, str]] = {
@@ -162,37 +169,102 @@ def ingest_stations_csv(
         delimiter = ";" if sample.count(";") >= sample.count(",") else ","
         reader = csv.DictReader(f, delimiter=delimiter)
 
-        for row in reader:
+        for row_num, row in enumerate(reader, start=2):
             cleaned = sanitize_station_record(dict(row))
-            tech_val: StationTechnology = cleaned.get("technology", "biomethane_cng")
+            tech_val = cleaned.get("technology")
             power_val = cleaned.get("power_kw")
             if tech_val == "electric_hpc" and (
                 power_val is None or float(power_val) <= min_hpc_power_kw
             ):
                 continue
 
-            status_val: StationStatus = cleaned.get("status", "Operacional")
-            badge_val: QualityBadge = cleaned.get("badge", "Adaptada")
-            cleaned["status"] = status_val
+            badge_val: QualityBadge = cleaned.get("badge", "Ilustrativa")
             cleaned["badge"] = badge_val
 
             station = FuelStation.model_validate(cleaned)
             if station.id in seen_ids:
-                continue
+                msg = f"Duplicate station ID '{station.id}' in '{csv_path}' (row {row_num})."
+                logger.error(msg)
+                raise ValueError(msg)
             seen_ids.add(station.id)
             stations.append(station)
 
     return stations
 
 
+def haversine_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Compute great-circle Haversine distance (km) between two WGS84 points."""
+    rad = math.pi / 180.0
+    dlat = (lat2 - lat1) * rad
+    dlon = (lon2 - lon1) * rad
+    a = (
+        math.sin(dlat / 2.0) ** 2
+        + math.cos(lat1 * rad) * math.cos(lat2 * rad) * math.sin(dlon / 2.0) ** 2
+    )
+    return 2.0 * EARTH_RADIUS_KM * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+
+
+def _distance_point_to_segment_km(
+    pt_lat: float,
+    pt_lon: float,
+    lat_a: float,
+    lon_a: float,
+    lat_b: float,
+    lon_b: float,
+) -> float:
+    """Compute minimum great-circle distance (km) from a point to segment AB."""
+    mean_lat_rad = ((lat_a + lat_b) / 2.0) * math.pi / 180.0
+    cos_lat = max(math.cos(mean_lat_rad), 0.1)
+    km_per_deg_lat = (math.pi * EARTH_RADIUS_KM) / 180.0
+    km_per_deg_lon = km_per_deg_lat * cos_lat
+
+    bx = (lon_b - lon_a) * km_per_deg_lon
+    by = (lat_b - lat_a) * km_per_deg_lat
+    px = (pt_lon - lon_a) * km_per_deg_lon
+    py = (pt_lat - lat_a) * km_per_deg_lat
+
+    ab2 = bx * bx + by * by
+    t = max(0.0, min(1.0, (px * bx + py * by) / ab2)) if ab2 > 1e-9 else 0.0
+    proj_lon = lon_a + (lon_b - lon_a) * t
+    proj_lat = lat_a + (lat_b - lat_a) * t
+    return haversine_distance_km(pt_lat, pt_lon, proj_lat, proj_lon)
+
+
+def distance_station_to_corridor_km(
+    corridor: FreightCorridor,
+    station: FuelStation,
+) -> float:
+    """Compute minimum perpendicular distance (km) from a station to a corridor polyline."""
+    waypoints = corridor.route_waypoints or []
+    if not waypoints:
+        return math.inf
+    if len(waypoints) == 1:
+        return haversine_distance_km(
+            station.latitude, station.longitude, waypoints[0][1], waypoints[0][0]
+        )
+
+    return min(
+        _distance_point_to_segment_km(
+            station.latitude,
+            station.longitude,
+            waypoints[i][1],
+            waypoints[i][0],
+            waypoints[i + 1][1],
+            waypoints[i + 1][0],
+        )
+        for i in range(len(waypoints) - 1)
+    )
+
+
 def validate_stations_catalog(
     stations_catalog: CorridorFuelStationsCatalog,
     corridors_catalog: CorridorsCatalog,
     sources_catalog: SourcesCatalog,
+    max_detour_km: float = DEFAULT_CORRIDOR_DETOUR_KM,
 ) -> list[str]:
-    """Validate referential integrity and data governance rules for fuel stations."""
+    """Validate referential integrity, spatial buffer alignment, and data governance rules."""
     errors: list[str] = []
-    known_corridors = {c.id for c in corridors_catalog.corridors}
+    corridors_by_id = {c.id: c for c in corridors_catalog.corridors}
     known_sources = {s.id for s in sources_catalog.sources}
     seen_ids: set[str] = set()
 
@@ -206,10 +278,27 @@ def validate_stations_catalog(
                 f"Station '{station.id}' references unknown source_id '{station.source_id}'"
             )
 
+        listed_corridors = set(station.corridor_ids)
         for cid in station.corridor_ids:
-            if cid not in known_corridors:
+            corridor = corridors_by_id.get(cid)
+            if corridor is None:
                 errors.append(
                     f"Station '{station.id}' references unknown corridor_id '{cid}'"
+                )
+            elif corridor.route_waypoints:
+                dist = distance_station_to_corridor_km(corridor, station)
+                if dist > max_detour_km:
+                    errors.append(
+                        f"Station '{station.id}' lists corridor '{cid}' but sits {dist:.1f} km away (> {max_detour_km:.0f} km buffer)"
+                    )
+
+        for cid, corridor in corridors_by_id.items():
+            if not corridor.route_waypoints or cid in listed_corridors:
+                continue
+            dist = distance_station_to_corridor_km(corridor, station)
+            if dist <= max_detour_km:
+                errors.append(
+                    f"Station '{station.id}' is {dist:.1f} km from corridor '{cid}' (<= {max_detour_km:.0f} km buffer) but omits it from corridor_ids"
                 )
 
         if station.technology == "electric_hpc":
@@ -228,8 +317,8 @@ def build_stations_catalog_from_csv(
     """Build and save ``corridor_fuel_stations.json`` from a sanitized CSV input."""
     stations = ingest_stations_csv(csv_path)
     catalog = CorridorFuelStationsCatalog(
-        generated_at=get_current_iso_timestamp()[:10],
+        generated_at=get_current_iso_timestamp(),
         stations=stations,
     )
-    catalog.save(output_path)
+    save_if_payload_changed(catalog, output_path)
     return catalog

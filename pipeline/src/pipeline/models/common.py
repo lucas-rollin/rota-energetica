@@ -18,7 +18,7 @@ SourceId = Annotated[str, StringConstraints(pattern=r"^[A-Z][0-9]{2}$")]
 
 def get_current_iso_timestamp() -> str:
     """Return the current ISO timestamp in America/Sao_Paulo timezone."""
-    return datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat()
+    return datetime.now(ZoneInfo("America/Sao_Paulo")).isoformat(timespec="seconds")
 
 
 def round_half_up(value: float | Decimal, decimals: int = 2) -> float:

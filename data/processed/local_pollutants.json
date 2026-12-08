@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/local_pollutants.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-20",
+  "generated_at": "2026-11-20T00:00:00-03:00",
   "reference_standard": "PROCONVE Fase P8 (Resolução CONAMA nº 490/2018 / Euro VI)",
   "source_id": "E07",
   "legal_limits_whtc": {
@@ -33,7 +33,7 @@
       "pm25_g_kwh": 0.002,
       "pm25_g_km": 0.007,
       "noise_db": 73.0,
-      "urban_impact": "Baixo (redução de 80% em MP e 65% em NOx em relação ao diesel Euro VI)",
+      "urban_impact": "Baixo (redução de 80,0% em MP e 64,1% em NOx em relação ao diesel Euro VI)",
       "nox_reduction_percent": 64.1,
       "pm_reduction_percent": 80.0
     },
@@ -46,7 +46,7 @@
       "pm25_g_kwh": 0.001,
       "pm25_g_km": 0.004,
       "noise_db": 72.8,
-      "urban_impact": "Quase Nulo (redução de 90% em fuligem e 72% em NOx; ciclo Otto mais suave)",
+      "urban_impact": "Quase Nulo (redução de 88,6% em fuligem e 71,0% em NOx; ciclo Otto mais suave)",
       "nox_reduction_percent": 71.0,
       "pm_reduction_percent": 88.6
     },

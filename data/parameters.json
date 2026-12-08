@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-03",
+  "generated_at": "2026-12-03T22:28:21-03:00",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -112,7 +112,7 @@
         "unit": "R$",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Preço médio de aquisição de cavalo mecânico diesel Euro 6",
+        "notes": "Preço médio de aquisição de cavalo mecânico diesel Euro 6 (referência de fichas técnicas V02/V07 e referência FIPE V06 em metodologia)",
         "min": 600000.0,
         "max": 1300000.0,
         "step": 25000.0
@@ -205,7 +205,7 @@
         "unit": "R$",
         "source_id": "V04",
         "badge": "Ilustrativa",
-        "notes": "Sobrepreço estimado de ~20% em relação ao diesel",
+        "notes": "Ponto intermediário ilustrativo (+20% sobre o diesel): literatura de mercado varia de +5%–10% (ficha Scania G460, V07) até +30% (declaração à imprensa, V04)",
         "min": 700000.0,
         "max": 1500000.0,
         "step": 25000.0
@@ -244,11 +244,11 @@
     "biometano": {
       "label": "Biometano",
       "energy_price": {
-        "value": 4.6,
+        "value": 5.92,
         "unit": "R$/m³",
         "source_id": "P05",
-        "badge": "Ilustrativa",
-        "notes": "Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)",
+        "badge": "Adaptada",
+        "notes": "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC (H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)",
         "min": 3.0,
         "max": 7.5,
         "step": 0.05
@@ -278,7 +278,7 @@
         "unit": "R$",
         "source_id": "V04",
         "badge": "Ilustrativa",
-        "notes": "Mesmo veículo do cenário GNV",
+        "notes": "Mesmo veículo do cenário GNV (+20% intermediário na faixa de +5%–10% [V07] a +30% [V04])",
         "min": 700000.0,
         "max": 1500000.0,
         "step": 25000.0
@@ -321,7 +321,7 @@
         "unit": "R$/kWh",
         "source_id": "P06",
         "badge": "Adaptada",
-        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW / 40 MWh-mês) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
+        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
         "min": 0.3,
         "max": 3.5,
         "step": 0.02
@@ -331,7 +331,7 @@
         "unit": "km/kWh",
         "source_id": "V02",
         "badge": "Ilustrativa",
-        "notes": "Equivalente a 1.25 kWh/km para cavalo mecânico rodoviário",
+        "notes": "Equivalente a 1,25 kWh/km em cavalo mecânico rodoviário. Em pack nominal de 588 kWh (V08) com janela operacional de 80% (~470 kWh úteis), corresponde a ~376 km; a autonomia declarada de ~350 km carregado inclui margem topográfica/reserva (~0,74 km/kWh líquidos).",
         "min": 0.4,
         "max": 1.5,
         "step": 0.05

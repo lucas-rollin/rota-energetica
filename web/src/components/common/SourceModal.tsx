@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getSource } from '../../lib/data/sources';
 import type { SourceItem } from '../../lib/types/sources';
+import { withErrorBoundary } from './ErrorBoundary';
 import { SourceCard } from './SourceCard';
 
 export const OPEN_SOURCE_MODAL_EVENT = 'rota:open-source';
@@ -140,7 +141,7 @@ export const SourceModal: React.FC<SourceModalProps> = ({
 /**
  * Page-level listener island mounted once in Layout.astro so any SourceRef button can open SourceModal.
  */
-export const GlobalSourceModal: React.FC = () => {
+const GlobalSourceModalContent: React.FC = () => {
   const [modalState, setModalState] = useState<{
     source: SourceItem;
     contextLabel?: string;
@@ -178,3 +179,8 @@ export const GlobalSourceModal: React.FC = () => {
     />
   );
 };
+
+export const GlobalSourceModal = withErrorBoundary(
+  GlobalSourceModalContent,
+  'Detalhes da Fonte'
+);

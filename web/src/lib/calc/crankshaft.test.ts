@@ -70,4 +70,18 @@ describe('crankshaft.ts', () => {
     expect(bioCheapest.cheapestBrIsElec).toBe(false);
     expect(bioCheapest.cheapestBrMwhEq).toBeCloseTo(bioCheapest.bioMwhEq, 6);
   });
+
+  it('throws on zero or non-positive divisors instead of returning Infinity', () => {
+    const zeroDiesel = structuredClone(defaultParams);
+    zeroDiesel.vehicles.diesel.consumption!.value = 0;
+    expect(() => calculateCrankshaftMetrics(zeroDiesel)).toThrow(/positive/);
+
+    const zeroGnv = structuredClone(defaultParams);
+    zeroGnv.vehicles.gnv.consumption!.value = 0;
+    expect(() => calculateCrankshaftMetrics(zeroGnv)).toThrow(/positive/);
+
+    const zeroCharge = structuredClone(defaultParams);
+    zeroCharge.vehicles.eletrico.charging_efficiency!.value = 0;
+    expect(() => calculateCrankshaftMetrics(zeroCharge)).toThrow(/positive/);
+  });
 });

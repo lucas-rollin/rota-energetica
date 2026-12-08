@@ -1,0 +1,12 @@
+# Localhost and self-referential CI badge
+^http://localhost
+^https://github\.com/lucas-rollin/rota-energetica/actions
+
+# Brazilian federal/exchange hosts that drop or geo-block GitHub Actions US runner IPs
+^https?://(www\.)?planalto\.gov\.br/
+^https?://sirene\.mcti\.gov\.br
+^https?://pesquisa\.in\.gov\.br/
+^https?://(www\.)?b3\.com\.br/
+
+# Transiently slow badge CDN
+^https://img\.shields\.io/

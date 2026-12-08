@@ -15,6 +15,7 @@ import {
   useSharedPriceWindow,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
+import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
 import { loadPricesHistory } from '../../lib/data/pricesHistory';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../lib/types/parameters';
@@ -25,6 +26,7 @@ import {
   type ChapterMethodologySource,
 } from '../common/ChapterMethodology';
 import { ChartContainer } from '../common/ChartContainer';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { useEChartsInstance } from '../common/useEChartsInstance';
 import {
   buildPriceHistoryTableData,
@@ -52,9 +54,9 @@ interface PriceHistoryChartProps {
   defaults?: SimulationParameters;
 }
 
-export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
+const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
   pricesHistory,
-  defaults,
+  defaults = DEFAULT_PARAMETERS,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [unitMode, setUnitMode] = useState<UnitMode>('per_km');
@@ -80,7 +82,7 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
         : manualRange.mode;
 
   const dieselConsumption = liveParams?.vehicles.diesel.consumption?.value ?? 2.5;
-  const gnvConsumption = liveParams?.vehicles.gnv.consumption?.value ?? 2.2;
+  const gnvConsumption = liveParams?.vehicles.gnv.consumption?.value ?? 2.3;
   const eletricoBaseConsumption = liveParams?.vehicles.eletrico.consumption?.value ?? 0.8;
   const eletricoChargeEfficiency =
     liveParams?.vehicles.eletrico.charging_efficiency?.value ?? 0.9;
@@ -337,3 +339,8 @@ export const PriceHistoryChart: React.FC<PriceHistoryChartProps> = ({
     </div>
   );
 };
+
+export const PriceHistoryChart = withErrorBoundary(
+  PriceHistoryChartContent,
+  'Histórico de Preços'
+);

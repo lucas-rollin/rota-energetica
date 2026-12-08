@@ -67,7 +67,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-base-content/65 block text-[11px] font-bold tracking-wider uppercase">
+        <span className="text-base-content/75 block text-xs font-bold tracking-wider uppercase">
           Preços de Energia
         </span>
 
@@ -76,7 +76,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
             type="button"
             onClick={() => setShowDatePicker((prev) => !prev)}
             aria-expanded={showDatePicker}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors ${
               activePriceWindow || showDatePicker
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-base-300/80 bg-base-100 text-base-content/75 hover:bg-base-200/70'
@@ -89,7 +89,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
       </div>
 
       {activePriceWindow && (
-        <div className="border-primary/30 bg-primary/8 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-[11px]">
+        <div className="border-primary/30 bg-primary/8 flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-xs">
           <span className="text-base-content/85 truncate font-mono">
             {activePriceWindow.label}
             {activePriceWindow.weeksCount > 1
@@ -110,13 +110,13 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
       {showDatePicker && onApplyHistoricalPrices && (
         <div className="bg-base-200/45 border-base-300/70 space-y-2 rounded-lg border p-2.5">
           {!dateBounds ? (
-            <p className="text-base-content/70 text-[11px]">
+            <p className="text-base-content/75 text-xs">
               Carregando série histórica ANP/ANEEL...
             </p>
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-base-content/75 text-[11px] font-semibold">
+                <span className="text-base-content/75 text-xs font-semibold">
                   Modo de seleção
                 </span>
                 <div className="join" role="group" aria-label="Modo de data dos preços">
@@ -133,7 +133,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                       applyDateSelection(effectiveStartDate, nextEnd);
                     }}
                     aria-pressed={dateMode === 'range'}
-                    className={`join-item btn btn-xs px-2 text-[11px] ${
+                    className={`join-item btn btn-xs px-2 text-xs ${
                       dateMode === 'range'
                         ? 'btn-primary'
                         : 'btn-ghost text-base-content/75'
@@ -150,7 +150,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                       applyDateSelection(effectiveStartDate, effectiveStartDate);
                     }}
                     aria-pressed={dateMode === 'single'}
-                    className={`join-item btn btn-xs px-2 text-[11px] ${
+                    className={`join-item btn btn-xs px-2 text-xs ${
                       dateMode === 'single'
                         ? 'btn-primary'
                         : 'btn-ghost text-base-content/75'
@@ -205,7 +205,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                         isDefault: preset.isDefault,
                       });
                     }}
-                    className="border-base-300/80 bg-base-100 text-base-content/80 hover:border-primary/40 hover:text-primary cursor-pointer rounded border px-1.5 py-0.5 text-[11px] font-medium transition-colors"
+                    className="border-base-300/80 bg-base-100 text-base-content/80 hover:border-primary/40 hover:text-primary cursor-pointer rounded border px-1.5 py-0.5 text-xs font-medium transition-colors"
                   >
                     {preset.label}
                   </button>
@@ -214,7 +214,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
 
               {dateMode === 'single' ? (
                 <label className="block space-y-1">
-                  <span className="text-base-content/70 block text-[11px]">
+                  <span className="text-base-content/75 block text-xs">
                     Data de referência
                   </span>
                   <input
@@ -235,7 +235,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
               ) : (
                 <div className="grid grid-cols-2 gap-1.5">
                   <label className="block space-y-1">
-                    <span className="text-base-content/70 block text-[11px]">Início</span>
+                    <span className="text-base-content/75 block text-xs">Início</span>
                     <input
                       type="date"
                       min={dateBounds.minDate}
@@ -246,12 +246,12 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                         setStartDateInput(v);
                         if (v) applyDateSelection(v, effectiveEndDate || v);
                       }}
-                      className="input input-xs bg-base-100 border-base-300 w-full font-mono text-[11px]"
+                      className="input input-xs bg-base-100 border-base-300 w-full font-mono text-xs"
                       aria-label="Data inicial do intervalo de preços"
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-base-content/70 block text-[11px]">Fim</span>
+                    <span className="text-base-content/75 block text-xs">Fim</span>
                     <input
                       type="date"
                       min={dateBounds.minDate}
@@ -262,14 +262,14 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                         setEndDateInput(v);
                         if (v) applyDateSelection(effectiveStartDate || v, v);
                       }}
-                      className="input input-xs bg-base-100 border-base-300 w-full font-mono text-[11px]"
+                      className="input input-xs bg-base-100 border-base-300 w-full font-mono text-xs"
                       aria-label="Data final do intervalo de preços"
                     />
                   </label>
                 </div>
               )}
 
-              <p className="text-base-content/65 text-[11px] leading-snug">
+              <p className="text-base-content/75 text-xs leading-snug">
                 Aplica a mediana semanal de Diesel, GNV e Elétrico no período. Biometano
                 permanece manual (sem série histórica).
               </p>

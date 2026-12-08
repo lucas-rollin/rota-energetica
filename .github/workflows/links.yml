@@ -1,0 +1,28 @@
+name: External Link Check
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+jobs:
+  lychee:
+    name: Check External Links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Lychee Link Checker
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --cache
+            --max-cache-age 14d
+            --timeout 20
+            --max-retries 2
+            --accept 200..299,403,429
+            README.md CONTRIBUTING.md LICENSE-DATA.md docs/ data/sources.json web/src/
+          fail: true

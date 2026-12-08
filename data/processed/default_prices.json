@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/default_prices.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-03T22:28:21.616446-03:00",
+  "generated_at": "2026-12-07T14:06:03-03:00",
   "defaults": {
     "diesel": {
       "value": 7.26,
@@ -24,11 +24,11 @@
       "is_fallback": false
     },
     "biometano": {
-      "value": 4.6,
+      "value": 5.92,
       "unit": "R$/m³",
       "source_id": "P05",
-      "badge": "Ilustrativa",
-      "notes": "Estudo de mercado Copersucar / AutoData (sem série oficial em bomba)",
+      "badge": "Adaptada",
+      "notes": "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC (H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)",
       "reference_uf": "SC",
       "is_fallback": false
     },
@@ -37,7 +37,7 @@
       "unit": "R$/kWh",
       "source_id": "P06",
       "badge": "Adaptada",
-      "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW / 40 MWh-mês) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
+      "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
       "reference_uf": "SC",
       "is_fallback": false
     }

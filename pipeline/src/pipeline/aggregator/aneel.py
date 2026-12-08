@@ -10,6 +10,26 @@ from pipeline.config import PipelineConfig
 from pipeline.models import PricePoint, round_half_up
 
 
+def _assert_unique_vigencia(
+    df: pl.DataFrame,
+    distributor: str,
+    file_path: Path,
+) -> None:
+    """Assert at most one tariff row exists per DatInicioVigencia."""
+    dups = (
+        df.with_columns(pl.col("DatInicioVigencia").cast(pl.String).str.strip_chars())
+        .group_by("DatInicioVigencia")
+        .len()
+        .filter(pl.col("len") > 1)
+    )
+    if not dups.is_empty():
+        dup_dates = sorted(str(d) for d in dups["DatInicioVigencia"].to_list())
+        raise ValueError(
+            f"Ambiguous ANEEL tariff rows for distributor '{distributor}' in {file_path}: "
+            f"duplicate DatInicioVigencia values {dup_dates}"
+        )
+
+
 def _extract_aneel_tariff_periods(
     file_path: Path,
     config: PipelineConfig,
@@ -32,6 +52,8 @@ def _extract_aneel_tariff_periods(
     base_lf = lf.filter(
         (pl.col("SigAgente").str.strip_chars() == config.aneel_distributor)
         & (pl.col("DscBaseTarifaria").str.strip_chars() == "Tarifa de Aplicação")
+        & (pl.col("DscClasse").str.strip_chars() == "Não se aplica")
+        & (pl.col("DscSubClasse").str.strip_chars() == "Não se aplica")
         & (pl.col("DscDetalhe").str.strip_chars() == "Não se aplica")
     )
 
@@ -73,6 +95,7 @@ def _extract_aneel_tariff_periods(
                 on=["DatInicioVigencia", "DatFimVigencia", "DscREH"],
                 suffix="_dem",
             ).sort("DatInicioVigencia")
+            _assert_unique_vigencia(joined, config.aneel_distributor, file_path)
             for row in joined.iter_rows(named=True):
                 tusd_mwh = float(str(row["VlrTUSD"]).replace(",", "."))
                 te_mwh = float(str(row["VlrTE"]).replace(",", "."))
@@ -108,6 +131,7 @@ def _extract_aneel_tariff_periods(
         raise ValueError(
             f"No valid A4/B3 commercial tariff found for distributor '{config.aneel_distributor}' in {file_path}"
         )
+    _assert_unique_vigencia(df, config.aneel_distributor, file_path)
 
     for row in df.iter_rows(named=True):
         vlr_tusd = float(str(row["VlrTUSD"]).replace(",", "."))

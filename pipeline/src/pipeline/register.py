@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from pipeline.inspector import inspect_file
+from pipeline.inspector import compute_sha256, inspect_file
 from pipeline.models import Entry, Manifest
 
 
@@ -199,6 +199,80 @@ def run_register(parsed: argparse.Namespace) -> int:
             f"\nSuccessfully saved {manifest_path} ({registered_count} added, {updated_count} refreshed)."
         )
 
+    return 0
+
+
+def configure_verify_parser(parser: argparse.ArgumentParser) -> None:
+    """Attach 'verify' CLI arguments to an ArgumentParser or subparser."""
+    parser.add_argument(
+        "-m",
+        "--manifest",
+        dest="manifest_path",
+        type=Path,
+        default=None,
+        help="Path to manifest.json (default: <repo_root>/data/manifest.json).",
+    )
+    parser.add_argument(
+        "--root",
+        dest="root_dir",
+        type=Path,
+        default=None,
+        help="Root directory to resolve manifest file paths (default: <repo_root>).",
+    )
+
+
+def verify_manifest(manifest_path: Path, root_dir: Path) -> tuple[int, int, list[str]]:
+    """Verify every manifest entry exists under root_dir and matches its SHA-256 digest."""
+    if not manifest_path.exists():
+        return 0, 0, [f"Manifest file not found: '{manifest_path}'"]
+
+    try:
+        manifest = Manifest.load(manifest_path)
+    except ValueError as e:
+        return 0, 0, [f"Invalid manifest '{manifest_path}': {e}"]
+
+    if not manifest.entries:
+        return 0, 0, [f"Manifest '{manifest_path}' contains no entries."]
+
+    verified = 0
+    errors: list[str] = []
+    for entry in manifest.entries:
+        file_path = root_dir / entry.file
+        if not file_path.is_file():
+            errors.append(
+                f"Missing file for {entry.source_id}: '{entry.file}' (expected at '{file_path}')"
+            )
+            continue
+
+        actual_sha = compute_sha256(file_path)
+        if actual_sha != entry.sha256:
+            errors.append(
+                f"SHA-256 mismatch for '{entry.file}': expected {entry.sha256}, got {actual_sha}"
+            )
+            continue
+
+        verified += 1
+
+    return verified, len(manifest.entries), errors
+
+
+def run_verify(parsed: argparse.Namespace) -> int:
+    """Execute the verify workflow from parsed CLI arguments."""
+    repo_root = find_repo_root()
+    root_dir = parsed.root_dir.resolve() if parsed.root_dir else repo_root
+    manifest_path = (
+        parsed.manifest_path.resolve()
+        if parsed.manifest_path
+        else (repo_root / "data" / "manifest.json")
+    )
+
+    verified, total, errors = verify_manifest(manifest_path, root_dir)
+    if errors:
+        for err in errors:
+            print(f"Error: {err}", file=sys.stderr)
+        return 1
+
+    print(f"Verified {verified}/{total} manifest entries.")
     return 0
 
 

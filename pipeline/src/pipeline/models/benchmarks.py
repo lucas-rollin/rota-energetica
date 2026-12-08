@@ -144,60 +144,6 @@ class LocalPollutantsCatalog(JsonCatalogModel):
     )
 
 
-class WtwEmissionsBenchmark(BaseModel):
-    """Lifecycle Well-to-Wheel emissions benchmark by powertrain."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    diesel_baseline: float = Field(
-        ...,
-        description="Emissão WtW do diesel fóssil de referência (gCO2eq/t.km).",
-        title="Diesel Baseline",
-    )
-    biomethane_vinasse: float = Field(
-        ...,
-        description="Emissão WtW do biometano agroindustrial (gCO2eq/t.km).",
-        title="Biomethane Vinasse",
-    )
-    bev_grid: float = Field(
-        ...,
-        description="Emissão WtW de caminhão elétrico recarregado na rede local (gCO2eq/t.km).",
-        title="BEV Grid",
-    )
-
-
-class EnergyCostBenchmark(BaseModel):
-    """Levelized cost of mechanical energy at the crankshaft."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    biomethane: float = Field(
-        ...,
-        description="Custo nivelado do biometano útil no virabrequim (R$/MWh-eq).",
-        title="Biomethane",
-    )
-    offpeak_electricity: float = Field(
-        ...,
-        description="Custo de eletricidade fora ponta no virabrequim (R$/MWh-eq).",
-        title="Off-Peak Electricity",
-    )
-    diesel_s10: float = Field(
-        ...,
-        description="Custo do diesel fóssil útil no virabrequim (R$/MWh-eq).",
-        title="Diesel S10",
-    )
-    hpc_electricity: float | None = Field(
-        default=None,
-        description="Custo em eletroposto público de alta potência (R$/MWh-eq).",
-        title="HPC Electricity",
-    )
-    commercial_electricity: float | None = Field(
-        default=None,
-        description="Custo comercial de eletricidade (R$/MWh-eq).",
-        title="Commercial Electricity",
-    )
-
-
 class RegionBenchmark(BaseModel):
     """Macroeconomic and decarbonization benchmark profile for a region."""
 
@@ -213,15 +159,17 @@ class RegionBenchmark(BaseModel):
         description="Código ISO ou sigla da região.",
         title="Code",
     )
-    currency: str = Field(
-        ...,
-        description="Moeda local.",
-        title="Currency",
-    )
     flag: str = Field(
         ...,
         description="Emoji da bandeira nacional.",
         title="Flag",
+    )
+    grid_reference_year: int = Field(
+        ...,
+        ge=2020,
+        le=2030,
+        description="Ano-base dos indicadores de intensidade e renovabilidade da matriz elétrica.",
+        title="Grid Reference Year",
     )
     renewable_grid_share_percent: float = Field(
         ...,
@@ -236,23 +184,10 @@ class RegionBenchmark(BaseModel):
         description="Intensidade de emissões de carbono da rede elétrica (gCO2eq/kWh).",
         title="Grid Carbon Intensity (gCO2eq/kWh)",
     )
-    diesel_price_usd_per_liter: float = Field(
+    grid_intensity_boundary: str = Field(
         ...,
-        ge=0,
-        description="Preço médio de bomba do diesel (US$/L).",
-        title="Diesel Price (US$/L)",
-    )
-    electricity_price_usd_per_kwh: float = Field(
-        ...,
-        ge=0,
-        description="Tarifa média comercial/industrial de eletricidade (US$/kWh).",
-        title="Electricity Price (US$/kWh)",
-    )
-    capex_subsidy_max_usd: float = Field(
-        ...,
-        ge=0,
-        description="Valor máximo de subsídio governamental direto por caminhão (US$).",
-        title="Max CAPEX Subsidy (US$)",
+        description="Fronteira metodológica do fator elétrico (WtW incl. T&D vs. geração direta).",
+        title="Grid Intensity Boundary",
     )
     battery_weight_allowance_kg: float = Field(
         ...,
@@ -264,16 +199,6 @@ class RegionBenchmark(BaseModel):
         ...,
         description="Rota tecnológica prioritária na política pública do país.",
         title="Dominant Pathway",
-    )
-    wtw_emissions_g_co2eq_tkm: WtwEmissionsBenchmark = Field(
-        ...,
-        description="Emissões de ciclo de vida Well-to-Wheel (gCO2eq/t.km).",
-        title="WtW Emissions (gCO2eq/t.km)",
-    )
-    energy_cost_levelized_mwh_eq: EnergyCostBenchmark = Field(
-        ...,
-        description="Custo da energia nivelada no eixo mecânico (R$/MWh-eq).",
-        title="Energy Cost Levelized (R$/MWh-eq)",
     )
     regulatory_mechanism: str = Field(
         ...,

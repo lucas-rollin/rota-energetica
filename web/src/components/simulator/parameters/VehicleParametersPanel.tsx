@@ -61,7 +61,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                   {sobreprecoDiff > 0 ? '+' : ''}
                   {formatCurrency(sobreprecoDiff, 0)}
                 </span>
-                <span className="text-base-content/65 ml-1 font-normal">
+                <span className="text-base-content/75 ml-1 font-normal">
                   ({formatPercent(sobreprecoPct, 1)})
                 </span>
               </>
@@ -97,7 +97,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                   Consumo operacional específico (derivado do GNV)
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="badge badge-xs badge-info badge-outline">
+                  <span className="badge badge-sm badge-info badge-outline">
                     Adaptada
                   </span>
                   <SourceRef
@@ -108,12 +108,10 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               </div>
               <div className="text-base-content shrink-0 font-mono text-sm font-bold">
                 {formatNumber(displayedBioConsumption, 2)}{' '}
-                <span className="text-base-content/65 text-[11px] font-normal">
-                  km/m³
-                </span>
+                <span className="text-base-content/75 text-xs font-normal">km/m³</span>
               </div>
             </div>
-            <p className="text-base-content/65 text-[11px] leading-snug">
+            <p className="text-base-content/75 text-xs leading-snug">
               Calculado automaticamente como{' '}
               <span className="font-mono">C_gnv × (PCI_biometano / PCI_gnv)</span> para
               preservar a mesma demanda energética (MJ/km) do motor ciclo Otto a GNV.
@@ -141,7 +139,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                   Densidade energética efetiva (Diesel B{dieselBlendPct})
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="badge badge-xs badge-info badge-outline">
+                  <span className="badge badge-sm badge-info badge-outline">
                     Adaptada
                   </span>
                   <SourceRef
@@ -152,10 +150,10 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               </div>
               <div className="text-base-content shrink-0 font-mono text-sm font-bold">
                 {formatNumber(displayedDieselLhv, 2)}{' '}
-                <span className="text-base-content/65 text-[11px] font-normal">MJ/L</span>
+                <span className="text-base-content/75 text-xs font-normal">MJ/L</span>
               </div>
             </div>
-            <p className="text-base-content/65 text-[11px] leading-snug">
+            <p className="text-base-content/75 text-xs leading-snug">
               Calculada automaticamente pela mistura volumétrica B{dieselBlendPct} entre
               Diesel A (35,50 MJ/L) e Biodiesel B100 (33,14 MJ/L).
             </p>
@@ -182,7 +180,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                   Intensidade de carbono efetiva (Diesel B{dieselBlendPct})
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="badge badge-xs badge-info badge-outline">
+                  <span className="badge badge-sm badge-info badge-outline">
                     Adaptada
                   </span>
                   <SourceRef
@@ -193,12 +191,12 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               </div>
               <div className="text-base-content shrink-0 font-mono text-sm font-bold">
                 {formatNumber(displayedDieselCi, 2)}{' '}
-                <span className="text-base-content/65 text-[11px] font-normal">
+                <span className="text-base-content/75 text-xs font-normal">
                   gCO2eq/MJ
                 </span>
               </div>
             </div>
-            <p className="text-base-content/65 text-[11px] leading-snug">
+            <p className="text-base-content/75 text-xs leading-snug">
               Calculada automaticamente em base energética a partir da mistura de
               biodiesel (B{dieselBlendPct}) e das intensidades do diesel fóssil e do
               biodiesel na aba Globais &amp; Operação.

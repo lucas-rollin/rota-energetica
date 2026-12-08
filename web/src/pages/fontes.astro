@@ -292,7 +292,7 @@ paramRows.push(
                   <td class="font-semibold text-base-content">
                     <div>{row.name}</div>
                     {row.item.notes && (
-                      <div class="text-[11px] text-base-content/75 font-normal leading-tight mt-0.5">
+                      <div class="text-xs text-base-content/75 font-normal leading-tight mt-0.5">
                         {row.item.notes}
                       </div>
                     )}
@@ -304,14 +304,14 @@ paramRows.push(
                     {row.item.unit}
                   </td>
                   <td>
-                    <span class={`badge badge-xs font-medium ${badgeClass}`}>
+                    <span class={`badge badge-sm font-medium ${badgeClass}`}>
                       {row.item.badge}
                     </span>
                   </td>
                   <td>
                     <a
                       href={`#source-${row.item.source_id}`}
-                      class="badge badge-sm badge-outline badge-primary font-mono text-[11px] hover:bg-primary hover:text-primary-content transition-colors"
+                      class="badge badge-sm badge-outline badge-primary font-mono text-xs hover:bg-primary hover:text-primary-content transition-colors"
                     >
                       {row.item.source_id}
                     </a>

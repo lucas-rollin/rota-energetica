@@ -41,6 +41,13 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
 }) => {
   const [advancedTab, setAdvancedTab] = useState<AdvancedTabId>('general');
 
+  let effectiveBiomethaneConsumption: number | undefined;
+  try {
+    effectiveBiomethaneConsumption = resolveBiomethaneConsumption(params);
+  } catch {
+    effectiveBiomethaneConsumption = undefined;
+  }
+
   const tabs = [
     { id: 'general', label: 'Globais & Operação' },
     {
@@ -123,7 +130,7 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
               dieselPurchasePrice={params.vehicles.diesel.vehicle_purchase_price.value}
               effectiveDieselCarbonIntensity={effectiveDieselCarbonIntensity}
               effectiveDieselEnergyDensity={resolveDieselEnergyDensity(params)}
-              effectiveBiomethaneConsumption={resolveBiomethaneConsumption(params)}
+              effectiveBiomethaneConsumption={effectiveBiomethaneConsumption}
               biodieselBlend={params.general.biodiesel_blend.value}
               onChange={(key, val) => onVehicleChange(advancedTab, key, val)}
               onReset={(key) => onVehicleReset(advancedTab, key)}

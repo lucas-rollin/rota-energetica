@@ -41,12 +41,12 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
       <summary className="text-base-content flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none">
         <span>{title}</span>
         <ChevronDown
-          className="text-base-content/65 h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
+          className="text-base-content/75 h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
           aria-hidden="true"
         />
       </summary>
 
-      <div className="border-base-300/60 text-base-content/75 mt-3 space-y-2.5 border-t pt-3 text-[11px] leading-relaxed">
+      <div className="border-base-300/60 text-base-content/80 mt-3 space-y-2.5 border-t pt-3 text-xs leading-relaxed">
         {children}
 
         {(uniqueSources.length > 0 || showFontesLink) && (
@@ -61,7 +61,7 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
                   >
                     <SourceRef id={src.id} context={src.context} />
                     {src.note && (
-                      <span className="text-base-content/60 font-mono text-[10px]">
+                      <span className="text-base-content/75 font-mono text-xs">
                         {src.note}
                       </span>
                     )}
@@ -75,7 +75,7 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
             {showFontesLink && (
               <a
                 href={`${baseUrl}fontes`}
-                className="link link-primary inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold"
+                className="link link-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold"
               >
                 <span>Catálogo completo</span>
                 <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

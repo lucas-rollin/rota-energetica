@@ -35,6 +35,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
 }) => {
   const noxLimitGKwh = pollutantsData.legal_limits_whtc.nox_g_kwh || 0.4;
   const pmLimitMgKwh = (pollutantsData.legal_limits_whtc.pm_g_kwh || 0.01) * 1000;
+  const ch4SlipLimitGKwh = pollutantsData.legal_limits_whtc.ch4_slip_g_kwh || 0.5;
   const dieselNoiseDb = pollutantsData.powertrains.diesel?.noise_db ?? 78.5;
 
   const rows = (['diesel', 'biometano', 'eletrico', 'gnv'] as AlternativeId[])
@@ -53,7 +54,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
     .filter((r) => Boolean(r.data));
 
   return (
-    <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
+    <div className="bg-base-100 border-base-300/70 min-w-0 rounded-xl border p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5">
           <h3 className="text-base-content text-sm font-bold">
@@ -64,14 +65,12 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
             context="Limites legais PROCONVE P8 / Euro VI (CONAMA 490/2018)"
           />
         </div>
-        <span className="text-base-content/65 text-[11px]">
-          Barras vs. teto legal WHTC
-        </span>
+        <span className="text-base-content/75 text-xs">Barras vs. teto legal WHTC</span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="border-base-300/70 text-base-content/65 border-b text-[11px] uppercase">
+          <thead className="border-base-300/70 text-base-content/75 border-b text-xs uppercase">
             <tr>
               <th className="py-2 pr-2 text-left font-semibold">Propulsão</th>
               <th className="px-2 py-2 text-right font-semibold">NOx g/kWh</th>
@@ -111,7 +110,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                     </span>
                     {isSelected && (
                       <span
-                        className={`badge badge-xs mt-1 block w-fit ${theme.badgeClass}`}
+                        className={`badge badge-sm mt-1 block w-fit ${theme.badgeClass}`}
                       >
                         Selecionado
                       </span>
@@ -123,7 +122,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                       {formatNumber(p.nox_g_kwh, 2)}
                     </span>
                     {!isDiesel && p.nox_reduction_percent > 0 && (
-                      <span className="text-success block text-[11px] font-semibold">
+                      <span className="text-success block text-xs font-semibold">
                         -{formatNumber(p.nox_reduction_percent, 0)}%
                       </span>
                     )}
@@ -139,7 +138,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                       {formatNumber(pmMgKwh, 1)}
                     </span>
                     {!isDiesel && p.pm_reduction_percent > 0 && (
-                      <span className="text-success block text-[11px] font-semibold">
+                      <span className="text-success block text-xs font-semibold">
                         -{formatNumber(p.pm_reduction_percent, 0)}%
                       </span>
                     )}
@@ -154,7 +153,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                     <span>{formatNumber(p.noise_db, 1)}</span>
                     {!isDiesel && noiseDiff !== 0 && (
                       <span
-                        className={`block text-[11px] font-semibold ${
+                        className={`block text-xs font-semibold ${
                           noiseDiff < 0 ? 'text-success' : 'text-warning'
                         }`}
                       >
@@ -176,10 +175,11 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
         </table>
       </div>
 
-      <p className="border-base-300/60 text-base-content/65 mt-3 border-t pt-2.5 text-[11px] leading-relaxed">
-        Limites P8 (WHTC — CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh ·
-        MP ≤ {formatNumber(pmLimitMgKwh, 1)} mg/kWh (0,010 g/kWh). Escala de ruído é
-        logarítmica (-10 dB ≈ metade do ruído percebido).
+      <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
+        Tetos P8 (CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh · MP ≤{' '}
+        {formatNumber(pmLimitMgKwh, 1)} mg/kWh · CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)}{' '}
+        g/kWh. CH₄ (g/km) é referência de escapamento fora do inventário WtW; ruído em
+        escala logarítmica (-10 dB ≈ metade do som percebido).
       </p>
     </div>
   );

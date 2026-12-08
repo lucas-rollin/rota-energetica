@@ -16,9 +16,19 @@ def test_build_parser_registers_all_subcommands():
     assert parsed_build.check is True
     assert parsed_build.skip_gates is True
 
-    parsed_defaults = parser.parse_args(["defaults", "--apply"])
+    parsed_defaults = parser.parse_args(
+        ["defaults", "--apply", "--biomethane-price", "4.85"]
+    )
     assert parsed_defaults.command == "defaults"
     assert parsed_defaults.apply is True
+    assert parsed_defaults.biomethane_price == pytest.approx(4.85)
+
+    parsed_verify = parser.parse_args(
+        ["verify", "--manifest", "/tmp/manifest.json", "--root", "/tmp"]
+    )
+    assert parsed_verify.command == "verify"
+    assert parsed_verify.manifest_path == Path("/tmp/manifest.json")
+    assert parsed_verify.root_dir == Path("/tmp")
 
     parsed_export = parser.parse_args(["export-schemas", "-o", "/tmp/schemas"])
     assert parsed_export.command == "export-schemas"
@@ -43,7 +53,14 @@ def test_cli_help_lists_all_subcommands(capsys: pytest.CaptureFixture[str]):
 
     assert exc_info.value.code == 0
     stdout = capsys.readouterr().out
-    for subcommand in ("register", "export-schemas", "build", "defaults", "stations"):
+    for subcommand in (
+        "register",
+        "verify",
+        "export-schemas",
+        "build",
+        "defaults",
+        "stations",
+    ):
         assert subcommand in stdout
 
 
@@ -70,3 +87,21 @@ def test_cli_main_dispatches_subcommand_and_propagates_exit_code(tmp_path: Path)
     with pytest.raises(SystemExit) as err_exc:
         cli.main(["defaults", "--history", str(missing_history)])
     assert err_exc.value.code == 1
+
+    for bad_bio in ("0", "-1.5", "nan", "inf"):
+        with pytest.raises(SystemExit) as bio_exc:
+            cli.main(["defaults", "--biomethane-price", bad_bio])
+        assert bio_exc.value.code == 1
+
+    missing_manifest = tmp_path / "missing_manifest.json"
+    with pytest.raises(SystemExit) as verify_exc:
+        cli.main(
+            [
+                "verify",
+                "--manifest",
+                str(missing_manifest),
+                "--root",
+                str(tmp_path),
+            ]
+        )
+    assert verify_exc.value.code == 1

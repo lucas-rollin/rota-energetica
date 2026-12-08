@@ -43,16 +43,10 @@ export const SourceCard: React.FC<SourceCardProps> = ({
               <span className="bg-base-200 text-base-content/85 rounded px-2 py-0.5 font-mono text-xs font-bold">
                 {source.id}
               </span>
-              <span
-                className={`badge font-medium ${isModal ? 'badge-sm' : 'badge-xs'} ${badgeClass}`}
-              >
+              <span className={`badge badge-sm font-medium ${badgeClass}`}>
                 {source.badge}
               </span>
-              <span
-                className={`text-base-content/75 font-medium ${
-                  isModal ? 'text-xs' : 'text-[11px]'
-                }`}
-              >
+              <span className="text-base-content/75 text-xs font-medium">
                 Categoria {source.category}
               </span>
             </div>
@@ -104,11 +98,7 @@ export const SourceCard: React.FC<SourceCardProps> = ({
             >
               {source.attribution && (
                 <div className="space-y-0.5">
-                  <dt
-                    className={`text-base-content/65 font-semibold ${
-                      isModal ? 'text-xs' : 'text-[11px]'
-                    }`}
-                  >
+                  <dt className="text-base-content/75 text-xs font-semibold">
                     Atribuição
                   </dt>
                   <dd className="text-base-content/85 leading-relaxed">
@@ -120,7 +110,7 @@ export const SourceCard: React.FC<SourceCardProps> = ({
               {source.notes &&
                 (isModal ? (
                   <div className="space-y-0.5">
-                    <dt className="text-base-content/65 text-xs font-semibold">
+                    <dt className="text-base-content/75 text-xs font-semibold">
                       Notas metodológicas
                     </dt>
                     <dd className="text-base-content/85 leading-relaxed">
@@ -132,10 +122,10 @@ export const SourceCard: React.FC<SourceCardProps> = ({
                     <dt className="sr-only">Notas metodológicas</dt>
                     <dd>
                       <details className="group">
-                        <summary className="text-base-content/75 hover:text-base-content flex cursor-pointer list-none items-center justify-between py-0.5 text-[11px] font-semibold transition-colors select-none">
+                        <summary className="text-base-content/75 hover:text-base-content flex cursor-pointer list-none items-center justify-between py-0.5 text-xs font-semibold transition-colors select-none">
                           <span>Notas metodológicas</span>
                           <ChevronDown
-                            className="text-base-content/65 h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180"
+                            className="text-base-content/75 h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180"
                             aria-hidden="true"
                           />
                         </summary>
@@ -152,13 +142,18 @@ export const SourceCard: React.FC<SourceCardProps> = ({
       </div>
 
       <footer
-        className={`border-base-200 flex flex-col justify-between gap-2 border-t sm:flex-row sm:items-center ${
-          isModal ? 'pt-3 text-xs' : 'mt-3 pt-2.5 text-[11px]'
+        className={`border-base-200 flex flex-col justify-between gap-2 border-t text-xs sm:flex-row sm:items-center ${
+          isModal ? 'pt-3' : 'mt-3 pt-2.5'
         }`}
       >
         <span className="text-base-content/75">
           Termos:{' '}
           <strong className="text-base-content font-semibold">{source.terms}</strong>
+          {source.accessed_at && (
+            <span className="text-base-content/75">
+              {' · '}Acesso: <span className="font-mono">{source.accessed_at}</span>
+            </span>
+          )}
           {source.terms_url && (
             <>
               {' · '}
@@ -175,21 +170,38 @@ export const SourceCard: React.FC<SourceCardProps> = ({
           )}
         </span>
 
-        {source.url ? (
-          <a
-            href={source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`btn btn-outline btn-primary inline-flex shrink-0 items-center gap-1.5 ${
-              isModal ? 'btn-sm' : 'btn-xs'
-            }`}
-          >
-            <span>Visitar fonte</span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          </a>
-        ) : (
-          <span className="text-base-content/70 italic">Link direto não disponível</span>
-        )}
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {source.archive_url && (
+            <a
+              href={source.archive_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`btn btn-ghost inline-flex shrink-0 items-center gap-1.5 text-xs ${
+                isModal ? 'btn-sm' : 'btn-xs'
+              }`}
+            >
+              <span>Arquivo</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          )}
+          {source.url ? (
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`btn btn-outline btn-primary inline-flex shrink-0 items-center gap-1.5 text-xs ${
+                isModal ? 'btn-sm' : 'btn-xs'
+              }`}
+            >
+              <span>Visitar fonte</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="text-base-content/75 italic">
+              Link direto não disponível
+            </span>
+          )}
+        </div>
       </footer>
     </>
   );

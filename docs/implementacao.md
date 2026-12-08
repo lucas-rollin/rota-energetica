@@ -16,7 +16,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 
 - **Schemas e validação Python:** Modelos em `pipeline/src/pipeline/models/` geram os 9 JSON Schemas em `schemas/` (checados por `test_schemas.py`, incluindo `$schema`).
 - **Exceção GeoJSON:** `data/processed/brazil_states.geo.json` (`pipeline/src/pipeline/stations.py`) não tem schema próprio em `schemas/` e é validado estruturalmente por `test_stations.py` (27 UFs).
-- **Tipos no frontend:** `web/src/lib/types/` é mantido manualmente (sem geração automática ou Ajv); a paridade Python/TypeScript é testada contra [suspicious link removed].
+- **Tipos e paridade Python/TypeScript:** a paridade das fórmulas de cálculo entre o motor TypeScript (`web/src/lib/calc/calculator.test.ts`) e a referência Python (`pipeline/tests/test_parameters.py`) é testada automaticamente contra [`data/golden_vectors.json`](../data/golden_vectors.json). Já a paridade estrutural entre os JSON Schemas (`schemas/*.schema.json`) e os tipos TypeScript (`web/src/lib/types/*.ts`) é mantida manualmente (sem geração automática nem validação com Ajv).
 - **Entradas vs. derivados:** `data/parameters.json` guarda `general.*` e `vehicles.{diesel,gnv,biometano,eletrico}.*`. O validador de `SimulationParameters` bloqueia persistir os derivados `vehicles.diesel.energy_density`, `vehicles.diesel.carbon_intensity` e `vehicles.biometano.consumption` no JSON de entrada.
 
 ## 2. Mapeamento Metodologia para Código
@@ -48,9 +48,9 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 ## 3. Desvios Conhecidos e Limitações de Implementação
 
 1. **Crédito de metano evitado em `global_benchmarks.json`:** A Seção 6.3 não admite crédito negativo não padronizado de metano evitado na fronteira WtW, mas `global_benchmarks.json` mantém `biomethane_vinasse = -18.4` (`GlobalKpiStrip.tsx`, `GlobalWtwBars.tsx`), com ressalva em `GlobalMethodologyNotes.tsx` frente ao fator CNPE (`8,55 gCO₂eq/MJ`).
-2. **Tipos TypeScript manuais:** `web/src/lib/types/` não é gerado nem validado automaticamente contra `schemas/`; os dados em `data/` são validados via Pydantic e `sources.test.ts` confere referências.
+2. **Paridade manual entre JSON Schemas e tipos TypeScript:** enquanto a paridade matemática das fórmulas é verificada automaticamente via [`data/golden_vectors.json`](../data/golden_vectors.json) (em `web/src/lib/calc/calculator.test.ts` e `pipeline/tests/test_parameters.py`), a correspondência entre `schemas/*.schema.json` e `web/src/lib/types/*.ts` é mantida manualmente (sem geração automática de tipos); os dados em `data/` são validados via Pydantic e `sources.test.ts` confere referências.
 3. **Arredondamento no `VehicleQuickEditor.tsx`:** Exibe e edita consumo em 1 casa decimal (`decimals={1}`), enquanto `VehicleParametersPanel.tsx` mantém precisão integral; para `biometano`, ambos mostram apenas o valor derivado em leitura.
 
 ## 4. Verificação Integrada
 
-A execução contínua completa (lint, tipos, testes com cobertura mínima de 80%, build e E2E) roda via [`scripts/ci.sh`](../scripts/ci.sh) e [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+A execução contínua completa (lint, tipos, testes com cobertura mínima de 80%, build e E2E) roda via [`scripts/ci.py`](../scripts/ci.py) e [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

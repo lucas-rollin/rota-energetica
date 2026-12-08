@@ -61,12 +61,12 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     fillRgba: 'rgba(21, 128, 61, 0.14)',
     strokeRgba: 'rgba(21, 128, 61, 0.52)',
     dotClass: 'bg-green-700 dark:bg-green-500',
-    iconClass: 'text-green-700 dark:text-green-400',
-    textClass: 'text-green-700 dark:text-green-400',
+    iconClass: 'text-green-800 dark:text-green-400',
+    textClass: 'text-green-800 dark:text-green-400',
     borderAccent: 'border-l-4 border-l-green-700 dark:border-l-green-500',
     pillClass:
       'bg-green-700/10 text-green-800 dark:bg-green-400/15 dark:text-green-300 font-semibold',
-    barClass: 'bg-green-700 dark:bg-green-600',
+    barClass: 'bg-green-700',
     barSecondaryClass: 'bg-green-800',
     barTextClass: 'text-white',
     activeButtonClass:
@@ -91,7 +91,7 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     borderAccent: 'border-l-4 border-l-sky-600 dark:border-l-sky-400',
     pillClass:
       'bg-sky-600/10 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300 font-semibold',
-    barClass: 'bg-sky-700 dark:bg-sky-600',
+    barClass: 'bg-sky-700',
     barSecondaryClass: 'bg-sky-800',
     barTextClass: 'text-white',
     activeButtonClass:

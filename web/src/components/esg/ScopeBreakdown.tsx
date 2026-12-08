@@ -46,7 +46,7 @@ const FUEL_SCOPE: Record<AlternativeId, Scope> = {
 const TAKEAWAY: Record<EsgTargetFuel, { title: string; body: string; tag: string }> = {
   biometano: {
     title: 'Zera o CO₂ fóssil no Escopo 1',
-    body: 'Combustão biogênica é neutra no inventário; emissões de produção e compressão migram para o Escopo 3.',
+    body: 'Combustão de CO₂ biogênico é neutra no inventário; emissões de produção e compressão migram para o Escopo 3. Escorregamento residual de CH₄ no escapamento é listado nos poluentes locais e não entra no Escopo 1 WtW.',
     tag: 'Elegível para metas SBTi de Escopo 1',
   },
   eletrico: {
@@ -66,7 +66,7 @@ const ScopeBadge: React.FC<{ scope: Scope; children?: React.ReactNode }> = ({
   children,
 }) => (
   <span
-    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${SCOPES[scope].theme.badgeClass}`}
+    className={`rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap ${SCOPES[scope].theme.badgeClass}`}
   >
     {SCOPES[scope].label}
     {children}
@@ -96,7 +96,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           </h3>
           <button
             type="button"
-            className="tooltip tooltip-top text-base-content/60 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
+            className="tooltip tooltip-top text-base-content/75 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
             data-tip={OVERVIEW_TIP}
             aria-label={OVERVIEW_TIP}
           >
@@ -104,7 +104,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           </button>
         </div>
 
-        <div className="text-base-content/70 flex flex-wrap items-center gap-3.5 text-[11px]">
+        <div className="text-base-content/75 flex flex-wrap items-center gap-3.5 text-xs">
           {([1, 2, 3] as const).map((s) => (
             <span key={s} className="inline-flex items-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${SCOPES[s].theme.dotClass}`} />
@@ -116,65 +116,88 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* All fuels: scope allocation */}
-        <div className="divide-base-300/40 border-base-300/60 divide-y rounded-lg border lg:col-span-5">
+        <div
+          role="list"
+          className="divide-base-300/40 border-base-300/60 min-w-0 divide-y overflow-hidden rounded-lg border lg:col-span-5"
+        >
           {FUELS.map((id) => {
             const theme = FUEL_THEME[id];
             const isSelected = id === targetFuel;
             return (
               <div
                 key={id}
-                className={`flex items-center justify-between gap-2 px-3 py-2 text-xs ${
+                role="listitem"
+                aria-current={isSelected ? 'true' : undefined}
+                className={`relative grid grid-cols-[minmax(0,1fr)_auto_3.25rem] items-center gap-x-2 px-3 py-2 text-xs ${
                   isSelected ? 'bg-base-200/70' : ''
                 }`}
               >
+                {/* Selected accent bar */}
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 w-0.5 ${theme.dotClass}`}
+                  />
+                )}
+
+                {/* Name (+ selected indicator) */}
                 <div
-                  className={`flex items-center gap-2 font-semibold ${theme.textClass}`}
+                  className={`flex min-w-0 items-center gap-1.5 font-semibold ${theme.textClass}`}
                 >
                   <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dotClass}`} />
-                  {id === 'diesel' ? `${dieselBlendLabel} (Base)` : theme.label}
+                  <span className="truncate">
+                    {id === 'diesel' ? `${dieselBlendLabel} (Base)` : theme.label}
+                  </span>
+
                   {isSelected && (
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[9px] ${theme.pillClass}`}
-                    >
-                      Selecionado
-                    </span>
+                    <>
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 sm:hidden"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={`hidden shrink-0 rounded px-1.5 py-0.5 text-xs sm:inline ${theme.pillClass}`}
+                      >
+                        Selecionado
+                      </span>
+                      <span className="sr-only sm:hidden">(Selecionado)</span>
+                    </>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                  <ScopeBadge scope={FUEL_SCOPE[id]} />
-                  <span className="text-base-content w-20 text-right font-mono font-semibold">
-                    {formatNumber(annualTonByFuel[id], 0)}{' '}
-                    <span className="text-base-content/50 text-[10px]">t</span>
-                  </span>
-                </div>
+                <ScopeBadge scope={FUEL_SCOPE[id]} />
+
+                <span className="text-base-content text-right font-mono font-semibold whitespace-nowrap">
+                  {formatNumber(annualTonByFuel[id], 0)}{' '}
+                  <span className="text-base-content/75 text-xs">t</span>
+                </span>
               </div>
             );
           })}
         </div>
 
         {/* Inventory reclassification: base vs selected */}
-        <div className="bg-base-200/40 border-base-300/60 flex flex-col justify-between rounded-lg border p-3 lg:col-span-4">
-          <div className="text-base-content/60 mb-2 flex items-center justify-between text-[10px] font-semibold tracking-wider uppercase">
+        <div className="bg-base-200/40 border-base-300/60 flex min-w-0 flex-col justify-between rounded-lg border p-3 lg:col-span-4">
+          <div className="text-base-content/75 mb-2 flex flex-wrap items-center justify-between gap-1 text-xs font-semibold tracking-wider uppercase">
             <span>Reclassificação no Inventário</span>
             <span>tCO₂e/ano</span>
           </div>
 
           <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-base-content/80">Escopo 1 (CO₂ fóssil direto)</span>
               <div className="flex items-center gap-1.5 font-mono">
-                <span className="text-base-content/45 text-[11px] line-through">
+                <span className="text-base-content/75 text-xs line-through">
                   {formatNumber(annualTonByFuel.diesel, 0)}
                 </span>
-                <ArrowRight className="text-base-content/40 h-3 w-3" aria-hidden="true" />
+                <ArrowRight className="text-base-content/75 h-3 w-3" aria-hidden="true" />
                 <span className={`font-bold ${statusCls}`}>
                   {formatNumber(scope1AfterTon, 0)} t
                 </span>
               </div>
             </div>
 
-            <div className="border-base-300/50 flex items-center justify-between border-t pt-2">
+            <div className="border-base-300/50 flex flex-wrap items-center justify-between gap-1.5 border-t pt-2">
               <span className="text-base-content/80">Enquadramento predominante</span>
               <ScopeBadge scope={targetScope}>
                 {' '}
@@ -183,13 +206,15 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
             </div>
           </div>
 
-          <p className="text-base-content/55 mt-2.5 text-[10px] leading-snug">
-            *Base WtW: Diesel B e GNV agregam WtT+TtW.
+          <p className="text-base-content/75 mt-2.5 text-xs leading-snug">
+            *Base WtW: Diesel B e GNV agregam WtT+TtW; o escorregamento de CH₄ no
+            escapamento (E07) é reportado na tabela de poluentes e não é somado ao
+            inventário GHG acima.
           </p>
         </div>
 
         {/* Strategic & reporting takeaway */}
-        <div className="bg-base-200/40 border-base-300/60 flex flex-col justify-between rounded-lg border p-3 lg:col-span-3">
+        <div className="bg-base-200/40 border-base-300/60 flex min-w-0 flex-col justify-between rounded-lg border p-3 lg:col-span-3">
           <div>
             <div
               className={`mb-1.5 flex items-center gap-1.5 text-xs font-bold ${statusCls}`}
@@ -197,12 +222,12 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
               <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {takeaway.title}
             </div>
-            <p className="text-base-content/75 text-[11px] leading-relaxed">
+            <p className="text-base-content/80 text-xs leading-relaxed">
               {takeaway.body}
             </p>
           </div>
 
-          <p className="border-base-300/50 text-base-content/65 mt-2 border-t pt-2 text-[10px] font-medium">
+          <p className="border-base-300/50 text-base-content/75 mt-2 border-t pt-2 text-xs font-medium">
             {takeaway.tag}
           </p>
         </div>

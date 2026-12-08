@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -18,13 +19,18 @@ from pipeline.aggregator import (
     validate_prices_history_gates,
 )
 from pipeline.config import PipelineConfig
-from pipeline.defaults import compute_default_prices
+from pipeline.defaults import (
+    apply_default_prices_to_parameters,
+    compute_default_prices,
+)
 from pipeline.models import (
     DefaultPriceItem,
     DefaultPricesCatalog,
     FuelSeries,
+    ParameterItem,
     PricePoint,
     PricesHistory,
+    SimulationParameters,
     SourcesCatalog,
     save_if_payload_changed,
 )
@@ -258,7 +264,7 @@ def test_compute_and_apply_defaults(tmp_path: Path):
         history,
         config,
         aneel_data=(1.01, "RESOLUÇÃO 3.602/2026", "2026-08-22"),
-        biomethane_price=4.60,
+        biomethane_price=5.92,
     )
     assert "diesel" in defaults.defaults
     diesel_default = defaults.defaults["diesel"]
@@ -269,8 +275,8 @@ def test_compute_and_apply_defaults(tmp_path: Path):
 
     # Check biomethane and electric additions
     assert "biometano" in defaults.defaults
-    assert defaults.defaults["biometano"].value == 4.60
-    assert defaults.defaults["biometano"].badge == "Ilustrativa"
+    assert defaults.defaults["biometano"].value == 5.92
+    assert defaults.defaults["biometano"].badge == "Adaptada"
 
     assert "eletrico" in defaults.defaults
     assert defaults.defaults["eletrico"].value == 1.01
@@ -303,6 +309,56 @@ def test_compute_and_apply_defaults(tmp_path: Path):
     )
     assert tie_defaults.defaults["diesel"].value == 7.26
     assert tie_defaults.defaults["gnv"].value == 4.93
+
+    # Reading biomethane defaults from ParameterItem & preserving unless overwrite_biomethane=True
+    bio_item = ParameterItem(
+        value=5.25,
+        unit="R$/m³",
+        source_id="P05",
+        badge="Ilustrativa",
+        notes="Contrato regional de biometano",
+    )
+    from_param = compute_default_prices(
+        tie_history,
+        PipelineConfig(baseline_window_weeks=2),
+        biomethane_item=bio_item,
+    )
+    assert from_param.defaults["biometano"].value == 5.25
+    assert from_param.defaults["biometano"].notes == "Contrato regional de biometano"
+
+    override_bio = compute_default_prices(
+        tie_history,
+        PipelineConfig(baseline_window_weeks=2),
+        biomethane_price=3.95,
+        biomethane_item=bio_item,
+    )
+    assert override_bio.defaults["biometano"].value == 3.95
+    assert override_bio.defaults["biometano"].notes == "Contrato regional de biometano"
+
+    params_copy = tmp_path / "parameters.json"
+    params_copy.write_text(
+        (REPO_ROOT / "data" / "parameters.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    seed_params = SimulationParameters.load(params_copy)
+    seed_params.vehicles["biometano"].energy_price.value = 5.25
+    seed_params.save(params_copy)
+
+    preserved, preserved_diffs = apply_default_prices_to_parameters(
+        params_copy, override_bio
+    )
+    assert preserved.vehicles["biometano"].energy_price.value == 5.25
+    assert not any("biometano" in d for d in preserved_diffs)
+    assert re.match(
+        r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$",
+        preserved.generated_at,
+    )
+
+    overwritten, overwrite_diffs = apply_default_prices_to_parameters(
+        params_copy, override_bio, overwrite_biomethane=True
+    )
+    assert overwritten.vehicles["biometano"].energy_price.value == 3.95
+    assert any("biometano" in d for d in overwrite_diffs)
 
 
 def test_processed_files_referential_integrity():
@@ -621,7 +677,7 @@ def test_dropped_rows_and_validation_gates(tmp_path: Path):
         for w in range(1, 13)
     ]
     history = PricesHistory(
-        generated_at="2026-01-20T00:00:00",
+        generated_at="2026-01-20T00:00:00-03:00",
         reference_uf="SC",
         fuels={
             "diesel_s10": FuelSeries(source_id="P01", unit_nominal="R$/L", series=pts),

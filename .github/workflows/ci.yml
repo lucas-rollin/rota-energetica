@@ -23,7 +23,7 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: "pipeline/pyproject.toml"
+          cache-dependency-glob: "pipeline/uv.lock"
 
       - name: Set up Python
         run: uv python install 3.13
@@ -31,7 +31,7 @@ jobs:
       - name: Install pipeline dependencies
         run: |
           cd pipeline
-          uv sync
+          uv sync --locked
 
       - name: Run Ruff Lint
         run: |

@@ -26,7 +26,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
     {
       id: vehicles.biometano.energy_price.source_id,
-      context: 'Referência ilustrativa de biometano',
+      context: 'Referência adaptada de biometano em bomba (SC)',
     },
     {
       id: vehicles.diesel.maintenance_cost_per_km.source_id,
@@ -70,9 +70,14 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       </p>
       <p>
         <strong>Parcelas operacionais e premissas:</strong> inclui energia (considerando a
-        eficiência de recarga na tomada para elétricos), manutenção/pneus e ARLA 32
-        (apenas no Diesel). Assume compra à vista e preços constantes em termos reais
-        durante o horizonte.
+        eficiência de recarga na tomada para elétricos e tarifa A4 Verde amortizada em 40
+        MWh-mês / ~3 caminhões para carregador de 400 kW; para 1 caminhão dedicado ~13,9
+        MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh), manutenção/pneus e ARLA 32
+        (apenas no Diesel). O consumo padrão de 0,80 km/kWh equivale a ~376 km em 80% de
+        SoC útil de um pack de 588 kWh (V08; autonomia declarada de ~350 km carregado ≈
+        0,74 km/kWh com margem). Resultado ilustrativo sensível à tarifa elétrica,
+        eficiência e valor residual; assume compra à vista e preços constantes em termos
+        reais durante o horizonte.
       </p>
       <p>
         <strong>Valor residual, payback e exclusões:</strong> o TCO deduz o valor residual

@@ -1,11 +1,30 @@
 import React from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import type { SimulationParameters } from '../../lib/types/parameters';
+import { formatNumber } from '../../lib/utils/format';
+
+export const LONG_HAUL_ANNUAL_KM = 140_000;
+export const REGIONAL_ANNUAL_KM = 50_000;
+export const AGRO_ANNUAL_KM = 110_000;
+export const AGRO_BIOMETHANE_PRICE = 3.2;
+
+function formatDistanceBadge(annualKm: number): string {
+  if (!Number.isFinite(annualKm)) return '-';
+  const thousands = annualKm / 1000;
+  if (Number.isInteger(thousands)) {
+    return `${thousands}k km/ano`;
+  }
+  return `${formatNumber(thousands, 1)}k km/ano`;
+}
+
+function formatBiomethanePriceBadge(price: number): string {
+  return `Bio R$ ${formatNumber(price, 2)}/m³`;
+}
 
 export interface ScenarioPreset {
   id: string;
   label: string;
-  badge: string;
+  getBadge: (defaults: SimulationParameters) => string;
   description: string;
   apply: (defaults: SimulationParameters) => SimulationParameters;
 }
@@ -20,45 +39,45 @@ export const PRESETS: ScenarioPreset[] = [
   {
     id: 'default',
     label: 'Padrão SC',
-    badge: '120k km/ano',
+    getBadge: (def) => formatDistanceBadge(def.general.annual_distance_km.value),
     description:
       'Operação média rodoviária em Santa Catarina com preços e parâmetros originais.',
-    apply: (def) => JSON.parse(JSON.stringify(def)),
+    apply: (def) => JSON.parse(JSON.stringify(def)) as SimulationParameters,
   },
   {
     id: 'long-haul',
     label: 'Longa Distância',
-    badge: '140k km/ano',
+    getBadge: () => formatDistanceBadge(LONG_HAUL_ANNUAL_KM),
     description:
       'Rotas rodoviárias intensivas (BR-101 / Grãos) onde a economia por km é maximizada.',
     apply: (def) => {
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
-      p.general.annual_distance_km.value = 140000;
+      p.general.annual_distance_km.value = LONG_HAUL_ANNUAL_KM;
       return p;
     },
   },
   {
     id: 'regional',
     label: 'Regional',
-    badge: '50k km/ano',
+    getBadge: () => formatDistanceBadge(REGIONAL_ANNUAL_KM),
     description:
       'Operação de tiro curto com retorno diário à base e menor rodagem anual.',
     apply: (def) => {
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
-      p.general.annual_distance_km.value = 50000;
+      p.general.annual_distance_km.value = REGIONAL_ANNUAL_KM;
       return p;
     },
   },
   {
     id: 'biomethane-agro',
     label: 'Agro / Usina',
-    badge: 'Bio R$ 3,20/m³',
+    getBadge: () => formatBiomethanePriceBadge(AGRO_BIOMETHANE_PRICE),
     description:
       'Operação sucroalcooleira ou de suinocultura com biometano próprio a preço de custo.',
     apply: (def) => {
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
-      p.general.annual_distance_km.value = 110000;
-      p.vehicles.biometano.energy_price.value = 3.2;
+      p.general.annual_distance_km.value = AGRO_ANNUAL_KM;
+      p.vehicles.biometano.energy_price.value = AGRO_BIOMETHANE_PRICE;
       return p;
     },
   },
@@ -72,7 +91,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
   return (
     <div className="bg-base-100 border-base-300/70 flex flex-col gap-2.5 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base-content/65 text-[11px] font-bold tracking-wider uppercase">
+        <span className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
           Cenário
         </span>
 
@@ -94,11 +113,11 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
               >
                 <span>{preset.label}</span>
                 <span
-                  className={`font-mono text-[11px] ${
-                    isActive ? 'text-primary-content/85' : 'text-base-content/60'
+                  className={`font-mono text-xs ${
+                    isActive ? 'text-primary-content/90' : 'text-base-content/75'
                   }`}
                 >
-                  {preset.badge}
+                  {preset.getBadge(defaults)}
                 </span>
               </button>
             );
@@ -107,7 +126,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
       </div>
 
       {activePresetId === 'custom' && (
-        <span className="badge badge-outline badge-warning badge-sm gap-1 self-start text-[11px] font-medium sm:self-auto">
+        <span className="badge badge-outline badge-warning badge-sm gap-1 self-start text-xs font-medium sm:self-auto">
           <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Personalizado</span>
         </span>

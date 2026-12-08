@@ -97,34 +97,16 @@ export interface LocalPollutantsCatalog {
   powertrains: Record<string, PowertrainPollutants>;
 }
 
-export interface WtwEmissionsBenchmark {
-  diesel_baseline: number;
-  biomethane_vinasse: number;
-  bev_grid: number;
-}
-
-export interface EnergyCostBenchmark {
-  biomethane: number;
-  offpeak_electricity: number;
-  diesel_s10: number;
-  hpc_electricity?: number | null;
-  commercial_electricity?: number | null;
-}
-
 export interface RegionBenchmark {
   name: string;
   code: string;
-  currency: string;
   flag: string;
+  grid_reference_year: number;
   renewable_grid_share_percent: number;
   grid_carbon_intensity_g_kwh: number;
-  diesel_price_usd_per_liter: number;
-  electricity_price_usd_per_kwh: number;
-  capex_subsidy_max_usd: number;
+  grid_intensity_boundary: string;
   battery_weight_allowance_kg: number;
   dominant_pathway: string;
-  wtw_emissions_g_co2eq_tkm: WtwEmissionsBenchmark;
-  energy_cost_levelized_mwh_eq: EnergyCostBenchmark;
   regulatory_mechanism: string;
   capex_subsidy_status: string;
   battery_weight_regulation: string;

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { AlertTriangle, Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { CORRIDORS_DATA, STATIONS_DATA } from '../../lib/data/catalogs';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
@@ -13,6 +14,7 @@ import {
 } from '../../lib/utils/geo';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import type { HoveredStationRing } from './corridorMapOption';
+import { withErrorBoundary } from '../common/ErrorBoundary';
 import { CorridorMapCanvas, type ViewportScope } from './CorridorMapCanvas';
 import { useSharedCorridorSelection } from './corridorSelection';
 import { CoverageDiagnosticsStrip } from './CoverageDiagnosticsStrip';
@@ -20,14 +22,14 @@ import { MapControlsBar } from './MapControlsBar';
 import { StationsTable } from './StationsTable';
 
 interface CorridorInfrastructureMapProps {
-  corridors: FreightCorridor[];
-  stations: FuelStation[];
+  corridors?: FreightCorridor[];
+  stations?: FuelStation[];
   initialCorridorId?: string;
 }
 
-export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps> = ({
-  corridors,
-  stations,
+const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps> = ({
+  corridors = CORRIDORS_DATA.corridors,
+  stations = STATIONS_DATA.stations,
   initialCorridorId,
 }) => {
   const defaultCorridorId =
@@ -92,8 +94,9 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
 
   const corridorStationsCount = useMemo(
     () =>
-      networkFilteredStations.filter((st) =>
-        st.corridor_ids.includes(selectedCorridor.id)
+      networkFilteredStations.filter(
+        (st) =>
+          st.status === 'Operacional' && st.corridor_ids.includes(selectedCorridor.id)
       ).length,
     [networkFilteredStations, selectedCorridor.id]
   );
@@ -194,7 +197,7 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
               id="map-corridor-select"
               value={selectedCorridor.id}
               onChange={(e) => handleSelectCorridor(e.target.value)}
-              className="select select-xs select-bordered max-w-65 text-xs font-medium"
+              className="select select-xs select-bordered w-full max-w-65 min-w-0 text-xs font-medium"
             >
               {corridors.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -256,6 +259,26 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
         effectiveRadiusKm={effectiveRadiusKm}
       />
 
+      {showElectricHpc && (
+        <div
+          role="note"
+          className="border-warning/40 bg-warning/10 text-base-content/90 flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs leading-relaxed"
+        >
+          <AlertTriangle
+            className="text-warning mt-0.5 h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
+          <p>
+            <strong>Ressalva para eletropostos HPC (proxies ilustrativos):</strong> os
+            pontos exibidos provêm majoritariamente de mapeamento orientado a carros de
+            passeio (fonte <code>I01</code>, máx. 350 kW, redes genéricas) e{' '}
+            <strong>não há carregadores pesados MCS (≥400 kW)</strong> na base. O
+            Centro-Oeste não possui pontos HPC cadastrados e a Região Norte ainda não
+            possui corredores nem estações mapeadas.
+          </p>
+        </div>
+      )}
+
       <div className="sr-only" aria-live="polite">
         {liveSummaryText}
       </div>
@@ -289,3 +312,8 @@ export const CorridorInfrastructureMap: React.FC<CorridorInfrastructureMapProps>
     </section>
   );
 };
+
+export const CorridorInfrastructureMap = withErrorBoundary(
+  CorridorInfrastructureMapContent,
+  'Mapa de Infraestrutura'
+);

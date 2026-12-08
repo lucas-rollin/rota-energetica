@@ -33,9 +33,14 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
   const arlaPrice = params.general.arla_price.value;
   const isBiometano = selectedAltTab === 'biometano';
   const consumptionUnit = selectedVehicle.consumption?.unit ?? 'km/m³';
-  const consumptionValue = isBiometano
-    ? resolveBiomethaneConsumption(params)
-    : (selectedVehicle.consumption?.value ?? 0);
+  let consumptionValue = selectedVehicle.consumption?.value ?? 0;
+  if (isBiometano) {
+    try {
+      consumptionValue = resolveBiomethaneConsumption(params);
+    } catch {
+      consumptionValue = selectedVehicle.consumption?.value ?? 0;
+    }
+  }
 
   return (
     <div className="border-base-300/60 border-t pt-2">
@@ -46,7 +51,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
         aria-expanded={showVehicleDetails}
       >
         <span>CAPEX, Consumo &amp; Insumos</span>
-        <span className="font-mono text-[11px]">
+        <span className="font-mono text-xs">
           {showVehicleDetails ? '▲ Fechar' : '▼ Ajustar'}
         </span>
       </button>
@@ -60,7 +65,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                   key={alt}
                   type="button"
                   onClick={() => setSelectedAltTab(alt)}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded py-1 text-[11px] font-bold uppercase transition-colors ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded py-1 text-xs font-bold uppercase transition-colors ${
                     selectedAltTab === alt
                       ? FUEL_THEME[alt].activeButtonClass
                       : 'bg-base-100 text-base-content/75 hover:bg-base-200'
@@ -81,14 +86,15 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-1">
-            <span className="text-base-content/75 text-[11px]">Aquisição (R$)</span>
+            <span className="text-base-content/75 text-xs">Aquisição (R$)</span>
             <input
               type="number"
+              min="0"
               step="20000"
               value={selectedVehicle.vehicle_purchase_price.value}
               onChange={(e) => {
                 const val = parseFloat(e.target.value);
-                if (!isNaN(val))
+                if (!isNaN(val) && val >= 0)
                   onVehicleChange(selectedAltTab, 'vehicle_purchase_price', val);
               }}
               className="bg-base-100 text-base-content border-base-300 w-24 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
@@ -96,7 +102,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-1">
-            <span className="text-base-content/75 text-[11px]">
+            <span className="text-base-content/75 text-xs">
               Consumo ({consumptionUnit})
             </span>
             {isBiometano ? (
@@ -121,7 +127,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-1">
-            <span className="text-base-content/75 text-[11px]">Manut. (R$/km)</span>
+            <span className="text-base-content/75 text-xs">Manut. (R$/km)</span>
             <DecimalInput
               step={0.05}
               decimals={2}
@@ -135,7 +141,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-1">
-            <span className="text-base-content/75 text-[11px]">Residual (% V₀)</span>
+            <span className="text-base-content/75 text-xs">Residual (% V₀)</span>
             <DecimalInput
               step={5}
               decimals={0}
@@ -151,7 +157,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
 
           {selectedVehicle.charging_efficiency && (
             <div className="flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-[11px]">Efic. recarga (%)</span>
+              <span className="text-base-content/75 text-xs">Efic. recarga (%)</span>
               <DecimalInput
                 step={1}
                 decimals={0}
@@ -168,7 +174,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
 
           <div className="border-base-300/60 space-y-2 border-t pt-2">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-[11px]">ARLA 32 (R$/L)</span>
+              <span className="text-base-content/75 text-xs">ARLA 32 (R$/L)</span>
               <DecimalInput
                 step={0.1}
                 decimals={2}
@@ -181,7 +187,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
             </div>
 
             <div className="flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-[11px]">Biodiesel (% v/v)</span>
+              <span className="text-base-content/75 text-xs">Biodiesel (% v/v)</span>
               <DecimalInput
                 step={1}
                 decimals={0}

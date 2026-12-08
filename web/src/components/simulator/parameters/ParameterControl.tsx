@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import type { ParameterItem } from '../../../lib/types/parameters';
 import { SourceRef } from '../../common/SourceRef';
 
@@ -24,9 +24,13 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const sliderId = `${inputId}-slider`;
   const numberId = `${inputId}-number`;
 
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState('');
+
   const min = item.min ?? 0;
   const max = item.max ?? 100;
   const step = item.step ?? 1;
+  const mustBePositive = item.min !== undefined && item.min > 0;
 
   const isModified = Math.abs(item.value - defaultItem.value) > 1e-6;
   const isOutOfBounds =
@@ -36,18 +40,47 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
         ? 'above'
         : null;
 
+  const parsedDraft = parseFloat(draft.replace(',', '.'));
+  const isDraftNonPositive =
+    isFocused &&
+    mustBePositive &&
+    draft.trim() !== '' &&
+    (Number.isNaN(parsedDraft) || !Number.isFinite(parsedDraft) || parsedDraft <= 0);
+
   const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
-    if (!Number.isNaN(val)) {
+    if (!Number.isNaN(val) && (!mustBePositive || val > 0)) {
       onChange(val);
     }
   };
 
+  const handleNumberFocus = () => {
+    setDraft(String(item.value));
+    setIsFocused(true);
+  };
+
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value);
-    if (!Number.isNaN(val)) {
+    const raw = e.target.value;
+    setDraft(raw);
+    const val = parseFloat(raw.replace(',', '.'));
+    if (!Number.isNaN(val) && Number.isFinite(val)) {
+      if (mustBePositive && val <= 0) {
+        return;
+      }
       onChange(val);
     }
+  };
+
+  const handleNumberBlur = () => {
+    const val = parseFloat(draft.replace(',', '.'));
+    if (!Number.isNaN(val) && Number.isFinite(val)) {
+      if (mustBePositive && val <= 0) {
+        onChange(min);
+      } else {
+        onChange(val);
+      }
+    }
+    setIsFocused(false);
   };
 
   const badgeColorClass =
@@ -77,7 +110,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
         <div className="flex flex-wrap items-center gap-1.5">
           {isModified && (
             <div className="flex items-center gap-1">
-              <span className="badge badge-primary badge-xs px-2 py-1.5 font-medium tracking-tight">
+              <span className="badge badge-primary badge-sm px-2 py-1 font-medium tracking-tight">
                 alterado
               </span>
               {onReset && (
@@ -95,7 +128,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
           )}
 
           <span
-            className={`badge badge-xs px-2 py-1.5 font-medium ${badgeColorClass}`}
+            className={`badge badge-sm px-2 py-1 font-medium ${badgeColorClass}`}
             title={`Qualidade do dado: ${item.badge}`}
           >
             {item.badge}
@@ -126,7 +159,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
               aria-valuenow={item.value}
               className="range range-primary range-sm focus:outline-primary w-full cursor-pointer"
             />
-            <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-[11px]">
+            <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-xs">
               <span>{min}</span>
               <span>{max}</span>
             </div>
@@ -144,21 +177,31 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
             min={min}
             max={max}
             step={step > 0 ? step : 'any'}
-            value={item.value}
+            value={isFocused ? draft : item.value}
             readOnly={min >= max}
+            onFocus={handleNumberFocus}
             onChange={handleNumberChange}
+            onBlur={handleNumberBlur}
             aria-label={`Valor numérico de ${label}`}
             className={`input input-bordered input-sm focus:input-primary w-full text-right font-mono text-xs ${
-              isOutOfBounds ? 'input-error text-error font-bold' : ''
+              isOutOfBounds || isDraftNonPositive
+                ? 'input-error text-error font-bold'
+                : ''
             }`}
           />
         </div>
       </div>
 
-      {isOutOfBounds && (
+      {isDraftNonPositive ? (
         <p className="text-error mt-1 text-xs font-medium" role="alert">
-          Valor fora dos limites permitidos ({min} a {max}).
+          Valor deve ser maior que zero (faixa recomendada: {min} a {max}).
         </p>
+      ) : (
+        isOutOfBounds && (
+          <p className="text-error mt-1 text-xs font-medium" role="alert">
+            Valor fora dos limites permitidos ({min} a {max}).
+          </p>
+        )
       )}
     </div>
   );

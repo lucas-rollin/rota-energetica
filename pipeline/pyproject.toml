@@ -1,8 +1,9 @@
 [project]
 name = "pipeline"
-version = "0.1.0"
+version = "1.0.0"
 description = "Pipeline de dados do Rota Energética"
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Lucas Rollin Ferreira", email = "lucasrollinferreira@gmail.com" }
 ]

@@ -1,67 +1,15 @@
 {
   "$schema": "../../schemas/corridor_fuel_stations.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-20",
+  "generated_at": "2026-12-06T00:00:00-03:00",
   "stations": [
-    {
-      "id": "gnv-mt-rondonopolis-163",
-      "name": "Hub Rodoviário Trevo Sul — Rondonópolis (BR-163/364)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos"],
-      "highway": "BR-163 / BR-364",
-      "km_marker": 119.0,
-      "city": "Rondonópolis",
-      "state": "MT",
-      "latitude": -16.471,
-      "longitude": -54.636,
-      "capacity_spec": "GNC Base / Abastecimento Granel MTGás",
-      "high_flow_truck_ready": true,
-      "operator_network": "MTGás / Base Agro",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
-    },
-    {
-      "id": "gnv-go-jatai-364",
-      "name": "Entroncamento Sudoeste Goiano — Jataí (BR-364)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos"],
-      "highway": "BR-364",
-      "km_marker": 192.0,
-      "city": "Jataí",
-      "state": "GO",
-      "latitude": -17.881,
-      "longitude": -51.714,
-      "capacity_spec": "GNC Móvel / Bio-GNC Regional",
-      "high_flow_truck_ready": true,
-      "operator_network": "GoiásGás / Ponto Corredor",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
-    },
-    {
-      "id": "gnv-go-rio-verde-060",
-      "name": "Hub Agroindustrial — Rio Verde (BR-060/364)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos"],
-      "highway": "BR-060 / BR-364",
-      "km_marker": 388.0,
-      "city": "Rio Verde",
-      "state": "GO",
-      "latitude": -17.798,
-      "longitude": -50.92,
-      "capacity_spec": "GNC Alta Vazão (Pátio Graneleiro)",
-      "high_flow_truck_ready": true,
-      "operator_network": "Corredor Agro GO",
-      "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
-    },
     {
       "id": "gnv-go-goiania-050",
       "name": "Hub Metropolitano — Goiânia / Aparecida (BR-153/050)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["goiania-santos"],
+      "corridor_ids": [
+        "goiania-santos"
+      ],
       "highway": "BR-153",
       "km_marker": 502.0,
       "city": "Goiânia",
@@ -79,7 +27,9 @@
       "id": "gnv-mg-uberlandia-050",
       "name": "Hub Triângulo Mineiro — Uberlândia (BR-050/365)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "goiania-santos"
+      ],
       "highway": "BR-050",
       "km_marker": 75.0,
       "city": "Uberlândia",
@@ -97,7 +47,9 @@
       "id": "gnv-mg-uberaba-050",
       "name": "Hub Sucroenergético — Uberaba (BR-050/262)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["goiania-santos"],
+      "corridor_ids": [
+        "goiania-santos"
+      ],
       "highway": "BR-050",
       "km_marker": 170.0,
       "city": "Uberaba",
@@ -115,7 +67,9 @@
       "id": "gnv-sp-ribeirao-preto-330",
       "name": "Hub Anhanguera — Ribeirão Preto (SP-330)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "goiania-santos"
+      ],
       "highway": "SP-330",
       "km_marker": 312.0,
       "city": "Ribeirão Preto",
@@ -133,7 +87,9 @@
       "id": "gnv-sp-araraquara-310",
       "name": "Hub Washington Luís — Araraquara (SP-310)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos"
+      ],
       "highway": "SP-310",
       "km_marker": 276.0,
       "city": "Araraquara",
@@ -151,7 +107,9 @@
       "id": "gnv-sp-sao-carlos-310",
       "name": "Hub Washington Luís — São Carlos (SP-310)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos"
+      ],
       "highway": "SP-310",
       "km_marker": 235.0,
       "city": "São Carlos",
@@ -223,7 +181,10 @@
       "id": "gnv-sp-limeira-330",
       "name": "Hub Anhanguera-Bandeirantes — Limeira / Piracicaba (SP-330)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos",
+        "goiania-santos"
+      ],
       "highway": "SP-330",
       "km_marker": 143.0,
       "city": "Limeira",
@@ -241,7 +202,10 @@
       "id": "gnv-sp-campinas-330",
       "name": "Hub Paulínia / Campinas — Via Anhanguera (SP-330)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos",
+        "goiania-santos"
+      ],
       "highway": "SP-330",
       "km_marker": 103.0,
       "city": "Campinas",
@@ -259,7 +223,10 @@
       "id": "gnv-sp-jundiai-330",
       "name": "Hub Logístico Jundiaí — Anhanguera / Bandeirantes (SP-330)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos",
+        "goiania-santos"
+      ],
       "highway": "SP-330",
       "km_marker": 59.0,
       "city": "Jundiaí",
@@ -277,7 +244,13 @@
       "id": "gnv-sp-guarulhos-116",
       "name": "Hub Rodoanel / Dutra — Guarulhos (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio", "rondonopolis-santos", "goiania-santos", "bh-sp"],
+      "corridor_ids": [
+        "sp-rio",
+        "sp-curitiba",
+        "rondonopolis-santos",
+        "goiania-santos",
+        "bh-sp"
+      ],
       "highway": "BR-116",
       "km_marker": 212.0,
       "city": "Guarulhos",
@@ -295,7 +268,10 @@
       "id": "gnv-sp-cubatao-santos-150",
       "name": "Hub Portuário Anchieta — Cubatão / Santos (SP-150)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos",
+        "goiania-santos"
+      ],
       "highway": "SP-150",
       "km_marker": 55.0,
       "city": "Cubatão",
@@ -313,7 +289,9 @@
       "id": "gnv-sp-taboao-116",
       "name": "Hub Régis Bittencourt — Taboão da Serra (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-curitiba"],
+      "corridor_ids": [
+        "sp-curitiba"
+      ],
       "highway": "BR-116",
       "km_marker": 271.0,
       "city": "Taboão da Serra",
@@ -403,7 +381,9 @@
       "id": "gnv-sp-sjc-116",
       "name": "Hub Vale do Paraíba — São José dos Campos (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 147.0,
       "city": "São José dos Campos",
@@ -421,7 +401,9 @@
       "id": "gnv-sp-taubate-116",
       "name": "Posto Rodoviário Dutra — Taubaté (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 111.0,
       "city": "Taubaté",
@@ -439,7 +421,9 @@
       "id": "gnv-sp-guaratingueta-116",
       "name": "Hub Dutra — Guaratinguetá / Aparecida (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 65.0,
       "city": "Guaratinguetá",
@@ -457,7 +441,9 @@
       "id": "gnv-rj-resende-116",
       "name": "Hub Sul Fluminense — Resende (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 304.0,
       "city": "Resende",
@@ -475,7 +461,9 @@
       "id": "gnv-rj-barra-mansa-116",
       "name": "Hub Dutra — Barra Mansa / Volta Redonda (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 272.0,
       "city": "Barra Mansa",
@@ -493,7 +481,9 @@
       "id": "gnv-rj-seropedica-116",
       "name": "Hub Arco Metropolitano — Seropédica / Nova Iguaçu (BR-116/465)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio", "bh-rj"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116 / BR-493",
       "km_marker": 208.0,
       "city": "Seropédica",
@@ -511,7 +501,10 @@
       "id": "gnv-rj-duque-caxias-040",
       "name": "Hub Rodoviário Baixada — Duque de Caxias (BR-040/116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-rio", "bh-rj"],
+      "corridor_ids": [
+        "sp-rio",
+        "bh-rj"
+      ],
       "highway": "BR-040",
       "km_marker": 121.0,
       "city": "Duque de Caxias",
@@ -529,7 +522,9 @@
       "id": "gnv-mg-juiz-fora-040",
       "name": "Hub Zona da Mata — Juiz de Fora (BR-040)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["bh-rj"],
+      "corridor_ids": [
+        "bh-rj"
+      ],
       "highway": "BR-040",
       "km_marker": 785.0,
       "city": "Juiz de Fora",
@@ -547,7 +542,9 @@
       "id": "gnv-mg-betim-381",
       "name": "Hub Metropolitano RMBH — Betim / Contagem (BR-381)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["bh-sp", "bh-rj"],
+      "corridor_ids": [
+        "bh-sp"
+      ],
       "highway": "BR-381",
       "km_marker": 491.0,
       "city": "Betim",
@@ -562,28 +559,12 @@
       "source_id": "I07"
     },
     {
-      "id": "gnv-mg-pouso-alegre-381",
-      "name": "Hub Sul de Minas — Pouso Alegre (BR-381)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["bh-sp"],
-      "highway": "BR-381",
-      "km_marker": 854.0,
-      "city": "Pouso Alegre",
-      "state": "MG",
-      "latitude": -22.226,
-      "longitude": -45.936,
-      "capacity_spec": "GNC Regional Sul de Minas",
-      "high_flow_truck_ready": true,
-      "operator_network": "Gasmig",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
-    },
-    {
       "id": "gnv-pr-ponta-grossa-376",
       "name": "Corredor Sustentável — Ponta Grossa (BR-376)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["curitiba-paranagua"],
+      "corridor_ids": [
+        "curitiba-paranagua"
+      ],
       "highway": "BR-376",
       "km_marker": 489.0,
       "city": "Ponta Grossa",
@@ -601,7 +582,9 @@
       "id": "gnv-pr-campo-largo-277",
       "name": "Corredor Sustentável — Campo Largo (BR-277)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["curitiba-paranagua"],
+      "corridor_ids": [
+        "curitiba-paranagua"
+      ],
       "highway": "BR-277",
       "km_marker": 115.0,
       "city": "Campo Largo",
@@ -619,7 +602,11 @@
       "id": "gnv-pr-sjp-277",
       "name": "Corredor Sustentável — São José dos Pinhais (BR-277/376)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["curitiba-paranagua", "sul-mercosul", "sp-curitiba"],
+      "corridor_ids": [
+        "curitiba-paranagua",
+        "sul-mercosul",
+        "sp-curitiba"
+      ],
       "highway": "BR-277 / BR-376",
       "km_marker": 78.0,
       "city": "São José dos Pinhais",
@@ -637,7 +624,9 @@
       "id": "gnv-pr-campina-grande-116",
       "name": "Corredor Sustentável — Campina Grande do Sul (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sp-curitiba"],
+      "corridor_ids": [
+        "sp-curitiba"
+      ],
       "highway": "BR-116",
       "km_marker": 57.0,
       "city": "Campina Grande do Sul",
@@ -655,7 +644,9 @@
       "id": "gnv-pr-paranagua-277",
       "name": "Hub Portuário — Paranaguá (BR-277)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["curitiba-paranagua"],
+      "corridor_ids": [
+        "curitiba-paranagua"
+      ],
       "highway": "BR-277",
       "km_marker": 5.0,
       "city": "Paranaguá",
@@ -673,7 +664,9 @@
       "id": "gnv-sc-joinville-101",
       "name": "Hub Norte Catarinense — Joinville / Araquari (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sul-mercosul", "chapeco-itajai"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 45.0,
       "city": "Joinville",
@@ -691,7 +684,10 @@
       "id": "gnv-sc-itajai-101",
       "name": "Hub Portuário Vale — Itajaí / Navegantes (BR-101/470)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["chapeco-itajai", "sul-mercosul"],
+      "corridor_ids": [
+        "chapeco-itajai",
+        "sul-mercosul"
+      ],
       "highway": "BR-101 / BR-470",
       "km_marker": 116.0,
       "city": "Itajaí",
@@ -709,7 +705,9 @@
       "id": "gnv-sc-blumenau-470",
       "name": "Hub Médio Vale — Blumenau / Gaspar (BR-470)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["chapeco-itajai"],
+      "corridor_ids": [
+        "chapeco-itajai"
+      ],
       "highway": "BR-470",
       "km_marker": 48.0,
       "city": "Blumenau",
@@ -724,46 +722,12 @@
       "source_id": "P09"
     },
     {
-      "id": "gnv-sc-lages-282",
-      "name": "Hub Planalto Serrano — Lages (BR-282/116)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["chapeco-itajai"],
-      "highway": "BR-282 / BR-116",
-      "km_marker": 216.0,
-      "city": "Lages",
-      "state": "SC",
-      "latitude": -27.816,
-      "longitude": -50.326,
-      "capacity_spec": "GNC Regional Serra (Corredor Oeste)",
-      "high_flow_truck_ready": true,
-      "operator_network": "SCGÁS",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "P09"
-    },
-    {
-      "id": "gnv-sc-chapeco-282",
-      "name": "Hub Agroindustrial Oeste — Chapecó (BR-282/480)",
-      "technology": "biomethane_cng",
-      "corridor_ids": ["chapeco-itajai"],
-      "highway": "BR-282",
-      "km_marker": 530.0,
-      "city": "Chapecó",
-      "state": "SC",
-      "latitude": -27.1,
-      "longitude": -52.615,
-      "capacity_spec": "Biometano / GNC Agroindustrial",
-      "high_flow_truck_ready": true,
-      "operator_network": "SCGÁS / Agro Oeste",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "P09"
-    },
-    {
       "id": "gnv-sc-palhoca-101",
       "name": "Hub Grande Florianópolis — Biguaçu / Palhoça (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 211.0,
       "city": "Palhoça",
@@ -781,7 +745,9 @@
       "id": "gnv-sc-criciuma-101",
       "name": "Hub Sul Catarinense — Criciúma / Içara (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 379.0,
       "city": "Criciúma",
@@ -799,7 +765,9 @@
       "id": "gnv-rs-osorio-290",
       "name": "Hub Litoral Norte RS — Osório (BR-290/101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-290",
       "km_marker": 1.0,
       "city": "Osório",
@@ -817,7 +785,9 @@
       "id": "gnv-rs-canoas-116",
       "name": "Hub Metropolitano POA — Canoas / Gravataí (BR-116/290)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-116 / BR-290",
       "km_marker": 265.0,
       "city": "Canoas",
@@ -835,7 +805,9 @@
       "id": "gnv-ba-salvador-324",
       "name": "Hub Petroquímico — Simões Filho / Camaçari (BR-324)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-324",
       "km_marker": 608.0,
       "city": "Simões Filho",
@@ -853,7 +825,9 @@
       "id": "gnv-se-aracaju-101",
       "name": "Hub Sergipe — Nossa Senhora do Socorro / Aracaju (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 88.0,
       "city": "Aracaju",
@@ -871,7 +845,9 @@
       "id": "gnv-al-maceio-101",
       "name": "Hub Alagoas — Pilar / Maceió (BR-101/316)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 115.0,
       "city": "Maceió",
@@ -889,7 +865,9 @@
       "id": "gnv-pe-suape-101",
       "name": "Hub Portuário Suape — Cabo de Santo Agostinho / Recife (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 96.0,
       "city": "Cabo de Santo Agostinho",
@@ -907,7 +885,9 @@
       "id": "gnv-pb-joao-pessoa-101",
       "name": "Hub Paraíba — Conde / João Pessoa (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 94.0,
       "city": "João Pessoa",
@@ -925,7 +905,9 @@
       "id": "gnv-rn-natal-101",
       "name": "Hub Grande Natal — Parnamirim (BR-101)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 103.0,
       "city": "Natal",
@@ -943,7 +925,9 @@
       "id": "gnv-ce-fortaleza-116",
       "name": "Hub Logístico Metropolitano — Fortaleza / Eusébio (BR-116)",
       "technology": "biomethane_cng",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-116",
       "km_marker": 14.0,
       "city": "Fortaleza",
@@ -961,7 +945,9 @@
       "id": "hpc-sp-ribeirao-330",
       "name": "Eletroposto HPC — Ribeirão Preto (SP-330)",
       "technology": "electric_hpc",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "goiania-santos"
+      ],
       "highway": "SP-330",
       "km_marker": 308.0,
       "city": "Ribeirão Preto",
@@ -980,7 +966,10 @@
       "id": "hpc-sp-campinas-330",
       "name": "Eletroposto HPC — Campinas / Jundiaí (SP-330/348)",
       "technology": "electric_hpc",
-      "corridor_ids": ["rondonopolis-santos", "goiania-santos"],
+      "corridor_ids": [
+        "rondonopolis-santos",
+        "goiania-santos"
+      ],
       "highway": "SP-330 / SP-348",
       "km_marker": 98.0,
       "city": "Campinas",
@@ -999,7 +988,13 @@
       "id": "hpc-sp-capital-116",
       "name": "Hub Elétrico Pesado — São Paulo / Guarulhos (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sp-rio", "sp-curitiba", "rondonopolis-santos", "goiania-santos", "bh-sp"],
+      "corridor_ids": [
+        "sp-rio",
+        "sp-curitiba",
+        "rondonopolis-santos",
+        "goiania-santos",
+        "bh-sp"
+      ],
       "highway": "BR-116 / SP-150",
       "km_marker": 222.0,
       "city": "São Paulo",
@@ -1018,7 +1013,9 @@
       "id": "hpc-sp-sjc-116",
       "name": "Eletroposto HPC Dutra — São José dos Campos (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 152.0,
       "city": "São José dos Campos",
@@ -1037,7 +1034,9 @@
       "id": "hpc-sp-guaratingueta-116",
       "name": "Eletroposto HPC Dutra — Guaratinguetá (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 61.0,
       "city": "Guaratinguetá",
@@ -1056,7 +1055,9 @@
       "id": "hpc-rj-resende-116",
       "name": "Eletroposto HPC Dutra — Resende (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sp-rio"],
+      "corridor_ids": [
+        "sp-rio"
+      ],
       "highway": "BR-116",
       "km_marker": 308.0,
       "city": "Resende",
@@ -1075,7 +1076,10 @@
       "id": "hpc-rj-capital-116",
       "name": "Hub HPC Metropolitano — Rio de Janeiro / Pavuna (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sp-rio", "bh-rj"],
+      "corridor_ids": [
+        "sp-rio",
+        "bh-rj"
+      ],
       "highway": "BR-116",
       "km_marker": 170.0,
       "city": "Rio de Janeiro",
@@ -1094,7 +1098,10 @@
       "id": "hpc-mg-bh-381",
       "name": "Hub HPC RMBH — Belo Horizonte / Contagem (BR-381/040)",
       "technology": "electric_hpc",
-      "corridor_ids": ["bh-sp", "bh-rj"],
+      "corridor_ids": [
+        "bh-sp",
+        "bh-rj"
+      ],
       "highway": "BR-381 / BR-040",
       "km_marker": 485.0,
       "city": "Contagem",
@@ -1113,7 +1120,11 @@
       "id": "hpc-pr-curitiba-277",
       "name": "Hub HPC Curitiba — CIC / BR-277",
       "technology": "electric_hpc",
-      "corridor_ids": ["curitiba-paranagua", "sul-mercosul", "sp-curitiba"],
+      "corridor_ids": [
+        "curitiba-paranagua",
+        "sul-mercosul",
+        "sp-curitiba"
+      ],
       "highway": "BR-277 / BR-376",
       "km_marker": 95.0,
       "city": "Curitiba",
@@ -1129,29 +1140,12 @@
       "source_id": "I01"
     },
     {
-      "id": "hpc-pr-paranagua-277",
-      "name": "Hub Triagem Portuária — Paranaguá (BR-277)",
-      "technology": "electric_hpc",
-      "corridor_ids": ["curitiba-paranagua"],
-      "highway": "BR-277",
-      "km_marker": 8.0,
-      "city": "Paranaguá",
-      "state": "PR",
-      "latitude": -25.525,
-      "longitude": -48.55,
-      "capacity_spec": "HPC 300 kW CCS2 (Pátio Portuário)",
-      "power_kw": 300.0,
-      "high_flow_truck_ready": true,
-      "operator_network": "Operador Portuário",
-      "status": "Em Expansão",
-      "badge": "Ilustrativa",
-      "source_id": "I02"
-    },
-    {
       "id": "hpc-sc-joinville-101",
       "name": "Eletroposto HPC — Joinville (BR-101)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sul-mercosul", "chapeco-itajai"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 41.0,
       "city": "Joinville",
@@ -1170,7 +1164,10 @@
       "id": "hpc-sc-itajai-101",
       "name": "Eletroposto HPC — Itajaí / Balneário Camboriú (BR-101)",
       "technology": "electric_hpc",
-      "corridor_ids": ["chapeco-itajai", "sul-mercosul"],
+      "corridor_ids": [
+        "chapeco-itajai",
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 122.0,
       "city": "Itajaí",
@@ -1189,7 +1186,9 @@
       "id": "hpc-sc-florianopolis-101",
       "name": "Eletroposto HPC — São José / Florianópolis (BR-101)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-101",
       "km_marker": 205.0,
       "city": "São José",
@@ -1208,7 +1207,9 @@
       "id": "hpc-rs-porto-alegre-290",
       "name": "Hub HPC Freeway — Porto Alegre / Cachoeirinha (BR-290)",
       "technology": "electric_hpc",
-      "corridor_ids": ["sul-mercosul"],
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
       "highway": "BR-290",
       "km_marker": 84.0,
       "city": "Porto Alegre",
@@ -1227,7 +1228,9 @@
       "id": "hpc-ba-salvador-324",
       "name": "Hub HPC Metropolitano — Salvador (BR-324)",
       "technology": "electric_hpc",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-324",
       "km_marker": 616.0,
       "city": "Salvador",
@@ -1246,7 +1249,9 @@
       "id": "hpc-pe-recife-101",
       "name": "Hub HPC Metropolitano — Recife (BR-101)",
       "technology": "electric_hpc",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-101",
       "km_marker": 68.0,
       "city": "Recife",
@@ -1265,7 +1270,9 @@
       "id": "hpc-ce-fortaleza-116",
       "name": "Hub HPC Metropolitano — Fortaleza (BR-116)",
       "technology": "electric_hpc",
-      "corridor_ids": ["eixo-nordeste-litoral"],
+      "corridor_ids": [
+        "eixo-nordeste-litoral"
+      ],
       "highway": "BR-116",
       "km_marker": 9.0,
       "city": "Fortaleza",

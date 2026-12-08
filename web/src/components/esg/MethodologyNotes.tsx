@@ -101,11 +101,13 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       </div>
 
       <p>
-        <strong>Poluentes locais:</strong> valores por propulsão são referências
-        indicativas comparadas aos tetos WHTC do PROCONVE P8 (CONAMA 490/2018); CH₄ é
-        exibido em g/km conforme a base catalogada. Em veículos elétricos (BEV), não há
-        emissão de escapamento, o material particulado residual restringe-se ao desgaste
-        de pneus e freios.
+        <strong>Poluentes locais e escorregamento de CH₄:</strong> valores por propulsão
+        são referências indicativas comparadas aos tetos WHTC do PROCONVE P8 (CONAMA
+        490/2018), incluindo o limite de CH₄ ≤ 0,5 g/kWh para motores ciclo Otto a gás. O
+        CH₄ residual de escapamento (<code>g/km</code>, fonte E07) é mantido separado e
+        não é adicionado como CO₂e (sem sensibilidade GWP20/GWP100) ao cálculo WtW
+        harmonizado acima. Em veículos elétricos (BEV), não há emissão de escapamento,
+        restringindo o material particulado ao desgaste de pneus e freios.
       </p>
     </ChapterMethodology>
   );
