@@ -81,11 +81,12 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       </p>
       <p>
         <strong>Valor residual, payback e exclusões:</strong> o TCO deduz o valor residual
-        em três cenários (Baixo -15 p.p., Base e Alto +15 p.p.), enquanto a curva de{' '}
-        <em>payback</em> acompanha apenas o fluxo acumulado descontado de aquisição e
-        operação (excluindo o valor residual terminal). O modelo não inclui infraestrutura
-        própria de abastecimento ou recarga, reforço de rede, financiamento, seguros, IPVA
-        ou impacto de carga útil na receita.
+        em três cenários (Baixo -15 p.p., Base e Alto +15 p.p.). A curva de{' '}
+        <em>payback</em> acompanha o fluxo acumulado descontado de aquisição e operação
+        até o fim do horizonte e aplica a dedução do valor residual na etapa final de
+        revenda (TCO). O modelo não inclui infraestrutura própria de abastecimento ou
+        recarga, reforço de rede, financiamento, seguros, IPVA ou impacto de carga útil na
+        receita.
       </p>
     </ChapterMethodology>
   );
