@@ -1,10 +1,28 @@
 # Rota Energética
 
+[![CI & Deploy](https://github.com/lucas-rollin/rota-energetica/actions/workflows/ci.yml/badge.svg)](https://github.com/lucas-rollin/rota-energetica/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-green.svg)](LICENSE)
+
 **Simulador educacional de alternativas energéticas para frotas pesadas.**
 
-Compara Diesel B, GNV/GNC, Biometano e Elétrico em custo por km, Custo Total de Propriedade (TCO) e emissões estimadas conforme as premissas ajustadas.
+**Acesse online:** [https://lucas-rollin.github.io/rota-energetica](https://lucas-rollin.github.io/rota-energetica)
+
+Compara Diesel B15, GNV/GNC, Biometano e Elétrico (BEV) em custo por km, Custo Total de Propriedade (TCO) e emissões estimadas conforme as premissas ajustadas.
 
 > Projeto de extensão universitária. Os resultados são estimativas educacionais para comparar cenários e não substituem estudos técnicos, econômicos ou ambientais para decisões de investimento.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/preview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/preview-light.png">
+  <img alt="Prévia do simulador Rota Energética" src="docs/assets/preview-light.png">
+</picture>
+
+## Premissas-chave do cenário padrão
+
+- **Operação:** `120.000 km/ano` (`10.000 km/mês`), horizonte de `5 anos`, taxa de desconto real de `10% a.a.` e mandato **Diesel B15** (`15%` biodiesel v/v, `E06`).
+- **Energia e tarifas (SC):** Diesel B (`R$ 7,26/L`) e GNV (`R$ 4,93/m³`) pela mediana ANP das últimas 12 semanas (`P01`); Biometano (`R$ 5,92/m³`, referência adaptada SC `P05`); Eletricidade (`R$ 0,91/kWh`, tarifa ANEEL A4 Verde CELESC amortizada em pátio multi-frota `~40 MWh/mês`, `P06`).
+- **Veículos e eficiência:** Diesel `R$ 850 mil` (`2,5 km/L`, ARLA 32 `5%`, residual `50%`), GNV/Biometano `R$ 1,02 mi` (`2,3 km/m³` GNV e escalonamento energético no Biometano, residual `45%`) e BEV `R$ 1,80 mi` (`0,8 km/kWh` com `η = 90%`, residual `35%`, penalidade de carga útil `-2.400 kg`).
+- **Intensidade de carbono (WtW):** Fatores regulatórios CNPE nº 4/2026 (`E01`) e Programa MOVER/EPE (`E09`): Diesel B15 `~78,3 gCO₂eq/MJ`, GNV `76,85 gCO₂eq/MJ`, Biometano `8,55 gCO₂eq/MJ` e SIN `20,85 gCO₂eq/MJ`.
 
 ## Por que existe
 
@@ -68,9 +86,13 @@ Requisitos: Node.js `>=24.18.0`, [pnpm](https://pnpm.io) e [uv](https://docs.ast
 git clone https://github.com/lucas-rollin/rota-energetica.git
 cd rota-energetica
 
-cd pipeline && uv sync && uv run pytest   # pipeline e testes
-cd ../web && pnpm install && pnpm dev     # site
+cd pipeline && uv sync --locked && uv run pytest   # pipeline e testes
+cd ../web && pnpm install && pnpm dev              # site
 ```
+
+## Contribuição e citação
+
+Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para diretrizes de desenvolvimento, verificação local (`./scripts/ci.sh`) e atualização de dados/fontes. Para citar este software, utilize o arquivo [`CITATION.cff`](CITATION.cff).
 
 ## Limitações
 
