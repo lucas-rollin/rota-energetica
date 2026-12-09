@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import defaultParametersJson from '../../../../data/parameters.json';
 import type { AlternativeId, SimulationParameters } from '../types/parameters';
 import {
+  applyResidualScenario,
   calculateDieselPaybackCrossovers,
   calculateYearlyCumulativeCosts,
+  getDieselPaybackOutcomes,
+  getPostResaleTcoWinnersVsDiesel,
   simulate,
 } from './index';
 
@@ -20,7 +23,7 @@ describe('payback.ts', () => {
     const results = simulate(params);
     const horizon = Math.round(params.general.horizon_years.value);
 
-    const { years, seriesData } = calculateYearlyCumulativeCosts(
+    const { years, seriesData, postResaleTco } = calculateYearlyCumulativeCosts(
       results,
       params,
       fleetSize
@@ -48,6 +51,94 @@ describe('payback.ts', () => {
       (results.eletrico.tco + results.eletrico.tcoBreakdown.pvResidual) * fleetSize,
       4
     );
+    // Post-resale endpoint matches TCO * fleetSize
+    expect(postResaleTco.diesel).toBeCloseTo(results.diesel.tco * fleetSize, 4);
+    expect(postResaleTco.biometano).toBeCloseTo(results.biometano.tco * fleetSize, 4);
+    expect(postResaleTco.eletrico).toBeCloseTo(results.eletrico.tco * fleetSize, 4);
+  });
+
+  it('updates postResaleTco across residual scenarios without altering operational 0..h curve', () => {
+    const baseParams = cloneParams();
+    const lowParams = applyResidualScenario(baseParams, 'low');
+    const highParams = applyResidualScenario(baseParams, 'high');
+
+    const baseCosts = calculateYearlyCumulativeCosts(simulate(baseParams), baseParams, 2);
+    const lowCosts = calculateYearlyCumulativeCosts(simulate(lowParams), lowParams, 2);
+    const highCosts = calculateYearlyCumulativeCosts(simulate(highParams), highParams, 2);
+
+    // Operational trajectory 0..h is invariant to residual scenario
+    expect(lowCosts.seriesData).toEqual(baseCosts.seriesData);
+    expect(highCosts.seriesData).toEqual(baseCosts.seriesData);
+
+    // Higher residual value lowers post-resale TCO; lower residual raises it
+    for (const alt of ['diesel', 'gnv', 'biometano', 'eletrico'] as const) {
+      expect(highCosts.postResaleTco[alt]).toBeLessThan(baseCosts.postResaleTco[alt]);
+      expect(baseCosts.postResaleTco[alt]).toBeLessThan(lowCosts.postResaleTco[alt]);
+    }
+  });
+
+  it('identifies non-Diesel alternatives that win post-resale TCO even without operational payback', () => {
+    const params = cloneParams();
+    const results = simulate(params);
+    const { seriesData, postResaleTco } = calculateYearlyCumulativeCosts(
+      results,
+      params,
+      1
+    );
+
+    const alts = [
+      { id: 'diesel', name: 'Diesel B15' },
+      { id: 'gnv', name: 'GNV' },
+      { id: 'biometano', name: 'Biometano' },
+      { id: 'eletrico', name: 'Elétrico' },
+    ] as const;
+
+    const crossovers = calculateDieselPaybackCrossovers(seriesData, 5, alts);
+    const postResaleWinners = getPostResaleTcoWinnersVsDiesel(postResaleTco, alts);
+
+    // Baseline 5y: Elétrico does not break even operationally, yet wins TCO after resale
+    expect(crossovers.some((c) => c.id === 'eletrico')).toBe(false);
+    expect(postResaleWinners.some((w) => w.id === 'eletrico')).toBe(true);
+
+    const dieselAlwaysCheapest = getPostResaleTcoWinnersVsDiesel(
+      { diesel: 100, gnv: 110, biometano: 100, eletrico: 120 },
+      alts
+    );
+    expect(dieselAlwaysCheapest).toEqual([]);
+
+    const mixedOutcomes = getDieselPaybackOutcomes(
+      {
+        years: [0, 1, 2, 3],
+        seriesData: {
+          diesel: [100, 160, 220, 280],
+          gnv: [120, 165, 200, 235], // operational crossover between 1 and 2 (1 + 5/25 = 1.2)
+          biometano: [130, 190, 250, 310], // never wins
+          eletrico: [150, 195, 240, 285], // no operational crossover, wins via resale
+        },
+        postResaleTco: {
+          diesel: 250,
+          gnv: 220,
+          biometano: 280,
+          eletrico: 230,
+        },
+      },
+      3,
+      alts
+    );
+
+    expect(mixedOutcomes).toHaveLength(2);
+    expect(mixedOutcomes[0]).toMatchObject({
+      id: 'gnv',
+      name: 'GNV',
+      mode: 'operational',
+    });
+    expect(mixedOutcomes[0].years).toBeCloseTo(1 + 5 / 25, 6);
+    expect(mixedOutcomes[1]).toEqual({
+      id: 'eletrico',
+      name: 'Elétrico',
+      mode: 'resale',
+      years: 3,
+    });
   });
 
   it('handles zero discount rate without NaN and excludes residual value from cumulative curve', () => {

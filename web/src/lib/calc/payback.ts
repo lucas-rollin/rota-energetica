@@ -6,6 +6,8 @@ import { calculateAnnuityDiscountFactor } from './tco';
 export interface YearlyCumulativeCosts {
   years: number[];
   seriesData: Record<AlternativeId, number[]>;
+  /** Terminal discounted TCO after deducting PV_residual at year h (scaled by fleetSize) */
+  postResaleTco: Record<AlternativeId, number>;
 }
 
 export interface PaybackCrossoverEstimate {
@@ -14,9 +16,16 @@ export interface PaybackCrossoverEstimate {
   years: number;
 }
 
+export interface DieselPaybackOutcome {
+  id: AlternativeId;
+  name: string;
+  mode: 'operational' | 'resale';
+  years: number;
+}
+
 /**
- * Compute cumulative discounted cash outflow per year (t = 0..horizonYears) excluding
- * terminal residual value (reported separately in TCO) so liquidation does not distort payback.
+ * Compute cumulative discounted cash outflow per year (t = 0..horizonYears) and
+ * terminal post-resale TCO at year h (used for the final resale step on the timeline).
  */
 export function calculateYearlyCumulativeCosts(
   results: SimulationResults,
@@ -34,6 +43,13 @@ export function calculateYearlyCumulativeCosts(
     eletrico: [],
   };
 
+  const postResaleTco: Record<AlternativeId, number> = {
+    diesel: 0,
+    gnv: 0,
+    biometano: 0,
+    eletrico: 0,
+  };
+
   for (const altId of ALTERNATIVE_IDS) {
     const res = results[altId];
     const vehicle = params.vehicles[altId];
@@ -41,6 +57,7 @@ export function calculateYearlyCumulativeCosts(
 
     const v0 = vehicle.vehicle_purchase_price.value * fleetSize;
     const annualOpex = res.annualOperationalCost * fleetSize;
+    postResaleTco[altId] = res.tco * fleetSize;
 
     for (let t = 0; t <= horizonYears; t++) {
       if (t === 0) {
@@ -54,7 +71,69 @@ export function calculateYearlyCumulativeCosts(
     }
   }
 
-  return { years, seriesData };
+  return { years, seriesData, postResaleTco };
+}
+
+/**
+ * Return non-Diesel alternatives whose post-resale TCO is strictly lower than Diesel.
+ */
+export function getPostResaleTcoWinnersVsDiesel(
+  postResaleTco: Record<AlternativeId, number>,
+  alternatives: readonly { id: AlternativeId; name: string }[]
+): { id: AlternativeId; name: string }[] {
+  const dieselTco = postResaleTco.diesel;
+  if (!Number.isFinite(dieselTco)) return [];
+
+  return alternatives.filter(
+    (alt) =>
+      alt.id !== 'diesel' &&
+      Number.isFinite(postResaleTco[alt.id]) &&
+      postResaleTco[alt.id] < dieselTco - 1e-6
+  );
+}
+
+/**
+ * Combine operational crossovers (0..h) with post-resale TCO wins (at year h)
+ * in display order for payback summary reporting.
+ */
+export function getDieselPaybackOutcomes(
+  yearlyData: YearlyCumulativeCosts,
+  horizonYears: number,
+  alternatives: readonly { id: AlternativeId; name: string }[]
+): DieselPaybackOutcome[] {
+  const operational = calculateDieselPaybackCrossovers(
+    yearlyData.seriesData,
+    horizonYears,
+    alternatives
+  );
+  const operationalById = new Map(operational.map((est) => [est.id, est.years]));
+  const resaleWinnerIds = new Set(
+    getPostResaleTcoWinnersVsDiesel(yearlyData.postResaleTco, alternatives).map(
+      (winner) => winner.id
+    )
+  );
+
+  const outcomes: DieselPaybackOutcome[] = [];
+  for (const alt of alternatives) {
+    if (alt.id === 'diesel') continue;
+    const crossoverYears = operationalById.get(alt.id);
+    if (crossoverYears !== undefined) {
+      outcomes.push({
+        id: alt.id,
+        name: alt.name,
+        mode: 'operational',
+        years: crossoverYears,
+      });
+    } else if (resaleWinnerIds.has(alt.id)) {
+      outcomes.push({
+        id: alt.id,
+        name: alt.name,
+        mode: 'resale',
+        years: horizonYears,
+      });
+    }
+  }
+  return outcomes;
 }
 
 /**

@@ -90,6 +90,67 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(cardsRegion).not.toContainText('Menor Emissão WtW');
   });
 
+  test('residual scenario updates both TCO and Payback charts consistently', async ({
+    page,
+  }) => {
+    await page.goto('/rota-energetica/');
+    await page
+      .locator('astro-island[opts*="Simulator"]:not([ssr])')
+      .waitFor({ timeout: 15_000 });
+
+    const tcoRegion = page.getByRole('region', { name: /Composição do TCO/ });
+    const paybackRegion = page.getByRole('region', {
+      name: /Evolução dos Custos Acumulados e Payback/,
+    });
+    await expect(tcoRegion).toBeVisible();
+    await expect(paybackRegion).toBeVisible();
+
+    await expect(paybackRegion).toContainText('Elétrico: 5 anos com a revenda');
+
+    await tcoRegion
+      .getByRole('button', { name: 'Ver dados em tabela acessível' })
+      .click();
+    await paybackRegion
+      .getByRole('button', { name: 'Ver dados em tabela acessível' })
+      .click();
+
+    const tcoTable = tcoRegion.locator('table');
+    const paybackResaleRow = paybackRegion
+      .locator('table tbody tr')
+      .filter({ hasText: 'Fim do Ano 5 (após revenda / TCO)' });
+
+    await expect(paybackResaleRow).toBeVisible();
+    const initialResaleText = await paybackResaleRow.innerText();
+    const initialTcoText = await tcoTable.innerText();
+
+    // Extract Elétrico TCO from TCO table and confirm it matches Payback resale row
+    const eletricoTcoCell = await tcoTable
+      .locator('tbody tr')
+      .filter({ hasText: 'Elétrico' })
+      .locator('td')
+      .last()
+      .innerText();
+    expect(initialResaleText).toContain(eletricoTcoCell);
+
+    // Switch residual scenario to Alto (+15pp) and verify both tables update in sync
+    const highResidualBtn = page.getByRole('button', { name: 'Alto (+15pp)' });
+    await highResidualBtn.click();
+    await expect(highResidualBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await expect.poll(async () => await tcoTable.innerText()).not.toBe(initialTcoText);
+    await expect
+      .poll(async () => await paybackResaleRow.innerText())
+      .not.toBe(initialResaleText);
+
+    const updatedEletricoTcoCell = await tcoTable
+      .locator('tbody tr')
+      .filter({ hasText: 'Elétrico' })
+      .locator('td')
+      .last()
+      .innerText();
+    await expect(paybackResaleRow).toContainText(updatedEletricoTcoCell);
+  });
+
   test('price history island loads JSON series, switches units, and displays accessible table', async ({
     page,
   }) => {

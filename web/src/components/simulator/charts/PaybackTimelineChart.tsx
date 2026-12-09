@@ -12,8 +12,8 @@ import { SVGRenderer } from 'echarts/renderers';
 import type { AlternativeId, SimulationParameters } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import {
-  calculateDieselPaybackCrossovers,
   calculateYearlyCumulativeCosts,
+  getDieselPaybackOutcomes,
 } from '../../../lib/calc/payback';
 import {
   BASE_CHART_GRID,
@@ -68,19 +68,18 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
 
   // Compute crossover / payback estimates vs Diesel for all alternatives
   const paybackText = useMemo(() => {
-    const estimates = calculateDieselPaybackCrossovers(
-      yearlyData.seriesData,
-      horizonYears,
-      ALTERNATIVES
-    );
+    const outcomes = getDieselPaybackOutcomes(yearlyData, horizonYears, ALTERNATIVES);
+    const resaleYearLabel = horizonYears === 1 ? '1 ano' : `${horizonYears} anos`;
 
-    if (estimates.length > 0) {
-      const formatted = estimates.map(
-        (est) => `${est.name}: ~${formatNumber(est.years, 1)} anos`
+    if (outcomes.length > 0) {
+      const parts = outcomes.map((outcome) =>
+        outcome.mode === 'operational'
+          ? `${outcome.name}: ~${formatNumber(outcome.years, 1)} anos`
+          : `${outcome.name}: ${resaleYearLabel} com a revenda`
       );
-      return `Ponto de equilíbrio (payback) frente ao Diesel (fluxo descontado sem valor residual) — ${formatted.join(' · ')}.`;
+      return `Ponto de equilíbrio (payback) frente ao Diesel — ${parts.join(' · ')}.`;
     }
-    return `No cenário configurado, o sobrepreço inicial das alternativas não é compensado pelo fluxo operacional descontado (sem valor residual) no horizonte de ${horizonYears} anos.`;
+    return `Ponto de equilíbrio (payback) frente ao Diesel — Nenhum supera o Diesel no horizonte de ${resaleYearLabel}.`;
   }, [yearlyData, horizonYears]);
 
   // Table Data for accessibility
@@ -96,24 +95,55 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
         formatCurrency(yearlyData.seriesData.eletrico[year] ?? 0, 0),
       ];
     });
+    rows.push([
+      `Fim do Ano ${horizonYears} (após revenda / TCO)`,
+      formatCurrency(yearlyData.postResaleTco.diesel ?? 0, 0),
+      formatCurrency(yearlyData.postResaleTco.gnv ?? 0, 0),
+      formatCurrency(yearlyData.postResaleTco.biometano ?? 0, 0),
+      formatCurrency(yearlyData.postResaleTco.eletrico ?? 0, 0),
+    ]);
     return { headers, rows };
-  }, [yearlyData]);
+  }, [yearlyData, horizonYears]);
 
   const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
-    const series = ALTERNATIVES.map((alt) => ({
-      name: alt.name,
-      type: 'line' as const,
-      smooth: true,
-      data: yearlyData.seriesData[alt.id],
-      lineStyle: {
-        width: alt.id === 'diesel' ? 3 : 2.5,
-        color: alt.color,
+    const series = ALTERNATIVES.flatMap((alt) => [
+      {
+        id: alt.id,
+        name: alt.name,
+        type: 'line' as const,
+        smooth: true,
+        data: [...yearlyData.seriesData[alt.id], null],
+        lineStyle: {
+          width: alt.id === 'diesel' ? 3 : 2.5,
+          color: alt.color,
+        },
+        itemStyle: {
+          color: alt.color,
+        },
+        symbolSize: 6,
       },
-      itemStyle: {
-        color: alt.color,
+      {
+        id: `${alt.id}-resale`,
+        name: alt.name,
+        type: 'line' as const,
+        smooth: false,
+        data: [
+          ...Array<number | null>(horizonYears).fill(null),
+          yearlyData.seriesData[alt.id][horizonYears] ?? null,
+          yearlyData.postResaleTco[alt.id] ?? null,
+        ],
+        lineStyle: {
+          width: alt.id === 'diesel' ? 2.5 : 2,
+          type: 'dashed' as const,
+          color: alt.color,
+        },
+        itemStyle: {
+          color: alt.color,
+        },
+        symbol: 'circle',
+        symbolSize: 6,
       },
-      symbolSize: 6,
-    }));
+    ]);
 
     const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } =
       getChartTheme(isDark);
@@ -133,19 +163,29 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
         formatter: (params: unknown) => {
           const items = params as {
             seriesName: string;
-            value: number;
+            value: number | null | undefined;
             color: string;
+            axisValue?: string;
             axisValueLabel: string;
           }[];
           if (!items || items.length === 0) return '';
-          const year = items[0].axisValueLabel;
+          const rawAxis = items[0].axisValue ?? items[0].axisValueLabel;
+          const isResale = rawAxis === 'resale' || items[0].axisValueLabel === 'Revenda';
+          const heading = isResale
+            ? `Fim do Ano ${horizonYears} (após revenda / TCO)`
+            : rawAxis === '0'
+              ? 'Ano 0 (Investimento Inicial)'
+              : `Ano ${escapeHtml(rawAxis)}`;
 
+          const seenSeries = new Set<string>();
           let html = `<div style="font-family: inherit; font-size: 12px; min-width: 170px;">`;
-          html += `<div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${
-            year === '0' ? 'Ano 0 (Investimento Inicial)' : `Ano ${escapeHtml(year)}`
-          }</div>`;
+          html += `<div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${heading}</div>`;
 
           for (const item of items) {
+            if (typeof item.value !== 'number' || !Number.isFinite(item.value)) continue;
+            if (seenSeries.has(item.seriesName)) continue;
+            seenSeries.add(item.seriesName);
+
             html += `<div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
               <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
               <span style="font-weight: 600; font-family: monospace;">${escapeHtml(formatCurrency(item.value, 0))}</span>
@@ -162,11 +202,12 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       grid: BASE_CHART_GRID,
       xAxis: {
         type: 'category',
-        data: yearlyData.years.map(String),
+        data: [...yearlyData.years.map(String), 'resale'],
         axisLabel: {
           fontSize: 12,
           color: 'currentColor',
-          formatter: (val: string) => (val === '0' ? '0' : `${val}a`),
+          formatter: (val: string) =>
+            val === '0' ? '0' : val === 'resale' ? 'Revenda' : `${val}a`,
         },
         axisLine: {
           lineStyle: { color: axisBorder },
@@ -201,7 +242,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       series,
       media: getNarrowChartMedia(11, 12),
     };
-  }, [yearlyData, fleetSize, isDark]);
+  }, [yearlyData, horizonYears, fleetSize, isDark]);
 
   useEChartsInstance(chartRef, chartOption);
 
@@ -217,7 +258,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
         ref={chartRef}
         className="h-76 w-full sm:h-80 md:h-84"
         role="img"
-        aria-label="Gráfico de linhas mostrando a evolução cumulativa dos custos descontados (CAPEX e OPEX, sem valor residual) e ponto de cruzamento de payback"
+        aria-label="Gráfico de linhas mostrando a evolução cumulativa dos custos descontados (CAPEX, OPEX e dedução do valor residual na revenda final) e ponto de cruzamento de payback"
       />
     </ChartContainer>
   );
