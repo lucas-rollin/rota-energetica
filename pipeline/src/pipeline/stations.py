@@ -310,15 +310,19 @@ def validate_stations_catalog(
     return errors
 
 
+def stations_catalog_from_csv(csv_path: Path) -> CorridorFuelStationsCatalog:
+    """Build an in-memory stations catalog from a sanitized CSV input without saving it."""
+    return CorridorFuelStationsCatalog(
+        generated_at=get_current_iso_timestamp(),
+        stations=ingest_stations_csv(csv_path),
+    )
+
+
 def build_stations_catalog_from_csv(
     csv_path: Path,
     output_path: Path,
 ) -> CorridorFuelStationsCatalog:
     """Build and save ``corridor_fuel_stations.json`` from a sanitized CSV input."""
-    stations = ingest_stations_csv(csv_path)
-    catalog = CorridorFuelStationsCatalog(
-        generated_at=get_current_iso_timestamp(),
-        stations=stations,
-    )
+    catalog = stations_catalog_from_csv(csv_path)
     save_if_payload_changed(catalog, output_path)
     return catalog

@@ -105,3 +105,63 @@ def test_cli_main_dispatches_subcommand_and_propagates_exit_code(tmp_path: Path)
             ]
         )
     assert verify_exc.value.code == 1
+
+
+@pytest.mark.parametrize("aneel_content", [None, "not;a;valid;aneel;file\n"])
+def test_defaults_aborts_without_usable_aneel_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    aneel_content: str | None,
+):
+    """Verify 'defaults' exits 1 and writes nothing when ANEEL data is missing or invalid."""
+    repo_history = (
+        Path(__file__).resolve().parents[2]
+        / "data"
+        / "processed"
+        / "prices_history.json"
+    )
+    history = tmp_path / "prices_history.json"
+    history.write_bytes(repo_history.read_bytes())
+    if aneel_content is not None:
+        aneel_file = (
+            tmp_path
+            / "data"
+            / "raw"
+            / "aneel"
+            / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
+        )
+        aneel_file.parent.mkdir(parents=True)
+        aneel_file.write_text(aneel_content, encoding="utf-8")
+    monkeypatch.setattr(cli, "get_repo_root", lambda: tmp_path)
+
+    assert cli.defaults_cmd(["--history", str(history)]) == 1
+    assert not (tmp_path / "data" / "processed" / "default_prices.json").exists()
+
+
+def test_stations_rejects_invalid_csv_without_overwriting_catalog(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Verify 'stations --input-csv' validates before writing, keeping the existing catalog."""
+    repo_root = Path(__file__).resolve().parents[2]
+    for rel in (
+        "data/sources.json",
+        "data/processed/corridors.json",
+        "data/processed/corridor_fuel_stations.json",
+    ):
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((repo_root / rel).read_bytes())
+    stations_path = tmp_path / "data" / "processed" / "corridor_fuel_stations.json"
+    original = stations_path.read_bytes()
+
+    bad_csv = tmp_path / "stations.csv"
+    bad_csv.write_text(
+        "id;name;technology;corridor_ids;highway;city;state;latitude;longitude;capacity_spec;source_id;badge\n"
+        "st-1;Posto A;biomethane_cng;sp-rio;BR-116;Resende;RJ;-22.46;-44.44;GNC;I99;Ilustrativa\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli, "get_repo_root", lambda: tmp_path)
+
+    assert cli.stations_cmd(["--skip-geojson", "--input-csv", str(bad_csv)]) == 1
+    assert stations_path.read_bytes() == original

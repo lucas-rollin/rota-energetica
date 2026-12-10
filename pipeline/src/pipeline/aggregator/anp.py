@@ -112,8 +112,12 @@ def _scan_anp_normalized_raw(
             infer_schema_length=0,
         ).lazy()
 
+    # Project only the required canonical columns in fixed order so pl.concat succeeds
+    # across ANP files with varying column ordering or optional columns (e.g. unidade_medida).
+    canonical_to_raw = {v: k for k, v in header_mapping.items()}
+    canonical_cols = ("uf", "municipio", "produto", "data_coleta", "valor_venda")
     return lf.select(
-        [pl.col(k).alias(v) for k, v in header_mapping.items()]
+        [pl.col(canonical_to_raw[col]).alias(col) for col in canonical_cols]
     ).with_columns(
         pl.col("data_coleta")
         .str.strptime(pl.Date, format="%d/%m/%Y", strict=False)
