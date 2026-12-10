@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
 import {
@@ -16,7 +16,7 @@ import {
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
 import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
-import { loadPricesHistory } from '../../lib/data/pricesHistory';
+import { usePricesHistory } from '../../lib/data/usePricesHistory';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import type { PricesHistory } from '../../lib/types/prices';
@@ -60,7 +60,11 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [unitMode, setUnitMode] = useState<UnitMode>('per_km');
-  const [loadedHistory, setLoadedHistory] = useState<PricesHistory | null>(null);
+  const {
+    history: loadedHistory,
+    failed: loadFailed,
+    retry: retryLoad,
+  } = usePricesHistory(!pricesHistory);
   const isDark = useDarkMode();
   const liveParams = useSharedSimulationParams(defaults);
   const sharedPriceWindow = useSharedPriceWindow();
@@ -87,17 +91,6 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
   const eletricoChargeEfficiency =
     liveParams?.vehicles.eletrico.charging_efficiency?.value ?? 0.9;
   const eletricoEffectiveConsumption = eletricoBaseConsumption * eletricoChargeEfficiency;
-
-  useEffect(() => {
-    if (pricesHistory) return;
-    let active = true;
-    loadPricesHistory().then((data) => {
-      if (active) setLoadedHistory(data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [pricesHistory]);
 
   const activeHistory = pricesHistory ?? loadedHistory;
   const referenceUf = activeHistory?.reference_uf ?? 'SC';
@@ -207,7 +200,9 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
 
   const summaryText = activeHistory
     ? `Série semanal histórica (${indexed.weeks[0] ?? '-'} a ${indexed.weeks[indexed.weeks.length - 1] ?? '-'}) para ${referenceUf}: Diesel S10, GNV (ANP), Eletricidade A4 Verde com ICMS histórico de SC — 25% até jun/2022 e 17% a partir de jul/2022 via LC 194/2022 + PIS/COFINS 5,5%, sem bandeiras (ANEEL/CELESC) — e Brent (EIA).${perKmContext} ${highlightedRangeLabel}; ${indexed.fallbackCount} semanas no período usaram fallback nacional (BR).`
-    : `Carregando série semanal histórica (ANP, ANEEL e EIA) para ${referenceUf}...`;
+    : loadFailed
+      ? 'Não foi possível carregar a série histórica de preços.'
+      : `Carregando série semanal histórica (ANP, ANEEL e EIA) para ${referenceUf}...`;
 
   const historySources: ChapterMethodologySource[] = [
     {
@@ -301,9 +296,24 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
             role="img"
             aria-label="Gráfico de linhas mostrando séries históricas semanais de Diesel S10, GNV, Eletricidade A4 Verde e Petróleo Brent"
           />
-          {!activeHistory && (
+          {!activeHistory && !loadFailed && (
             <div className="text-base-content/75 pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium">
               Carregando série histórica de preços...
+            </div>
+          )}
+          {!activeHistory && loadFailed && (
+            <div
+              role="alert"
+              className="text-base-content/85 absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs font-medium"
+            >
+              <span>Não foi possível carregar a série histórica de preços.</span>
+              <button
+                type="button"
+                className="btn btn-outline btn-xs"
+                onClick={retryLoad}
+              >
+                Tentar novamente
+              </button>
             </div>
           )}
         </div>

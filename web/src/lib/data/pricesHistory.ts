@@ -38,6 +38,10 @@ export function loadPricesHistory(): Promise<PricesHistory> {
     cachedHistoryPromise = import('../../../../data/processed/prices_history.json').then(
       (mod) => ('default' in mod ? mod.default : mod) as unknown as PricesHistory
     );
+    // Drop a failed load (e.g. stale chunk after a deploy) so the next call can retry.
+    cachedHistoryPromise.catch(() => {
+      cachedHistoryPromise = null;
+    });
   }
   return cachedHistoryPromise;
 }
