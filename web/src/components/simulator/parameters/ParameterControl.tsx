@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import type { ParameterItem } from '../../../lib/types/parameters';
+import { RangeInput } from '../../common/RangeSlider';
 import { SourceRef } from '../../common/SourceRef';
 
 interface ParameterControlProps {
@@ -51,8 +52,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const isDraftInvalid =
     isFocused && hasHardLimit && draft.trim() !== '' && !isAcceptable(parsedDraft);
 
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value);
+  const handleSliderChange = (val: number) => {
     if (isAcceptable(val)) {
       onChange(val);
     }
@@ -143,9 +143,9 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
       <div className="flex items-center gap-3">
         {min < max ? (
           <div className="flex-1">
-            <input
+            <RangeInput
               id={sliderId}
-              type="range"
+              size="sm"
               min={min}
               max={max}
               step={step > 0 ? step : 'any'}
@@ -155,7 +155,6 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
               aria-valuemin={min}
               aria-valuemax={max}
               aria-valuenow={item.value}
-              className="range range-primary range-sm focus:outline-primary w-full cursor-pointer"
             />
             <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-xs">
               <span>{min}</span>

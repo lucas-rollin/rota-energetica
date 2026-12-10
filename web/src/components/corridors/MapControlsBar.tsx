@@ -2,6 +2,7 @@ import React from 'react';
 import { Fuel, Zap } from 'lucide-react';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
+import { RangeInput } from '../common/RangeSlider';
 import type { CoverageRadiusMode } from '../../lib/utils/geo';
 
 const AUTONOMY_PRESETS = [
@@ -145,15 +146,13 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           </div>
         </div>
 
-        <input
+        <RangeInput
           id="autonomy-slider"
-          type="range"
           min={200}
           max={1500}
           step={50}
           value={autonomyKm}
-          onChange={(e) => onAutonomyKmChange(Number(e.target.value))}
-          className="range range-xs range-primary w-full"
+          onChange={onAutonomyKmChange}
         />
 
         <div className="flex flex-wrap items-center gap-2">

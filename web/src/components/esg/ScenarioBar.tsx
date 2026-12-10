@@ -2,6 +2,7 @@ import React from 'react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
+import { RangeSlider } from '../common/RangeSlider';
 
 interface ScenarioBarProps {
   targetFuel: EsgTargetFuel;
@@ -102,47 +103,29 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
         </div>
 
         <div>
-          <div className="mb-1 flex justify-between text-xs">
-            <label htmlFor="esg-fleet-size" className="text-base-content font-semibold">
-              Frota convertida
-            </label>
-            <span className="text-primary font-mono font-bold">
-              {fleetSize} caminhões
-            </span>
-          </div>
-          <input
+          <RangeSlider
             id="esg-fleet-size"
-            type="range"
-            min="1"
-            max="250"
-            step="1"
+            label="Frota convertida"
+            valueLabel={`${fleetSize} caminhões`}
             value={fleetSize}
-            onChange={(e) => onFleetSizeChange(parseInt(e.target.value, 10))}
-            className="range range-xs range-primary w-full"
+            min={1}
+            max={250}
+            step={1}
+            onChange={onFleetSizeChange}
           />
         </div>
 
         <div>
-          <div className="mb-1 flex justify-between text-xs">
-            <label
-              htmlFor="esg-monthly-mileage"
-              className="text-base-content font-semibold"
-            >
-              Rodagem mensal
-            </label>
-            <span className="text-base-content font-mono font-bold">
-              {formatNumber(monthlyMileage, 0)} km/mês
-            </span>
-          </div>
-          <input
+          <RangeSlider
             id="esg-monthly-mileage"
-            type="range"
-            min="4000"
-            max="18000"
-            step="500"
+            label="Rodagem mensal"
+            valueLabel={`${formatNumber(monthlyMileage, 0)} km/mês`}
+            valueClassName="text-base-content"
             value={monthlyMileage}
-            onChange={(e) => onMonthlyMileageChange(parseInt(e.target.value, 10))}
-            className="range range-xs range-primary w-full"
+            min={4000}
+            max={18000}
+            step={500}
+            onChange={onMonthlyMileageChange}
           />
         </div>
       </div>
