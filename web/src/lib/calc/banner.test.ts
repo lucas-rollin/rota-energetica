@@ -92,6 +92,25 @@ describe('calculateFleetImpactSummary and simulator banners', () => {
     expect(summary.maxSavings).toBe(0);
   });
 
+  it('names Diesel after the active biodiesel blend instead of a fixed B15', () => {
+    const dieselWinsParams = structuredClone(defaultParams);
+    dieselWinsParams.vehicles.diesel.energy_price.value = 3.5;
+    dieselWinsParams.vehicles.biometano.energy_price.value = 8.5;
+    dieselWinsParams.vehicles.gnv.energy_price.value = 8.5;
+    dieselWinsParams.vehicles.eletrico.energy_price.value = 2.8;
+    dieselWinsParams.general.biodiesel_blend.value = 0.2;
+
+    const html = renderToStaticMarkup(
+      React.createElement(FleetImpactBanner, {
+        results: simulate(dieselWinsParams),
+        params: dieselWinsParams,
+        fleetSize: 1,
+      })
+    );
+    expect(html).toContain('Diesel B20 mantém o menor TCO');
+    expect(html).not.toContain('B15');
+  });
+
   it('renders only "Menor TCO" beside the winning powertrain and omits "Menor Emissão WtW"', () => {
     const elecWinsBothParams = structuredClone(defaultParams);
     elecWinsBothParams.vehicles.eletrico.energy_price.value = 0.25;

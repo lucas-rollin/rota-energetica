@@ -742,3 +742,25 @@ def test_save_if_payload_changed_stabilizes_generated_at(tmp_path: Path):
     )
     assert save_if_payload_changed(c3, out) is True
     assert DefaultPricesCatalog.load(out).generated_at == "2026-12-31T23:59:59-03:00"
+
+
+def test_anp_concat_handles_varying_column_order_and_optional_columns(tmp_path: Path):
+    """Concatenating ANP CSVs with different column orders or optional columns must succeed."""
+    csv_a = tmp_path / "anp_2024.csv"
+    csv_a.write_text(
+        "Estado - Sigla;Municipio;Produto;Data da Coleta;Valor de Venda;Unidade de Medida\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;01/01/2024;6,10;R$ / litro\n",
+        encoding="utf-8",
+    )
+    csv_b = tmp_path / "anp_2025.csv"
+    csv_b.write_text(
+        "Valor de Venda;Data da Coleta;Produto;Municipio;Estado - Sigla\n"
+        "6,20;06/01/2025;DIESEL S10;JOINVILLE;SC\n",
+        encoding="utf-8",
+    )
+
+    cfg = PipelineConfig(min_municipalities_per_week=1, reference_uf="SC")
+    series, stats = aggregate_anp_series([csv_a, csv_b], cfg)
+    assert stats.files_scanned == 2
+    assert stats.kept_rows == 2
+    assert [pt.price_nominal for pt in series["diesel_s10"]] == [6.1, 6.2]

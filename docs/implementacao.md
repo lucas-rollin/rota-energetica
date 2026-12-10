@@ -37,7 +37,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 | **Seção 5.2** Emissões e Diesel B | Ponderação energética (`35.5` e `33.14` MJ/L) | `web/src/lib/calc/emissions.ts`, `compute_diesel_blended_lhv` (`models/parameters.py`) |
 | **Seção 5.3** Escopos e poluentes | Escopos 1/2/3 e limites WHTC / PROCONVE P8 | `calculateFleetEsg` (`web/src/lib/calc/esg.ts`), `EsgDashboard.tsx` (`#emissoes`), `local_pollutants.json` |
 | **Seção 6.1** Autonomia e carga | Autonomias (`350` / `650 km`) e penalidade `Δm` | `MapControlsBar.tsx`, `payloadPenaltyKg` (`simulator.ts`, `FleetImpactBanner.tsx`) |
-| **Seção 6.2** Corredores | Buffer `15 km`, passo `10 km`, deserto `20 km` e `high_flow_truck_ready` | `computeCorridorCoverageStats` (`web/src/lib/utils/geo.ts`), `CorridorInfrastructureMap.tsx`, `MapControlsBar.tsx` (`#corredores`) |
+| **Seção 6.2** Corredores | Buffer `15 km`, passo `10 km`, lacuna parcial `20 km`, deserto `100 km` e `high_flow_truck_ready` | `computeCorridorCoverageStats` (`web/src/lib/utils/geo.ts`), `CorridorInfrastructureMap.tsx`, `MapControlsBar.tsx` (`#corredores`) |
 | **Seção 6.3** Benchmark global | `gCO₂eq/t·km` e custo no eixo (`0.42` e `0.9`) | `calculateCrankshaftMetrics` (`web/src/lib/calc/crankshaft.ts`), `GlobalBenchmarkDashboard.tsx` (`#benchmark-global`), `global_benchmarks.json` |
 | **Seção 7** Exibição | Tabela acessível, resumos e escopo visível | `ChartContainer.tsx`, `ResultCards.tsx`, `TcoMethodologyNotes.tsx` |
 | **Seção 8.1** Vetores e invariantes | Bordas (`r = 0`, `h = 1`, `η < 1`) e `golden_vectors.json` | `web/src/lib/calc/*.test.ts`, `pipeline/tests/test_parameters.py` |

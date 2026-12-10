@@ -63,7 +63,9 @@ export const DecimalInput: React.FC<DecimalInputProps> = ({
 
   const handleBlur = () => {
     const parsed = parseFloat(draft.replace(',', '.'));
-    if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+    // An untouched draft is only the rounded display; committing it would truncate the real value.
+    const edited = draft !== formattedValue;
+    if (edited && !Number.isNaN(parsed) && Number.isFinite(parsed)) {
       const clamped = clamp(parsed);
       onChange(Number(clamped.toFixed(Math.max(decimals, 4))));
     }

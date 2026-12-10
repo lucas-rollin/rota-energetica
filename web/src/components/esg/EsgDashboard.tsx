@@ -6,6 +6,7 @@ import {
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
 import { DEFAULT_PARAMETERS, LOCAL_POLLUTANTS_DATA } from '../../lib/data/catalogs';
+import { getDieselLabel } from '../../lib/theme/fuels';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -53,10 +54,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
 
   const cbioPrice = liveParameters.general.cbio_price?.value ?? 102;
   const cbioSourceId = liveParameters.general.cbio_price?.source_id ?? 'P11';
-  const biodieselBlendPct = Math.round(
-    liveParameters.general.biodiesel_blend.value * 100
-  );
-  const dieselBlendLabel = `Diesel B${biodieselBlendPct}`;
+  const dieselBlendLabel = getDieselLabel(liveParameters.general.biodiesel_blend.value);
 
   const { esg, simResults, calcError } = useMemo(() => {
     try {

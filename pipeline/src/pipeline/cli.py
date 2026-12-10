@@ -34,7 +34,7 @@ from pipeline.register import (
 )
 from pipeline.stations import (
     build_brazil_states_geojson,
-    build_stations_catalog_from_csv,
+    stations_catalog_from_csv,
     validate_stations_catalog,
 )
 
@@ -282,14 +282,24 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
         / "aneel"
         / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
     )
-    aneel_data = None
-    if aneel_file.exists():
-        try:
-            from pipeline.aggregator import parse_aneel_csv
+    # Without ANEEL data 'eletrico' would silently vanish from the catalog, so abort first.
+    if not aneel_file.exists():
+        print(
+            f"Error: ANEEL tariff file '{aneel_file}' not found; "
+            "nothing was written. Download it before running 'pipeline defaults'.",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        from pipeline.aggregator import parse_aneel_csv
 
-            aneel_data = parse_aneel_csv(aneel_file, DEFAULT_CONFIG)
-        except Exception as e:
-            print(f"Warning: Failed to parse ANEEL data ({e})", file=sys.stderr)
+        aneel_data = parse_aneel_csv(aneel_file, DEFAULT_CONFIG)
+    except Exception as e:
+        print(
+            f"Error: Failed to parse ANEEL data ({e}); nothing was written.",
+            file=sys.stderr,
+        )
+        return 1
 
     biomethane_item = None
     if params_path.exists():
@@ -377,20 +387,28 @@ def _run_stations(parsed: argparse.Namespace) -> int:
         uf_count = build_brazil_states_geojson(raw_geojson, out_geojson)
         print(f"Built '{out_geojson}' ({uf_count} UF features).")
 
+    def collect_errors(stations_catalog: CorridorFuelStationsCatalog) -> list[str]:
+        errors = validate_stations_catalog(
+            stations_catalog,
+            CorridorsCatalog.load(corridors_path),
+            SourcesCatalog.load(sources_path),
+        )
+        for err in errors:
+            print(f"Validation error: {err}", file=sys.stderr)
+        return errors
+
     if parsed.input_csv is not None:
-        catalog = build_stations_catalog_from_csv(parsed.input_csv, stations_path)
+        # Validate before writing so a bad CSV cannot overwrite the existing catalog.
+        catalog = stations_catalog_from_csv(parsed.input_csv)
+        if collect_errors(catalog):
+            print(f"Nothing was written to '{stations_path}'.", file=sys.stderr)
+            return 1
+        save_if_payload_changed(catalog, stations_path)
         print(f"Ingested {len(catalog.stations)} stations into '{stations_path}'.")
 
     if stations_path.exists():
         stations_catalog = CorridorFuelStationsCatalog.load(stations_path)
-        corridors_catalog = CorridorsCatalog.load(corridors_path)
-        sources_catalog = SourcesCatalog.load(sources_path)
-        errors = validate_stations_catalog(
-            stations_catalog, corridors_catalog, sources_catalog
-        )
-        if errors:
-            for err in errors:
-                print(f"Validation error: {err}", file=sys.stderr)
+        if collect_errors(stations_catalog):
             return 1
         print(
             f"Validated '{stations_path}' ({len(stations_catalog.stations)} stations, 0 errors)."

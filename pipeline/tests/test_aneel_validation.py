@@ -90,6 +90,37 @@ def test_aneel_celesc_fixture_and_class_filtering():
     assert pts[1].price_nominal == pytest.approx(0.91, abs=1e-2)
 
 
+def test_aneel_a4_open_ended_period_and_missing_demand_row(tmp_path: Path):
+    """Verify an empty DatFimVigencia keeps A4 and a newer A4 period without kW demand fails."""
+    cfg = PipelineConfig()
+    lines = (
+        (FIXTURES_DIR / "celesc_a4_verde.csv").read_text(encoding="utf-8").splitlines()
+    )
+    header, old_energy, old_demand, new_energy, new_demand = lines[:5]
+
+    open_ended = tmp_path / "aneel_open_ended.csv"
+    open_ended.write_text(
+        "\n".join(
+            [header]
+            + [row.replace('"2027-08-21"', '""') for row in (new_energy, new_demand)]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    price, reh, vigencia = parse_aneel_csv(open_ended, cfg)
+    assert reh == "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026"
+    assert vigencia == "2026-08-22"
+    assert price == pytest.approx(0.91, abs=1e-2)
+
+    missing_demand = tmp_path / "aneel_missing_demand.csv"
+    missing_demand.write_text(
+        "\n".join([header, old_energy, old_demand, new_energy]) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="no matching kW demand row"):
+        parse_aneel_csv(missing_demand, cfg)
+
+
 def test_aneel_explicit_class_filters_and_duplicate_vigencia_errors(tmp_path: Path):
     """Verify DscClasse/DscSubClasse filters and duplicate DatInicioVigencia failure."""
     cfg = PipelineConfig()

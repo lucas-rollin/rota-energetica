@@ -1,6 +1,7 @@
 import React from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
+import { getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
@@ -138,6 +139,9 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                   results={results}
                   horizonYears={Math.round(effectiveParams.general.horizon_years.value)}
                   fleetSize={fleetSize}
+                  dieselLabel={getDieselLabel(
+                    effectiveParams.general.biodiesel_blend.value
+                  )}
                 />
 
                 <PaybackTimelineChart

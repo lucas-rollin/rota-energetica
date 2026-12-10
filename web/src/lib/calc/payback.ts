@@ -153,6 +153,15 @@ export function calculateDieselPaybackCrossovers(
     const altSeries = seriesData[alt.id];
     if (!altSeries || altSeries.length === 0) continue;
 
+    // No acquisition premium: nothing to recover, so no interpolation. Δ(t) is monotonic,
+    // so Δ(h) ≤ 0 means payback is 0; otherwise Diesel overtakes (resale/TCO decides).
+    if (altSeries[0] <= dieselSeries[0]) {
+      if (altSeries[horizonYears] <= dieselSeries[horizonYears]) {
+        estimates.push({ id: alt.id, name: alt.name, years: 0 });
+      }
+      continue;
+    }
+
     for (let t = 1; t <= horizonYears; t++) {
       if (altSeries[t] <= dieselSeries[t]) {
         const prevDiff = altSeries[t - 1] - dieselSeries[t - 1];

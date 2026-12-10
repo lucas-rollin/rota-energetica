@@ -89,12 +89,21 @@ def _extract_aneel_tariff_periods(
             .unique()
             .collect()
         )
-        if not a4_energy.is_empty() and not a4_demand.is_empty():
+        if not a4_energy.is_empty():
+            # nulls_equal keeps open-ended periods (empty DatFimVigencia) in the join.
             joined = a4_energy.join(
                 a4_demand,
                 on=["DatInicioVigencia", "DatFimVigencia", "DscREH"],
                 suffix="_dem",
+                nulls_equal=True,
             ).sort("DatInicioVigencia")
+            latest_start = a4_energy["DatInicioVigencia"].max()
+            if joined.is_empty() or joined["DatInicioVigencia"].max() != latest_start:
+                raise ValueError(
+                    f"Latest A4 {config.aneel_depot_modality} energy tariff "
+                    f"(vigência {latest_start}) for '{config.aneel_distributor}' has no "
+                    f"matching kW demand row in {file_path}"
+                )
             _assert_unique_vigencia(joined, config.aneel_distributor, file_path)
             for row in joined.iter_rows(named=True):
                 tusd_mwh = float(str(row["VlrTUSD"]).replace(",", "."))
@@ -107,13 +116,12 @@ def _extract_aneel_tariff_periods(
                 periods.append(
                     (
                         str(row["DatInicioVigencia"]).strip(),
-                        str(row["DatFimVigencia"]).strip(),
+                        str(row["DatFimVigencia"] or "").strip(),
                         str(row["DscREH"]).strip(),
                         energy_kwh + demand_kwh,
                     )
                 )
-            if periods:
-                return periods
+            return periods
 
     df = (
         base_lf.filter(
@@ -139,7 +147,7 @@ def _extract_aneel_tariff_periods(
         periods.append(
             (
                 str(row["DatInicioVigencia"]).strip(),
-                str(row["DatFimVigencia"]).strip(),
+                str(row["DatFimVigencia"] or "").strip(),
                 str(row["DscREH"]).strip(),
                 (vlr_tusd + vlr_te) / 1000.0,
             )

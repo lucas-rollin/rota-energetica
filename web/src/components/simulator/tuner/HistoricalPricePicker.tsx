@@ -1,13 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Calendar } from 'lucide-react';
 import {
   getAnpDateBounds,
-  loadPricesHistory,
   resolveHistoricalFuelPrices,
   type ActivePriceWindow,
   type HistoricalFuelPricesResolution,
 } from '../../../lib/data/pricesHistory';
-import type { PricesHistory } from '../../../lib/types/prices';
+import { usePricesHistory } from '../../../lib/data/usePricesHistory';
 
 interface HistoricalPricePickerProps {
   activePriceWindow?: ActivePriceWindow | null;
@@ -20,7 +19,11 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
 }) => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [dateMode, setDateMode] = useState<'range' | 'single'>('range');
-  const [loadedHistory, setLoadedHistory] = useState<PricesHistory | null>(null);
+  const {
+    history: loadedHistory,
+    failed: loadFailed,
+    retry: retryLoad,
+  } = usePricesHistory(showDatePicker);
   const [startDateInput, setStartDateInput] = useState<string>('');
   const [endDateInput, setEndDateInput] = useState<string>('');
 
@@ -28,17 +31,6 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
     () => (loadedHistory ? getAnpDateBounds(loadedHistory) : null),
     [loadedHistory]
   );
-
-  useEffect(() => {
-    if (!showDatePicker || loadedHistory) return;
-    let active = true;
-    loadPricesHistory().then((data) => {
-      if (active) setLoadedHistory(data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [showDatePicker, loadedHistory]);
 
   const effectiveStartDate =
     startDateInput || activePriceWindow?.startDate || dateBounds?.defaultStartDate || '';
@@ -109,7 +101,20 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
 
       {showDatePicker && onApplyHistoricalPrices && (
         <div className="bg-base-200/45 border-base-300/70 space-y-2 rounded-lg border p-2.5">
-          {!dateBounds ? (
+          {!dateBounds && loadFailed ? (
+            <div role="alert" className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-base-content/85">
+                Não foi possível carregar a série histórica.
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-xs"
+                onClick={retryLoad}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          ) : !dateBounds ? (
             <p className="text-base-content/75 text-xs">
               Carregando série histórica ANP/ANEEL...
             </p>

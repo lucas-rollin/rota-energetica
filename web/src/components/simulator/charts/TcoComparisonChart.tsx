@@ -18,6 +18,7 @@ import {
   getNarrowChartMedia,
   TCO_BREAKDOWN_COLORS,
 } from '../../../lib/theme/chartTheme';
+import { FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer } from '../../common/ChartContainer';
@@ -38,12 +39,14 @@ interface TcoComparisonChartProps {
   results: SimulationResults;
   horizonYears: number;
   fleetSize?: number;
+  /** Diesel label for the active biodiesel blend (see `getDieselLabel`). */
+  dieselLabel?: string;
 }
 
 type MetricMode = 'total' | 'perKm';
 
 const ALTERNATIVES: { id: AlternativeId; name: string }[] = [
-  { id: 'diesel', name: 'Diesel B15' },
+  { id: 'diesel', name: FUEL_THEME.diesel.label },
   { id: 'gnv', name: 'GNV' },
   { id: 'biometano', name: 'Biometano' },
   { id: 'eletrico', name: 'Elétrico' },
@@ -55,8 +58,16 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
   results,
   horizonYears,
   fleetSize = 1,
+  dieselLabel = FUEL_THEME.diesel.label,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
+  const alternatives = useMemo(
+    () =>
+      ALTERNATIVES.map((alt) =>
+        alt.id === 'diesel' ? { ...alt, name: dieselLabel } : alt
+      ),
+    [dieselLabel]
+  );
   const [metricMode, setMetricMode] = useState<MetricMode>('total');
   const isDark = useDarkMode();
 
@@ -75,16 +86,16 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
     ];
 
     // Find alternative with minimum TCO
-    const minAlt = ALTERNATIVES.reduce((cheapest, curr) => {
+    const minAlt = alternatives.reduce((cheapest, curr) => {
       const resCurr = results[curr.id];
       const resCheapest = results[cheapest.id];
       if (!resCurr) return cheapest;
       if (!resCheapest || resCurr.tco < resCheapest.tco) return curr;
       return cheapest;
-    }, ALTERNATIVES[0]);
+    }, alternatives[0]);
     const minAltName = minAlt.name;
 
-    const rows = ALTERNATIVES.map((alt) => {
+    const rows = alternatives.map((alt) => {
       const res = results[alt.id];
       if (!res) return [alt.name, '-', '-', '-', '-', '-'];
 
@@ -126,12 +137,12 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
       summaryText: summary,
       cheapestAlt: minAltName,
     };
-  }, [results, isTotal, multiplier, horizonYears, fleetSize]);
+  }, [results, isTotal, multiplier, horizonYears, fleetSize, alternatives]);
 
   const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
-    const categories = ALTERNATIVES.map((a) => a.name);
+    const categories = alternatives.map((a) => a.name);
 
-    const netInvestmentData = ALTERNATIVES.map((a) => {
+    const netInvestmentData = alternatives.map((a) => {
       const res = results[a.id];
       if (!res) return 0;
       return isTotal
@@ -139,7 +150,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         : res.tcoBreakdown.netInvestment / (res.levelizedKm || 1);
     });
 
-    const energyData = ALTERNATIVES.map((a) => {
+    const energyData = alternatives.map((a) => {
       const res = results[a.id];
       if (!res) return 0;
       return isTotal
@@ -147,7 +158,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         : res.tcoBreakdown.pvEnergy / (res.levelizedKm || 1);
     });
 
-    const maintenanceData = ALTERNATIVES.map((a) => {
+    const maintenanceData = alternatives.map((a) => {
       const res = results[a.id];
       if (!res) return 0;
       return isTotal
@@ -155,7 +166,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         : res.tcoBreakdown.pvMaintenance / (res.levelizedKm || 1);
     });
 
-    const arlaData = ALTERNATIVES.map((a) => {
+    const arlaData = alternatives.map((a) => {
       const res = results[a.id];
       if (!res) return 0;
       return isTotal
@@ -311,7 +322,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
       ],
       media: getNarrowChartMedia(10.5, 12),
     };
-  }, [results, isTotal, multiplier, fleetSize, isDark]);
+  }, [results, isTotal, multiplier, fleetSize, isDark, alternatives]);
 
   useEChartsInstance(chartRef, chartOption);
 
@@ -352,7 +363,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         ref={chartRef}
         className="h-80 w-full sm:h-80 md:h-84"
         role="img"
-        aria-label="Gráfico de barras empilhadas comparando a composição do TCO entre Diesel B15, GNV, Biometano e Elétrico"
+        aria-label={`Gráfico de barras empilhadas comparando a composição do TCO entre ${dieselLabel}, GNV, Biometano e Elétrico`}
       />
     </ChartContainer>
   );
