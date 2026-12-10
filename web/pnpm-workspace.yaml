@@ -1,3 +1,6 @@
 allowBuilds:
   esbuild: true
   sharp: true
+overrides:
+  # GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f: eslint pins cross-spawn 7.0.x
+  cross-spawn: '^7.1.1'
