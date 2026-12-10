@@ -1,13 +1,14 @@
 import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
+import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import {
   CORRIDORS_DATA,
   DEFAULT_PARAMETERS,
   STATION_SOURCE_IDS,
 } from '../../lib/data/catalogs';
 import { getSource } from '../../lib/data/sources';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types';
 import type { CorridorsCatalog } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
@@ -39,6 +40,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   stationSourceIds = STATION_SOURCE_IDS,
   parameters = DEFAULT_PARAMETERS,
 }) => {
+  const liveParameters = useSharedSimulationParams(parameters);
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
 
@@ -50,20 +52,13 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   }, [corridorsData, selectedCorridorId]);
 
   const syncedEvaluationDefaults = useMemo(() => {
-    const blendPct = Math.round(
-      (parameters?.general.biodiesel_blend.value ?? 0.15) * 100
-    );
     const labels: Record<(typeof POWERTRAIN_ORDER)[number], string> = {
       biometano: 'Biometano',
       eletrico: 'Elétrico (BEV)',
-      diesel: `Diesel B${blendPct}`,
+      diesel: getDieselLabel(liveParameters.general.biodiesel_blend.value),
     };
 
-    if (!parameters) {
-      return { labels, metrics: null };
-    }
-
-    const sim = simulate(parameters);
+    const sim = simulate(liveParameters);
     const dieselGPerKm = sim.diesel.emissionsGPerKm;
     const toReductionPct = (gPerKm: number) =>
       dieselGPerKm > 0 ? Math.round((1 - gPerKm / dieselGPerKm) * 1000) / 10 : 0;
@@ -73,21 +68,21 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       metrics: {
         biometano: {
           payloadPenaltyKg:
-            parameters.vehicles.biometano.payload_penalty_kg?.value ?? -280,
+            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? -280,
           emissionReductionPercent: toReductionPct(sim.biometano.emissionsGPerKm),
         },
         eletrico: {
           payloadPenaltyKg:
-            parameters.vehicles.eletrico.payload_penalty_kg?.value ?? -2400,
+            liveParameters.vehicles.eletrico.payload_penalty_kg?.value ?? -2400,
           emissionReductionPercent: toReductionPct(sim.eletrico.emissionsGPerKm),
         },
         diesel: {
-          payloadPenaltyKg: parameters.vehicles.diesel.payload_penalty_kg?.value ?? 0,
+          payloadPenaltyKg: liveParameters.vehicles.diesel.payload_penalty_kg?.value ?? 0,
           emissionReductionPercent: 0,
         },
       },
     };
-  }, [parameters]);
+  }, [liveParameters]);
 
   const corridorSources = useMemo<ChapterMethodologySource[]>(() => {
     const baseSources: ChapterMethodologySource[] = [

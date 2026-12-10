@@ -28,6 +28,11 @@ export interface FuelThemeConfig {
  * - eletrico: Sky Blue (#0284c7)
  * - gnv: Deep Indigo (#4f46e5) — gas-flame tone, freeing amber strictly for warnings
  */
+/** Diesel label for the active biodiesel blend (e.g. 0.15 → "Diesel B15"); `FUEL_THEME.diesel.label` is the default. */
+export function getDieselLabel(biodieselBlend: number): string {
+  return `Diesel B${Math.round(biodieselBlend * 100)}`;
+}
+
 export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
   diesel: {
     id: 'diesel',

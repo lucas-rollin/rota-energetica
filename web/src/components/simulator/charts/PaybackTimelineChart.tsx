@@ -21,7 +21,7 @@ import {
   getChartTheme,
   getNarrowChartMedia,
 } from '../../../lib/theme/chartTheme';
-import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer, type ChartTableData } from '../../common/ChartContainer';
@@ -44,7 +44,7 @@ interface PaybackTimelineChartProps {
 }
 
 const ALTERNATIVES: { id: AlternativeId; name: string; color: string }[] = [
-  { id: 'diesel', name: 'Diesel B15', color: FUEL_THEME.diesel.hex },
+  { id: 'diesel', name: FUEL_THEME.diesel.label, color: FUEL_THEME.diesel.hex },
   { id: 'gnv', name: 'GNV', color: FUEL_THEME.gnv.hex },
   { id: 'biometano', name: 'Biometano', color: FUEL_THEME.biometano.hex },
   { id: 'eletrico', name: 'Elétrico', color: FUEL_THEME.eletrico.hex },
@@ -59,6 +59,14 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   const isDark = useDarkMode();
 
   const horizonYears = Math.max(1, Math.round(params.general.horizon_years.value));
+  const dieselLabel = getDieselLabel(params.general.biodiesel_blend.value);
+  const alternatives = useMemo(
+    () =>
+      ALTERNATIVES.map((alt) =>
+        alt.id === 'diesel' ? { ...alt, name: dieselLabel } : alt
+      ),
+    [dieselLabel]
+  );
 
   // Compute yearly cumulative costs (t = 0..h)
   const yearlyData = useMemo(
@@ -68,23 +76,25 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
 
   // Compute crossover / payback estimates vs Diesel for all alternatives
   const paybackText = useMemo(() => {
-    const outcomes = getDieselPaybackOutcomes(yearlyData, horizonYears, ALTERNATIVES);
+    const outcomes = getDieselPaybackOutcomes(yearlyData, horizonYears, alternatives);
     const resaleYearLabel = horizonYears === 1 ? '1 ano' : `${horizonYears} anos`;
 
     if (outcomes.length > 0) {
       const parts = outcomes.map((outcome) =>
-        outcome.mode === 'operational'
-          ? `${outcome.name}: ~${formatNumber(outcome.years, 1)} anos`
-          : `${outcome.name}: ${resaleYearLabel} com a revenda`
+        outcome.mode === 'resale'
+          ? `${outcome.name}: ${resaleYearLabel} com a revenda`
+          : outcome.years === 0
+            ? `${outcome.name}: sem sobrepreço inicial`
+            : `${outcome.name}: ~${formatNumber(outcome.years, 1)} anos`
       );
       return `Ponto de equilíbrio (payback) frente ao Diesel — ${parts.join(' · ')}.`;
     }
     return `Ponto de equilíbrio (payback) frente ao Diesel — Nenhum supera o Diesel no horizonte de ${resaleYearLabel}.`;
-  }, [yearlyData, horizonYears]);
+  }, [yearlyData, horizonYears, alternatives]);
 
   // Table Data for accessibility
   const tableData: ChartTableData = useMemo(() => {
-    const headers = ['Ano', 'Diesel B15', 'GNV', 'Biometano', 'Elétrico'];
+    const headers = ['Ano', dieselLabel, 'GNV', 'Biometano', 'Elétrico'];
     const rows = yearlyData.years.map((year) => {
       const yearLabel = year === 0 ? 'Ano 0 (Aquisição)' : `Fim do Ano ${year}`;
       return [
@@ -103,10 +113,10 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       formatCurrency(yearlyData.postResaleTco.eletrico ?? 0, 0),
     ]);
     return { headers, rows };
-  }, [yearlyData, horizonYears]);
+  }, [yearlyData, horizonYears, dieselLabel]);
 
   const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
-    const series = ALTERNATIVES.flatMap((alt) => [
+    const series = alternatives.flatMap((alt) => [
       {
         id: alt.id,
         name: alt.name,
@@ -197,7 +207,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       },
       legend: {
         ...BASE_CHART_LEGEND,
-        data: ALTERNATIVES.map((a) => a.name),
+        data: alternatives.map((a) => a.name),
       },
       grid: BASE_CHART_GRID,
       xAxis: {
@@ -242,7 +252,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
       series,
       media: getNarrowChartMedia(11, 12),
     };
-  }, [yearlyData, horizonYears, fleetSize, isDark]);
+  }, [yearlyData, horizonYears, fleetSize, isDark, alternatives]);
 
   useEChartsInstance(chartRef, chartOption);
 

@@ -3,7 +3,7 @@ import type {
   ActivePriceWindow,
   HistoricalFuelPricesResolution,
 } from '../../../lib/data/pricesHistory';
-import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
 import type {
   AlternativeId,
   SimulationParameters,
@@ -22,7 +22,7 @@ const FUEL_PRICE_ROWS: {
 }[] = [
   {
     alt: 'diesel',
-    label: 'Diesel B15',
+    label: FUEL_THEME.diesel.label,
     unit: 'R$/L',
     dotColor: FUEL_THEME.diesel.dotClass,
     step: 0.05,
@@ -78,6 +78,10 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
         {FUEL_PRICE_ROWS.map((fuel) => {
           const priceObj = params.vehicles[fuel.alt].energy_price;
           const currentVal = priceObj.value;
+          const label =
+            fuel.alt === 'diesel'
+              ? getDieselLabel(params.general.biodiesel_blend.value)
+              : fuel.label;
           const minVal = priceObj.min;
           const maxVal = priceObj.max;
           const isOutOfRange =
@@ -97,9 +101,9 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                 <div className="flex min-w-0 items-center gap-1.5">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${fuel.dotColor}`} />
                   <span className="text-base-content truncate text-xs font-medium">
-                    {fuel.label}
+                    {label}
                   </span>
-                  <SourceRef id={priceObj.source_id} context={fuel.label} />
+                  <SourceRef id={priceObj.source_id} context={label} />
                 </div>
 
                 <div className="bg-base-100 border-base-300 flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5">
@@ -115,7 +119,7 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                       }
                     }}
                     className="text-base-content w-12 bg-transparent text-right font-mono text-xs font-bold focus:outline-none"
-                    aria-label={`Preço do ${fuel.label}`}
+                    aria-label={`Preço do ${label}`}
                   />
                   <span className="text-base-content/75 font-mono text-xs">
                     {fuel.unit.replace('R$', '')}

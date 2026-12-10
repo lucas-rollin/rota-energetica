@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Truck } from 'lucide-react';
 import { calculateFleetImpactSummary } from '../../lib/calc';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import type { SimulationResults } from '../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../lib/utils/format';
@@ -18,6 +18,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
   fleetSize,
 }) => {
   const horizonYears = Math.round(params.general.horizon_years.value);
+  const dieselLabel = getDieselLabel(params.general.biodiesel_blend.value);
 
   // Find the alternative with maximum cumulative TCO savings vs Diesel
   const { bestAlt, maxSavings, co2AbatedTon, annualOpexSavings } = useMemo(
@@ -37,7 +38,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
             {horizonYears} anos
           </h3>
           <p className="text-base-content/70 text-xs">
-            Diesel B15 mantém o menor TCO neste cenário.
+            {dieselLabel} mantém o menor TCO neste cenário.
           </p>
         </div>
       </div>
@@ -76,7 +77,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
               {formatCurrency(maxSavings, 0)}
             </span>
             <span className="text-base-content/80 text-xs font-medium sm:text-sm">
-              de economia acumulada vs. Diesel B15
+              de economia acumulada vs. {dieselLabel}
             </span>
           </div>
 

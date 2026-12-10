@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { resolveBiomethaneConsumption } from '../../../lib/calc';
-import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
 import { formatNumber } from '../../../lib/utils/format';
 import type {
   AlternativeId,
@@ -30,6 +30,10 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
 
   const selectedVehicle = params.vehicles[selectedAltTab];
   const biodieselBlend = params.general.biodiesel_blend.value;
+  const selectedAltLabel =
+    selectedAltTab === 'diesel'
+      ? getDieselLabel(biodieselBlend)
+      : FUEL_THEME[selectedAltTab].label;
   const arlaPrice = params.general.arla_price.value;
   const isBiometano = selectedAltTab === 'biometano';
   const consumptionUnit = selectedVehicle.consumption?.unit ?? 'km/m³';
@@ -65,6 +69,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                   key={alt}
                   type="button"
                   onClick={() => setSelectedAltTab(alt)}
+                  aria-pressed={selectedAltTab === alt}
                   className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded py-1 text-xs font-bold uppercase transition-colors ${
                     selectedAltTab === alt
                       ? FUEL_THEME[alt].activeButtonClass
@@ -97,6 +102,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                 if (!isNaN(val) && val >= 0)
                   onVehicleChange(selectedAltTab, 'vehicle_purchase_price', val);
               }}
+              aria-label={`Aquisição (R$) — ${selectedAltLabel}`}
               className="bg-base-100 text-base-content border-base-300 w-24 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
             />
           </div>
@@ -121,6 +127,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                 onChange={(val) => {
                   if (val > 0) onVehicleChange(selectedAltTab, 'consumption', val);
                 }}
+                aria-label={`Consumo (${consumptionUnit}) — ${selectedAltLabel}`}
                 className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
               />
             )}
@@ -136,6 +143,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
               onChange={(val) =>
                 onVehicleChange(selectedAltTab, 'maintenance_cost_per_km', val)
               }
+              aria-label={`Manutenção (R$/km) — ${selectedAltLabel}`}
               className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
             />
           </div>
@@ -151,6 +159,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
               onChange={(pct) =>
                 onVehicleChange(selectedAltTab, 'residual_value_ratio', pct / 100)
               }
+              aria-label={`Valor residual (% V₀) — ${selectedAltLabel}`}
               className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
             />
           </div>
@@ -167,6 +176,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                 onChange={(pct) =>
                   onVehicleChange(selectedAltTab, 'charging_efficiency', pct / 100)
                 }
+                aria-label={`Eficiência de recarga (%) — ${selectedAltLabel}`}
                 className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
               />
             </div>
@@ -182,6 +192,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                 max={params.general.arla_price.max ?? 10}
                 value={arlaPrice}
                 onChange={(val) => onGeneralChange('arla_price', val)}
+                aria-label="Preço do ARLA 32 (R$/L)"
                 className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
               />
             </div>
@@ -195,6 +206,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
                 max={(params.general.biodiesel_blend.max ?? 0.4) * 100}
                 value={biodieselBlend * 100}
                 onChange={(pct) => onGeneralChange('biodiesel_blend', pct / 100)}
+                aria-label="Teor de biodiesel (% v/v)"
                 className="bg-base-100 text-base-content border-base-300 w-20 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
               />
             </div>

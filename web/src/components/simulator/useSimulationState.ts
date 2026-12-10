@@ -77,10 +77,11 @@ export function useSimulationState(defaults: SimulationParameters) {
 
   useEffect(() => {
     try {
-      validateSimulationParameters(params, true);
+      // Same (non-strict) check simulate() applies, so every island follows the simulator.
+      validateSimulationParameters(params);
       setSharedSimulationParams(params);
     } catch {
-      // Preserve last valid shared params so downstream islands never crash on bad/out-of-range inputs
+      // Preserve last valid shared params so downstream islands never crash on invalid inputs
     }
   }, [params]);
 
@@ -195,6 +196,8 @@ export function useSimulationState(defaults: SimulationParameters) {
     key: K,
     value: number
   ) => {
+    // A focus/blur without an actual edit must not drop the active preset or price window.
+    if (params.general[key]?.value === value) return;
     setActivePresetId('custom');
     setParams((prev) => ({
       ...prev,
@@ -216,6 +219,15 @@ export function useSimulationState(defaults: SimulationParameters) {
     key: K,
     value: number
   ) => {
+    const field = params.vehicles[alt][key];
+    if (
+      typeof field === 'object' &&
+      field !== null &&
+      'value' in field &&
+      field.value === value
+    ) {
+      return;
+    }
     setActivePresetId('custom');
     if (key === 'energy_price' && alt !== 'biometano') {
       setActivePriceWindow(null);
