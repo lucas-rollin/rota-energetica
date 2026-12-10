@@ -250,7 +250,7 @@ Fluxo_acum(t) = N × (V₀ + custo anual × PVIFA(r, t)),    para t = 1, ..., h
 
 `Fluxo_acum(t)` mede o desembolso descontado acumulado antes da liquidação do ativo, valendo `Fluxo_acum(h) = N × (TCO + VP residual)`.
 
-O ***payback* operacional** frente ao Diesel B ocorre no primeiro ano inteiro `t ∈ 1..h` em que `Fluxo_acum,alt(t) ≤ Fluxo_acum,diesel(t)`. Definindo `Δ_k = Fluxo_acum,alt(k) − Fluxo_acum,diesel(k)`:
+Definindo `Δ_k = Fluxo_acum,alt(k) − Fluxo_acum,diesel(k)`: se `Δ_0 ≤ 0` (a alternativa não custa mais que o Diesel B na aquisição) e `Δ_h ≤ 0`, não há sobrepreço a recuperar e o *payback* operacional é `0`, sem interpolação; se `Δ_0 ≤ 0` mas `Δ_h > 0`, o Diesel B a ultrapassa no horizonte e não há *payback* operacional (vale a etapa de revenda abaixo). Caso contrário, o ***payback* operacional** frente ao Diesel B ocorre no primeiro ano inteiro `t ∈ 1..h` em que `Fluxo_acum,alt(t) ≤ Fluxo_acum,diesel(t)`:
 
 ```text
 payback operacional (anos) =
@@ -330,7 +330,8 @@ Sobre uma polilinha de vértices `(lon, lat)`:
    - `cobertura (%) = (N_cobertos / N_pontos) × 100`
    - `Δs_médio = L_total / (N_pontos − 1)`
    - `maior_vão (km) = arred_half_up(k_máx × Δs_médio, 0)`, onde `k_máx` é o maior número consecutivo de pontos não cobertos
-   - Há **deserto operacional** quando `maior_vão ≥ 20 km` (ou `arred_half_up(L_total, 0) ≥ 20 km` na ausência de estações elegíveis no buffer).
+   - Há **deserto operacional** quando `maior_vão ≥ 100 km` (ou `arred_half_up(L_total, 0) ≥ 100 km` na ausência de estações elegíveis no buffer).
+   - Classificação da cobertura: **deserto** se `maior_vão ≥ 100 km` ou `cobertura < 60 %`; **lacuna parcial** se `maior_vão ≥ 20 km` ou `cobertura < 90 %`; **contínua** nos demais casos.
 
 Como as rotas usam polilinhas esquemáticas, coberturas e vãos são aproximações comparativas, não medições rodoviárias oficiais.
 
