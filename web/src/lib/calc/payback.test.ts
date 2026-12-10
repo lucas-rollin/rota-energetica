@@ -77,6 +77,20 @@ describe('payback.ts', () => {
     }
   });
 
+  it('keeps residual scenarios ordered when the base value sits outside the recommended band', () => {
+    const params = cloneParams();
+    const residual = params.vehicles.eletrico.residual_value_ratio;
+    residual.value = (residual.max ?? 0.9) + 0.05;
+
+    const low = applyResidualScenario(params, 'low').vehicles.eletrico
+      .residual_value_ratio.value;
+    const high = applyResidualScenario(params, 'high').vehicles.eletrico
+      .residual_value_ratio.value;
+
+    expect(low).toBeLessThan(residual.value);
+    expect(high).toBe(residual.value);
+  });
+
   it('identifies non-Diesel alternatives that win post-resale TCO even without operational payback', () => {
     const params = cloneParams();
     const results = simulate(params);
@@ -189,6 +203,52 @@ describe('payback.ts', () => {
       { id: 'biometano', name: 'Biometano', years: 1 },
       { id: 'eletrico', name: 'Elétrico', years: 1 + 15 / 35 },
     ]);
+  });
+
+  it('reports zero payback without interpolating when the alternative is not pricier at t=0', () => {
+    const seriesData: Record<AlternativeId, number[]> = {
+      diesel: [850, 1000, 1150],
+      gnv: [700, 900, 1100], // cheaper upfront, costlier opex, still cheaper at h: Δ0=-150, Δ2=-50
+      biometano: [850, 1000, 1150], // equal throughout
+      eletrico: [800, 1000, 1200], // cheaper upfront but overtaken by Diesel: Δ2=+50
+    };
+
+    const crossovers = calculateDieselPaybackCrossovers(seriesData, 2, [
+      { id: 'diesel', name: 'Diesel' },
+      { id: 'gnv', name: 'GNV' },
+      { id: 'biometano', name: 'Biometano' },
+      { id: 'eletrico', name: 'Elétrico' },
+    ]);
+
+    expect(crossovers).toEqual([
+      { id: 'gnv', name: 'GNV', years: 0 },
+      { id: 'biometano', name: 'Biometano', years: 0 },
+    ]);
+  });
+
+  it('defers to the resale/TCO check when a cheaper-upfront alternative is overtaken by Diesel', () => {
+    const alts = [
+      { id: 'diesel', name: 'Diesel' },
+      { id: 'gnv', name: 'GNV' },
+      { id: 'eletrico', name: 'Elétrico' },
+    ] as const;
+
+    const outcomes = getDieselPaybackOutcomes(
+      {
+        years: [0, 1, 2],
+        seriesData: {
+          diesel: [850, 1000, 1150],
+          gnv: [800, 1000, 1200], // overtaken, but resale makes TCO cheaper
+          biometano: [],
+          eletrico: [800, 1000, 1200], // overtaken and TCO still pricier
+        },
+        postResaleTco: { diesel: 900, gnv: 880, biometano: 0, eletrico: 950 },
+      },
+      2,
+      alts
+    );
+
+    expect(outcomes).toEqual([{ id: 'gnv', name: 'GNV', mode: 'resale', years: 2 }]);
   });
 
   it('returns empty crossovers when diesel series is missing or alternatives never break even', () => {

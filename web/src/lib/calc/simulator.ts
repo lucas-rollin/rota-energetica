@@ -49,6 +49,18 @@ export function validateBounds(
 }
 
 /**
+ * Rejects ratios outside their physical range regardless of strict mode
+ * (e.g. 15 typed for a 15% blend would otherwise yield negative emissions).
+ */
+export function validateRatio(name: string, value: number, allowZero = true): void {
+  if (value < 0 || value > 1 || (!allowZero && value === 0)) {
+    throw new Error(
+      `Parameter '${name}' must be a fraction in ${allowZero ? '[0, 1]' : '(0, 1]'} (received: ${value})`
+    );
+  }
+}
+
+/**
  * Returns mild warning messages when parameters deviate from recommended historical reference bounds [min, max].
  * Does not disrupt the simulation calculation or chart rendering.
  */
@@ -204,6 +216,7 @@ export function validateSimulationParameters(
     g.biodiesel_blend.max,
     strict
   );
+  validateRatio('biodiesel_blend', g.biodiesel_blend.value);
   validateBounds(
     'diesel_fossil_carbon_intensity',
     g.diesel_fossil_carbon_intensity.value,
@@ -304,6 +317,7 @@ export function validateSimulationParameters(
       v.residual_value_ratio.max,
       strict
     );
+    validateRatio(`${alt}.residual_value_ratio`, v.residual_value_ratio.value);
 
     if (v.charging_efficiency) {
       validateBounds(
@@ -313,6 +327,7 @@ export function validateSimulationParameters(
         v.charging_efficiency.max,
         strict
       );
+      validateRatio(`${alt}.charging_efficiency`, v.charging_efficiency.value, false);
     }
     if (v.arla_consumption_ratio) {
       validateBounds(
@@ -322,6 +337,7 @@ export function validateSimulationParameters(
         v.arla_consumption_ratio.max,
         strict
       );
+      validateRatio(`${alt}.arla_consumption_ratio`, v.arla_consumption_ratio.value);
     }
     if (v.payload_penalty_kg) {
       validateBounds(
@@ -367,8 +383,10 @@ export function applyResidualScenario(
   for (const alt of ALTERNATIVE_IDS) {
     const resItem = cloned.vehicles[alt]?.residual_value_ratio;
     if (!resItem) continue;
-    const min = resItem.min ?? 0;
-    const max = resItem.max ?? 0.9;
+    // Widen the band to include the base value so scenarios never invert (Low ≤ Base ≤ High)
+    // when a user-entered base already sits outside the recommended [min, max].
+    const min = Math.min(resItem.min ?? 0, resItem.value);
+    const max = Math.max(resItem.max ?? 0.9, resItem.value);
     const shifted = Math.min(max, Math.max(min, resItem.value + delta));
     resItem.value = Number(shifted.toFixed(4));
   }

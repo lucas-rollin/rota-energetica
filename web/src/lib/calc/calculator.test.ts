@@ -224,6 +224,28 @@ describe('Calculator Engine Unit Tests', () => {
       expect(() => simulate(nanParams)).toThrow(/must be a finite number/);
     });
 
+    it('rejects ratios outside their physical range even in non-strict mode', () => {
+      const percentBlend = structuredClone(defaultParams);
+      percentBlend.general.biodiesel_blend.value = 15; // 15 typed instead of 0.15
+      expect(() => simulate(percentBlend)).toThrow(/biodiesel_blend' must be a fraction/);
+
+      const percentEta = structuredClone(defaultParams);
+      percentEta.vehicles.eletrico.charging_efficiency!.value = 90;
+      expect(() => simulate(percentEta)).toThrow(
+        /charging_efficiency' must be a fraction/
+      );
+
+      const zeroEta = structuredClone(defaultParams);
+      zeroEta.vehicles.eletrico.charging_efficiency!.value = 0;
+      expect(() => validateSimulationParameters(zeroEta)).toThrow(/\(0, 1\]/);
+
+      const negativeResidual = structuredClone(defaultParams);
+      negativeResidual.vehicles.gnv.residual_value_ratio.value = -0.1;
+      expect(() => simulate(negativeResidual)).toThrow(
+        /residual_value_ratio' must be a fraction/
+      );
+    });
+
     it('records payload penalties relative to Diesel B baseline', () => {
       const defaultRes = simulate(defaultParams);
 
@@ -295,8 +317,46 @@ describe('Calculator Engine Unit Tests', () => {
 
     it('matches shared golden test vectors for baseline 5y and 6y payback crossover', () => {
       const case5 = goldenVectorsJson.baseline_5y;
+      const inp = case5.inputs;
       const exp = case5.expected;
-      const res5 = simulate(defaultParams);
+
+      const goldenParams: SimulationParameters = structuredClone(defaultParams);
+      goldenParams.general.annual_distance_km.value = inp.annual_distance_km;
+      goldenParams.general.horizon_years.value = inp.horizon_years;
+      goldenParams.general.discount_rate.value = inp.discount_rate;
+      goldenParams.general.biodiesel_blend.value = inp.biodiesel_blend;
+      goldenParams.general.diesel_fossil_carbon_intensity.value =
+        inp.diesel_fossil_carbon_intensity;
+      goldenParams.general.biodiesel_carbon_intensity.value =
+        inp.biodiesel_carbon_intensity;
+      goldenParams.general.arla_price.value = inp.arla_price;
+
+      goldenParams.vehicles.diesel.energy_price.value = inp.diesel.energy_price;
+      goldenParams.vehicles.diesel.consumption!.value = inp.diesel.consumption;
+      goldenParams.vehicles.diesel.vehicle_purchase_price.value =
+        inp.diesel.vehicle_purchase_price;
+      goldenParams.vehicles.diesel.maintenance_cost_per_km.value =
+        inp.diesel.maintenance_cost_per_km;
+      goldenParams.vehicles.diesel.residual_value_ratio.value =
+        inp.diesel.residual_value_ratio;
+      goldenParams.vehicles.diesel.arla_consumption_ratio!.value =
+        inp.diesel.arla_consumption_ratio;
+
+      goldenParams.vehicles.eletrico.energy_price.value = inp.eletrico.energy_price;
+      goldenParams.vehicles.eletrico.consumption!.value = inp.eletrico.consumption;
+      goldenParams.vehicles.eletrico.charging_efficiency!.value =
+        inp.eletrico.charging_efficiency;
+      goldenParams.vehicles.eletrico.energy_density!.value = inp.eletrico.energy_density;
+      goldenParams.vehicles.eletrico.carbon_intensity!.value =
+        inp.eletrico.carbon_intensity;
+      goldenParams.vehicles.eletrico.vehicle_purchase_price.value =
+        inp.eletrico.vehicle_purchase_price;
+      goldenParams.vehicles.eletrico.maintenance_cost_per_km.value =
+        inp.eletrico.maintenance_cost_per_km;
+      goldenParams.vehicles.eletrico.residual_value_ratio.value =
+        inp.eletrico.residual_value_ratio;
+
+      const res5 = simulate(goldenParams);
 
       expect(res5.diesel.levelizedKm).toBeCloseTo(exp.levelized_km, 4);
       expect(res5.diesel.operationalCostPerKm).toBeCloseTo(
@@ -311,7 +371,7 @@ describe('Calculator Engine Unit Tests', () => {
         4
       );
 
-      const cum5 = calculateYearlyCumulativeCosts(res5, defaultParams, 1);
+      const cum5 = calculateYearlyCumulativeCosts(res5, goldenParams, 1);
       exp.diesel.cumulative_cash_outflow.forEach((v, idx) => {
         expect(cum5.seriesData.diesel[idx]).toBeCloseTo(v, 4);
       });
@@ -325,7 +385,7 @@ describe('Calculator Engine Unit Tests', () => {
         ])
       ).toEqual([]);
 
-      const params6: SimulationParameters = structuredClone(defaultParams);
+      const params6: SimulationParameters = structuredClone(goldenParams);
       params6.general.horizon_years.value =
         goldenVectorsJson.horizon_6y_payback_crossover.horizon_years;
       const res6 = simulate(params6);
