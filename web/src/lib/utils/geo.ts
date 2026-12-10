@@ -30,10 +30,9 @@ export interface CorridorCoverageSegment {
 }
 
 export const DEFAULT_CORRIDOR_DETOUR_KM = 15;
-export const MINOR_COVERAGE_GAP_KM = 20;
-export const OPERATIONAL_DESERT_MIN_GAP_KM = 100;
+export const OPERATIONAL_DESERT_MAX_COVERED_PERCENT = 60;
 
-export type CorridorCoverageTier = 'continuous' | 'partial' | 'desert';
+export type CorridorCoverageTier = 'continuous' | 'edge_gap' | 'interior_gap' | 'desert';
 
 export interface CorridorCoverageStats {
   activeStationsCount: number;
@@ -46,19 +45,24 @@ export interface CorridorCoverageStats {
 }
 
 /**
- * Classify route coverage health uniformly across covered percentage and longest uncovered span.
+ * Classify route coverage health from covered percentage and uncovered-run topology:
+ * - `continuous`: 100% of sampled route points covered
+ * - `desert`: `< 60%` of sampled route points covered
+ * - `edge_gap`: `60%..99.9%` with uncovered stretches only at route endpoints
+ * - `interior_gap`: `60%..99.9%` with at least one interior discontinuity
  */
 export function classifyCoverageTier(
   coveredPercent: number,
-  maxUncoveredSpanKm: number
+  hasInteriorGap: boolean,
+  allPointsCovered = coveredPercent >= 100
 ): CorridorCoverageTier {
-  if (maxUncoveredSpanKm >= OPERATIONAL_DESERT_MIN_GAP_KM || coveredPercent < 60) {
+  if (allPointsCovered) {
+    return 'continuous';
+  }
+  if (coveredPercent < OPERATIONAL_DESERT_MAX_COVERED_PERCENT) {
     return 'desert';
   }
-  if (maxUncoveredSpanKm >= MINOR_COVERAGE_GAP_KM || coveredPercent < 90) {
-    return 'partial';
-  }
-  return 'continuous';
+  return hasInteriorGap ? 'interior_gap' : 'edge_gap';
 }
 
 export interface MapViewport {
@@ -296,18 +300,21 @@ export function computeCorridorCoverageStats(
       coveredPercent: 0,
       maxUncoveredSpanKm: roundedTotal,
       sampledRouteKm: roundedTotal,
-      hasOperationalDesert: roundedTotal >= OPERATIONAL_DESERT_MIN_GAP_KM,
-      coverageTier: classifyCoverageTier(0, roundedTotal),
+      hasOperationalDesert: true,
+      coverageTier: classifyCoverageTier(0, false, false),
     };
   }
 
   let coveredCount = 0;
   let currentUncoveredRun = 0;
   let maxUncoveredRun = 0;
+  let uncoveredRunStart = -1;
+  let hasInteriorGap = false;
 
   const avgStepKm = points.length > 1 ? totalKm / (points.length - 1) : 0;
 
-  for (const [lon, lat] of points) {
+  for (let i = 0; i < points.length; i++) {
+    const [lon, lat] = points[i];
     let minStationDist = Infinity;
     for (const st of onRouteStations) {
       const d = haversineDistanceKm(lat, lon, st.latitude, st.longitude);
@@ -317,9 +324,17 @@ export function computeCorridorCoverageStats(
     }
 
     if (minStationDist <= effectiveRadiusKm) {
+      // A closed run that did not start at index 0 sits strictly inside the corridor
+      if (uncoveredRunStart > 0) {
+        hasInteriorGap = true;
+      }
+      uncoveredRunStart = -1;
       coveredCount++;
       currentUncoveredRun = 0;
     } else {
+      if (uncoveredRunStart === -1) {
+        uncoveredRunStart = i;
+      }
       currentUncoveredRun++;
       if (currentUncoveredRun > maxUncoveredRun) {
         maxUncoveredRun = currentUncoveredRun;
@@ -327,8 +342,14 @@ export function computeCorridorCoverageStats(
     }
   }
 
+  const allPointsCovered = coveredCount === points.length;
   const coveredPercent = (coveredCount / points.length) * 100;
   const maxUncoveredSpanKm = Math.round(maxUncoveredRun * avgStepKm);
+  const coverageTier = classifyCoverageTier(
+    coveredPercent,
+    hasInteriorGap,
+    allPointsCovered
+  );
 
   return {
     activeStationsCount: operationalStations.length,
@@ -336,8 +357,8 @@ export function computeCorridorCoverageStats(
     coveredPercent,
     maxUncoveredSpanKm,
     sampledRouteKm: Math.round(totalKm),
-    hasOperationalDesert: maxUncoveredSpanKm >= OPERATIONAL_DESERT_MIN_GAP_KM,
-    coverageTier: classifyCoverageTier(coveredPercent, maxUncoveredSpanKm),
+    hasOperationalDesert: coverageTier === 'desert',
+    coverageTier,
   };
 }
 

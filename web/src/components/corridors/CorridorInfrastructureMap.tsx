@@ -160,7 +160,11 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     if (showElectricHpc) networks.push('Eletropostos HPC (>150 kW)');
     const netLabel =
       networks.length > 0 ? networks.join(' e ') : 'nenhuma rede selecionada';
-    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia de ${formatNumber(autonomyKm, 0)} km (raio de cobertura de ${formatNumber(effectiveRadiusKm, 0)} km). Cobertura estimada do eixo: ${formatNumber(coverageStats.coveredPercent, 0)}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.`;
+    const coveredPctLabel =
+      coverageStats.coverageTier !== 'continuous' && coverageStats.coveredPercent > 99
+        ? formatNumber(coverageStats.coveredPercent, 1)
+        : formatNumber(coverageStats.coveredPercent, 0);
+    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia de ${formatNumber(autonomyKm, 0)} km (raio de cobertura de ${formatNumber(effectiveRadiusKm, 0)} km). Cobertura estimada do eixo: ${coveredPctLabel}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.`;
   }, [
     selectedCorridor,
     showBiomethaneCng,

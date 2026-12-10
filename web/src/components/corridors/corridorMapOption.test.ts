@@ -124,6 +124,10 @@ describe('corridorMapOption.ts', () => {
     expect((series[1].lineStyle as Record<string, unknown>).color).toBe(
       MAP_COLORS.corridorCovered
     );
+    expect(series[2].name).toBe('Trecho Descoberto');
+    expect((series[2].data as Array<{ name: string }>)[0].name).toContain(
+      'Trecho Descoberto'
+    );
     expect((series[4].data as unknown[]).length).toBe(1); // bio scatter
     expect((series[5].data as unknown[]).length).toBe(0); // hpc hidden
 

@@ -219,7 +219,7 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="border-error inline-block h-1 w-3.5 border-b-2 border-dashed" />
-            <span>Deserto Operacional</span>
+            <span>Trecho Descoberto</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span

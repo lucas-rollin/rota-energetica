@@ -104,7 +104,7 @@ export function buildCorridorMapOption({
   const uncoveredSegments = corridorSegments
     .filter((seg) => !seg.covered)
     .map((seg) => ({
-      name: `${selectedCorridor.name} (Deserto Operacional)`,
+      name: `${selectedCorridor.name} (Trecho Descoberto)`,
       coords: seg.coords,
     }));
 
@@ -224,7 +224,7 @@ export function buildCorridorMapOption({
         },
       },
       {
-        name: 'Deserto Operacional',
+        name: 'Trecho Descoberto',
         type: 'lines',
         coordinateSystem: 'geo',
         polyline: true,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FreightCorridor, FuelStation } from '../types/catalogs';
 import {
   buildCorridorCoverageSegments,
+  classifyCoverageTier,
   computeCorridorCoverageStats,
   createGeodesicCircleCoords,
   distanceStationToCorridorKm,
@@ -164,7 +165,9 @@ describe('geo utilities', () => {
     );
     expect(stats.activeStationsCount).toBe(1);
     expect(stats.onRouteStationsCount).toBe(1);
+    expect(stats.coveredPercent).toBeLessThan(60);
     expect(stats.hasOperationalDesert).toBe(true);
+    expect(stats.coverageTier).toBe('desert');
 
     const segs = buildCorridorCoverageSegments(
       MOCK_CORRIDOR,
@@ -174,20 +177,45 @@ describe('geo utilities', () => {
     expect(segs[segs.length - 1].covered).toBe(false);
   });
 
-  it('distinguishes continuous, partial gap (20-99 km), and operational desert (>=100 km)', () => {
-    // SP-RJ ~361 km: radius 315 km leaves a ~46 km uncovered tail (< 100 km) -> partial
-    const partialStats = computeCorridorCoverageStats(
+  it('classifies continuous (100%), edge_gap (ends only), interior_gap (middle), and desert (<60%)', () => {
+    // SP-RJ ~361 km: radius 315 km from SP leaves only the RJ endpoint uncovered -> edge_gap
+    const edgeGapStats = computeCorridorCoverageStats(
       MOCK_CORRIDOR,
       [MOCK_STATION_SP],
       315
     );
-    expect(partialStats.coveredPercent).toBeGreaterThanOrEqual(80);
-    expect(partialStats.maxUncoveredSpanKm).toBeGreaterThanOrEqual(20);
-    expect(partialStats.maxUncoveredSpanKm).toBeLessThan(100);
-    expect(partialStats.hasOperationalDesert).toBe(false);
-    expect(partialStats.coverageTier).toBe('partial');
+    expect(edgeGapStats.coveredPercent).toBeGreaterThanOrEqual(60);
+    expect(edgeGapStats.coveredPercent).toBeLessThan(100);
+    expect(edgeGapStats.hasOperationalDesert).toBe(false);
+    expect(edgeGapStats.coverageTier).toBe('edge_gap');
+
+    // Stations at both SP and RJ with radius 150 km leave an uncovered middle section (~61 km)
+    const rjStation: FuelStation = {
+      ...MOCK_STATION_SP,
+      id: 'st-rj',
+      city: 'Rio de Janeiro',
+      state: 'RJ',
+      latitude: -22.907,
+      longitude: -43.173,
+    };
+    const interiorGapStats = computeCorridorCoverageStats(
+      MOCK_CORRIDOR,
+      [MOCK_STATION_SP, rjStation],
+      150
+    );
+    expect(interiorGapStats.coveredPercent).toBeGreaterThanOrEqual(60);
+    expect(interiorGapStats.coveredPercent).toBeLessThan(100);
+    expect(interiorGapStats.hasOperationalDesert).toBe(false);
+    expect(interiorGapStats.coverageTier).toBe('interior_gap');
 
     const fullStats = computeCorridorCoverageStats(MOCK_CORRIDOR, [MOCK_STATION_SP], 400);
+    expect(fullStats.coveredPercent).toBe(100);
     expect(fullStats.coverageTier).toBe('continuous');
+
+    // Direct tier classifier covers 100% requirement and <60% desert cutoff without absolute km
+    expect(classifyCoverageTier(99.5, false, false)).toBe('edge_gap');
+    expect(classifyCoverageTier(95, true, false)).toBe('interior_gap');
+    expect(classifyCoverageTier(59.9, false, false)).toBe('desert');
+    expect(classifyCoverageTier(100, false, true)).toBe('continuous');
   });
 });
