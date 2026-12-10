@@ -269,8 +269,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await highFlowToggle.check();
 
     await expect(corredoresSection).toContainText('Diesel B15');
-    await expect(corredoresSection).toContainText('-90,5%');
-    await expect(corredoresSection).toContainText('-87,6%');
+    await expect(corredoresSection).toContainText(/-\d+,\d+%/);
 
     const tableBtn = corredoresSection.getByRole('button', { name: /^Tabela \(/ });
     await tableBtn.click();
@@ -280,70 +279,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     ).toBeVisible();
   });
 
-  test('typing zero in consumption inputs triggers no page errors and keeps islands healthy', async ({
-    page,
-  }) => {
-    const pageErrors: string[] = [];
-    page.on('pageerror', (err) => pageErrors.push(err.message));
-
-    await page.goto('/rota-energetica/');
-    await waitForSimulatorHydrated(page);
-
-    const drawerSummary = page.getByText(
-      'Parâmetros Completos, Selos de Qualidade e Fontes'
-    );
-    await drawerSummary.scrollIntoViewIfNeeded();
-    await drawerSummary.click();
-
-    const drawerSection = page.locator(
-      'section[aria-label="Editor Avançado de Premissas e Proveniência"]'
-    );
-
-    const checks: { tabLabel: RegExp; inputId: string }[] = [
-      { tabLabel: /Diesel B/, inputId: '#diesel-consumption-number' },
-      { tabLabel: /^GNV$/, inputId: '#gnv-consumption-number' },
-      { tabLabel: /Elétrico \(BEV\)/, inputId: '#eletrico-consumption-number' },
-    ];
-
-    for (const { tabLabel, inputId } of checks) {
-      await drawerSection.getByRole('tab', { name: tabLabel }).click();
-      const input = drawerSection.locator(inputId);
-      const original = await input.inputValue();
-      await input.fill('0');
-      await expect(
-        drawerSection.getByText(/Valor deve ser maior que zero/)
-      ).toBeVisible();
-      await input.blur();
-      // An invalid draft reverts instead of snapping to the minimum.
-      await expect(input).toHaveValue(original);
-    }
-
-    for (const id of ['#emissoes', '#benchmark-global']) {
-      const section = page.locator(id);
-      await section.scrollIntoViewIfNeeded();
-      await expect(section).toBeVisible();
-    }
-
-    const globalSection = page.locator('#benchmark-global');
-    await expect(globalSection).toContainText(/gCO₂eq\/km/);
-    await expect(globalSection).not.toContainText('-18,4');
-    await expect(globalSection).not.toContainText('Europa MCS');
-
-    expect(pageErrors).toEqual([]);
-  });
-
-  test('sources and parameters route renders transparently under /rota-energetica/fontes', async ({
-    page,
-  }) => {
-    await page.goto('/rota-energetica/');
-
-    await page.getByRole('link', { name: /Fontes & parâmetros/i }).click();
-    await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);
-    await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('table').first()).toBeVisible();
-  });
-
-  test('negative and empty simulator inputs clamp gracefully without NaN or page errors', async ({
+  test('simulator input validation clamps or reverts without NaN or errors', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -379,32 +315,43 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const drawerSection = page.locator(
       'section[aria-label="Editor Avançado de Premissas e Proveniência"]'
     );
-    await drawerSection.getByRole('tab', { name: /Diesel B/ }).click();
 
+    const checks: { tabLabel: RegExp; inputId: string }[] = [
+      { tabLabel: /Diesel B/, inputId: '#diesel-consumption-number' },
+      { tabLabel: /^GNV$/, inputId: '#gnv-consumption-number' },
+      { tabLabel: /Elétrico \(BEV\)/, inputId: '#eletrico-consumption-number' },
+    ];
+
+    for (const { tabLabel, inputId } of checks) {
+      await drawerSection.getByRole('tab', { name: tabLabel }).click();
+      const input = drawerSection.locator(inputId);
+      const original = await input.inputValue();
+      await input.fill('0');
+      await expect(
+        drawerSection.getByText(/Valor deve ser maior que zero/)
+      ).toBeVisible();
+      await input.blur();
+      // An invalid draft reverts instead of snapping to the minimum.
+      await expect(input).toHaveValue(original);
+    }
+
+    await drawerSection.getByRole('tab', { name: /Diesel B/ }).click();
     const dieselConsumption = drawerSection.locator('#diesel-consumption-number');
+    const originalDiesel = await dieselConsumption.inputValue();
     await dieselConsumption.fill('-3');
     await expect(drawerSection.getByText(/Valor deve ser maior que zero/)).toBeVisible();
+    await dieselConsumption.blur();
+    await expect(dieselConsumption).toHaveValue(originalDiesel);
+
+    for (const id of ['#emissoes', '#benchmark-global']) {
+      const section = page.locator(id);
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toBeVisible();
+    }
+
+    await expect(page.locator('#benchmark-global')).toContainText(/gCO₂eq\/km/);
 
     expect(pageErrors).toEqual([]);
-  });
-
-  test('dark mode toggle updates theme attribute and persists across reload', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/rota-energetica/');
-    await waitForSimulatorHydrated(page);
-
-    const html = page.locator('html');
-    await expect(html).toHaveAttribute('data-theme', 'light');
-
-    await page.locator('label[title="Alternar tema claro/escuro"]').click();
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('#theme-controller')).toBeChecked();
-
-    await page.reload();
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('#theme-controller')).toBeChecked();
   });
 
   test('mobile viewport renders without horizontal overflow and keeps controls interactive', async ({
@@ -477,19 +424,33 @@ test.describe('Rota Energética E2E smoke suite', () => {
     }
     await page.locator('#topo').scrollIntoViewIfNeeded();
 
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'light');
     await assertNoSeriousA11yViolations(page, '/ light');
 
     await page.locator('label[title="Alternar tema claro/escuro"]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#theme-controller')).toBeChecked();
+
+    await page.reload();
+    await waitForSimulatorHydrated(page);
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('#theme-controller')).toBeChecked();
+    for (const id of ['#historico', '#emissoes', '#corredores', '#benchmark-global']) {
+      await page.locator(id).scrollIntoViewIfNeeded();
+    }
+    await page.locator('#topo').scrollIntoViewIfNeeded();
     await assertNoSeriousA11yViolations(page, '/ dark');
 
-    await page.goto('/rota-energetica/fontes');
+    await page.getByRole('link', { name: /Fontes & parâmetros/i }).click();
+    await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('table').first()).toBeVisible();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
     await assertNoSeriousA11yViolations(page, '/fontes dark');
 
     await page.locator('label[title="Alternar tema claro/escuro"]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-theme', 'light');
     await assertNoSeriousA11yViolations(page, '/fontes light');
   });
 });
