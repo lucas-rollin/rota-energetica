@@ -250,15 +250,15 @@ Fluxo_acum(t) = N × (V₀ + custo anual × PVIFA(r, t)),    para t = 1, ..., h
 
 `Fluxo_acum(t)` mede o desembolso descontado acumulado antes da liquidação do ativo, valendo `Fluxo_acum(h) = N × (TCO + VP residual)`.
 
-Definindo `Δ_k = Fluxo_acum,alt(k) − Fluxo_acum,diesel(k)`: se `Δ_0 ≤ 0` (a alternativa não custa mais que o Diesel B na aquisição) e `Δ_h ≤ 0`, não há sobrepreço a recuperar e o *payback* operacional é `0`, sem interpolação; se `Δ_0 ≤ 0` mas `Δ_h > 0`, o Diesel B a ultrapassa no horizonte e não há *payback* operacional (vale a etapa de revenda abaixo). Caso contrário, o ***payback* operacional** frente ao Diesel B ocorre no primeiro ano inteiro `t ∈ 1..h` em que `Fluxo_acum,alt(t) ≤ Fluxo_acum,diesel(t)`:
+Seja `Δ(t) = Fluxo_acum,alt(t) − Fluxo_acum,diesel(t)`, para `t = 0, ..., h`; `Δ(t) ≤ 0` indica que a alternativa não acumula desembolso maior que o Diesel B. O *payback* operacional é definido por:
 
-```text
-payback operacional (anos) =
-    max(0, (t − 1) + Δ_{t−1} / (Δ_{t−1} − Δ_t)),  se |Δ_{t−1} − Δ_t| > 10⁻⁹
-    t − 1,                                         caso contrário
-```
+- se `Δ(h) > 0`: não há *payback* operacional no horizonte (vale a etapa de revenda abaixo);
+- se `Δ(h) ≤ 0` e `Δ(0) ≤ 0`: o *payback* operacional é `0`, pois não há sobrepreço a recuperar;
+- se `Δ(h) ≤ 0` e `Δ(0) > 0`: seja `t*` o primeiro ano inteiro em `1..h` com `Δ(t*) ≤ 0`; então
 
-Se `Δ_t > 0` para todo `t ∈ 1..h`, não há *payback* operacional no horizonte.
+    ```text
+    payback operacional (anos) = (t* − 1) + Δ(t* − 1) / (Δ(t* − 1) − Δ(t*))
+    ```
 
 **2. Etapa terminal de revenda e *payback* em TCO:**
 
