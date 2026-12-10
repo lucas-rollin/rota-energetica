@@ -5,6 +5,13 @@ async function assertNoSeriousA11yViolations(
   page: import('@playwright/test').Page,
   label: string
 ) {
+  // A theme toggle starts `transition-colors` fades; auditing mid-fade measures blended colors.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => !(a instanceof CSSTransition) || a.playState !== 'running')
+  );
+
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -25,6 +32,22 @@ async function assertNoSeriousA11yViolations(
       )
       .join('\n')}`
   ).toEqual([]);
+}
+
+async function waitForSimulatorHydrated(page: import('@playwright/test').Page) {
+  // `@astrojs/react` wraps `hydrateRoot` in `startTransition`, so `[ssr]` is removed before React commits.
+  await page
+    .locator('astro-island[opts*="Simulator"]:not([ssr])')
+    .waitFor({ timeout: 15_000 });
+  await page.waitForFunction(
+    () => {
+      const btn = document.querySelector('astro-island[opts*="Simulator"] button');
+      return (
+        btn !== null && Object.keys(btn).some((key) => key.startsWith('__reactProps$'))
+      );
+    },
+    { timeout: 15_000 }
+  );
 }
 
 test.describe('Rota Energética E2E smoke suite', () => {
@@ -64,9 +87,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     page,
   }) => {
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const cardsRegion = page.locator(
       'section[aria-label="Métricas Comparativas por Trem de Força"]'
@@ -77,10 +98,12 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const regionalPreset = page.getByRole('button', { name: /Regional/ });
     await regionalPreset.click();
     await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-mileage')).toHaveValue('50000');
 
-    await expect
-      .poll(async () => await cardsRegion.innerText())
-      .not.toBe(initialCardsText);
+    await expect(cardsRegion).not.toHaveText(initialCardsText, {
+      useInnerText: true,
+      timeout: 15_000,
+    });
 
     const longHaulPreset = page.getByRole('button', { name: /Longa Distância/ });
     await longHaulPreset.click();
@@ -94,9 +117,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     page,
   }) => {
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const tcoRegion = page.getByRole('region', { name: /Composição do TCO/ });
     const paybackRegion = page.getByRole('region', {
@@ -137,10 +158,14 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await highResidualBtn.click();
     await expect(highResidualBtn).toHaveAttribute('aria-pressed', 'true');
 
-    await expect.poll(async () => await tcoTable.innerText()).not.toBe(initialTcoText);
-    await expect
-      .poll(async () => await paybackResaleRow.innerText())
-      .not.toBe(initialResaleText);
+    await expect(tcoTable).not.toHaveText(initialTcoText, {
+      useInnerText: true,
+      timeout: 15_000,
+    });
+    await expect(paybackResaleRow).not.toHaveText(initialResaleText, {
+      useInnerText: true,
+      timeout: 15_000,
+    });
 
     const updatedEletricoTcoCell = await tcoTable
       .locator('tbody tr')
@@ -149,6 +174,30 @@ test.describe('Rota Energética E2E smoke suite', () => {
       .last()
       .innerText();
     await expect(paybackResaleRow).toContainText(updatedEletricoTcoCell);
+  });
+
+  test('price history shows an error with retry when the series chunk fails to load', async ({
+    page,
+  }) => {
+    // Matches both Vite production chunks (`_astro/prices_history.<hash>.js`) and dev URLs (`prices_history.json`).
+    const historyChunk = /prices_history.*\.(?:js|json)/;
+    await page.route(historyChunk, (route) => route.abort());
+    await page.goto('/rota-energetica/');
+    const historicoSection = page.locator('#historico');
+    await historicoSection.scrollIntoViewIfNeeded();
+
+    const region = historicoSection.getByRole('region', { name: /Histórico Semanal/ });
+    const alert = region.getByRole('alert');
+    await expect(alert).toContainText('Não foi possível carregar a série histórica', {
+      timeout: 15_000,
+    });
+
+    await page.unroute(historyChunk);
+    await alert.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(alert).toBeHidden({ timeout: 15_000 });
+    await expect(region.getByText('Carregando série histórica de preços...')).toBeHidden({
+      timeout: 15_000,
+    });
   });
 
   test('price history island loads JSON series, switches units, and displays accessible table', async ({
@@ -238,9 +287,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const drawerSummary = page.getByText(
       'Parâmetros Completos, Selos de Qualidade e Fontes'
@@ -261,11 +308,14 @@ test.describe('Rota Energética E2E smoke suite', () => {
     for (const { tabLabel, inputId } of checks) {
       await drawerSection.getByRole('tab', { name: tabLabel }).click();
       const input = drawerSection.locator(inputId);
+      const original = await input.inputValue();
       await input.fill('0');
       await expect(
         drawerSection.getByText(/Valor deve ser maior que zero/)
       ).toBeVisible();
       await input.blur();
+      // An invalid draft reverts instead of snapping to the minimum.
+      await expect(input).toHaveValue(original);
     }
 
     for (const id of ['#emissoes', '#benchmark-global']) {
@@ -300,9 +350,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const fleetInput = page.locator('#tuner-fleet-size');
     await fleetInput.fill('-5');
@@ -345,9 +393,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'light');
@@ -366,9 +412,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     const overflowInfo = await page.evaluate(() => {
       const cw = document.documentElement.clientWidth;
@@ -425,9 +469,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
   }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/rota-energetica/');
-    await page
-      .locator('astro-island[opts*="Simulator"]:not([ssr])')
-      .waitFor({ timeout: 15_000 });
+    await waitForSimulatorHydrated(page);
 
     for (const id of ['#historico', '#emissoes', '#corredores', '#benchmark-global']) {
       const section = page.locator(id);
