@@ -44,7 +44,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
   return (
     <section
       aria-label="Controles da simulação de frota ESG"
-      className="bg-base-100/95 border-base-300/70 z-20 rounded-xl border p-3.5 shadow-xs backdrop-blur lg:sticky lg:top-16"
+      className="bg-base-100/95 border-base-300/70 z-20 rounded-xl border p-3.5 shadow-xs backdrop-blur"
     >
       <div className="border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
