@@ -8,12 +8,16 @@ import {
   TooltipComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
-import { Compass, Maximize2 } from 'lucide-react';
+import { Compass, Maximize2, Radar } from 'lucide-react';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
 import type { CorridorCoverageSegment, MapViewport } from '../../lib/utils/geo';
-import { buildCorridorMapOption, type HoveredStationRing } from './corridorMapOption';
+import {
+  buildCorridorMapOption,
+  type HoveredStationRing,
+  type UnifiedCoverageLayer,
+} from './corridorMapOption';
 
 echarts.use([
   GeoComponent,
@@ -36,6 +40,9 @@ interface CorridorMapCanvasProps {
   visibleStations: FuelStation[];
   showBiomethaneCng: boolean;
   showElectricHpc: boolean;
+  unifiedCoverageLayers: UnifiedCoverageLayer[];
+  showUnifiedCoverage: boolean;
+  onToggleUnifiedCoverage: () => void;
   hoveredStationRing: HoveredStationRing | null;
   onHoverStation: (stationId: string | null) => void;
   effectiveRadiusKm: number;
@@ -55,6 +62,9 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
   visibleStations,
   showBiomethaneCng,
   showElectricHpc,
+  unifiedCoverageLayers,
+  showUnifiedCoverage,
+  onToggleUnifiedCoverage,
   hoveredStationRing,
   onHoverStation,
   effectiveRadiusKm,
@@ -133,6 +143,7 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
       visibleStations,
       showBiomethaneCng,
       showElectricHpc,
+      unifiedCoverageLayers,
       hoveredStationRing,
       effectiveRadiusKm,
       viewport,
@@ -149,6 +160,7 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
     visibleStations,
     showBiomethaneCng,
     showElectricHpc,
+    unifiedCoverageLayers,
     hoveredStationRing,
     effectiveRadiusKm,
     viewport,
@@ -177,28 +189,48 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
     <div key="map-panel" className={visible ? 'block' : 'hidden'}>
       <div className="border-base-300/70 bg-base-200/20 relative overflow-hidden rounded-xl border">
         <div className="relative">
-          <button
-            type="button"
-            onClick={onToggleViewportScope}
-            title={
-              viewportScope === 'corridor'
-                ? 'Ver Brasil completo'
-                : 'Reenquadrar eixo selecionado'
-            }
-            className="btn btn-xs bg-base-100/90 border-base-300 text-base-content hover:bg-base-100 absolute top-2.5 right-2.5 z-10 gap-1 border"
-          >
-            {viewportScope === 'corridor' ? (
-              <>
-                <Maximize2 className="h-3 w-3" aria-hidden="true" />
-                <span>Brasil</span>
-              </>
-            ) : (
-              <>
-                <Compass className="h-3 w-3" aria-hidden="true" />
-                <span>Focar Eixo</span>
-              </>
-            )}
-          </button>
+          <div className="absolute top-2.5 right-2.5 z-10 flex max-w-[calc(100%-1.25rem)] flex-wrap items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleUnifiedCoverage}
+              aria-pressed={showUnifiedCoverage}
+              title={
+                showUnifiedCoverage
+                  ? 'Voltar para o modo padrão (raio ao passar o mouse)'
+                  : 'Colorir área combinada de cobertura de todos os pontos visíveis'
+              }
+              className={`btn btn-xs gap-1 border ${
+                showUnifiedCoverage
+                  ? 'btn-primary border-primary'
+                  : 'bg-base-100/90 border-base-300 text-base-content hover:bg-base-100'
+              }`}
+            >
+              <Radar className="h-3 w-3" aria-hidden="true" />
+              <span>Área de Cobertura</span>
+            </button>
+            <button
+              type="button"
+              onClick={onToggleViewportScope}
+              title={
+                viewportScope === 'corridor'
+                  ? 'Ver Brasil completo'
+                  : 'Reenquadrar eixo selecionado'
+              }
+              className="btn btn-xs bg-base-100/90 border-base-300 text-base-content hover:bg-base-100 gap-1 border"
+            >
+              {viewportScope === 'corridor' ? (
+                <>
+                  <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                  <span>Brasil</span>
+                </>
+              ) : (
+                <>
+                  <Compass className="h-3 w-3" aria-hidden="true" />
+                  <span>Focar Eixo</span>
+                </>
+              )}
+            </button>
+          </div>
           <div
             ref={chartContainerRef}
             className="h-108 w-full sm:h-128"
@@ -234,8 +266,9 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
             <span>Eletroposto HPC</span>
           </span>
           <span className="text-base-content/75 ml-auto text-xs">
-            Passe o mouse no posto para ver o raio ({formatNumber(effectiveRadiusKm, 0)}{' '}
-            km)
+            {showUnifiedCoverage
+              ? `Área combinada de cobertura (raio de ${formatNumber(effectiveRadiusKm, 0)} km)`
+              : `Passe o mouse no posto para ver o raio (${formatNumber(effectiveRadiusKm, 0)} km)`}
           </span>
         </div>
       </div>

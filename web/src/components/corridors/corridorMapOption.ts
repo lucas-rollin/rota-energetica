@@ -24,6 +24,11 @@ export interface HoveredStationRing {
   coords: [number, number][];
 }
 
+export interface UnifiedCoverageLayer {
+  technology: FuelStation['technology'];
+  rings: [number, number][][];
+}
+
 interface BuildCorridorMapOptionInput {
   corridors: FreightCorridor[];
   selectedCorridor: FreightCorridor;
@@ -31,11 +36,34 @@ interface BuildCorridorMapOptionInput {
   visibleStations: FuelStation[];
   showBiomethaneCng: boolean;
   showElectricHpc: boolean;
+  unifiedCoverageLayers?: UnifiedCoverageLayer[];
   hoveredStationRing: HoveredStationRing | null;
   effectiveRadiusKm: number;
   viewport: MapViewport;
   shouldResetViewport: boolean;
   isDark: boolean;
+}
+
+/**
+ * Convert geodesic [lon, lat] rings into a single compound SVG path in projected screen pixels
+ * so HTML5 Canvas fills overlapping circles uniformly without alpha stacking.
+ */
+export function ringCoordsToSvgPath(
+  rings: [number, number][][],
+  coordFn: (val: [number, number]) => [number, number]
+): string {
+  const segments: string[] = [];
+  for (const ring of rings) {
+    if (ring.length < 3) continue;
+    const cmds: string[] = [];
+    for (let i = 0; i < ring.length; i++) {
+      const [px, py] = coordFn(ring[i]);
+      cmds.push(`${i === 0 ? 'M' : 'L'}${px.toFixed(1)} ${py.toFixed(1)}`);
+    }
+    cmds.push('Z');
+    segments.push(cmds.join(''));
+  }
+  return segments.join(' ');
 }
 
 function buildStationTooltipHtml(st: FuelStation, effectiveRadiusKm: number): string {
@@ -72,6 +100,7 @@ export function buildCorridorMapOption({
   visibleStations,
   showBiomethaneCng,
   showElectricHpc,
+  unifiedCoverageLayers = [],
   hoveredStationRing,
   effectiveRadiusKm,
   viewport,
@@ -206,6 +235,34 @@ export function buildCorridorMapOption({
           width: 1.5,
           type: 'dashed',
         },
+      },
+      {
+        name: 'Área Unificada de Cobertura',
+        type: 'custom',
+        coordinateSystem: 'geo',
+        silent: true,
+        zlevel: 1,
+        renderItem: (
+          params: { dataIndex: number },
+          api: { coord: (val: [number, number]) => [number, number] }
+        ) => {
+          const layer = unifiedCoverageLayers[params.dataIndex];
+          if (!layer) return null;
+          const pathData = ringCoordsToSvgPath(layer.rings, api.coord);
+          if (!pathData) return null;
+          const isBio = layer.technology === 'biomethane_cng';
+          return {
+            type: 'path',
+            shape: { pathData },
+            style: {
+              fill: isBio
+                ? MAP_COLORS.biomethaneUnifiedFill
+                : MAP_COLORS.electricUnifiedFill,
+              stroke: 'none',
+            },
+          };
+        },
+        data: unifiedCoverageLayers.map((l, i) => [i, l.rings.length]),
       },
       {
         name: 'Eixo Coberto',
