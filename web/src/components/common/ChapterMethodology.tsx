@@ -9,6 +9,7 @@ export interface ChapterMethodologySource {
 }
 
 interface ChapterMethodologyProps {
+  id?: string;
   title?: string;
   sources?: ChapterMethodologySource[];
   showFontesLink?: boolean;
@@ -20,6 +21,7 @@ interface ChapterMethodologyProps {
  * Keeps charts and KPIs scannable while preserving full academic traceability.
  */
 export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
+  id,
   title = 'Metodologia e fontes',
   sources = [],
   showFontesLink = true,
@@ -37,7 +39,10 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
   });
 
   return (
-    <details className="bg-base-100 border-base-300/70 group rounded-xl border p-3.5 text-xs">
+    <details
+      id={id}
+      className="bg-base-100 border-base-300/70 group scroll-mt-24 rounded-xl border p-3.5 text-xs lg:scroll-mt-16"
+    >
       <summary className="text-base-content flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none">
         <span>{title}</span>
         <ChevronDown

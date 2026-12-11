@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronDown, SlidersHorizontal } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import {
   resolveBiomethaneConsumption,
   resolveDieselEnergyDensity,
@@ -16,7 +16,9 @@ import { VehicleParametersPanel } from './VehicleParametersPanel';
 
 type AdvancedTabId = 'general' | AlternativeId;
 
-interface AdvancedParametersDrawerProps {
+interface AdvancedParametersDialogProps {
+  open: boolean;
+  onClose: () => void;
   params: SimulationParameters;
   defaults: SimulationParameters;
   effectiveDieselCarbonIntensity?: number;
@@ -30,7 +32,15 @@ interface AdvancedParametersDrawerProps {
   onVehicleReset: <K extends keyof VehicleParameters>(alt: AlternativeId, key: K) => void;
 }
 
-export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> = ({
+/**
+ * Full parameter editor (quality seals + provenance) opened from the FleetTunerSidebar.
+ * Native `<dialog>`: a side sheet anchored at the start on ≥sm (keeps the charts in view
+ * on wide screens) and a bottom sheet on mobile. Stays mounted so the active tab and
+ * focus restoration survive open/close cycles; nested SourceModal dialogs stack on top.
+ */
+export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> = ({
+  open,
+  onClose,
   params,
   defaults,
   effectiveDieselCarbonIntensity,
@@ -39,7 +49,27 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
   onVehicleChange,
   onVehicleReset,
 }) => {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [advancedTab, setAdvancedTab] = useState<AdvancedTabId>('general');
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const requestClose = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      onClose();
+    }
+  };
 
   let effectiveBiomethaneConsumption: number | undefined;
   try {
@@ -60,24 +90,33 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
   ] as const;
 
   return (
-    <section aria-label="Editor Avançado de Premissas e Proveniência">
-      <details className="card bg-base-100 border-base-300/70 group overflow-hidden rounded-xl border">
-        <summary className="hover:bg-base-200/40 flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 transition-colors select-none">
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      className="modal modal-bottom sm:modal-start"
+      aria-labelledby="advanced-parameters-title"
+    >
+      <div className="modal-box bg-base-100 text-base-content border-base-300 flex w-full flex-col gap-0 overflow-hidden border p-0 shadow-2xl sm:w-[40rem] sm:max-w-[calc(100vw-2rem)]">
+        <header className="border-base-300/60 bg-base-200/35 flex shrink-0 items-center justify-between gap-3 border-b px-4 py-3">
           <div className="flex items-center gap-2.5">
             <span className="bg-primary/10 text-primary flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <h2 className="text-base-content text-sm font-bold">
+            <h2 id="advanced-parameters-title" className="text-sm font-bold">
               Parâmetros Completos, Selos de Qualidade e Fontes
             </h2>
           </div>
-          <ChevronDown
-            className="text-base-content/70 h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
+          <button
+            type="button"
+            onClick={requestClose}
+            className="btn btn-ghost btn-sm btn-square"
+            aria-label="Fechar editor de parâmetros"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </header>
 
-        <div className="border-base-300/60 space-y-4 border-t p-4">
+        <div className="border-base-300/60 shrink-0 border-b px-4 py-3">
           <div
             className="flex flex-wrap gap-1.5"
             role="tablist"
@@ -114,7 +153,9 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
               );
             })}
           </div>
+        </div>
 
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {advancedTab === 'general' ? (
             <GeneralParametersPanel
               parameters={params.general}
@@ -137,7 +178,13 @@ export const AdvancedParametersDrawer: React.FC<AdvancedParametersDrawerProps> =
             />
           )}
         </div>
-      </details>
-    </section>
+      </div>
+
+      <form method="dialog" className="modal-backdrop">
+        <button type="submit" tabIndex={-1} aria-hidden="true">
+          Fechar
+        </button>
+      </form>
+    </dialog>
   );
 };

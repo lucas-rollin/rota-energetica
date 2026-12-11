@@ -1,30 +1,44 @@
-import React from 'react';
-import { TriangleAlert } from 'lucide-react';
+import React, { useState } from 'react';
+import { Info, TriangleAlert } from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
-import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { withErrorBoundary } from '../common/ErrorBoundary';
 import { FleetImpactBanner } from './FleetImpactBanner';
 import { ResultCards } from './ResultCards';
 import { ScenarioPresets } from './ScenarioPresets';
-import { TcoMethodologyNotes } from './TcoMethodologyNotes';
+import { TCO_METHODOLOGY_ID, TcoMethodologyNotes } from './TcoMethodologyNotes';
 import { PaybackTimelineChart } from './charts/PaybackTimelineChart';
 import { TcoComparisonChart } from './charts/TcoComparisonChart';
-import { AdvancedParametersDrawer } from './parameters/AdvancedParametersDrawer';
+import { AdvancedParametersDialog } from './parameters/AdvancedParametersDialog';
 import { FleetTunerSidebar } from './tuner/FleetTunerSidebar';
 import { useSimulationState } from './useSimulationState';
 
 interface SimulatorProps {
   defaults?: SimulationParameters;
-  showDisclaimer?: boolean;
 }
+
+/** Expands the collapsed methodology block and brings it into view. */
+const revealMethodology = (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const target = document.getElementById(TCO_METHODOLOGY_ID);
+  if (!(target instanceof HTMLDetailsElement)) return;
+  event.preventDefault();
+  target.open = true;
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  target.scrollIntoView({
+    behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    block: 'start',
+  });
+  target.querySelector('summary')?.focus({ preventScroll: true });
+};
 
 const SimulatorContent: React.FC<SimulatorProps> = ({
   defaults = DEFAULT_PARAMETERS,
-  showDisclaimer = true,
 }) => {
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const {
     params,
     effectiveParams,
@@ -108,8 +122,23 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         </section>
       )}
 
+      <p className="text-base-content/75 -mt-2 flex items-start gap-1.5 text-xs leading-relaxed">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>
+          Estimativas educacionais e ilustrativas, não recomendação de investimento.
+          Excluem infraestrutura própria, reforço de rede e financiamento.{' '}
+          <a
+            href={`#${TCO_METHODOLOGY_ID}`}
+            onClick={revealMethodology}
+            className="link link-primary font-semibold"
+          >
+            Ver limitações
+          </a>
+        </span>
+      </p>
+
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
-        <div className="min-w-0 xl:sticky xl:top-18 xl:col-span-4">
+        <div className="min-w-0 xl:sticky xl:top-18 xl:col-span-4 xl:max-h-[calc(100vh-5.5rem)] xl:overflow-y-auto">
           <FleetTunerSidebar
             params={params}
             fleetSize={fleetSize}
@@ -122,6 +151,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             onResidualScenarioChange={setResidualScenario}
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
+            onOpenAdvanced={() => setAdvancedOpen(true)}
           />
         </div>
 
@@ -134,30 +164,30 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 fleetSize={fleetSize}
               />
 
-              <div className="space-y-5">
-                <TcoComparisonChart
-                  results={results}
-                  horizonYears={Math.round(effectiveParams.general.horizon_years.value)}
-                  fleetSize={fleetSize}
-                  dieselLabel={getDieselLabel(
-                    effectiveParams.general.biodiesel_blend.value
-                  )}
-                />
+              <TcoComparisonChart
+                results={results}
+                horizonYears={Math.round(effectiveParams.general.horizon_years.value)}
+                fleetSize={fleetSize}
+                dieselLabel={getDieselLabel(
+                  effectiveParams.general.biodiesel_blend.value
+                )}
+              />
 
-                <PaybackTimelineChart
-                  results={results}
-                  params={effectiveParams}
-                  fleetSize={fleetSize}
-                />
-
-                <TcoMethodologyNotes parameters={effectiveParams} />
-              </div>
+              <PaybackTimelineChart
+                results={results}
+                params={effectiveParams}
+                fleetSize={fleetSize}
+              />
             </>
           )}
         </div>
       </div>
 
-      <AdvancedParametersDrawer
+      <TcoMethodologyNotes parameters={effectiveParams} />
+
+      <AdvancedParametersDialog
+        open={advancedOpen}
+        onClose={() => setAdvancedOpen(false)}
         params={params}
         defaults={defaults}
         effectiveDieselCarbonIntensity={results?.diesel.effectiveCarbonIntensity}
@@ -166,12 +196,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         onVehicleChange={handleVehicleChange}
         onVehicleReset={handleVehicleReset}
       />
-
-      {showDisclaimer && (
-        <section aria-label="Transparência e Limitações Metodológicas">
-          <TransparencyDisclaimer />
-        </section>
-      )}
     </div>
   );
 };
