@@ -329,9 +329,9 @@ Sobre uma polilinha de vértices `(lon, lat)`:
 5. **Cobertura e vãos:** dado o raio operacional `R_op` (`autonomia` ou `autonomia / 2`), um ponto é coberto se há estação elegível no buffer a distância menor ou igual a `R_op`:
    - `cobertura (%) = (N_cobertos / N_pontos) × 100`
    - `Δs_médio = L_total / (N_pontos − 1)`
-   - `maior_vão (km) = arred_half_up(k_máx × Δs_médio, 0)`, onde `k_máx` é o maior número consecutivo de pontos não cobertos
-   - Há **deserto operacional** quando `maior_vão ≥ 100 km` (ou `arred_half_up(L_total, 0) ≥ 100 km` na ausência de estações elegíveis no buffer).
-   - Classificação da cobertura: **deserto** se `maior_vão ≥ 100 km` ou `cobertura < 60 %`; **lacuna parcial** se `maior_vão ≥ 20 km` ou `cobertura < 90 %`; **contínua** nos demais casos.
+   - `maior_vão (km) = arred_half_up(k_máx × Δs_médio, 0)`, onde `k_máx` é o maior número consecutivo de pontos não cobertos (indicador informativo do maior trecho descoberto; `arred_half_up(L_total, 0)` na ausência de estações elegíveis no buffer).
+   - Há **deserto operacional** quando `cobertura < 60 %` (sem limiar absoluto em `km`).
+   - Classificação da cobertura: **contínua** quando `100 %` dos pontos amostrados estão cobertos (`N_cobertos = N_pontos`); **deserto** se `cobertura < 60 %`; **descontinuidade no traçado** se `60 % ≤ cobertura < 100 %` e houver ao menos um intervalo descoberto intermediário (entre trechos cobertos); **lacuna nas extremidades** se `60 % ≤ cobertura < 100 %` e os pontos descobertos ocorrerem apenas no início e/ou no fim do traçado.
 
 Como as rotas usam polilinhas esquemáticas, coberturas e vãos são aproximações comparativas, não medições rodoviárias oficiais.
 

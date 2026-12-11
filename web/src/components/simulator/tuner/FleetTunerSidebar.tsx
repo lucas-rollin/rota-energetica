@@ -14,6 +14,7 @@ import type {
 import { DecimalInput } from '../../common/DecimalInput';
 import { EnergyPricesSection } from './EnergyPricesSection';
 import { VehicleQuickEditor } from './VehicleQuickEditor';
+import { RangeInput } from '../../common/RangeSlider';
 
 interface FleetTunerSidebarProps {
   params: SimulationParameters;
@@ -100,13 +101,11 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               <span className="text-base-content/75 text-xs">un</span>
             </div>
           </div>
-          <input
-            type="range"
-            min="1"
-            max="100"
+          <RangeInput
+            min={1}
+            max={100}
             value={fleetSize}
-            onChange={(e) => onFleetSizeChange(parseInt(e.target.value, 10))}
-            className="range range-primary range-xs w-full"
+            onChange={onFleetSizeChange}
             aria-label="Tamanho da frota em número de cavalos mecânicos"
           />
         </div>
@@ -136,16 +135,12 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               <span className="text-base-content/75 text-xs">km</span>
             </div>
           </div>
-          <input
-            type="range"
-            min="30000"
-            max="180000"
-            step="5000"
+          <RangeInput
+            min={30000}
+            max={180000}
+            step={5000}
             value={annualDistance}
-            onChange={(e) =>
-              onGeneralChange('annual_distance_km', parseFloat(e.target.value))
-            }
-            className="range range-primary range-xs w-full"
+            onChange={(km) => onGeneralChange('annual_distance_km', km)}
             aria-label="Quilometragem média anual por caminhão"
           />
         </div>

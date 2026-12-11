@@ -14,8 +14,7 @@ import type { CorridorsCatalog } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
 import {
   DEFAULT_CORRIDOR_DETOUR_KM,
-  MINOR_COVERAGE_GAP_KM,
-  OPERATIONAL_DESERT_MIN_GAP_KM,
+  OPERATIONAL_DESERT_MAX_COVERED_PERCENT,
 } from '../../lib/utils/geo';
 import {
   ChapterMethodology,
@@ -266,12 +265,15 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       >
         <p>
           <strong>Cobertura espacial e desertos operacionais:</strong> considera apenas
-          pontos dentro de um buffer lateral máximo de {DEFAULT_CORRIDOR_DETOUR_KM} km
-          perpendicular ao traçado da rota. Trechos descobertos entre{' '}
-          {MINOR_COVERAGE_GAP_KM} km e {OPERATIONAL_DESERT_MIN_GAP_KM - 1} km aparecem
-          como lacuna parcial; vãos iguais ou superiores a {OPERATIONAL_DESERT_MIN_GAP_KM}{' '}
-          km para o raio selecionado (autonomia plena ou ida e volta) são classificados
-          como desertos operacionais.
+          pontos operacionais dentro de um buffer lateral máximo de{' '}
+          {DEFAULT_CORRIDOR_DETOUR_KM} km perpendicular ao traçado da rota. A
+          classificação depende exclusivamente do percentual coberto para o raio
+          selecionado (autonomia plena ou ida e volta) e da posição dos trechos sem
+          alcance: 100% indica cobertura contínua; entre{' '}
+          {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}% e &lt;100%, distingue lacuna nas
+          extremidades (apenas pontas descobertas) de descontinuidade no traçado
+          (interrupção intermediária); abaixo de {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}%
+          classifica o eixo como deserto operacional.
         </p>
         <p>
           <strong>Hubs agregados e escopo regional:</strong> os marcadores operacionais do

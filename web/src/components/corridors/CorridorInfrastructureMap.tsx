@@ -8,12 +8,13 @@ import {
   buildCorridorCoverageSegments,
   computeCorridorCoverageStats,
   createGeodesicCircleCoords,
+  filterOperationalStations,
   getCorridorViewport,
   getEffectiveRadiusKm,
   type CoverageRadiusMode,
 } from '../../lib/utils/geo';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
-import type { HoveredStationRing } from './corridorMapOption';
+import type { HoveredStationRing, UnifiedCoverageLayer } from './corridorMapOption';
 import { withErrorBoundary } from '../common/ErrorBoundary';
 import { CorridorMapCanvas, type ViewportScope } from './CorridorMapCanvas';
 import { useSharedCorridorSelection } from './corridorSelection';
@@ -67,6 +68,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     useState<boolean>(false);
   const [autonomyKm, setAutonomyKm] = useState<number>(650);
   const [radiusMode, setRadiusMode] = useState<CoverageRadiusMode>('half');
+  const [showUnifiedCoverage, setShowUnifiedCoverage] = useState<boolean>(false);
   const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const [tableUfFilter, setTableUfFilter] = useState<string>('TODOS');
   const isDark = useDarkMode();
@@ -121,6 +123,42 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     [selectedCorridor, networkFilteredStations, effectiveRadiusKm]
   );
 
+  const unifiedCoverageLayers = useMemo<UnifiedCoverageLayer[]>(() => {
+    if (!showUnifiedCoverage) return [];
+    const operational = filterOperationalStations(visibleStations);
+    const layers: UnifiedCoverageLayer[] = [];
+
+    if (showBiomethaneCng) {
+      const bioRings = operational
+        .filter((s) => s.technology === 'biomethane_cng')
+        .map((s) =>
+          createGeodesicCircleCoords(s.longitude, s.latitude, effectiveRadiusKm, 28)
+        );
+      if (bioRings.length > 0) {
+        layers.push({ technology: 'biomethane_cng', rings: bioRings });
+      }
+    }
+
+    if (showElectricHpc) {
+      const hpcRings = operational
+        .filter((s) => s.technology === 'electric_hpc')
+        .map((s) =>
+          createGeodesicCircleCoords(s.longitude, s.latitude, effectiveRadiusKm, 28)
+        );
+      if (hpcRings.length > 0) {
+        layers.push({ technology: 'electric_hpc', rings: hpcRings });
+      }
+    }
+
+    return layers;
+  }, [
+    showUnifiedCoverage,
+    visibleStations,
+    showBiomethaneCng,
+    showElectricHpc,
+    effectiveRadiusKm,
+  ]);
+
   const hoveredStationRing = useMemo<HoveredStationRing | null>(() => {
     if (!hoveredStationId) return null;
     const st = visibleStations.find((s) => s.id === hoveredStationId);
@@ -160,7 +198,14 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     if (showElectricHpc) networks.push('Eletropostos HPC (>150 kW)');
     const netLabel =
       networks.length > 0 ? networks.join(' e ') : 'nenhuma rede selecionada';
-    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia de ${formatNumber(autonomyKm, 0)} km (raio de cobertura de ${formatNumber(effectiveRadiusKm, 0)} km). Cobertura estimada do eixo: ${formatNumber(coverageStats.coveredPercent, 0)}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.`;
+    const coveredPctLabel =
+      coverageStats.coverageTier !== 'continuous' && coverageStats.coveredPercent > 99
+        ? formatNumber(coverageStats.coveredPercent, 1)
+        : formatNumber(coverageStats.coveredPercent, 0);
+    const coverageModeLabel = showUnifiedCoverage
+      ? ' Área combinada de cobertura visível para todos os pontos filtrados.'
+      : '';
+    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia de ${formatNumber(autonomyKm, 0)} km (raio de cobertura de ${formatNumber(effectiveRadiusKm, 0)} km). Cobertura estimada do eixo: ${coveredPctLabel}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.${coverageModeLabel}`;
   }, [
     selectedCorridor,
     showBiomethaneCng,
@@ -168,6 +213,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     autonomyKm,
     effectiveRadiusKm,
     coverageStats,
+    showUnifiedCoverage,
   ]);
 
   const liveSummaryText = useDebouncedValue(summaryText, 600);
@@ -291,6 +337,9 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
         visibleStations={visibleStations}
         showBiomethaneCng={showBiomethaneCng}
         showElectricHpc={showElectricHpc}
+        unifiedCoverageLayers={unifiedCoverageLayers}
+        showUnifiedCoverage={showUnifiedCoverage}
+        onToggleUnifiedCoverage={() => setShowUnifiedCoverage((v) => !v)}
         hoveredStationRing={hoveredStationRing}
         onHoverStation={setHoveredStationId}
         effectiveRadiusKm={effectiveRadiusKm}

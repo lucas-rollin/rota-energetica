@@ -3,7 +3,7 @@ import { AlertCircle, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { formatNumber } from '../../lib/utils/format';
 import {
   DEFAULT_CORRIDOR_DETOUR_KM,
-  OPERATIONAL_DESERT_MIN_GAP_KM,
+  OPERATIONAL_DESERT_MAX_COVERED_PERCENT,
   type CorridorCoverageStats,
   type CorridorCoverageTier,
 } from '../../lib/utils/geo';
@@ -27,10 +27,15 @@ const TIER_STYLES: Record<
     cardClass: 'border-success/35 bg-success/10 text-success',
     Icon: CheckCircle2,
   },
-  partial: {
+  edge_gap: {
     barClass: 'bg-warning',
     cardClass: 'border-warning/40 bg-warning/10 text-warning',
     Icon: AlertCircle,
+  },
+  interior_gap: {
+    barClass: 'bg-warning',
+    cardClass: 'border-warning/40 bg-warning/10 text-warning',
+    Icon: AlertTriangle,
   },
   desert: {
     barClass: 'bg-error',
@@ -39,27 +44,40 @@ const TIER_STYLES: Record<
   },
 };
 
+const formatCoveragePercent = (
+  coveredPercent: number,
+  coverageTier: CorridorCoverageTier
+): string => {
+  // Avoid rounding 99.5%–99.9% up to "100%" when uncovered points remain
+  if (coverageTier !== 'continuous' && coveredPercent > 99) {
+    return formatNumber(coveredPercent, 1);
+  }
+  return formatNumber(coveredPercent, 0);
+};
+
 export const CoverageDiagnosticsStrip: React.FC<CoverageDiagnosticsStripProps> = ({
   coverageStats,
   corridorStationsCount,
   effectiveRadiusKm,
 }) => {
-  const { coverageTier, maxUncoveredSpanKm } = coverageStats;
+  const { coverageTier, coveredPercent, maxUncoveredSpanKm } = coverageStats;
   const { barClass, cardClass, Icon } = TIER_STYLES[coverageTier];
 
   const statusHeading =
     coverageTier === 'desert'
-      ? `Deserto (≥${OPERATIONAL_DESERT_MIN_GAP_KM} km)`
-      : coverageTier === 'partial'
-        ? `Lacuna Parcial (<${OPERATIONAL_DESERT_MIN_GAP_KM} km)`
-        : 'Cobertura Contínua';
+      ? `Deserto (<${OPERATIONAL_DESERT_MAX_COVERED_PERCENT}%)`
+      : coverageTier === 'interior_gap'
+        ? 'Descontinuidade no Traçado'
+        : coverageTier === 'edge_gap'
+          ? 'Lacuna nas Extremidades'
+          : 'Cobertura Contínua';
 
   const statusDetail =
     coverageTier === 'continuous'
-      ? maxUncoveredSpanKm > 0
-        ? `Vão residual: ~${formatNumber(maxUncoveredSpanKm, 0)} km`
-        : 'Sem vãos descobertos'
-      : `Vão máx.: ~${formatNumber(maxUncoveredSpanKm, 0)} km`;
+      ? '100% do traçado coberto'
+      : coveredPercent === 0
+        ? 'Sem cobertura no traçado'
+        : `Vão máx.: ~${formatNumber(maxUncoveredSpanKm, 0)} km`;
 
   return (
     <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
@@ -84,7 +102,7 @@ export const CoverageDiagnosticsStrip: React.FC<CoverageDiagnosticsStripProps> =
         <div>
           <span className="text-base-content/75 block text-xs">Cobertura no Traçado</span>
           <span className="text-base-content font-mono text-sm font-bold">
-            {formatNumber(coverageStats.coveredPercent, 0)}%
+            {formatCoveragePercent(coveredPercent, coverageTier)}%
           </span>
         </div>
         <div className="bg-base-300 h-2 w-20 overflow-hidden rounded-full">

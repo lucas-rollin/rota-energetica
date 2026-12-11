@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
-import { buildCorridorMapOption, MAP_COLORS } from './corridorMapOption';
+import {
+  buildCorridorMapOption,
+  MAP_COLORS,
+  ringCoordsToSvgPath,
+} from './corridorMapOption';
 
 const CORRIDORS: FreightCorridor[] = [
   {
@@ -119,16 +123,22 @@ describe('corridorMapOption.ts', () => {
     expect(geo.center).toBeDefined();
 
     const series = option.series as Array<Record<string, unknown>>;
-    expect(series).toHaveLength(6);
-    expect((series[0].data as unknown[]).length).toBe(1); // other corridor
-    expect((series[1].lineStyle as Record<string, unknown>).color).toBe(
+    const byName = (name: string) => series.find((s) => s.name === name)!;
+    expect(series).toHaveLength(7);
+    expect((byName('Outros Eixos').data as unknown[]).length).toBe(1);
+    expect(byName('Área Unificada de Cobertura').data).toEqual([]);
+    expect((byName('Eixo Coberto').lineStyle as Record<string, unknown>).color).toBe(
       MAP_COLORS.corridorCovered
     );
-    expect((series[4].data as unknown[]).length).toBe(1); // bio scatter
-    expect((series[5].data as unknown[]).length).toBe(0); // hpc hidden
+    expect(byName('Trecho Descoberto').name).toBe('Trecho Descoberto');
+    expect(
+      (byName('Trecho Descoberto').data as Array<{ name: string }>)[0].name
+    ).toContain('Trecho Descoberto');
+    expect((byName('Postos GNV / Biometano').data as unknown[]).length).toBe(1);
+    expect((byName('Eletropostos HPC (>150 kW)').data as unknown[]).length).toBe(0);
 
     // Custom hover polygon renderer
-    const customRender = series[3].renderItem as (
+    const customRender = byName('Alcance do Ponto em Foco').renderItem as (
       p: { dataIndex: number },
       api: { coord: (pt: [number, number]) => [number, number] }
     ) => Record<string, unknown> | null;
@@ -170,15 +180,18 @@ describe('corridorMapOption.ts', () => {
     const elecGeo = elecOnly.geo as Record<string, unknown>;
     expect(elecGeo.center).toBeUndefined();
     const elecSeries = elecOnly.series as Array<Record<string, unknown>>;
-    expect((elecSeries[1].lineStyle as Record<string, unknown>).color).toBe(
+    const elecByName = (name: string) => elecSeries.find((s) => s.name === name)!;
+    expect((elecByName('Eixo Coberto').lineStyle as Record<string, unknown>).color).toBe(
       MAP_COLORS.corridorCoveredElectric
     );
-    const hpcData = elecSeries[5].data as Array<Record<string, unknown>>;
+    const hpcData = elecByName('Eletropostos HPC (>150 kW)').data as Array<
+      Record<string, unknown>
+    >;
     expect(hpcData.length).toBe(1);
     expect(hpcData[0].symbol).toBe('diamond');
     expect((hpcData[0].itemStyle as Record<string, unknown>).borderType).toBe('dashed');
 
-    const customRenderElec = elecSeries[3].renderItem as (
+    const customRenderElec = elecByName('Alcance do Ponto em Foco').renderItem as (
       p: { dataIndex: number },
       api: { coord: (pt: [number, number]) => [number, number] }
     ) => Record<string, unknown> | null;
@@ -207,11 +220,103 @@ describe('corridorMapOption.ts', () => {
       isDark: true,
     });
     const mixedSeries = mixed.series as Array<Record<string, unknown>>;
-    const nullRender = mixedSeries[3].renderItem as (
+    const hoverSeries = mixedSeries.find((s) => s.name === 'Alcance do Ponto em Foco')!;
+    const nullRender = hoverSeries.renderItem as (
       p: { dataIndex: number },
       api: { coord: (pt: [number, number]) => [number, number] }
     ) => unknown;
     expect(nullRender({ dataIndex: 0 }, { coord: (pt) => pt })).toBeNull();
-    expect(mixedSeries[3].data).toEqual([]);
+    expect(hoverSeries.data).toEqual([]);
+  });
+
+  it('converts geodesic rings into compound SVG paths and renders unified coverage layers without strokes', () => {
+    const path = ringCoordsToSvgPath(
+      [
+        [
+          [0, 0],
+          [1, 0],
+        ],
+        [
+          [10, 20],
+          [11, 20],
+          [11, 21],
+        ],
+      ],
+      ([x, y]) => [x * 2, y * 2]
+    );
+    expect(path).toBe('M20.0 40.0L22.0 40.0L22.0 42.0Z');
+    expect(ringCoordsToSvgPath([], (pt) => pt)).toBe('');
+
+    const option = buildCorridorMapOption({
+      corridors: CORRIDORS,
+      selectedCorridor: CORRIDORS[0],
+      corridorSegments: [],
+      visibleStations: STATIONS,
+      showBiomethaneCng: true,
+      showElectricHpc: true,
+      unifiedCoverageLayers: [
+        {
+          technology: 'biomethane_cng',
+          rings: [
+            [
+              [-47.9, -24.4],
+              [-47.8, -24.4],
+              [-47.8, -24.5],
+            ],
+          ],
+        },
+        {
+          technology: 'electric_hpc',
+          rings: [
+            [
+              [-49.3, -25.4],
+              [-49.2, -25.4],
+              [-49.2, -25.5],
+            ],
+          ],
+        },
+        {
+          technology: 'electric_hpc',
+          rings: [],
+        },
+      ],
+      hoveredStationRing: null,
+      effectiveRadiusKm: 325,
+      viewport: { center: [-47.84, -24.49], zoom: 4 },
+      shouldResetViewport: false,
+      isDark: false,
+    });
+
+    const series = option.series as Array<Record<string, unknown>>;
+    const unifiedSeries = series.find((s) => s.name === 'Área Unificada de Cobertura')!;
+    expect(unifiedSeries.data).toEqual([
+      [0, 1],
+      [1, 1],
+      [2, 0],
+    ]);
+
+    const renderUnified = unifiedSeries.renderItem as (
+      p: { dataIndex: number },
+      api: { coord: (pt: [number, number]) => [number, number] }
+    ) => Record<string, unknown> | null;
+
+    const bioPath = renderUnified({ dataIndex: 0 }, { coord: (pt) => pt });
+    expect(bioPath?.type).toBe('path');
+    expect((bioPath?.shape as Record<string, unknown>).pathData).toBe(
+      'M-47.9 -24.4L-47.8 -24.4L-47.8 -24.5Z'
+    );
+    expect(bioPath?.style).toEqual({
+      fill: MAP_COLORS.biomethaneUnifiedFill,
+      stroke: 'none',
+    });
+
+    const hpcPath = renderUnified({ dataIndex: 1 }, { coord: (pt) => pt });
+    expect(hpcPath?.style).toEqual({
+      fill: MAP_COLORS.electricUnifiedFill,
+      stroke: 'none',
+    });
+
+    expect(renderUnified({ dataIndex: 2 }, { coord: (pt) => pt })).toBeNull();
+    expect(renderUnified({ dataIndex: 99 }, { coord: (pt) => pt })).toBeNull();
   });
 });

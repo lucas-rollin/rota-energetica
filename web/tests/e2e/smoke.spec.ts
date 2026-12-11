@@ -271,6 +271,17 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(corredoresSection).toContainText('Diesel B15');
     await expect(corredoresSection).toContainText(/-\d+,\d+%/);
 
+    const coverageToggleBtn = corredoresSection.getByRole('button', {
+      name: 'Área de Cobertura',
+    });
+    await expect(coverageToggleBtn).toBeVisible();
+    await expect(coverageToggleBtn).toHaveAttribute('aria-pressed', 'false');
+    await coverageToggleBtn.click();
+    await expect(coverageToggleBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(corredoresSection).toContainText('Área combinada de cobertura');
+    await coverageToggleBtn.click();
+    await expect(coverageToggleBtn).toHaveAttribute('aria-pressed', 'false');
+
     const tableBtn = corredoresSection.getByRole('button', { name: /^Tabela \(/ });
     await tableBtn.click();
     await expect(tableBtn).toHaveAttribute('aria-pressed', 'true');
