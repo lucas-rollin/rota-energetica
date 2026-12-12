@@ -6,6 +6,7 @@ import {
   calculateDieselPaybackCrossovers,
   calculateYearlyCumulativeCosts,
   getDieselPaybackOutcomes,
+  getPaybackMarkerPoints,
   getPostResaleTcoWinnersVsDiesel,
   simulate,
 } from './index';
@@ -279,5 +280,64 @@ describe('payback.ts', () => {
         { id: 'eletrico', name: 'Elétrico' },
       ])
     ).toEqual([]);
+  });
+
+  it('computes marker coordinates for operational crossovers, zero-year payback, and post-resale wins', () => {
+    const alts = [
+      { id: 'diesel', name: 'Diesel B15' },
+      { id: 'gnv', name: 'GNV' },
+      { id: 'biometano', name: 'Biometano' },
+      { id: 'eletrico', name: 'Elétrico' },
+    ] as const;
+
+    const markers = getPaybackMarkerPoints(
+      {
+        years: [0, 1, 2, 3],
+        seriesData: {
+          diesel: [100, 160, 220, 280],
+          // Operational crossover between 1 and 2: prevDiff=+5, currDiff=-20 => 1.2
+          // Interpolated y on GNV: 165 + 0.2 * (200 - 165) = 172 (same as Diesel: 160 + 0.2 * 60 = 172)
+          gnv: [120, 165, 200, 235],
+          // Cheaper from t=0 and stays cheaper => operational marker at x = 0, y = 90
+          biometano: [90, 150, 210, 270],
+          // No operational crossover, wins after resale => resale marker at x = 4, y = 230
+          eletrico: [150, 195, 240, 285],
+        },
+        postResaleTco: {
+          diesel: 250,
+          gnv: 220,
+          biometano: 240,
+          eletrico: 230,
+        },
+      },
+      3,
+      alts
+    );
+
+    expect(markers).toHaveLength(3);
+    expect(markers[0]).toMatchObject({
+      id: 'gnv',
+      mode: 'operational',
+    });
+    expect(markers[0].x).toBeCloseTo(1.2, 6);
+    expect(markers[0].y).toBeCloseTo(172, 6);
+
+    expect(markers[1]).toEqual({
+      id: 'biometano',
+      name: 'Biometano',
+      mode: 'operational',
+      x: 0,
+      y: 90,
+      years: 0,
+    });
+
+    expect(markers[2]).toEqual({
+      id: 'eletrico',
+      name: 'Elétrico',
+      mode: 'resale',
+      x: 4,
+      y: 230,
+      years: 3,
+    });
   });
 });
