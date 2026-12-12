@@ -27,8 +27,8 @@ const SOURCE_REF_ATTR_RE = /<SourceRef\b[^>]*?\bid=["']([PEVI]\d{2})["']/g;
 const OBJECT_SOURCE_PROP_RE = /(?:id|source_id)\s*:\s*["']([PEVI]\d{2})["']/g;
 const NULLISH_FALLBACK_RE = /\?\?\s*["']([PEVI]\d{2})["']/g;
 
-// Sources documented in LICENSE-DATA.md contextual prose rather than JSON fields or JSX SourceRef tags
-const DOCUMENTED_CONTEXTUAL_CITATIONS = new Set(['I02']);
+// All sources in sources.json must be cited in parameters.json, processed/*.json, or web/src/
+const DOCUMENTED_CONTEXTUAL_CITATIONS = new Set<string>();
 
 function collectWebCitedIds(): Set<string> {
   const cited = new Set<string>();

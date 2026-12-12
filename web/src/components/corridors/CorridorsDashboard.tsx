@@ -90,6 +90,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       { id: 'V01', context: 'Piso Mínimo de Frete Rodoviário (ANTT)' },
       { id: 'V07', context: 'Autonomia de referência Bio-GNC (Scania G 460)' },
       { id: 'V08', context: 'Autonomia de referência BEV (Sany SE 588)' },
+      {
+        id: 'I02',
+        context: 'Infraestrutura para pesados elétricos e reforço de rede (Mirow & Co)',
+      },
       { id: 'I14', context: 'Malha Territorial UF (IBGE)' },
     ];
     const dynamicStationSources: ChapterMethodologySource[] = stationSourceIds.map(
@@ -280,15 +284,21 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           mapa consolidam entroncamentos rodoviários a partir de redes públicas e
           distribuidoras — não representam inventário exaustivo de postos individuais nem
           endereços privados (ver <code>LICENSE-DATA.md</code> §5), e pontos não
-          operacionais não contam na cobertura. Cerca de 80% dos hubs mapeados ficam no
-          Sudeste e Sul; não há carregadores HPC cadastrados no Centro-Oeste e a Região
-          Norte ainda não conta com eixos ou estações mapeadas nesta versão.
+          operacionais não contam na cobertura. Hubs GNV baseados apenas no cadastro ANP (
+          <code>I07</code>) recebem selo <em>Ilustrativa</em> para prontidão de alta vazão
+          pesada, pois o cadastro oficial não discrimina bicos para caminhões (diferente
+          dos levantamentos de distribuidoras como <code>I09</code>, <code>I15</code> e{' '}
+          <code>I16</code>). Cerca de 80% dos hubs mapeados ficam no Sudeste e Sul; não há
+          carregadores HPC cadastrados no Centro-Oeste e a Região Norte ainda não conta
+          com eixos ou estações mapeadas nesta versão.
         </p>
         <p>
-          <strong>Proxies HPC para elétricos:</strong> todos os pontos{' '}
+          <strong>Proxies HPC e gargalos de rede elétrica:</strong> todos os pontos{' '}
           <code>electric_hpc</code> são referências ilustrativas derivadas de mapeamento
           predominantemente de automóveis de passeio (<code>I01</code>, máx. 350 kW, nomes
-          genéricos de rede e nenhum carregador pesado MCS ≥400 kW).
+          genéricos de rede e nenhum carregador pesado MCS ≥400 kW). Além da baixa
+          penetração atual de pesados elétricos, reforços de rede em média e alta tensão
+          para recarga dedicada levam tipicamente de 6 a 24 meses (<code>I02</code>).
         </p>
         <p>
           <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa

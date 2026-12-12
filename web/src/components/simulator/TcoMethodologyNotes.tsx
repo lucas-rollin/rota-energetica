@@ -54,6 +54,10 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       context: 'Referência adaptada de biometano em bomba (SC)',
     },
     {
+      id: 'P09',
+      context: 'Parcela PV+PR de gás natural SCGÁS / ARESC (base de P05)',
+    },
+    {
       id: vehicles.diesel.maintenance_cost_per_km.source_id,
       context: 'Manutenção, ARLA e operação (NTC/CNT)',
     },
@@ -74,8 +78,8 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       context: 'Consumo ilustrativo de veículos pesados',
     },
     {
-      id: vehicles.eletrico.charging_efficiency?.source_id ?? 'V03',
-      context: 'Eficiência de recarga e residual BEV',
+      id: 'V03',
+      context: 'Sobrepreço inicial de caminhões elétricos (Mirow & Co)',
     },
     {
       id: vehicles.gnv.vehicle_purchase_price.source_id,
