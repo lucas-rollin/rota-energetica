@@ -375,6 +375,36 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
     )
 
 
+def test_biomethane_default_tracks_gnv_dynamically():
+    """Verify P05 biomethane default tracks ANP GNV SC median + tax-grossed molecule premium."""
+    history = PricesHistory.load(
+        REPO_ROOT / "data" / "processed" / "prices_history.json"
+    )
+    shifted_gnv_series = [
+        pt.model_copy(update={"price_nominal": round(pt.price_nominal + 0.50, 3)})
+        for pt in history.fuels["gnv"].series
+    ]
+    shifted_history = history.model_copy(
+        update={
+            "fuels": {
+                **history.fuels,
+                "gnv": history.fuels["gnv"].model_copy(
+                    update={"series": shifted_gnv_series}
+                ),
+            }
+        }
+    )
+
+    computed = compute_default_prices(shifted_history, DEFAULT_CONFIG)
+    assert computed.defaults["gnv"].value == 5.43
+    assert computed.defaults["biometano"].value == 6.42
+
+    overridden = compute_default_prices(
+        shifted_history, DEFAULT_CONFIG, biomethane_price=5.10
+    )
+    assert overridden.defaults["biometano"].value == 5.10
+
+
 def test_committed_catalog_timestamps_iso_format():
     """Verify every committed JSON catalog uses standardized YYYY-MM-DDTHH:MM:SS-03:00 timestamps."""
     processed_catalogs = sorted(

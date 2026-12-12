@@ -5,6 +5,7 @@ import {
   AriaComponent,
   GridComponent,
   LegendComponent,
+  MarkPointComponent,
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components';
@@ -15,23 +16,19 @@ import {
   calculateYearlyCumulativeCosts,
   getDieselPaybackOutcomes,
 } from '../../../lib/calc/payback';
-import {
-  BASE_CHART_GRID,
-  BASE_CHART_LEGEND,
-  getChartTheme,
-  getNarrowChartMedia,
-} from '../../../lib/theme/chartTheme';
 import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
-import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
+import { formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer, type ChartTableData } from '../../common/ChartContainer';
 import { useEChartsInstance } from '../../common/useEChartsInstance';
+import { buildPaybackTimelineOption } from './paybackTimelineOption';
 
 echarts.use([
   LineChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
+  MarkPointComponent,
   TitleComponent,
   AriaComponent,
   SVGRenderer,
@@ -115,144 +112,17 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
     return { headers, rows };
   }, [yearlyData, horizonYears, dieselLabel]);
 
-  const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
-    const series = alternatives.flatMap((alt) => [
-      {
-        id: alt.id,
-        name: alt.name,
-        type: 'line' as const,
-        smooth: true,
-        data: [...yearlyData.seriesData[alt.id], null],
-        lineStyle: {
-          width: alt.id === 'diesel' ? 3 : 2.5,
-          color: alt.color,
-        },
-        itemStyle: {
-          color: alt.color,
-        },
-        symbolSize: 6,
-      },
-      {
-        id: `${alt.id}-resale`,
-        name: alt.name,
-        type: 'line' as const,
-        smooth: false,
-        data: [
-          ...Array<number | null>(horizonYears).fill(null),
-          yearlyData.seriesData[alt.id][horizonYears] ?? null,
-          yearlyData.postResaleTco[alt.id] ?? null,
-        ],
-        lineStyle: {
-          width: alt.id === 'diesel' ? 2.5 : 2,
-          type: 'dashed' as const,
-          color: alt.color,
-        },
-        itemStyle: {
-          color: alt.color,
-        },
-        symbol: 'circle',
-        symbolSize: 6,
-      },
-    ]);
-
-    const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } =
-      getChartTheme(isDark);
-
-    return {
-      aria: {
-        enabled: true,
-        decal: {
-          show: true,
-        },
-      },
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: tooltipBg,
-        borderColor: tooltipBorder,
-        textStyle: { color: tooltipText },
-        formatter: (params: unknown) => {
-          const items = params as {
-            seriesName: string;
-            value: number | null | undefined;
-            color: string;
-            axisValue?: string;
-            axisValueLabel: string;
-          }[];
-          if (!items || items.length === 0) return '';
-          const rawAxis = items[0].axisValue ?? items[0].axisValueLabel;
-          const isResale = rawAxis === 'resale' || items[0].axisValueLabel === 'Revenda';
-          const heading = isResale
-            ? `Fim do Ano ${horizonYears} (após revenda / TCO)`
-            : rawAxis === '0'
-              ? 'Ano 0 (Investimento Inicial)'
-              : `Ano ${escapeHtml(rawAxis)}`;
-
-          const seenSeries = new Set<string>();
-          let html = `<div style="font-family: inherit; font-size: 12px; min-width: 170px;">`;
-          html += `<div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${heading}</div>`;
-
-          for (const item of items) {
-            if (typeof item.value !== 'number' || !Number.isFinite(item.value)) continue;
-            if (seenSeries.has(item.seriesName)) continue;
-            seenSeries.add(item.seriesName);
-
-            html += `<div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
-              <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
-              <span style="font-weight: 600; font-family: monospace;">${escapeHtml(formatCurrency(item.value, 0))}</span>
-            </div>`;
-          }
-          html += `</div>`;
-          return html;
-        },
-      },
-      legend: {
-        ...BASE_CHART_LEGEND,
-        data: alternatives.map((a) => a.name),
-      },
-      grid: BASE_CHART_GRID,
-      xAxis: {
-        type: 'category',
-        data: [...yearlyData.years.map(String), 'resale'],
-        axisLabel: {
-          fontSize: 12,
-          color: 'currentColor',
-          formatter: (val: string) =>
-            val === '0' ? '0' : val === 'resale' ? 'Revenda' : `${val}a`,
-        },
-        axisLine: {
-          lineStyle: { color: axisBorder },
-        },
-      },
-      yAxis: {
-        type: 'value',
-        name:
-          fleetSize > 1
-            ? `Custo Acumulado (R$, ${fleetSize} caminhões)`
-            : 'Custo Acumulado (R$)',
-        nameTextStyle: {
-          fontSize: 11,
-          color: 'currentColor',
-        },
-        axisLabel: {
-          fontSize: 11,
-          color: 'currentColor',
-          formatter: (value: number) => {
-            if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-            if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-            return `R$ ${value}`;
-          },
-        },
-        splitLine: {
-          lineStyle: {
-            type: 'dashed',
-            color: gridLine,
-          },
-        },
-      },
-      series,
-      media: getNarrowChartMedia(11, 12),
-    };
-  }, [yearlyData, horizonYears, fleetSize, isDark, alternatives]);
+  const chartOption = useMemo<echarts.EChartsCoreOption>(
+    () =>
+      buildPaybackTimelineOption({
+        yearlyData,
+        horizonYears,
+        fleetSize,
+        alternatives,
+        isDark,
+      }),
+    [yearlyData, horizonYears, fleetSize, alternatives, isDark]
+  );
 
   useEChartsInstance(chartRef, chartOption);
 

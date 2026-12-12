@@ -95,7 +95,9 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
           <li>
             <strong>Escopo 3 (cadeia upstream — Biometano):</strong> produção, purificação
             e compressão (CNPE nº 4/2026). O CO₂ da queima no escapamento é biogênico e
-            neutro no inventário.
+            neutro no inventário. Os fatores da Resolução CNPE nº 4/2026 (76,85 gCO₂eq/MJ
+            para GNV e 8,55 gCO₂eq/MJ para biometano) são valores regulatórios padrão do
+            mandato de descarbonização, sem usar uma planta específica.
           </li>
         </ul>
       </div>

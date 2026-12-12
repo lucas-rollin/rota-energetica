@@ -31,7 +31,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Horizonte financeiro | 5 anos por padrão (editável) | Premissa de cenário, não vida útil do veículo |
 | Financiamento | Compra à vista | Estrutura de capital e financiamento fora do modelo |
 | Emissões | Poço à roda (WtW), Escopos 1/2/3 e poluentes locais | Respeita a fronteira metodológica de cada fonte |
-| Incerteza | Parâmetros editáveis e cenários conservador/base/otimista para valor residual | Explora cenários sem sugerir precisão inexistente |
+| Incerteza | Parâmetros editáveis, cenários conservador/base/otimista para valor residual, gráfico tornado (um fator por vez) e pontos de empate frente ao Diesel | Explora cenários sem sugerir precisão inexistente; não é análise probabilística |
 | Infraestrutura | Custos fora do TCO; cobertura analisada em corredores | Custos de postos, recarga e rede não entram no TCO |
 
 Classificação de confiabilidade dos dados e parâmetros (indica origem, não exatidão):
@@ -270,6 +270,40 @@ Fluxo_líq(h) = Fluxo_acum(h) − N × VP residual = N × TCO
 
 Como a revenda ocorre somente ao fim de `h`, a parcela `−N × VP residual` não é amortizada nem interpolada nos anos `1..h`. Quando uma alternativa não atinge *payback* operacional em `1..h`, mas satisfaz `TCO_alt < TCO_diesel`, considera-se que o equilíbrio frente ao Diesel ocorre no ano `h` mediante a revenda (*payback* em TCO).
 
+### 4.7 Análise de sensibilidade (tornado) e pontos de empate
+
+Não há norma que prescreva o método de sensibilidade para TCO veicular; adota-se a análise determinística **um fator por vez** (OAT, *one-at-a-time*), prática usual em estudos de TCO de frotas, apresentada como gráfico tornado. A grandeza analisada é a **diferença de TCO frente ao Diesel** de uma alternativa escolhida, pois a pergunta de decisão é se a vantagem se mantém, não o TCO isolado de cada tecnologia:
+
+```text
+G(x) = N × (TCO_alt(x) − TCO_diesel(x)),    G < 0 ⇒ alternativa mais barata
+```
+
+Cada premissa `x` é levada aos limites da faixa abaixo, com todas as demais fixas no cenário ativo (incluindo o cenário de residual selecionado em §4.4). Toda avaliação reexecuta o mesmo motor de cálculo de §4.2–§4.3.
+
+| Premissa | Faixa | Justificativa |
+| --- | --- | --- |
+| Preço do diesel | `±20%` | Referencial de comparação; afeta todas as alternativas |
+| Preço da energia da alternativa | `±20%` | Ordem de grandeza das variações históricas e entre canais de abastecimento |
+| Preço de aquisição da alternativa | `±20%` | Sobrepreço de tecnologias novas com poucas referências de mercado |
+| Distância anual | `±20%` | Define quanto da economia operacional compensa o sobrepreço inicial |
+| Valor residual da alternativa | `±15 p.p.`, limitado a `[0, 1]` | Mesma amplitude de §4.4; aplicado apenas à alternativa, pois o residual do Diesel tem referência de mercado |
+| Manutenção da alternativa | `±20%` | Histórico curto de manutenção para GNV, biometano e elétrico |
+| Taxa de desconto | `±3 p.p.`, mínimo `0` | Pondera investimento inicial contra fluxos futuros |
+
+O consumo não é variado separadamente: como custo energético/km `= P / C` (§4.2), uma variação no consumo equivale a uma variação no preço da energia e duplicaria a mesma barra. O horizonte `h` é escolha de cenário discreta e permanece editável na interface.
+
+As barras são ordenadas por amplitude `|G(x_alto) − G(x_baixo)|`; uma premissa **inverte a vantagem** quando algum extremo muda o sinal de `G` em relação ao cenário ativo.
+
+**Pontos de empate.** Para preço do diesel, preço da energia da alternativa, preço de aquisição e distância anual, `G` é linear em `x` (§4.3), e o valor de empate `x*` com `G(x*) = 0` é obtido exatamente a partir dos mesmos extremos do tornado:
+
+```text
+x* = x₀ − G(x₀) / s,    s = (G(x_alto) − G(x_baixo)) / (x_alto − x_baixo)
+```
+
+A alternativa é mais barata acima de `x*` quando `s < 0` e abaixo quando `s > 0`. Se `s = 0` ou `x* ≤ 0`, não há empate fisicamente possível e o resultado é omitido. Cada `x*` mantém as demais premissas fixas.
+
+**Limitações:** a análise não atribui probabilidades, não combina variações simultâneas (não é pior caso conjunto) e ignora correlações entre premissas (por exemplo, preços de diesel e de gás). Faixas relativas iguais facilitam a comparação, mas não significam incertezas igualmente prováveis.
+
 ## 5. Emissões e energia
 
 ### 5.1 Fronteira metodológica
@@ -353,10 +387,11 @@ Toda exibição de resultados deve incluir:
 - Consumo energético, custo energético/km e custo operacional/km (quando as parcelas estiverem definidas).
 - TCO, valor residual separado e custo nivelado/km.
 - Curva acumulada de desembolso e *payback* frente ao Diesel B.
+- Sensibilidade um fator por vez da diferença de TCO frente ao Diesel B e pontos de empate (§4.7).
 - Emissões por km e por ano, além de diferenças absolutas e relativas ao Diesel.
 - Resumo textual ou tabela acessível acompanhando os gráficos.
 
-Simulações refletem os valores escolhidos, não previsões. Gráfico tornado multi-variável, pontos de equilíbrio par a par entre alternativas não-Diesel, projeções futuras e otimização de rotas ficam para versões futuras.
+Simulações refletem os valores escolhidos, não previsões. Sensibilidade multivariável ou probabilística, pontos de equilíbrio par a par entre alternativas não-Diesel, projeções futuras e otimização de rotas ficam para versões futuras.
 
 ## 8. Validação e qualidade dos dados
 
@@ -387,7 +422,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Diesel | Preço médio de revenda (ANP) | Compras a granel e contratos corporativos |
 | Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
-| Sensibilidade | Edição de parâmetros, janelas históricas e comparação de cenários | Gráfico tornado e equilíbrios multi-variável |
+| Sensibilidade | Edição de parâmetros, janelas históricas, tornado OAT da diferença de TCO vs. Diesel e pontos de empate univariados | Sensibilidade global/probabilística (Monte Carlo) e equilíbrios multivariáveis |
 | Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |
 | Operação | Custos/km, km/ano e impacto informativo de carga útil (`kg`) | Monetização de paradas, jornada e perda de frete |
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências PROCONVE P8 (`NOx`/`MP2,5`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |

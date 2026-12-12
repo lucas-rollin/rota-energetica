@@ -62,12 +62,14 @@ def compute_default_prices(
             is_fallback=any_fallback,
         )
 
-    # Biomethane: static adapted SC reference with no historical pump series
+    # Biomethane: adapted SC reference anchored dynamically to ANP GNV SC (P01) +
+    # Campos Novos-SC molecule premium grossed up by SC taxes (P05 / P09)
     default_bio_notes = (
         "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC "
         "(H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) "
         "com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)"
     )
+    gnv_default = defaults.get("gnv")
     if biomethane_price is not None:
         bio_value = biomethane_price
         bio_source_id = (
@@ -75,6 +77,25 @@ def compute_default_prices(
             if biomethane_item is not None
             else config.biomethane_source_id
         )
+        bio_badge = biomethane_item.badge if biomethane_item is not None else "Adaptada"
+        bio_notes = (
+            (biomethane_item.notes or default_bio_notes)
+            if biomethane_item is not None
+            else default_bio_notes
+        )
+    elif gnv_default is not None and (
+        biomethane_item is None
+        or (
+            biomethane_item.source_id == config.biomethane_source_id
+            and biomethane_item.badge == "Adaptada"
+        )
+    ):
+        bio_value = round_half_up(
+            Decimal(str(gnv_default.value))
+            + Decimal(str(config.biomethane_pump_premium_brl_m3)),
+            2,
+        )
+        bio_source_id = config.biomethane_source_id
         bio_badge = biomethane_item.badge if biomethane_item is not None else "Adaptada"
         bio_notes = (
             (biomethane_item.notes or default_bio_notes)

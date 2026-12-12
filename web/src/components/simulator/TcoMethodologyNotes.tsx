@@ -1,10 +1,22 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 import {
   ChapterMethodology,
   type ChapterMethodologySource,
 } from '../common/ChapterMethodology';
+import {
+  METHODOLOGY_LIMITATIONS,
+  TCO_BOUNDARY_LIMITATION_ID,
+} from '../common/TransparencyDisclaimer';
+
+/** DOM id of the methodology block, targeted by the simulator's inline disclaimer link. */
+export const TCO_METHODOLOGY_ID = 'simulador-metodologia';
+
+/** Limitation #5 (TCO boundary) is already spelled out in the exclusions paragraph. */
+const TCO_LIMITATIONS = METHODOLOGY_LIMITATIONS.filter(
+  (item) => item.id !== TCO_BOUNDARY_LIMITATION_ID
+).map((item) => ({ ...item, title: item.title.replace(/^\d+\.\s*/, '') }));
 
 interface TcoMethodologyNotesProps {
   parameters: SimulationParameters;
@@ -14,6 +26,19 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
   parameters,
 }) => {
   const { general, vehicles } = parameters;
+
+  useEffect(() => {
+    const openOnHash = () => {
+      if (window.location.hash !== `#${TCO_METHODOLOGY_ID}`) return;
+      const target = document.getElementById(TCO_METHODOLOGY_ID);
+      if (target instanceof HTMLDetailsElement) {
+        target.open = true;
+      }
+    };
+    openOnHash();
+    window.addEventListener('hashchange', openOnHash);
+    return () => window.removeEventListener('hashchange', openOnHash);
+  }, []);
 
   const sources: ChapterMethodologySource[] = [
     {
@@ -27,6 +52,10 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     {
       id: vehicles.biometano.energy_price.source_id,
       context: 'Referência adaptada de biometano em bomba (SC)',
+    },
+    {
+      id: 'P09',
+      context: 'Parcela PV+PR de gás natural SCGÁS / ARESC (base de P05)',
     },
     {
       id: vehicles.diesel.maintenance_cost_per_km.source_id,
@@ -49,8 +78,8 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       context: 'Consumo ilustrativo de veículos pesados',
     },
     {
-      id: vehicles.eletrico.charging_efficiency?.source_id ?? 'V03',
-      context: 'Eficiência de recarga e residual BEV',
+      id: 'V03',
+      context: 'Sobrepreço inicial de caminhões elétricos (Mirow & Co)',
     },
     {
       id: vehicles.gnv.vehicle_purchase_price.source_id,
@@ -59,7 +88,11 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
   ];
 
   return (
-    <ChapterMethodology title="Metodologia do TCO, payback e fontes" sources={sources}>
+    <ChapterMethodology
+      id={TCO_METHODOLOGY_ID}
+      title="Metodologia do TCO, payback, limitações e fontes"
+      sources={sources}
+    >
       <p>
         <strong>TCO descontado e custo nivelado (R$/km):</strong> soma o preço de
         aquisição (V₀) ao valor presente dos custos operacionais anuais descontados a{' '}
@@ -88,6 +121,23 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         recarga, reforço de rede, financiamento, seguros, IPVA ou impacto de carga útil na
         receita.
       </p>
+      <p>
+        <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa
+        por vez mantendo as demais fixas no cenário ativo, medindo o impacto sobre a
+        diferença de TCO frente ao Diesel, e informa os pontos de empate para as premissas
+        lineares.
+      </p>
+      <div>
+        <strong>Limitações:</strong>
+        <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+          {TCO_LIMITATIONS.map((item) => (
+            <li key={item.id}>
+              <span className="text-base-content font-semibold">{item.title}:</span>{' '}
+              {item.body}
+            </li>
+          ))}
+        </ul>
+      </div>
     </ChapterMethodology>
   );
 };

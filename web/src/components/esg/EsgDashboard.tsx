@@ -10,7 +10,6 @@ import { getDieselLabel } from '../../lib/theme/fuels';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
-import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { MethodologyNotes } from './MethodologyNotes';
 import { PollutantsTable } from './PollutantsTable';
 import { ResultStrip } from './ResultStrip';
@@ -21,13 +20,11 @@ import { WtwChart, type WtwRow } from './WtwChart';
 interface EsgDashboardProps {
   parameters?: SimulationParameters;
   pollutantsData?: LocalPollutantsCatalog;
-  showDisclaimer?: boolean;
 }
 
 const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
   parameters = DEFAULT_PARAMETERS,
   pollutantsData = LOCAL_POLLUTANTS_DATA,
-  showDisclaimer = true,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
   const simFleetSize = useSharedFleetSize(1);
@@ -199,8 +196,6 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
         carbonIntensityGPerMj={carbonIntensityGPerMj}
         pollutantsSourceId={pollutantsData.source_id}
       />
-
-      {showDisclaimer && <TransparencyDisclaimer />}
     </div>
   );
 };

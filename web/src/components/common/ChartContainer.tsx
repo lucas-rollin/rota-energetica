@@ -11,11 +11,12 @@ interface ChartContainerProps {
   id: string;
   title: string;
   subtitle?: string;
-  caption?: string;
+  caption?: React.ReactNode;
   summaryText: string;
   sourceAttribution?: React.ReactNode;
   tableData: ChartTableData;
   controls?: React.ReactNode;
+  subHeader?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -28,6 +29,7 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
   sourceAttribution,
   tableData,
   controls,
+  subHeader,
   children,
 }) => {
   const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
@@ -101,9 +103,12 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
 
       {/* Body: Chart and Table both maintained in DOM to preserve ECharts state */}
       <div className="p-3.5 sm:p-4">
+        {subHeader && <div className="mb-3">{subHeader}</div>}
         <div className={viewMode === 'chart' ? 'block' : 'hidden'}>
           <div className="w-full">{children}</div>
-          {caption && <p className="text-base-content/75 mt-2.5 text-xs">{caption}</p>}
+          {caption && (
+            <div className="text-base-content/75 mt-2.5 text-xs">{caption}</div>
+          )}
         </div>
 
         <div className={viewMode === 'table' ? 'block' : 'hidden'}>

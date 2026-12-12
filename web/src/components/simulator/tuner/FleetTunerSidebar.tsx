@@ -1,5 +1,5 @@
 import React from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import type { ResidualScenarioId } from '../../../lib/calc/simulator';
 import type {
   ActivePriceWindow,
@@ -32,6 +32,7 @@ interface FleetTunerSidebarProps {
   onResidualScenarioChange: (scenario: ResidualScenarioId) => void;
   onResetAll: () => void;
   alteredCount: number;
+  onOpenAdvanced: () => void;
 }
 
 export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
@@ -46,6 +47,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   onResidualScenarioChange,
   onResetAll,
   alteredCount,
+  onOpenAdvanced,
 }) => {
   const horizonYears = Math.round(params.general.horizon_years.value);
   const annualDistance = params.general.annual_distance_km.value;
@@ -242,6 +244,29 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
           onGeneralChange={onGeneralChange}
           onVehicleChange={onVehicleChange}
         />
+
+        <button
+          type="button"
+          onClick={onOpenAdvanced}
+          aria-haspopup="dialog"
+          className="btn btn-outline btn-sm border-base-300 hover:border-primary/50 hover:bg-primary/5 w-full justify-between gap-2 font-semibold"
+        >
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal className="text-primary h-3.5 w-3.5" aria-hidden="true" />
+            Todos os parâmetros e fontes
+          </span>
+          <span className="flex items-center gap-1.5">
+            {alteredCount > 0 && (
+              <span className="badge badge-primary badge-sm font-mono">
+                {alteredCount}
+                <span className="sr-only">
+                  {alteredCount === 1 ? ' parâmetro alterado' : ' parâmetros alterados'}
+                </span>
+              </span>
+            )}
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
       </div>
     </aside>
   );

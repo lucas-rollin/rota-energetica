@@ -23,6 +23,18 @@ export interface DieselPaybackOutcome {
   years: number;
 }
 
+export interface PaybackMarkerPoint {
+  id: AlternativeId;
+  name: string;
+  mode: 'operational' | 'resale';
+  /** Continuous x coordinate (0..horizonYears for operational, horizonYears + 1 for Revenda) */
+  x: number;
+  /** Interpolated cumulative cost or terminal post-resale TCO (BRL) */
+  y: number;
+  /** Exact crossover year (operational) or horizonYears (resale) */
+  years: number;
+}
+
 /**
  * Compute cumulative discounted cash outflow per year (t = 0..horizonYears) and
  * terminal post-resale TCO at year h (used for the final resale step on the timeline).
@@ -179,4 +191,56 @@ export function calculateDieselPaybackCrossovers(
   }
 
   return estimates;
+}
+
+/**
+ * Compute continuous (x, y) marker coordinates for operational diesel crossovers (0..h)
+ * and post-resale TCO wins (at x = horizonYears + 1) on the payback timeline chart.
+ */
+export function getPaybackMarkerPoints(
+  yearlyData: YearlyCumulativeCosts,
+  horizonYears: number,
+  alternatives: readonly { id: AlternativeId; name: string }[]
+): PaybackMarkerPoint[] {
+  const outcomes = getDieselPaybackOutcomes(yearlyData, horizonYears, alternatives);
+  const markers: PaybackMarkerPoint[] = [];
+
+  for (const outcome of outcomes) {
+    if (outcome.mode === 'resale') {
+      const y = yearlyData.postResaleTco[outcome.id];
+      if (Number.isFinite(y)) {
+        markers.push({
+          id: outcome.id,
+          name: outcome.name,
+          mode: 'resale',
+          x: horizonYears + 1,
+          y,
+          years: horizonYears,
+        });
+      }
+      continue;
+    }
+
+    const altSeries = yearlyData.seriesData[outcome.id];
+    if (!altSeries || altSeries.length === 0) continue;
+
+    const t0 = Math.max(0, Math.min(horizonYears, Math.floor(outcome.years)));
+    const t1 = Math.min(horizonYears, t0 + 1);
+    const frac = outcome.years - t0;
+    const y0 = altSeries[t0];
+    const y1 = altSeries[t1];
+
+    if (Number.isFinite(y0) && Number.isFinite(y1)) {
+      markers.push({
+        id: outcome.id,
+        name: outcome.name,
+        mode: 'operational',
+        x: outcome.years,
+        y: y0 + frac * (y1 - y0),
+        years: outcome.years,
+      });
+    }
+  }
+
+  return markers;
 }

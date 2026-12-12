@@ -9,7 +9,6 @@ import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
-import { TransparencyDisclaimer } from '../common/TransparencyDisclaimer';
 import { CrankshaftCostGrid } from './CrankshaftCostGrid';
 import { GlobalKpiStrip } from './GlobalKpiStrip';
 import { GlobalMethodologyNotes } from './GlobalMethodologyNotes';
@@ -19,13 +18,11 @@ import { RegionalMatrixTable } from './RegionalMatrixTable';
 interface GlobalBenchmarkDashboardProps {
   benchmarksData?: GlobalBenchmarksCatalog;
   parameters?: SimulationParameters;
-  showDisclaimer?: boolean;
 }
 
 const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> = ({
   benchmarksData = GLOBAL_BENCHMARKS_DATA,
   parameters = DEFAULT_PARAMETERS,
-  showDisclaimer = true,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
   const { regions } = benchmarksData;
@@ -131,8 +128,6 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
         bioImpliedEfficiency={bioImpliedEfficiency}
         elecGridToShaftEff={elecGridToShaftEff}
       />
-
-      {showDisclaimer && <TransparencyDisclaimer />}
     </div>
   );
 };

@@ -176,6 +176,63 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(paybackResaleRow).toContainText(updatedEletricoTcoCell);
   });
 
+  test('TCO sensitivity tornado shows break-evens and accessible table, and Payback renders crossover pins', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/rota-energetica/');
+    await waitForSimulatorHydrated(page);
+
+    const tcoRegion = page.getByRole('region', {
+      name: /(Composição|Sensibilidade) do TCO/,
+    });
+    const paybackRegion = page.getByRole('region', {
+      name: /Evolução dos Custos Acumulados e Payback/,
+    });
+
+    // Payback chart renders SVG markPoint labels for operational crossover (~X,Xa) and Revenda
+    const paybackSvg = paybackRegion.locator('[role="img"] svg');
+    await expect(paybackSvg).toContainText(/~\d+,\da/);
+    await expect(paybackSvg).toContainText('Revenda');
+    await expect(paybackRegion).toContainText('Elétrico: 5 anos com a revenda');
+
+    // Switch TCO chart to Sensibilidade mode: tornado for Elétrico vs Diesel by default
+    const sensitivityBtn = tcoRegion.getByRole('button', { name: 'Sensibilidade' });
+    await sensitivityBtn.click();
+    await expect(sensitivityBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(tcoRegion).toContainText('Sensibilidade do TCO');
+    await expect(tcoRegion).toContainText('Elétrico mais barato');
+    const tornadoSvg = tcoRegion.locator('[role="img"] svg');
+    await expect(tornadoSvg).toContainText('Empate com Diesel');
+    await expect(tornadoSvg).toContainText('Preço de aquisição');
+    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
+      'Preço do diesel'
+    );
+
+    // Switching the compared alternative updates directional cue and break-evens
+    await tcoRegion.getByRole('button', { name: 'GNV', exact: true }).click();
+    await expect(tcoRegion).toContainText('GNV mais barato');
+    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
+      'Preço do GNV'
+    );
+
+    await tcoRegion
+      .getByRole('button', { name: 'Ver dados em tabela acessível' })
+      .click();
+    const table = tcoRegion.locator('table');
+    await expect(table).toBeVisible();
+    await expect(table).toContainText('Faixa testada');
+    await expect(table).toContainText('Inverte a vantagem?');
+    await expect(table).toContainText('Ponto de empate');
+    for (const driver of ['Preço do diesel', 'Distância anual', 'Taxa de desconto']) {
+      await expect(table.locator('tbody')).toContainText(driver);
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
   test('price history shows an error with retry when the series chunk fails to load', async ({
     page,
   }) => {
@@ -317,15 +374,12 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const cardsText = await cardsRegion.innerText();
     expect(cardsText).not.toMatch(/NaN|Infinity/);
 
-    const drawerSummary = page.getByText(
-      'Parâmetros Completos, Selos de Qualidade e Fontes'
-    );
-    await drawerSummary.scrollIntoViewIfNeeded();
-    await drawerSummary.click();
+    await page.getByRole('button', { name: /Todos os parâmetros e fontes/ }).click();
 
-    const drawerSection = page.locator(
-      'section[aria-label="Editor Avançado de Premissas e Proveniência"]'
-    );
+    const drawerSection = page.getByRole('dialog', {
+      name: 'Parâmetros Completos, Selos de Qualidade e Fontes',
+    });
+    await expect(drawerSection).toBeVisible();
 
     const checks: { tabLabel: RegExp; inputId: string }[] = [
       { tabLabel: /Diesel B/, inputId: '#diesel-consumption-number' },
@@ -353,6 +407,33 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(drawerSection.getByText(/Valor deve ser maior que zero/)).toBeVisible();
     await dieselConsumption.blur();
     await expect(dieselConsumption).toHaveValue(originalDiesel);
+
+    const sourceChip = drawerSection
+      .getByRole('button', { name: /^Ver detalhes da fonte / })
+      .first();
+    await sourceChip.click();
+    const sourceDialog = page.locator('dialog[open]', {
+      has: page.locator('#source-dialog-title'),
+    });
+    await expect(sourceDialog).toBeVisible();
+    await sourceDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(sourceDialog).toBeHidden();
+    await expect(drawerSection).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(drawerSection).toBeHidden();
+
+    await page.getByRole('button', { name: /Todos os parâmetros e fontes/ }).click();
+    await expect(drawerSection).toBeVisible();
+    await drawerSection
+      .getByRole('button', { name: 'Fechar editor de parâmetros' })
+      .click();
+    await expect(drawerSection).toBeHidden();
+
+    await page.getByRole('link', { name: 'Ver limitações' }).click();
+    const methodology = page.locator('#simulador-metodologia');
+    await expect(methodology).toHaveAttribute('open', '');
+    await expect(methodology).toContainText('Finalidade Educacional');
 
     for (const id of ['#emissoes', '#benchmark-global']) {
       const section = page.locator(id);
@@ -407,6 +488,24 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await regionalPreset.click();
     await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
 
+    const openAdvancedBtn = page.getByRole('button', {
+      name: /Todos os parâmetros e fontes/,
+    });
+    await openAdvancedBtn.scrollIntoViewIfNeeded();
+    await openAdvancedBtn.click();
+    const mobileDialog = page.getByRole('dialog', {
+      name: 'Parâmetros Completos, Selos de Qualidade e Fontes',
+    });
+    await expect(mobileDialog).toBeVisible();
+    const dialogOverflowsViewport = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(dialogOverflowsViewport).toBe(false);
+    await mobileDialog
+      .getByRole('button', { name: 'Fechar editor de parâmetros' })
+      .click();
+    await expect(mobileDialog).toBeHidden();
+
     const esgSection = page.locator('#emissoes');
     await esgSection.scrollIntoViewIfNeeded();
     await esgSection.getByRole('button', { name: /Elétrico \(BEV\)/ }).click();
@@ -439,6 +538,20 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
     await assertNoSeriousA11yViolations(page, '/ light');
 
+    await page.getByRole('link', { name: 'Ver limitações' }).click();
+    await expect(page.locator('#simulador-metodologia')).toHaveAttribute('open', '');
+    await assertNoSeriousA11yViolations(page, '/ light (methodology open)');
+
+    await page.getByRole('button', { name: /Todos os parâmetros e fontes/ }).click();
+    const a11yDialog = page.getByRole('dialog', {
+      name: 'Parâmetros Completos, Selos de Qualidade e Fontes',
+    });
+    await expect(a11yDialog).toBeVisible();
+    await assertNoSeriousA11yViolations(page, '/ light (dialog open)');
+    await page.keyboard.press('Escape');
+    await expect(a11yDialog).toBeHidden();
+
+    await page.locator('#topo').scrollIntoViewIfNeeded();
     await page.locator('label[title="Alternar tema claro/escuro"]').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#theme-controller')).toBeChecked();
@@ -452,6 +565,12 @@ test.describe('Rota Energética E2E smoke suite', () => {
     }
     await page.locator('#topo').scrollIntoViewIfNeeded();
     await assertNoSeriousA11yViolations(page, '/ dark');
+
+    await page.getByRole('button', { name: /Todos os parâmetros e fontes/ }).click();
+    await expect(a11yDialog).toBeVisible();
+    await assertNoSeriousA11yViolations(page, '/ dark (dialog open)');
+    await page.keyboard.press('Escape');
+    await expect(a11yDialog).toBeHidden();
 
     await page.getByRole('link', { name: /Fontes & parâmetros/i }).click();
     await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);

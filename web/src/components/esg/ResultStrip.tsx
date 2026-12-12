@@ -30,11 +30,12 @@ export const ResultStrip: React.FC<ResultStripProps> = ({
 }) => {
   const increased = netEmissionsDeltaTon > 0;
   const isCbioEligible = targetFuel === 'biometano';
-  const cbioEquivalentValue = isCbioEligible ? tonsAvoided * cbioPrice : 0;
+  const showCbioValue = isCbioEligible && tonsAvoided > 0;
+  const cbioEquivalentValue = showCbioValue ? tonsAvoided * cbioPrice : 0;
 
   return (
     <section aria-label="Resumo de emissões da frota">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="bg-base-100 border-base-300/70 rounded-xl border p-3.5">
           <div className="text-base-content/75 text-xs font-semibold">
             Variação GEE (WtW)
@@ -84,15 +85,45 @@ export const ResultStrip: React.FC<ResultStripProps> = ({
             {increased ? 'Acima da linha de base WtW' : 'Líquido WtW abatido'}
           </div>
         </div>
-      </div>
 
-      <div className="text-base-content/75 mt-2 flex flex-wrap items-center gap-1.5 px-0.5 text-xs">
-        <span>
-          {isCbioEligible && tonsAvoided > 0
-            ? `RenovaBio: ~${formatNumber(tonsAvoided, 0)} CBIOs/ano (~${formatCurrency(cbioEquivalentValue, 0)}/ano a ${formatCurrency(cbioPrice, 0)}/CBIO); emitidos ao produtor, não à frota.`
-            : 'RenovaBio: não elegível — apenas biocombustíveis certificados geram CBIOs (emitidos ao produtor).'}
-        </span>
-        <SourceRef id={cbioSourceId} context="Referência CBIO (RenovaBio)" />
+        <div
+          className={`rounded-xl border p-3.5 ${
+            showCbioValue
+              ? 'bg-base-100 border-base-300/70'
+              : 'bg-base-200/35 border-base-300/60'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-base-content/75 text-xs font-semibold">
+              RenovaBio (CBIOs)
+            </span>
+            <SourceRef id={cbioSourceId} context="Referência CBIO (RenovaBio)" />
+          </div>
+
+          {showCbioValue ? (
+            <>
+              <div className="text-base-content mt-1 font-mono text-2xl font-black">
+                ~{formatNumber(tonsAvoided, 0)}{' '}
+                <span className="text-base-content/75 text-xs font-normal">
+                  CBIOs/ano
+                </span>
+              </div>
+              <div className="text-base-content/75 mt-0.5 text-xs">
+                ~{formatCurrency(cbioEquivalentValue, 0)}/ano (a{' '}
+                {formatCurrency(cbioPrice, 0)}/CBIO) · ao produtor
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-base-content/75 mt-1 font-mono text-2xl font-black">
+                Não elegível
+              </div>
+              <div className="text-base-content/75 mt-0.5 text-xs">
+                Somente biocombustíveis (ao produtor)
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );
