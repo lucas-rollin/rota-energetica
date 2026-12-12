@@ -186,10 +186,10 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         <span aria-hidden="true" className="text-base-content/35 hidden sm:inline">
           ·
         </span>
-        <span className="flex flex-row gap-1 items-center text-base-content/70">
-          <ArrowLeft className='h-3.5 w-3.5'/> 
-          {labels.alternativeName} mais barato | {dieselLabel} mais barato 
-          <ArrowRight className='h-3.5 w-3.5'/>
+        <span className="text-base-content/70 flex flex-row items-center gap-1">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {labels.alternativeName} mais barato | {dieselLabel} mais barato
+          <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </div>
     </div>
