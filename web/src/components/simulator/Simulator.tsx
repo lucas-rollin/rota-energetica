@@ -166,6 +166,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
 
               <TcoComparisonChart
                 results={results}
+                params={effectiveParams}
                 horizonYears={Math.round(effectiveParams.general.horizon_years.value)}
                 fleetSize={fleetSize}
                 dieselLabel={getDieselLabel(

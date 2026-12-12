@@ -117,6 +117,12 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         recarga, reforço de rede, financiamento, seguros, IPVA ou impacto de carga útil na
         receita.
       </p>
+      <p>
+        <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa
+        por vez mantendo as demais fixas no cenário ativo, medindo o impacto sobre a
+        diferença de TCO frente ao Diesel, e informa os pontos de empate para as premissas
+        lineares.
+      </p>
       <div>
         <strong>Limitações:</strong>
         <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">

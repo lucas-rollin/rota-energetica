@@ -176,6 +176,63 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(paybackResaleRow).toContainText(updatedEletricoTcoCell);
   });
 
+  test('TCO sensitivity tornado shows break-evens and accessible table, and Payback renders crossover pins', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/rota-energetica/');
+    await waitForSimulatorHydrated(page);
+
+    const tcoRegion = page.getByRole('region', {
+      name: /(Composição|Sensibilidade) do TCO/,
+    });
+    const paybackRegion = page.getByRole('region', {
+      name: /Evolução dos Custos Acumulados e Payback/,
+    });
+
+    // Payback chart renders SVG markPoint labels for operational crossover (~X,Xa) and Revenda
+    const paybackSvg = paybackRegion.locator('[role="img"] svg');
+    await expect(paybackSvg).toContainText(/~\d+,\da/);
+    await expect(paybackSvg).toContainText('Revenda');
+    await expect(paybackRegion).toContainText('Elétrico: 5 anos com a revenda');
+
+    // Switch TCO chart to Sensibilidade mode: tornado for Elétrico vs Diesel by default
+    const sensitivityBtn = tcoRegion.getByRole('button', { name: 'Sensibilidade' });
+    await sensitivityBtn.click();
+    await expect(sensitivityBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(tcoRegion).toContainText('Sensibilidade do TCO');
+    await expect(tcoRegion).toContainText('Elétrico mais barato');
+    const tornadoSvg = tcoRegion.locator('[role="img"] svg');
+    await expect(tornadoSvg).toContainText('Empate com Diesel');
+    await expect(tornadoSvg).toContainText('Preço de aquisição');
+    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
+      'Preço do diesel'
+    );
+
+    // Switching the compared alternative updates directional cue and break-evens
+    await tcoRegion.getByRole('button', { name: 'GNV', exact: true }).click();
+    await expect(tcoRegion).toContainText('GNV mais barato');
+    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
+      'Preço do GNV'
+    );
+
+    await tcoRegion
+      .getByRole('button', { name: 'Ver dados em tabela acessível' })
+      .click();
+    const table = tcoRegion.locator('table');
+    await expect(table).toBeVisible();
+    await expect(table).toContainText('Faixa testada');
+    await expect(table).toContainText('Inverte a vantagem?');
+    await expect(table).toContainText('Ponto de empate');
+    for (const driver of ['Preço do diesel', 'Distância anual', 'Taxa de desconto']) {
+      await expect(table.locator('tbody')).toContainText(driver);
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
   test('price history shows an error with retry when the series chunk fails to load', async ({
     page,
   }) => {

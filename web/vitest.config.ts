@@ -11,6 +11,9 @@ export default defineConfig({
         'src/components/corridors/corridorSelection.ts',
         'src/components/corridors/corridorMapOption.ts',
         'src/components/history/priceHistoryData.ts',
+        'src/components/simulator/charts/tcoComparisonModel.ts',
+        'src/components/simulator/charts/tcoSensitivityModel.ts',
+        'src/components/simulator/charts/paybackTimelineOption.ts',
       ],
       exclude: ['src/**/*.test.*', 'src/lib/types/**', 'src/lib/**/index.ts'],
       thresholds: {

@@ -74,6 +74,15 @@ export const TCO_BREAKDOWN_COLORS = {
   arla: '#8e5d7a', // Muted mauve
 } as const;
 
+/**
+ * Tornado (OAT sensitivity) palette: input at its low vs. high test value.
+ * Neutral slate / warm ochre so bars are never read as one of the 4 fuel hues.
+ */
+export const TORNADO_COLORS = {
+  lowInput: '#64748b',
+  highInput: '#c27828',
+} as const;
+
 export const BASE_CHART_GRID = {
   left: '2%',
   right: '3%',

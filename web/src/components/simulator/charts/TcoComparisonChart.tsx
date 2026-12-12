@@ -1,35 +1,47 @@
 import React, { useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
-import { BarChart } from 'echarts/charts';
+import { BarChart, CustomChart } from 'echarts/charts';
 import {
   AriaComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
   TitleComponent,
   TooltipComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
-import type { AlternativeId } from '../../../lib/types/parameters';
-import type { SimulationResults } from '../../../lib/types/scenario';
 import {
-  BASE_CHART_GRID,
-  BASE_CHART_LEGEND,
-  getChartTheme,
-  getNarrowChartMedia,
-  TCO_BREAKDOWN_COLORS,
-} from '../../../lib/theme/chartTheme';
+  calculateTcoTornado,
+  COMPARABLE_ALTERNATIVE_IDS,
+  type ComparableAlternativeId,
+} from '../../../lib/calc/sensitivity';
+import type { AlternativeId, SimulationParameters } from '../../../lib/types/parameters';
+import type { SimulationResults } from '../../../lib/types/scenario';
 import { FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
-import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer } from '../../common/ChartContainer';
 import { useEChartsInstance } from '../../common/useEChartsInstance';
+import {
+  buildTcoComparisonOption,
+  buildTcoComparisonTableAndSummary,
+  type TcoBreakdownMode,
+} from './tcoComparisonModel';
+import {
+  buildTornadoOption,
+  buildTornadoTableAndSummary,
+  describeBreakEven,
+  formatSignedCurrency,
+} from './tcoSensitivityModel';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
 
 // Register necessary ECharts components once
 echarts.use([
   BarChart,
+  CustomChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
+  MarkLineComponent,
   TitleComponent,
   AriaComponent,
   SVGRenderer,
@@ -37,13 +49,15 @@ echarts.use([
 
 interface TcoComparisonChartProps {
   results: SimulationResults;
+  /** Active (effective) parameters the results were simulated with. */
+  params: SimulationParameters;
   horizonYears: number;
   fleetSize?: number;
   /** Diesel label for the active biodiesel blend (see `getDieselLabel`). */
   dieselLabel?: string;
 }
 
-type MetricMode = 'total' | 'perKm';
+type TcoMetricMode = TcoBreakdownMode | 'sensitivity';
 
 const ALTERNATIVES: { id: AlternativeId; name: string }[] = [
   { id: 'diesel', name: FUEL_THEME.diesel.label },
@@ -52,10 +66,15 @@ const ALTERNATIVES: { id: AlternativeId; name: string }[] = [
   { id: 'eletrico', name: 'Elétrico' },
 ];
 
-const COLORS = TCO_BREAKDOWN_COLORS;
+const ALT_NAMES: Record<ComparableAlternativeId, string> = {
+  gnv: 'GNV',
+  biometano: 'Biometano',
+  eletrico: 'Elétrico',
+};
 
 export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
   results,
+  params,
   horizonYears,
   fleetSize = 1,
   dieselLabel = FUEL_THEME.diesel.label,
@@ -68,302 +87,158 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
       ),
     [dieselLabel]
   );
-  const [metricMode, setMetricMode] = useState<MetricMode>('total');
+  const [metricMode, setMetricMode] = useState<TcoMetricMode>('total');
+  const [sensitivityAlt, setSensitivityAlt] =
+    useState<ComparableAlternativeId>('eletrico');
   const isDark = useDarkMode();
+  const isSensitivity = metricMode === 'sensitivity';
 
-  const isTotal = metricMode === 'total';
-  const multiplier = isTotal ? fleetSize : 1;
+  const labels = useMemo(
+    () => ({ alternativeName: ALT_NAMES[sensitivityAlt], dieselName: dieselLabel }),
+    [sensitivityAlt, dieselLabel]
+  );
 
-  // Prepare table data and text summary for accessibility
-  const { tableData, summaryText, cheapestAlt } = useMemo(() => {
-    const headers = [
-      'Alternativa',
-      isTotal ? `Investimento Líq. (R$)` : 'Investimento Líq. (R$/km)',
-      isTotal ? `Energia (R$)` : 'Energia (R$/km)',
-      isTotal ? `Manutenção (R$)` : 'Manutenção (R$/km)',
-      isTotal ? `ARLA 32 (R$)` : 'ARLA 32 (R$/km)',
-      isTotal ? `TCO Total (R$)` : 'Custo Nivelado (R$/km)',
-    ];
+  const tornado = useMemo(
+    () => (isSensitivity ? calculateTcoTornado(params, sensitivityAlt, fleetSize) : null),
+    [isSensitivity, params, sensitivityAlt, fleetSize]
+  );
 
-    // Find alternative with minimum TCO
-    const minAlt = alternatives.reduce((cheapest, curr) => {
-      const resCurr = results[curr.id];
-      const resCheapest = results[cheapest.id];
-      if (!resCurr) return cheapest;
-      if (!resCheapest || resCurr.tco < resCheapest.tco) return curr;
-      return cheapest;
-    }, alternatives[0]);
-    const minAltName = minAlt.name;
+  const { tableData, summaryText } = useMemo(
+    () =>
+      tornado
+        ? buildTornadoTableAndSummary({ tornado, params, labels, horizonYears })
+        : buildTcoComparisonTableAndSummary({
+            results,
+            alternatives,
+            metricMode: metricMode as TcoBreakdownMode,
+            horizonYears,
+            fleetSize,
+          }),
+    [tornado, params, labels, results, alternatives, metricMode, horizonYears, fleetSize]
+  );
 
-    const rows = alternatives.map((alt) => {
-      const res = results[alt.id];
-      if (!res) return [alt.name, '-', '-', '-', '-', '-'];
-
-      const levelizedKm = res.levelizedKm > 0 ? res.levelizedKm : 1;
-      const netInv = isTotal
-        ? res.tcoBreakdown.netInvestment * multiplier
-        : res.tcoBreakdown.netInvestment / levelizedKm;
-      const energy = isTotal
-        ? res.tcoBreakdown.pvEnergy * multiplier
-        : res.tcoBreakdown.pvEnergy / levelizedKm;
-      const maint = isTotal
-        ? res.tcoBreakdown.pvMaintenance * multiplier
-        : res.tcoBreakdown.pvMaintenance / levelizedKm;
-      const arla = isTotal
-        ? res.tcoBreakdown.pvArla * multiplier
-        : res.tcoBreakdown.pvArla / levelizedKm;
-      const totalVal = isTotal ? res.tco * multiplier : res.levelizedCostPerKm;
-
-      return [
-        alt.name,
-        isTotal ? formatCurrency(netInv, 0) : `R$ ${formatNumber(netInv, 2)}`,
-        isTotal ? formatCurrency(energy, 0) : `R$ ${formatNumber(energy, 2)}`,
-        isTotal ? formatCurrency(maint, 0) : `R$ ${formatNumber(maint, 2)}`,
-        arla > 0
-          ? isTotal
-            ? formatCurrency(arla, 0)
-            : `R$ ${formatNumber(arla, 2)}`
-          : '—',
-        isTotal ? formatCurrency(totalVal, 0) : `R$ ${formatNumber(totalVal, 2)}`,
-      ];
-    });
-
-    const summary = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} anos${
-      fleetSize > 1 ? ` para frota de ${fleetSize} caminhões` : ''
-    }. A alternativa com menor TCO acumulado é ${minAltName}.`;
-
-    return {
-      tableData: { headers, rows },
-      summaryText: summary,
-      cheapestAlt: minAltName,
-    };
-  }, [results, isTotal, multiplier, horizonYears, fleetSize, alternatives]);
-
-  const chartOption = useMemo<echarts.EChartsCoreOption>(() => {
-    const categories = alternatives.map((a) => a.name);
-
-    const netInvestmentData = alternatives.map((a) => {
-      const res = results[a.id];
-      if (!res) return 0;
-      return isTotal
-        ? res.tcoBreakdown.netInvestment * multiplier
-        : res.tcoBreakdown.netInvestment / (res.levelizedKm || 1);
-    });
-
-    const energyData = alternatives.map((a) => {
-      const res = results[a.id];
-      if (!res) return 0;
-      return isTotal
-        ? res.tcoBreakdown.pvEnergy * multiplier
-        : res.tcoBreakdown.pvEnergy / (res.levelizedKm || 1);
-    });
-
-    const maintenanceData = alternatives.map((a) => {
-      const res = results[a.id];
-      if (!res) return 0;
-      return isTotal
-        ? res.tcoBreakdown.pvMaintenance * multiplier
-        : res.tcoBreakdown.pvMaintenance / (res.levelizedKm || 1);
-    });
-
-    const arlaData = alternatives.map((a) => {
-      const res = results[a.id];
-      if (!res) return 0;
-      return isTotal
-        ? res.tcoBreakdown.pvArla * multiplier
-        : res.tcoBreakdown.pvArla / (res.levelizedKm || 1);
-    });
-
-    const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
-      getChartTheme(isDark);
-
-    return {
-      aria: {
-        enabled: true,
-        decal: {
-          show: true,
-        },
-      },
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: tooltipBg,
-        borderColor: tooltipBorder,
-        textStyle: { color: tooltipText },
-        axisPointer: {
-          type: 'shadow',
-        },
-        formatter: (params: unknown) => {
-          const items = params as {
-            seriesName: string;
-            value: number;
-            color: string;
-            name: string;
-          }[];
-          if (!items || items.length === 0) return '';
-          const title = items[0].name;
-          let sum = 0;
-          for (const item of items) {
-            sum += item.value;
-          }
-
-          let html = `<div style="font-family: inherit; font-size: 12px; min-width: 180px;">`;
-          html += `<div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${escapeHtml(title)}</div>`;
-
-          for (const item of items) {
-            if (item.value <= 0) continue;
-            const pct = sum > 0 ? ((item.value / sum) * 100).toFixed(1) : '0';
-            const valStr = isTotal
-              ? formatCurrency(item.value, 0)
-              : `R$ ${formatNumber(item.value, 2)}/km`;
-
-            html += `<div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
-              <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
-              <span style="font-weight: 600; font-family: monospace;">${escapeHtml(valStr)} <span style="font-weight: normal; color: ${tooltipMuted};">(${pct}%)</span></span>
-            </div>`;
-          }
-
-          const sumStr = isTotal
-            ? formatCurrency(sum, 0)
-            : `R$ ${formatNumber(sum, 2)}/km`;
-          html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; justify-content: space-between; font-weight: bold;">
-            <span>TCO Total</span>
-            <span style="font-family: monospace; color: ${tooltipText};">${sumStr}</span>
-          </div>`;
-          html += `</div>`;
-          return html;
-        },
-      },
-      legend: {
-        ...BASE_CHART_LEGEND,
-        data: [
-          'Investimento Líquido',
-          'Combustível / Energia',
-          'Manutenção & Pneus',
-          'ARLA 32',
-        ],
-      },
-      grid: BASE_CHART_GRID,
-      xAxis: {
-        type: 'category',
-        data: categories,
-        axisLabel: {
-          interval: 0,
-          fontSize: 12,
-          fontWeight: 600,
-          color: 'currentColor',
-        },
-        axisLine: {
-          lineStyle: { color: axisBorder },
-        },
-      },
-      yAxis: {
-        type: 'value',
-        name: isTotal
-          ? fleetSize > 1
-            ? `R$ (${fleetSize} veículos)`
-            : 'R$ (Valor Presente)'
-          : 'R$/km',
-        nameTextStyle: {
-          fontSize: 11,
-          color: 'currentColor',
-        },
-        axisLabel: {
-          fontSize: 11,
-          color: 'currentColor',
-          formatter: (value: number) => {
-            if (isTotal) {
-              if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-              if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-              return `R$ ${value}`;
-            }
-            return `R$ ${value.toFixed(2)}`;
-          },
-        },
-        splitLine: {
-          lineStyle: {
-            type: 'dashed',
-            color: gridLine,
-          },
-        },
-      },
-      series: [
-        {
-          name: 'Investimento Líquido',
-          type: 'bar',
-          stack: 'total',
-          data: netInvestmentData,
-          color: COLORS.netInvestment,
-          emphasis: { focus: 'series' },
-        },
-        {
-          name: 'Combustível / Energia',
-          type: 'bar',
-          stack: 'total',
-          data: energyData,
-          color: COLORS.energy,
-          emphasis: { focus: 'series' },
-        },
-        {
-          name: 'Manutenção & Pneus',
-          type: 'bar',
-          stack: 'total',
-          data: maintenanceData,
-          color: COLORS.maintenance,
-          emphasis: { focus: 'series' },
-        },
-        {
-          name: 'ARLA 32',
-          type: 'bar',
-          stack: 'total',
-          data: arlaData,
-          color: COLORS.arla,
-          emphasis: { focus: 'series' },
-        },
-      ],
-      media: getNarrowChartMedia(10.5, 12),
-    };
-  }, [results, isTotal, multiplier, fleetSize, isDark, alternatives]);
+  const chartOption = useMemo<echarts.EChartsCoreOption>(
+    () =>
+      tornado
+        ? buildTornadoOption({ tornado, params, labels, isDark })
+        : buildTcoComparisonOption({
+            results,
+            alternatives,
+            metricMode: metricMode as TcoBreakdownMode,
+            fleetSize,
+            isDark,
+          }),
+    [tornado, params, labels, results, alternatives, metricMode, fleetSize, isDark]
+  );
 
   useEChartsInstance(chartRef, chartOption);
 
+  const modeButton = (mode: TcoMetricMode, label: string) => (
+    <button
+      type="button"
+      className={`join-item btn btn-xs ${
+        metricMode === mode ? 'btn-primary' : 'btn-ghost text-base-content/70'
+      }`}
+      onClick={() => setMetricMode(mode)}
+      aria-pressed={metricMode === mode}
+    >
+      {label}
+    </button>
+  );
+
   const controls = (
     <div className="join" role="group" aria-label="Métrica do TCO">
-      <button
-        type="button"
-        className={`join-item btn btn-xs ${
-          isTotal ? 'btn-primary' : 'btn-ghost text-base-content/70'
-        }`}
-        onClick={() => setMetricMode('total')}
-        aria-pressed={isTotal}
-      >
-        Valor Total (R$)
-      </button>
-      <button
-        type="button"
-        className={`join-item btn btn-xs ${
-          !isTotal ? 'btn-primary' : 'btn-ghost text-base-content/70'
-        }`}
-        onClick={() => setMetricMode('perKm')}
-        aria-pressed={!isTotal}
-      >
-        Por Quilômetro (R$/km)
-      </button>
+      {modeButton('total', 'Valor Total (R$)')}
+      {modeButton('perKm', 'Por Quilômetro (R$/km)')}
+      {modeButton('sensitivity', 'Sensibilidade')}
     </div>
   );
+
+  const subHeader = tornado ? (
+    <div className="bg-base-200/40 border-base-300/60 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-base-content/75 font-medium">
+          Comparar com {dieselLabel}:
+        </span>
+        <div className="join" role="group" aria-label="Alternativa comparada ao Diesel">
+          {COMPARABLE_ALTERNATIVE_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`join-item btn btn-xs ${
+                sensitivityAlt === id ? 'btn-secondary' : 'btn-ghost text-base-content/70'
+              }`}
+              onClick={() => setSensitivityAlt(id)}
+              aria-pressed={sensitivityAlt === id}
+            >
+              {ALT_NAMES[id]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="text-base-content/75 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        <span>
+          Cenário atual:{' '}
+          <strong className="text-base-content font-mono">
+            {formatSignedCurrency(tornado.baseGap)}
+          </strong>
+        </span>
+        <span aria-hidden="true" className="text-base-content/35 hidden sm:inline">
+          ·
+        </span>
+        <span className="flex flex-row gap-1 items-center text-base-content/70">
+          <ArrowLeft className='h-3.5 w-3.5'/> 
+          {labels.alternativeName} mais barato | {dieselLabel} mais barato 
+          <ArrowRight className='h-3.5 w-3.5'/>
+        </span>
+      </div>
+    </div>
+  ) : undefined;
+
+  const chartTitle = isSensitivity
+    ? `Sensibilidade do TCO (${horizonYears} anos)`
+    : `Composição do TCO (${horizonYears} anos)`;
+
+  const chartCaption = tornado ? (
+    <div className="space-y-1.5">
+      <p className="text-base-content/85 font-semibold">
+        Pontos de empate frente ao {dieselLabel} (uma premissa por vez):
+      </p>
+      <ul
+        className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2"
+        aria-label="Pontos de empate"
+      >
+        {tornado.breakEvens.map((b) => (
+          <li
+            key={b.id}
+            className="before:text-base-content/40 before:mr-1.5 before:content-['•']"
+          >
+            {describeBreakEven(b, params, sensitivityAlt)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : undefined;
+
+  const chartAriaLabel = isSensitivity
+    ? `Gráfico tornado da diferença de TCO entre ${labels.alternativeName} e ${dieselLabel}, uma premissa por vez`
+    : `Gráfico de barras empilhadas comparando a composição do TCO entre ${dieselLabel}, GNV, Biometano e Elétrico`;
 
   return (
     <ChartContainer
       id="tco-comparison"
-      title={`Composição do TCO (${horizonYears} anos)`}
-      summaryText={`${summaryText} Destaque: ${cheapestAlt}.`}
+      title={chartTitle}
+      caption={chartCaption}
+      summaryText={summaryText}
       tableData={tableData}
       controls={controls}
+      subHeader={subHeader}
     >
       <div
         ref={chartRef}
         className="h-80 w-full sm:h-80 md:h-84"
         role="img"
-        aria-label={`Gráfico de barras empilhadas comparando a composição do TCO entre ${dieselLabel}, GNV, Biometano e Elétrico`}
+        aria-label={chartAriaLabel}
       />
     </ChartContainer>
   );
