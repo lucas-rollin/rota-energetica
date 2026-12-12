@@ -13,7 +13,7 @@
       "terms": "Creative Commons Attribution (CC BY 4.0) / Dados Abertos ANP",
       "terms_url": "https://creativecommons.org/licenses/by/4.0/",
       "attribution": "Fonte: ANP, Série Histórica de Preços de Combustíveis.",
-      "notes": "Pesquisa semanal (LPC) em 459 localidades, com arquivos CSV por semestre. Diesel em R$/L e GNV em R$/m³: converter para R$/MJ. Download manual sem automatizar login. Publicar apenas agregados em data/processed/.",
+      "notes": "Pesquisa semanal (LPC) em 459 localidades, consolidada a partir de arquivos CSV semestrais e recortes mensais/semanais recentes. Os preços nominais de diesel (R$/L) e GNV (R$/m³) são convertidos para base energética (R$/MJ) e publicados exclusivamente em séries agregadas, sem dados individuais de postos.",
       "accessed_at": "2026-11-29"
     },
     {
@@ -27,7 +27,7 @@
       "terms": "Domínio público (governo dos EUA); citação solicitada pela política EIA (espelho DataHub declara ODC-PDDL 1.0)",
       "terms_url": "https://www.eia.gov/about/copyrights_reuse.php",
       "attribution": "Fonte: U.S. Energy Information Administration.",
-      "notes": "Série semanal FOB do petróleo Brent (RBRTE) em US$/barril, obtida via espelho DataHub (alinhado ao manifest.json) com atribuição à EIA.",
+      "notes": "Série semanal FOB do petróleo Brent (RBRTE) em US$/barril, obtida via espelho aberto DataHub com atribuição à EIA.",
       "accessed_at": "2026-11-29"
     },
     {
@@ -40,7 +40,7 @@
       "category": "D",
       "terms": "Síntese editorial adaptada (fatos públicos de planta local + atos oficiais ARESC/SCGÁS P09 e dados abertos ANP P01)",
       "attribution": "Fonte: H2A Bioenergia / Copercampos (Campos Novos-SC, via Biocombustíveis News, 2026), combinado com ARESC/SCGÁS (P09) e ANP (P01).",
-      "notes": "Estimativa estática adaptada (R$ 5,92/m³) na ausência de série oficial de revenda na ANP: soma ao GNV em SC (R$ 4,93/m³, mediana ANP 12 semanas P01) o prêmio da molécula em Campos Novos-SC (R$ 3,00/m³, H2A/Copercampos contratada pela SCGÁS) frente à parcela PV+PR de gás natural da SCGÁS (R$ 2,2084/m³, Res. ARESC nº 410/2026, P09), com os tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sobre base sem ICMS; fator 0,7986 -> +R$ 0,99/m³).",
+      "notes": "Estimativa adaptada em bomba na ausência de série oficial na ANP (atualmente R$ 5,92/m³). Soma à mediana móvel de 12 semanas do GNV em SC (P01) o prêmio da molécula de biometano em Campos Novos-SC (R$ 3,00/m³, H2A/Copercampos/SCGÁS) sobre a parcela PV+PR de gás natural (R$ 2,2084/m³, Res. ARESC nº 410/2026 — P09), acrescido de tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; fator 0,7986, resultando em +R$ 0,99/m³).",
       "accessed_at": "2026-12-07"
     },
     {
@@ -54,7 +54,7 @@
       "terms": "Open Data Commons Open Database License (ODbL)",
       "terms_url": "https://opendefinition.org/licenses/odc-odbl/",
       "attribution": "Fonte: ANEEL, Portal de Dados Abertos.",
-      "notes": "A ODbL exige atribuição e compartilhamento pela mesma licença em bases derivadas publicadas. Visualização alternativa: https://portalrelatorios.aneel.gov.br/luznatarifa/basestarifas",
+      "notes": "A licença ODbL exige atribuição e compartilhamento pela mesma licença em bases derivadas publicadas. Os valores também podem ser consultados no painel interativo Luz na Tarifa da ANEEL.",
       "accessed_at": "2026-10-18"
     },
     {
@@ -67,7 +67,7 @@
       "category": "A",
       "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
       "attribution": "Fonte: ARESC, resoluções tarifárias da SCGÁS.",
-      "notes": "Resoluções nº 289/2024 (criação segmento frotista), 377/2025, 407/2026 e 410/2026. As tabelas da SCGÁS reproduzem os atos regulatórios. Tratar como série por vigência (degraus)."
+      "notes": "Resoluções ARESC nº 289/2024 (criação do segmento frotista TG6), 377/2025, 407/2026 e 410/2026, reproduzidas nas tabelas tarifárias da SCGÁS com alterações por vigência (degraus). Utilizada como referência da parcela PV+PR na estimativa de biometano (P05)."
     },
     {
       "id": "P11",
@@ -80,7 +80,7 @@
       "terms": "Dados públicos de mercado e boletins diários B3 / ANP (Lei nº 12.527/2011 e Decreto nº 8.777/2016)",
       "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: B3 / ANP (referência estática).",
-      "notes": "Valor estático de sensibilidade (não ingerido automaticamente pelo pipeline). No RenovaBio, CBIOs são emitidos a produtores de biocombustíveis (1 CBIO = 1 tCO2eq evitada), não diretamente a transportadores."
+      "notes": "Valor estático de referência para análise de sensibilidade educativa. No RenovaBio, CBIOs são emitidos a produtores de biocombustíveis (1 CBIO = 1 tCO₂eq evitada), não diretamente a transportadores."
     },
     {
       "id": "E01",
@@ -92,7 +92,7 @@
       "category": "A",
       "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
       "attribution": "Fonte: CNPE, Resolução nº 4/2026.",
-      "notes": "Define GNV 76,85, gás para geração 73,52 e biometano 8,55 gCO₂eq/MJ. Valores regulatórios de mandato de descarbonização, não ACV de planta específica. Explicar na interface."
+      "notes": "Define intensidades de carbono regulatórias de 76,85 gCO₂eq/MJ para GNV, 73,52 gCO₂eq/MJ para gás de geração e 8,55 gCO₂eq/MJ para biometano. Trata-se de valores padrão do mandato de descarbonização, não de avaliação de ciclo de vida (ACV) de uma planta ou matéria-prima específica."
     },
     {
       "id": "E02",
@@ -141,7 +141,7 @@
       "category": "A",
       "terms": "Ato oficial (Lei nº 14.993/2024)",
       "attribution": "Fonte: Lei nº 14.993/2024 e resoluções do CNPE.",
-      "notes": "Usar percentual vigente na data de publicação (atualmente B15: 0,15 v/v)."
+      "notes": "O simulador adota o percentual obrigatório vigente na data de publicação (atualmente B15: 0,15 v/v), editável pelo usuário."
     },
     {
       "id": "E07",
@@ -202,7 +202,7 @@
       "category": "A",
       "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
       "attribution": "Fonte: ANTT, Resolução nº 6.084/2026.",
-      "notes": "Carga geral, lotação (Tabela A): CCD de R$ 3,9826/km (2 eixos) a R$ 9,2027/km (9 eixos). Piso mínimo regulatório de frete, usado como ordem de grandeza com valor editável."
+      "notes": "Carga geral, lotação (Tabela A): coeficiente de custo de deslocamento (CCD) de R$ 3,9826/km (2 eixos) a R$ 9,2027/km (9 eixos). Piso mínimo regulatório de frete usado como ordem de grandeza comparativa nos corredores logísticos."
     },
     {
       "id": "V02",
@@ -212,7 +212,8 @@
       "badge": "Ilustrativa",
       "category": "D",
       "terms": "Ficha técnica / divulgação comercial",
-      "notes": "Citar valores com fabricante, modelo, ano e link da ficha. Não hospedar PDFs, imagens nem logotipos. Preços citados em imprensa: registrar veículo e data."
+      "attribution": "Fonte: Montadoras (fichas técnicas e especificações oficiais).",
+      "notes": "Referência ilustrativa consolidada a partir de fichas técnicas e divulgações comerciais de cavalos mecânicos pesados (6x2/6x4), utilizada para faixas típicas de consumo, preço de aquisição e consumo de ARLA 32 na ausência de série estatística pública."
     },
     {
       "id": "V03",
@@ -224,7 +225,7 @@
       "category": "D",
       "terms": "Estudo de consultoria / imprensa",
       "attribution": "Fonte: Mirow & Co, via Agência Infra (03/03/2026).",
-      "notes": "Aponta custo de aquisição inicial de 2 a 3 vezes o do diesel. Citar número com fonte, veículo e data; não copiar texto."
+      "notes": "Estudo de consultoria que aponta custo de aquisição inicial de caminhões elétricos pesados entre 2 e 3 vezes o valor de um modelo diesel equivalente."
     },
     {
       "id": "V04",
@@ -236,7 +237,7 @@
       "category": "D",
       "terms": "Declaração à imprensa",
       "attribution": "Fonte: Especialista/Safra (declaração de porta-voz da Scania).",
-      "notes": "Cita até 30% a mais sobre o diesel. Buscar cotações mais recentes."
+      "notes": "Declaração à imprensa que estima sobrepreço de até 30% para caminhões pesados a gás frente ao diesel equivalente; no simulador, compõe o limite superior da faixa de referência (junto a V07)."
     },
     {
       "id": "V05",
@@ -248,7 +249,7 @@
       "category": "C",
       "terms": "Publicações setoriais (termos restritos)",
       "attribution": "Fonte: NTC&Logística / CNT.",
-      "notes": "Manutenção de elétrico e de gás: fatores relativos ao diesel marcados como Ilustrativos."
+      "notes": "Referência setorial para manutenção corretiva, preventiva, pneus e operação no transporte rodoviário diesel; os fatores relativos para veículos a gás e elétricos são marcados como Ilustrativos."
     },
     {
       "id": "V06",
@@ -260,19 +261,19 @@
       "category": "C",
       "terms": "Base privada de fundação (termos restritos)",
       "attribution": "Fonte: FIPE.",
-      "notes": "Não republicar séries de preços. Guardar apenas o valor de referência pontual (modelo, ano-modelo, mês de referência) com atribuição à FIPE. Agregadores usados apenas para busca inicial."
+      "notes": "Referência de mercado utilizada exclusivamente para ordem de grandeza de preços de aquisição e curva de depreciação/valor residual de cavalos mecânicos, sem republicação de séries da tabela FIPE."
     },
     {
       "id": "V07",
-      "name": "Especificações Scania R 460 a gás (GNC) e diesel equivalente",
+      "name": "Especificações Scania G 460 / R 460 a gás (GNC) e diesel equivalente",
       "publisher": "Scania Brasil",
-      "description": "Especificações e posicionamento do Scania R 460 a gás/biometano e do diesel equivalente",
+      "description": "Especificações e posicionamento da linha Scania 460 (G 460 / R 460) a gás/biometano e do diesel equivalente",
       "url": "https://www.solucoesscania.com.br/wp-content/uploads/2026/04/especificacoes-tecnicas-g460-6x2-gas-cng.pdf",
       "badge": "Ilustrativa",
       "category": "D",
       "terms": "Ficha técnica / divulgação comercial",
       "attribution": "Fonte: Scania Brasil.",
-      "notes": "R 460 gás: ~80% dos emplacamentos a gás; autonomia até 650 km; prêmio de 5% a 10% sobre o diesel. Faltam na ficha: capacidade dos cilindros, consumo oficial e peso em ordem de marcha.",
+      "notes": "Ficha técnica do Scania G 460 6x2 a gás (família 460 responsável por ~80% dos emplacamentos a gás): autonomia declarada de até 650 km e prêmio de 5% a 10% sobre o diesel equivalente. A ficha não informa capacidade nominal dos cilindros, consumo oficial em rota nem peso em ordem de marcha.",
       "accessed_at": "2026-10-22"
     },
     {
@@ -310,7 +311,7 @@
       "category": "D",
       "terms": "Estatística setorial divulgada na imprensa",
       "attribution": "Fonte: ABVE e Tupi (ago/2026).",
-      "notes": "29.866 pontos (11.397 DC). Números majoritariamente de automóveis de passeio; não usar como prova de cobertura para caminhões pesados."
+      "notes": "Totaliza 29.866 pontos de recarga (11.397 em corrente contínua — DC) em ago/2026. Os números refletem majoritariamente infraestrutura para automóveis de passeio e não representam cobertura dedicada para caminhões pesados (MCS ≥400 kW)."
     },
     {
       "id": "I02",
@@ -322,7 +323,7 @@
       "category": "D",
       "terms": "Estudo de consultoria",
       "attribution": "Fonte: Mirow & Co, via Agência Infra (03/03/2026).",
-      "notes": "Elétricos são 0,4% da frota; poucas estações adequadas a pesados; reforços de rede de média/alta tensão levam de 6 a 24 meses. Citar como estudo de consultoria."
+      "notes": "Estudo de consultoria que aponta participação de 0,4% de elétricos na frota, escassez de estações adequadas a pesados e prazos de 6 a 24 meses para reforços de rede elétrica em média e alta tensão."
     },
     {
       "id": "I05",
@@ -334,7 +335,7 @@
       "category": "D",
       "terms": "Estudo setorial institucional",
       "attribution": "Fonte: ABiogás.",
-      "notes": "Potencial de 120 mi Nm³/dia; capacidade projetada de 4,5 mi m³/dia em 2026. Citar com atribuição; não reproduzir tabelas. Diferenciar potencial de produção efetiva."
+      "notes": "Estima potencial técnico nacional de 120 milhões de Nm³/dia e capacidade instalada projetada de 4,5 milhões de m³/dia em 2026. O simulador diferencia o potencial teórico de longo prazo da oferta efetivamente disponível nos corredores."
     },
     {
       "id": "I07",
@@ -347,7 +348,7 @@
       "terms": "Dados abertos governamentais ANP (Decreto nº 8.777/2016)",
       "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: ANP, cadastro de revendedores.",
-      "notes": "Cadastro oficial de postos com GNV. O total não indica quais contam com bico de alta vazão para caminhões."
+      "notes": "Cadastro oficial de postos com GNV. Como o cadastro não identifica quais postos contam com bico de alta vazão para caminhões, os hubs rodoviários referenciados apenas por I07 recebem selo Ilustrativa até confirmação por distribuidora estadual."
     },
     {
       "id": "I09",
@@ -359,7 +360,7 @@
       "category": "D",
       "terms": "Divulgação institucional / imprensa",
       "attribution": "Fonte: Compagás.",
-      "notes": "33 postos no PR, 11 preparados para caminhões (ex.: Ponta Grossa na BR-376 e Campina Grande do Sul na BR-116 Régis Bittencourt). Para SC: obter lista equivalente com a SCGÁS."
+      "notes": "Registra 33 postos de GNV no Paraná, dos quais 11 preparados para veículos pesados (ex.: Ponta Grossa na BR-376 e Campina Grande do Sul na BR-116 Régis Bittencourt). Cobertura restrita ao PR; levantamento equivalente para SC segue pendente de lista oficial da SCGÁS."
     },
     {
       "id": "I12",
