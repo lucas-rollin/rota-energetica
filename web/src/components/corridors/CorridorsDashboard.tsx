@@ -102,7 +102,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   }, [stationSourceIds]);
 
   return (
-    <div className="space-y-4 mt-4">
+    <div className="mt-4 space-y-4">
       <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Column 1: Corridor Physical Profile */}
