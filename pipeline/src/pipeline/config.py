@@ -51,6 +51,15 @@ class PipelineConfig:
     electricity_lc194_effective_date: str = "2022-07-01"
     electricity_pis_cofins_effective_rate: float = 0.055
 
+    # Adapted SC biomethane pump-price model (P05):
+    # GNV pump median in SC (P01) + molecule premium (Campos Novos-SC H2A/Copercampos/SCGÁS
+    # vs. SCGÁS PV+PR natural gas parcel under Res. ARESC 410/2026, P09) grossed up by SC taxes
+    # ("por dentro": ICMS 12% + PIS/COFINS 9.25% on base excluding ICMS -> factor 0.7986)
+    biomethane_molecule_price_brl_m3: float = 3.00
+    scgas_pv_pr_reference_brl_m3: float = 2.2084
+    biomethane_icms_rate: float = 0.12
+    biomethane_pis_cofins_rate: float = 0.0925
+
     # Methodology §8.2 quality gate thresholds
     max_dropped_row_ratio: float = 0.05
     min_baseline_weeks: int = 12
@@ -72,6 +81,21 @@ class PipelineConfig:
             else self.electricity_icms_rate
         )
         return icms + self.electricity_pis_cofins_effective_rate
+
+    @property
+    def biomethane_tax_factor(self) -> float:
+        """Net-to-gross denominator for SC biomethane taxes (ICMS + PIS/COFINS excl. ICMS)."""
+        return (1.0 - self.biomethane_icms_rate) * (
+            1.0 - self.biomethane_pis_cofins_rate
+        )
+
+    @property
+    def biomethane_pump_premium_brl_m3(self) -> float:
+        """Tax-grossed biomethane molecule premium over GNV pump price in SC (R$/m³)."""
+        molecule_premium = (
+            self.biomethane_molecule_price_brl_m3 - self.scgas_pv_pr_reference_brl_m3
+        )
+        return molecule_premium / self.biomethane_tax_factor
 
 
 DEFAULT_CONFIG = PipelineConfig()
