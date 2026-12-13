@@ -10,17 +10,9 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from pipeline.config import find_repo_root
 from pipeline.inspector import compute_sha256, inspect_file
-from pipeline.models import Entry, Manifest
-
-
-def find_repo_root(start_path: Path | None = None) -> Path:
-    """Find the root repository directory containing .git or data/ directory."""
-    current = (start_path or Path.cwd()).resolve()
-    for parent in [current, *current.parents]:
-        if (parent / ".git").exists() or (parent / "data" / "manifest.json").exists():
-            return parent
-    return current
+from pipeline.models import Entry, Manifest, SourcesCatalog
 
 
 def configure_register_parser(parser: argparse.ArgumentParser) -> None:
@@ -161,6 +153,16 @@ def run_register(parsed: argparse.Namespace) -> int:
     if not file_paths:
         print("Error: None of the specified files exist.", file=sys.stderr)
         return 1
+
+    sources_path = repo_root / "data" / "sources.json"
+    if sources_path.exists():
+        known_ids = {s.id for s in SourcesCatalog.load(sources_path).sources}
+        if parsed.source_id not in known_ids:
+            print(
+                f"Error: Unknown source_id '{parsed.source_id}'; not found in '{sources_path}'.",
+                file=sys.stderr,
+            )
+            return 1
 
     print(f"Manifest location: {manifest_path}")
     print(f"Registering {len(file_paths)} file(s) for source {parsed.source_id}...")

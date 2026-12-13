@@ -426,9 +426,15 @@ def _run_stations(parsed: argparse.Namespace) -> int:
     corridors_path = repo_root / "data" / "processed" / "corridors.json"
     sources_path = repo_root / "data" / "sources.json"
 
-    if not parsed.skip_geojson and raw_geojson.exists():
-        uf_count = build_brazil_states_geojson(raw_geojson, out_geojson)
-        print(f"Built '{out_geojson}' ({uf_count} UF features).")
+    if not parsed.skip_geojson:
+        if raw_geojson.exists():
+            uf_count = build_brazil_states_geojson(raw_geojson, out_geojson)
+            print(f"Built '{out_geojson}' ({uf_count} UF features).")
+        else:
+            print(
+                f"Warning: IBGE GeoJSON input not found at '{raw_geojson}'; skipping '{out_geojson}' rebuild.",
+                file=sys.stderr,
+            )
 
     def collect_errors(stations_catalog: CorridorFuelStationsCatalog) -> list[str]:
         errors = validate_stations_catalog(
@@ -441,6 +447,12 @@ def _run_stations(parsed: argparse.Namespace) -> int:
         return errors
 
     if parsed.input_csv is not None:
+        if not parsed.input_csv.is_file():
+            print(
+                f"Error: Stations input CSV not found at '{parsed.input_csv}'.",
+                file=sys.stderr,
+            )
+            return 1
         # Validate before writing so a bad CSV cannot overwrite the existing catalog.
         catalog = stations_catalog_from_csv(parsed.input_csv)
         if collect_errors(catalog):
@@ -449,13 +461,19 @@ def _run_stations(parsed: argparse.Namespace) -> int:
         save_if_payload_changed(catalog, stations_path)
         print(f"Ingested {len(catalog.stations)} stations into '{stations_path}'.")
 
-    if stations_path.exists():
-        stations_catalog = CorridorFuelStationsCatalog.load(stations_path)
-        if collect_errors(stations_catalog):
-            return 1
+    if not stations_path.exists():
         print(
-            f"Validated '{stations_path}' ({len(stations_catalog.stations)} stations, 0 errors)."
+            f"Error: Stations catalog not found at '{stations_path}'.",
+            file=sys.stderr,
         )
+        return 1
+
+    stations_catalog = CorridorFuelStationsCatalog.load(stations_path)
+    if collect_errors(stations_catalog):
+        return 1
+    print(
+        f"Validated '{stations_path}' ({len(stations_catalog.stations)} stations, 0 errors)."
+    )
 
     return 0
 

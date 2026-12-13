@@ -105,6 +105,15 @@ BEN_DIESEL_FOSSIL_LHV_MJ_PER_L = 35.5
 BEN_BIODIESEL_LHV_MJ_PER_L = 33.14
 
 
+def find_repo_root(start_path: Path | None = None) -> Path:
+    """Locate the repository root containing `.git` or `data/manifest.json`."""
+    current = (start_path or Path.cwd()).resolve()
+    for parent in [current, *current.parents]:
+        if (parent / ".git").exists() or (parent / "data" / "manifest.json").exists():
+            return parent
+    return current if start_path is not None else Path(__file__).resolve().parents[3]
+
+
 def get_repo_root() -> Path:
-    """Return repository root path relative to this file."""
-    return Path(__file__).resolve().parents[3]
+    """Return repository root path."""
+    return find_repo_root()

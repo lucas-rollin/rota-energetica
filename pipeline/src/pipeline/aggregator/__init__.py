@@ -61,7 +61,8 @@ def build_prices_history(
 
     diesel_lhv = compute_diesel_blended_lhv(parameters)
     gnv_density = parameters.vehicles["gnv"].energy_density
-    assert gnv_density is not None
+    if gnv_density is None:
+        raise ValueError("vehicles.gnv.energy_density is required.")
     gnv_lhv = gnv_density.value
     eletrico_vehicle = parameters.vehicles.get("eletrico")
     eletrico_lhv = (

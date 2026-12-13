@@ -119,6 +119,17 @@ def test_inspect_csv(tmp_path: Path):
     assert rows == 3
     assert date_range == ["2026-01-02", "2026-06-30"]
 
+    aneel_csv = tmp_path / "aneel_vigencia.csv"
+    aneel_csv.write_text(
+        "SigAgente;DatInicioVigencia;DatFimVigencia;VlrTUSD\n"
+        "CELESC-DIS;2024-08-22;2025-08-21;300,00\n"
+        "CELESC-DIS;2025-08-22;2026-08-21;310,00\n",
+        encoding="utf-8",
+    )
+    a_rows, a_range = inspect_csv(aneel_csv)
+    assert a_rows == 2
+    assert a_range == ["2024-08-22", "2026-08-21"]
+
 
 def test_register_cli_dry_run(tmp_path: Path):
     sample_csv = tmp_path / "test_data.csv"
@@ -310,3 +321,35 @@ def test_verify_manifest_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[s
     verified, total, errs = verify_manifest(symlink_manifest, root_dir)
     assert (verified, total) == (0, 1)
     assert any("escapes root" in e for e in errs)
+
+
+def test_register_rejects_unknown_source_id(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    repo_root = Path(__file__).resolve().parents[2]
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True)
+    (data_dir / "sources.json").write_bytes(
+        (repo_root / "data" / "sources.json").read_bytes()
+    )
+    sample_csv = data_dir / "sample.csv"
+    sample_csv.write_text("Date,Price\n2026-01-01,75.0\n", encoding="utf-8")
+    manifest_file = data_dir / "manifest.json"
+
+    ret = register_main(
+        [
+            "--source",
+            "P99",
+            "--origin-url",
+            "https://example.org",
+            "--file",
+            str(sample_csv),
+            "--manifest",
+            str(manifest_file),
+            "--root",
+            str(tmp_path),
+        ]
+    )
+    assert ret == 1
+    assert not manifest_file.exists()
+    assert "Unknown source_id 'P99'" in capsys.readouterr().err

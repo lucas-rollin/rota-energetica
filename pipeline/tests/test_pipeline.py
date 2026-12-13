@@ -818,3 +818,58 @@ def test_anp_concat_handles_varying_column_order_and_optional_columns(tmp_path: 
     assert stats.files_scanned == 2
     assert stats.kept_rows == 2
     assert [pt.price_nominal for pt in series["diesel_s10"]] == [6.1, 6.2]
+
+
+def test_parsers_reject_non_finite_values_and_collapse_duplicate_weeks(tmp_path: Path):
+    """Non-finite or non-positive observations must be filtered and duplicate ISO weeks deduplicated."""
+    from pipeline.aggregator import (
+        parse_aneel_csv,
+        parse_aneel_tariff_detail,
+        parse_brent_csv,
+    )
+
+    anp_csv = tmp_path / "anp_dirty.csv"
+    anp_csv.write_text(
+        "Estado - Sigla;Municipio;Produto;Data da Coleta;Valor de Venda\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;NaN\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;inf\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;0\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;-5,00\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;6,40\n",
+        encoding="utf-8",
+    )
+    cfg = PipelineConfig(min_municipalities_per_week=1, reference_uf="SC")
+    anp_series, stats = aggregate_anp_series([anp_csv], cfg)
+    assert stats.kept_rows == 1
+    assert [pt.price_nominal for pt in anp_series["diesel_s10"]] == [6.4]
+
+    brent_csv = tmp_path / "brent_dup.csv"
+    brent_csv.write_text(
+        "Date,Price\n2026-01-05,NaN\n2026-01-05,0\n2026-01-05,70.0\n2026-01-07,72.0\n",
+        encoding="utf-8",
+    )
+    brent_pts = parse_brent_csv(brent_csv)
+    assert len(brent_pts) == 1
+    assert brent_pts[0].week == "2026-W02"
+    assert brent_pts[0].price_nominal == 71.0
+
+    aneel_csv = tmp_path / "aneel_dirty.csv"
+    aneel_csv.write_text(
+        "SigAgente;DscBaseTarifaria;DscSubGrupo;DscModalidadeTarifaria;DscClasse;DscSubClasse;DscDetalhe;NomPostoTarifario;DscUnidadeTerciaria;DscREH;DatInicioVigencia;DatFimVigencia;VlrTUSD;VlrTE\n"
+        "CELESC;Tarifa de Aplicação;B3;Convencional;Não se aplica;Não se aplica;Não se aplica;Não se aplica;MWh;REH 3000;2026-08-22;2027-08-21;NaN;200,00\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Non-finite ANEEL value"):
+        parse_aneel_csv(aneel_csv, cfg)
+
+    aneel_valid = tmp_path / "aneel_valid.csv"
+    aneel_valid.write_text(
+        "SigAgente;DscBaseTarifaria;DscSubGrupo;DscModalidadeTarifaria;DscClasse;DscSubClasse;DscDetalhe;NomPostoTarifario;DscUnidadeTerciaria;DscREH;DatInicioVigencia;DatFimVigencia;VlrTUSD;VlrTE\n"
+        "CELESC;Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;Não se aplica;Fora ponta;MWh;REH 3000;2026-08-22;2027-08-21;150,00;250,00\n"
+        "CELESC;Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;Não se aplica;Não se aplica;kW;REH 3000;2026-08-22;2027-08-21;20,00;0,00\n",
+        encoding="utf-8",
+    )
+    detail = parse_aneel_tariff_detail(aneel_valid, cfg)
+    assert detail.price_kwh > 0
+    assert detail.single_truck_price_kwh > detail.price_kwh
+    assert detail.vigencia == "2026-08-22"
