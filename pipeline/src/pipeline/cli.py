@@ -140,6 +140,21 @@ def _run_build(parsed: argparse.Namespace) -> int:
     aneel_file = (
         raw_dir / "aneel" / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
     )
+    if not parsed.skip_gates:
+        missing_inputs: list[str] = []
+        if not anp_files:
+            missing_inputs.append(f"ANP CSVs under '{anp_dir}'")
+        if not brent_file.is_file():
+            missing_inputs.append(f"EIA Brent CSV '{brent_file}'")
+        if not aneel_file.is_file():
+            missing_inputs.append(f"ANEEL tariff CSV '{aneel_file}'")
+        if missing_inputs:
+            print(
+                "Error: Required raw input(s) missing for 'pipeline build': "
+                + "; ".join(missing_inputs),
+                file=sys.stderr,
+            )
+            return 1
 
     manifest_path = repo_root / "data" / "manifest.json"
     retrieved_at_by_source: dict[str, str] = {}
@@ -175,6 +190,12 @@ def _run_build(parsed: argparse.Namespace) -> int:
             DEFAULT_CONFIG,
             sources_catalog=sources_catalog,
         )
+        for required_fuel in ("diesel_s10", "gnv", "eletrico", "brent"):
+            fuel_series = history.fuels.get(required_fuel)
+            if not fuel_series or not fuel_series.series:
+                gate_errors.append(
+                    f"Required fuel series '{required_fuel}' is missing or empty."
+                )
         for warn in gate_warnings:
             print(f"Warning: {warn}", file=sys.stderr)
         if gate_errors:
@@ -245,7 +266,7 @@ def configure_defaults_parser(parser: argparse.ArgumentParser) -> None:
         "--biomethane-price",
         type=float,
         default=None,
-        help="Explicit biomethane reference price (R$/m³); only overwrites parameters.json when passed.",
+        help="Explicit biomethane reference price (R$/m³); overrides custom/non-Adaptada parameters.json entries.",
     )
 
 

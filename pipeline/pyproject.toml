@@ -5,12 +5,13 @@ description = "Pipeline de dados do Rota Energética"
 readme = "README.md"
 license = "MIT"
 authors = [
-    { name = "Lucas Rollin Ferreira", email = "lucasrollinferreira@gmail.com" }
+    { name = "Lucas Rollin Ferreira", email = "138629647+lucas-rollin@users.noreply.github.com" }
 ]
 requires-python = ">=3.13"
 dependencies = [
     "polars>=2.2.0",
     "pydantic>=2.14.4",
+    "tzdata>=2024.1",
 ]
 
 [tool.pyrefly]
