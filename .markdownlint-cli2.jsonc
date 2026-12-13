@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/DavidAnson/markdownlint-cli2/v0.24.2/schema/markdownlint-cli2-config-schema.json",
+  "gitignore": true,
+  "globs": ["**/*.md"],
+  "ignores": [
+    "node_modules/**",
+    "**/node_modules/**",
+    ".venv/**",
+    "**/.venv/**",
+    "tmp/**"
+  ],
+  "config": {
+    "default": true,
+    // Portuguese prose, URLs, and data tables frequently exceed 80 chars.
+    "MD013": false,
+    // README.md uses <picture>/<source>/<img> for light/dark preview switching.
+    "MD033": {
+      "allowed_elements": ["picture", "source", "img"]
+    },
+    // Keep compact pipe tables.
+    "MD060": {
+      "style": "compact"
+    }
+  }
+}
