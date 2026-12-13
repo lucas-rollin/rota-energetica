@@ -142,14 +142,17 @@ paramRows.push(
   <div class="space-y-8 max-w-5xl mx-auto py-2">
     <!-- Header -->
     <div class="border-b border-base-200 pb-4">
-      <div class="breadcrumbs text-xs text-base-content/75 mb-2">
+      <nav
+        aria-label="Navegação estrutural"
+        class="breadcrumbs text-xs text-base-content/75 mb-2"
+      >
         <ul>
           <li>
             <a href={baseUrl}>Início</a>
           </li>
-          <li>Fontes e Licenças</li>
+          <li aria-current="page">Fontes e Licenças</li>
         </ul>
-      </div>
+      </nav>
       <h1 class="text-3xl font-extrabold text-base-content tracking-tight">
         Fontes de Dados, Proveniência e Licenças
       </h1>
@@ -162,6 +165,7 @@ paramRows.push(
           class="link link-primary font-semibold"
         >
           LICENSE-DATA.md
+          <span class="sr-only"> (abre em nova aba)</span>
         </a>
         , todos os parâmetros utilizados no modelo são explicitamente atribuídos aos seus
         órgãos de origem, com transparência sobre metodologia, qualidade do dado e
@@ -195,6 +199,7 @@ paramRows.push(
               Consultar documento integral de governança de dados (LICENSE-DATA.md)
             </span>
             <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span class="sr-only"> (abre em nova aba)</span>
           </a>
         </p>
       </div>
@@ -276,14 +281,19 @@ paramRows.push(
 
       <div class="overflow-x-auto rounded-2xl border border-base-200 bg-base-100 shadow-xs">
         <table class="table table-sm table-zebra w-full text-xs">
+          <caption class="sr-only">
+            Parâmetros padrão do simulador e suas respectivas fontes de referência
+          </caption>
           <thead>
             <tr class="bg-base-200 text-base-content">
-              <th>Grupo / Powertrain</th>
-              <th>Parâmetro</th>
-              <th class="text-right">Valor Padrão</th>
-              <th>Unidade</th>
-              <th>Selo</th>
-              <th>ID da Fonte</th>
+              <th scope="col">Grupo / Powertrain</th>
+              <th scope="col">Parâmetro</th>
+              <th scope="col" class="text-right">
+                Valor Padrão
+              </th>
+              <th scope="col">Unidade</th>
+              <th scope="col">Selo</th>
+              <th scope="col">ID da Fonte</th>
             </tr>
           </thead>
           <tbody>

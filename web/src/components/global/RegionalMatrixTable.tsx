@@ -26,9 +26,16 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
     <div className="bg-base-100 border-base-300/70 min-w-0 rounded-xl border p-4">
       <div className="-mx-1 overflow-x-auto sm:mx-0">
         <table className="table-xs sm:table-sm table w-full border-collapse">
+          <caption className="sr-only">
+            Comparativo regulatório, de matriz elétrica e incentivos entre Brasil, União
+            Europeia, Estados Unidos e China
+          </caption>
           <thead>
             <tr className="border-base-300/70 border-b text-xs">
-              <th className="bg-base-200/50 text-base-content/75 w-1/4 px-3 py-2.5 font-semibold tracking-wider uppercase">
+              <th
+                scope="col"
+                className="bg-base-200/50 text-base-content/75 w-1/4 px-3 py-2.5 font-semibold tracking-wider uppercase"
+              >
                 Dimensão
               </th>
               {regionList.map((reg) => {
@@ -36,6 +43,7 @@ export const RegionalMatrixTable: React.FC<RegionalMatrixTableProps> = ({
                 return (
                   <th
                     key={reg.code}
+                    scope="col"
                     className={`w-[18.75%] px-3 py-2.5 text-center ${
                       isBrazil
                         ? 'bg-primary/10 text-primary border-primary/30 border-x font-black'

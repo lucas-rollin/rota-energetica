@@ -68,7 +68,7 @@ const navItems: {
     match: () => false,
   },
   {
-    href: `${baseUrl}fontes`,
+    href: `${baseUrl}fontes/`,
     label: 'Fontes & Licenças',
     match: (p: string) => p.includes('fontes'),
   },
@@ -193,6 +193,7 @@ const navItems: {
                 <a
                   href={item.href}
                   data-section-link={item.sectionId}
+                  aria-current={active ? 'page' : undefined}
                   class={`btn btn-xs sm:btn-sm btn-ghost text-xs whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-base-200/80 text-primary font-bold shadow-xs'
@@ -301,7 +302,7 @@ const navItems: {
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
-          <a href={`${baseUrl}fontes`} class="link link-hover">
+          <a href={`${baseUrl}fontes/`} class="link link-hover">
             Fontes &amp; Licenças
           </a>
           <a
@@ -311,6 +312,7 @@ const navItems: {
             class="link link-hover"
           >
             LICENSE-DATA.md
+            <span class="sr-only"> (abre em nova aba)</span>
           </a>
           <a
             href="https://github.com/lucas-rollin/rota-energetica"
@@ -319,6 +321,7 @@ const navItems: {
             class="link link-hover"
           >
             GitHub (MIT)
+            <span class="sr-only"> (abre em nova aba)</span>
           </a>
         </div>
       </div>
@@ -391,6 +394,11 @@ const navItems: {
             const isActive = Boolean(activeId) && id === activeId;
             for (const cls of ACTIVE_CLASSES) link.classList.toggle(cls, isActive);
             for (const cls of IDLE_CLASSES) link.classList.toggle(cls, !isActive);
+            if (isActive) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
           }
         };
 

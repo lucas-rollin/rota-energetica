@@ -101,7 +101,9 @@ export function buildTcoComparisonTableAndSummary({
     ];
   });
 
-  const summaryText = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} anos${
+  const summaryText = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} ${
+    horizonYears === 1 ? 'ano' : 'anos'
+  }${
     fleetSize > 1 ? ` para frota de ${fleetSize} caminhões` : ''
   }. A alternativa com menor TCO acumulado é ${minAlt.name}. Destaque: ${minAlt.name}.`;
 

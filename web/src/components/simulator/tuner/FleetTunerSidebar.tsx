@@ -214,11 +214,12 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                 Horizonte
               </span>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-1" role="group" aria-label="Horizonte de análise">
               {[5, 7, 10].map((h) => (
                 <button
                   key={h}
                   type="button"
+                  aria-pressed={horizonYears === h}
                   onClick={() => onGeneralChange('horizon_years', h)}
                   className={`flex-1 cursor-pointer rounded py-1 font-mono text-xs font-bold transition-colors ${
                     horizonYears === h

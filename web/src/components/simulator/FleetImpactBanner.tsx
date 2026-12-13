@@ -35,7 +35,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
         <div className="min-w-0">
           <h3 className="text-base-content text-sm font-bold">
             Frota: {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} ·{' '}
-            {horizonYears} anos
+            {horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}
           </h3>
           <p className="text-base-content/70 text-xs">
             {dieselLabel} mantém o menor TCO neste cenário.
@@ -66,7 +66,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
             </span>
             <span className="text-base-content/70 text-xs">
               {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} · {horizonYears}{' '}
-              anos
+              {horizonYears === 1 ? 'ano' : 'anos'}
             </span>
           </div>
 

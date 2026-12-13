@@ -179,7 +179,7 @@ export function buildTornadoTableAndSummary({
   const flips = tornado.drivers.filter((d) => d.flipsRanking).length;
   const summaryText =
     `Sensibilidade um fator por vez da diferença de TCO entre ${labels.alternativeName} e ` +
-    `${labels.dieselName} em ${horizonYears} anos${fleetText}. No cenário atual, ` +
+    `${labels.dieselName} em ${horizonYears} ${horizonYears === 1 ? 'ano' : 'anos'}${fleetText}. No cenário atual, ` +
     `${describeGap(tornado.baseGap, labels)}. Maior influência: ${getDriverLabel(top.id, alt)}. ` +
     `${flips} de ${tornado.drivers.length} premissas invertem a vantagem dentro da faixa testada.`;
 

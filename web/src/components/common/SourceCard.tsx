@@ -122,7 +122,7 @@ export const SourceCard: React.FC<SourceCardProps> = ({
                     <dt className="sr-only">Notas metodológicas</dt>
                     <dd>
                       <details className="group">
-                        <summary className="text-base-content/75 hover:text-base-content flex cursor-pointer list-none items-center justify-between py-0.5 text-xs font-semibold transition-colors select-none">
+                        <summary className="text-base-content/75 hover:text-base-content flex cursor-pointer list-none items-center justify-between py-0.5 text-xs font-semibold transition-colors select-none [&::-webkit-details-marker]:hidden">
                           <span>Notas metodológicas</span>
                           <ChevronDown
                             className="text-base-content/75 h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-180"

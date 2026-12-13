@@ -70,13 +70,27 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
+          <caption className="sr-only">
+            Emissões locais atmosféricas e ruído por trem de força comparados ao teto
+            PROCONVE P8 / Euro VI
+          </caption>
           <thead className="border-base-300/70 text-base-content/75 border-b text-xs uppercase">
             <tr>
-              <th className="py-2 pr-2 text-left font-semibold">Propulsão</th>
-              <th className="px-2 py-2 text-right font-semibold">NOx g/kWh</th>
-              <th className="px-2 py-2 text-right font-semibold">MP2,5 mg/kWh</th>
-              <th className="px-2 py-2 text-right font-semibold">Ruído dB</th>
-              <th className="py-2 pl-2 text-right font-semibold">CH₄ g/km</th>
+              <th scope="col" className="py-2 pr-2 text-left font-semibold">
+                Propulsão
+              </th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">
+                NOx g/kWh
+              </th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">
+                MP2,5 mg/kWh
+              </th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold">
+                Ruído dB
+              </th>
+              <th scope="col" className="py-2 pl-2 text-right font-semibold">
+                CH₄ g/km
+              </th>
             </tr>
           </thead>
           <tbody className="divide-base-300/50 divide-y">

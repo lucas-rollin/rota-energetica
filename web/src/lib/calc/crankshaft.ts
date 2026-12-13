@@ -28,6 +28,17 @@ export function calculateMwhEqCost(
   energyDensityMjPerUnit: number,
   efficiency: number
 ): number {
+  if (
+    !Number.isFinite(priceBrlPerUnit) ||
+    !Number.isFinite(energyDensityMjPerUnit) ||
+    energyDensityMjPerUnit <= 0 ||
+    !Number.isFinite(efficiency) ||
+    efficiency <= 0
+  ) {
+    throw new Error(
+      'Price, energy density, and efficiency must be finite positive numbers for MWh-eq calculation.'
+    );
+  }
   const kwhPerUnit = energyDensityMjPerUnit / 3.6;
   return (priceBrlPerUnit / kwhPerUnit / efficiency) * 1000;
 }

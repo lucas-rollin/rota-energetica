@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { calculateFleetEsg, type EsgTargetFuel } from '../../lib/calc/esg';
-import { simulate } from '../../lib/calc/simulator';
 import {
   useSharedFleetSize,
   useSharedSimulationParams,
@@ -56,14 +55,15 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
 
   const { esg, simResults, calcError } = useMemo(() => {
     try {
+      const fleetEsg = calculateFleetEsg({
+        parameters: liveParameters,
+        targetFuel,
+        fleetSize,
+        monthlyMileage,
+      });
       return {
-        esg: calculateFleetEsg({
-          parameters: liveParameters,
-          targetFuel,
-          fleetSize,
-          monthlyMileage,
-        }),
-        simResults: simulate(liveParameters),
+        esg: fleetEsg,
+        simResults: fleetEsg.simulationResults,
         calcError: null as string | null,
       };
     } catch (err: unknown) {

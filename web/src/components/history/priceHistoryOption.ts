@@ -114,40 +114,6 @@ export function buildPriceHistoryChartOption({
       smooth: false,
       lineStyle: { width: 2.2, color: dieselColor },
       itemStyle: { color: dieselColor },
-      markArea:
-        markAreaData.length > 0
-          ? {
-              silent: true,
-              itemStyle: { color: chartTheme.baselineAreaFill },
-              label: {
-                show: true,
-                position: 'insideTop',
-                fontSize: 10,
-                color: chartTheme.baselineAreaText,
-              },
-              data: markAreaData,
-            }
-          : undefined,
-      markLine:
-        markLineData.length > 0
-          ? {
-              silent: true,
-              symbol: ['none', 'none'],
-              lineStyle: {
-                color: chartTheme.baselineAreaText,
-                width: 1.8,
-                type: 'dashed',
-              },
-              label: {
-                show: true,
-                position: 'insideEndTop',
-                formatter: '{b}',
-                fontSize: 10,
-                color: chartTheme.baselineAreaText,
-              },
-              data: markLineData,
-            }
-          : undefined,
     },
     {
       name: `GNV (${unitSuffix(gnvSeries?.unit_nominal ?? 'R$/m³')})`,
@@ -185,6 +151,54 @@ export function buildPriceHistoryChartOption({
       smooth: false,
       lineStyle: { width: 1.8, type: 'dashed', color: chartTheme.brentLine },
       itemStyle: { color: chartTheme.brentLine },
+    });
+  }
+
+  const legendNames = seriesList.map((s) => s.name as string);
+  if (markAreaData.length > 0 || markLineData.length > 0) {
+    seriesList.push({
+      name: '__baseline_highlight__',
+      type: 'line',
+      yAxisIndex: 0,
+      data: [],
+      silent: true,
+      showSymbol: false,
+      legendHoverLink: false,
+      tooltip: { show: false },
+      markArea:
+        markAreaData.length > 0
+          ? {
+              silent: true,
+              itemStyle: { color: chartTheme.baselineAreaFill },
+              label: {
+                show: true,
+                position: 'insideTop',
+                fontSize: 10,
+                color: chartTheme.baselineAreaText,
+              },
+              data: markAreaData,
+            }
+          : undefined,
+      markLine:
+        markLineData.length > 0
+          ? {
+              silent: true,
+              symbol: ['none', 'none'],
+              lineStyle: {
+                color: chartTheme.baselineAreaText,
+                width: 1.8,
+                type: 'dashed',
+              },
+              label: {
+                show: true,
+                position: 'insideEndTop',
+                formatter: '{b}',
+                fontSize: 10,
+                color: chartTheme.baselineAreaText,
+              },
+              data: markLineData,
+            }
+          : undefined,
     });
   }
 
@@ -228,7 +242,10 @@ export function buildPriceHistoryChartOption({
         return html;
       },
     },
-    legend: BASE_CHART_LEGEND,
+    legend: {
+      ...BASE_CHART_LEGEND,
+      data: legendNames,
+    },
     grid: BASE_CHART_GRID,
     xAxis: {
       type: 'category',

@@ -38,16 +38,22 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
     .map((k) => regions[k])
     .filter(Boolean) as RegionBenchmark[];
 
-  const br = regions.brasil;
+  const br = regions.brasil ?? regionList[0];
   const foreignRegions = regionList.filter((r) => r.code !== 'BR');
-  const foreignMinRenewablePct = Math.min(
-    ...foreignRegions.map((r) => r.renewable_grid_share_percent)
-  );
-  const foreignMaxRenewablePct = Math.max(
-    ...foreignRegions.map((r) => r.renewable_grid_share_percent)
-  );
+  const foreignShares = foreignRegions.map((r) => r.renewable_grid_share_percent);
+  const foreignMinRenewablePct =
+    foreignShares.length > 0 ? Math.min(...foreignShares) : 0;
+  const foreignMaxRenewablePct =
+    foreignShares.length > 0 ? Math.max(...foreignShares) : 0;
 
   const { crankshaftMetrics, wtwComparison, calcError } = useMemo(() => {
+    if (!br) {
+      return {
+        crankshaftMetrics: null,
+        wtwComparison: null,
+        calcError: 'Catálogo de regiões indisponível.',
+      };
+    }
     try {
       return {
         crankshaftMetrics: calculateCrankshaftMetrics(liveParameters),
@@ -64,9 +70,9 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
             : 'Erro ao calcular métricas para comparação global.',
       };
     }
-  }, [liveParameters, regions]);
+  }, [br, liveParameters, regions]);
 
-  if (calcError || !crankshaftMetrics || !wtwComparison) {
+  if (!br || calcError || !crankshaftMetrics || !wtwComparison) {
     return (
       <div role="alert" className="alert alert-error rounded-xl text-xs">
         <span className="font-bold">Erro no benchmark global:</span>

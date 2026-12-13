@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
-import { formatCurrency, formatNumber } from '../../lib/utils/format';
+import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/format';
 import { SourceRef } from '../common/SourceRef';
 
 interface ResultStripProps {
@@ -45,9 +45,7 @@ export const ResultStrip: React.FC<ResultStripProps> = ({
               increased ? 'text-warning' : 'text-success'
             }`}
           >
-            {reductionPercent >= 0
-              ? `-${formatNumber(reductionPercent, 1)}%`
-              : `+${formatNumber(Math.abs(reductionPercent), 1)}%`}
+            {formatPercent(-reductionPercent, 1)}
           </div>
           <div className="text-base-content/75 mt-0.5 text-xs">
             vs. {dieselBlendLabel} (base {formatNumber(annualDieselTon, 0)} t/ano)

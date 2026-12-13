@@ -46,13 +46,13 @@ export const StationsTable: React.FC<StationsTableProps> = ({
           </caption>
           <thead>
             <tr className="border-base-300/70 text-base-content/75 border-b text-xs font-semibold uppercase">
-              <th>Ponto / Hub</th>
-              <th>Tecnologia</th>
-              <th>Rodovia</th>
-              <th>Localização</th>
-              <th>Especificação</th>
-              <th>Status</th>
-              <th>Fonte</th>
+              <th scope="col">Ponto / Hub</th>
+              <th scope="col">Tecnologia</th>
+              <th scope="col">Rodovia</th>
+              <th scope="col">Localização</th>
+              <th scope="col">Especificação</th>
+              <th scope="col">Status</th>
+              <th scope="col">Fonte</th>
             </tr>
           </thead>
           <tbody>

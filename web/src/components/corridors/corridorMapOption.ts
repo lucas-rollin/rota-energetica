@@ -200,6 +200,7 @@ export function buildCorridorMapOption({
   }
 
   return {
+    aria: { enabled: true },
     animation: false,
     tooltip: {
       trigger: 'item',

@@ -232,12 +232,19 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     },
   ];
 
+  const latestYear = useMemo(() => {
+    const pts = dieselSeries?.series;
+    const lastWeek = pts && pts.length > 0 ? pts[pts.length - 1].week : null;
+    return lastWeek ? lastWeek.slice(0, 4) : '2026';
+  }, [dieselSeries]);
+  const recentLabel = Number(latestYear) > 2025 ? `2025–${latestYear}` : '2025';
+
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <div className="join" role="group" aria-label="Período da série histórica">
         {(
           [
-            { id: 'recent', label: '2025–2026' },
+            { id: 'recent', label: recentLabel },
             { id: 'anp', label: 'Desde 2020' },
             { id: 'all', label: 'Brent 1987+' },
           ] as const

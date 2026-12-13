@@ -195,9 +195,10 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
     </div>
   ) : undefined;
 
+  const horizonLabel = `${horizonYears} ${horizonYears === 1 ? 'ano' : 'anos'}`;
   const chartTitle = isSensitivity
-    ? `Sensibilidade do TCO (${horizonYears} anos)`
-    : `Composição do TCO (${horizonYears} anos)`;
+    ? `Sensibilidade do TCO (${horizonLabel})`
+    : `Composição do TCO (${horizonLabel})`;
 
   const chartCaption = tornado ? (
     <div className="space-y-1.5">

@@ -163,10 +163,14 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           <div className="border-base-300/70 min-w-0 overflow-hidden rounded-lg border lg:col-span-7">
             <div className="overflow-x-auto">
               <table className="table-xs sm:table-sm table w-full">
+                <caption className="sr-only">
+                  Comparação operacional de referência por tecnologia no corredor
+                  selecionado
+                </caption>
                 <thead>
                   <tr className="bg-base-200/50 border-base-300/70 text-base-content/75 border-b text-xs font-semibold uppercase">
-                    <th>Tecnologia</th>
-                    <th>
+                    <th scope="col">Tecnologia</th>
+                    <th scope="col">
                       <span className="inline-flex items-center gap-1">
                         <span>Viabilidade (Ref.)</span>
                         <button
@@ -181,9 +185,13 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                         </button>
                       </span>
                     </th>
-                    <th>Abastecimento</th>
-                    <th className="text-right">Carga Útil</th>
-                    <th className="text-right">CO₂ vs. Diesel</th>
+                    <th scope="col">Abastecimento</th>
+                    <th scope="col" className="text-right">
+                      Carga Útil
+                    </th>
+                    <th scope="col" className="text-right">
+                      CO₂ vs. Diesel
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-base-300/50 divide-y text-xs">
