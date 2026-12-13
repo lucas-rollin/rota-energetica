@@ -76,7 +76,7 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     windowKey: string | null;
   }>({ mode: 'recent', windowKey: null });
 
-  // Automatically expand to 2020+ when a pre-2025 period is chosen in "Preços de Energia",
+  // Automatically expand to 2015+ when a pre-2025 period is chosen in "Preços de Energia",
   // while still honoring subsequent manual range toggles.
   const rangeMode: RangeMode =
     manualRange.windowKey === windowKey
@@ -245,7 +245,7 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         {(
           [
             { id: 'recent', label: recentLabel },
-            { id: 'anp', label: 'Desde 2020' },
+            { id: 'anp', label: 'Desde 2015' },
             { id: 'all', label: 'Brent 1987+' },
           ] as const
         ).map((opt) => (

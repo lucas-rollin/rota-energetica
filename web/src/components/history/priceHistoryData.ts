@@ -51,7 +51,7 @@ export function indexPriceHistory(
   unitMode: UnitMode
 ): IndexedPriceHistory {
   const minWeek =
-    rangeMode === 'recent' ? '2025-W01' : rangeMode === 'anp' ? '2020-W01' : '0000-W00';
+    rangeMode === 'recent' ? '2025-W01' : rangeMode === 'anp' ? '2015-W01' : '0000-W00';
 
   const weekSet = new Set<string>();
   const dieselMap = indexSeriesPoints(

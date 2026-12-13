@@ -16,6 +16,13 @@ const SAMPLE_HISTORY: PricesHistory = {
       unit_nominal: 'R$/L',
       series: [
         {
+          week: '2014-W50',
+          date: '2014-12-08',
+          price_nominal: 2.6,
+          price_mj: 0.074,
+          is_fallback: false,
+        },
+        {
           week: '2019-W50',
           date: '2019-12-09',
           price_nominal: 3.8,
@@ -103,12 +110,12 @@ describe('priceHistoryData.ts', () => {
     expect(recent.fallbackCount).toBe(1);
 
     const anp = indexPriceHistory(SAMPLE_HISTORY, 'anp', 'nominal');
-    expect(anp.weeks).toEqual(['2024-W10', '2025-W10']);
+    expect(anp.weeks).toEqual(['2019-W50', '2024-W10', '2025-W10']);
     expect(anp.brentMap.get('2025-W10')?.price_nominal).toBe(75.5);
     expect(anp.fallbackCount).toBe(2);
 
     const all = indexPriceHistory(SAMPLE_HISTORY, 'all', 'energy');
-    expect(all.weeks).toEqual(['2019-W50', '2024-W10', '2025-W10']);
+    expect(all.weeks).toEqual(['2014-W50', '2019-W50', '2024-W10', '2025-W10']);
     expect(all.brentMap.size).toBe(0);
 
     const empty = indexPriceHistory(null, 'all', 'nominal');

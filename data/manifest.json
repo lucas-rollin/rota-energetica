@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/manifest.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-29T22:56:12-03:00",
+  "generated_at": "2026-12-13T17:59:40-03:00",
   "entries": [
     {
       "source_id": "I14",
@@ -11,6 +11,136 @@
       "retrieved_at": "2026-11-20",
       "sha256": "07c671aa87aa1ab296c446de6294df9827112782537b996c0a160284907e7c0f",
       "notes": "Malha simplificada das 27 UFs do Brasil (IBGE API v3)"
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2015-01.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "e812df7d03f3998671121508f0046d8762e37c0344692eb6e1c0acde2cd337f8",
+      "rows": 696774,
+      "date_range": [
+        "2015-01-01",
+        "2015-06-30"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2015-02.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "520816d520405f125271f5b51b7e46b58fc95d0d52e8186a7b8efcf505add674",
+      "rows": 410974,
+      "date_range": [
+        "2015-07-01",
+        "2015-12-30"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2016-01.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "9d320f58f641c204daff9942382b8e6e29f8957fe80cf7247f2d1c5744e6be90",
+      "rows": 486897,
+      "date_range": [
+        "2016-01-04",
+        "2016-06-30"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2016-02.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "1af1cf4df88a5f246835bd9a00bda8f1e030ff3c21e78ae46bd4a28a13b3b0ee",
+      "rows": 488960,
+      "date_range": [
+        "2016-07-04",
+        "2016-12-28"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2017-01.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "c8c04181c81483475dcc6369487e7d0d653386ac46cf5131db2674da1521bf83",
+      "rows": 487659,
+      "date_range": [
+        "2017-01-02",
+        "2017-06-29"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2017-02.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "8a408ff62ec03e29c73efe88594505d1a1708682be61d6cd055a21bd6e37b70a",
+      "rows": 300947,
+      "date_range": [
+        "2017-07-03",
+        "2017-12-29"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2018-01.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "a3ac7032eb6a83a9b242938514383c58d53a402b7382391308bff94a36ac9220",
+      "rows": 469833,
+      "date_range": [
+        "2018-01-01",
+        "2018-06-28"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2018-02.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "a02254e7b66a7fece98aad131216ff036ea11bdba2885aca6d828c5121704ec0",
+      "rows": 493169,
+      "date_range": [
+        "2018-07-02",
+        "2018-12-28"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2019-01.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "af6545e8275cc9f3cef6142457456924452e1c2bf14df29317bb1b0939abcb6f",
+      "rows": 496730,
+      "date_range": [
+        "2019-01-02",
+        "2019-06-27"
+      ]
+    },
+    {
+      "source_id": "P01",
+      "file": "data/raw/anp/ca-2019-02.csv",
+      "origin_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
+      "acquisition": "manual",
+      "retrieved_at": "2026-12-13",
+      "sha256": "26ee832239c3bdac6c212e0a27765647f52822a550eb9b57f5a24906aab43fe6",
+      "rows": 507299,
+      "date_range": [
+        "2019-07-01",
+        "2019-12-31"
+      ]
     },
     {
       "source_id": "P01",
