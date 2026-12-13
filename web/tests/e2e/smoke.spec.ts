@@ -257,6 +257,30 @@ test.describe('Rota Energética E2E smoke suite', () => {
     });
   });
 
+  test('corridors map shows an error with retry when the GeoJSON chunk fails to load', async ({
+    page,
+  }) => {
+    const geoChunk = /brazil_states\.geo.*\.(?:js|json)/;
+    await page.route(geoChunk, (route) => route.abort());
+    await page.goto('/rota-energetica/');
+    const corredoresSection = page.locator('#corredores');
+    await corredoresSection.scrollIntoViewIfNeeded();
+
+    const alert = corredoresSection.getByRole('alert');
+    await expect(alert).toContainText('Não foi possível carregar a malha territorial.', {
+      timeout: 15_000,
+    });
+
+    await page.unroute(geoChunk);
+    await alert.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(alert).toBeHidden({ timeout: 15_000 });
+    await expect(
+      corredoresSection.getByText('Carregando malha territorial...')
+    ).toBeHidden({
+      timeout: 15_000,
+    });
+  });
+
   test('price history island loads JSON series, switches units, and displays accessible table', async ({
     page,
   }) => {
@@ -275,8 +299,10 @@ test.describe('Rota Energética E2E smoke suite', () => {
       timeout: 15_000,
     });
 
+    const brentBtn = region.getByRole('button', { name: 'Brent 1987+' });
+    await brentBtn.click();
+    await expect(brentBtn).toHaveAttribute('aria-pressed', 'true');
     const originalBtn = region.getByRole('button', { name: 'Original' });
-    await originalBtn.click();
     await expect(originalBtn).toHaveAttribute('aria-pressed', 'true');
 
     const tableBtn = region.getByRole('button', {
@@ -288,6 +314,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const table = region.locator('table');
     await expect(table).toBeVisible();
     await expect(table).toContainText('Semana ISO');
+    await expect(table).toContainText('Brent');
     await expect(table.locator('tbody tr').first()).toBeVisible();
   });
 
@@ -407,6 +434,21 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(drawerSection.getByText(/Valor deve ser maior que zero/)).toBeVisible();
     await dieselConsumption.blur();
     await expect(dieselConsumption).toHaveValue(originalDiesel);
+
+    await drawerSection.getByRole('tab', { name: /Globais/ }).click();
+    const discountInput = drawerSection.locator('#param-discount-rate-number');
+    await discountInput.fill('0');
+    await expect(drawerSection.getByText(/Informe uma fração/)).toBeHidden();
+    await discountInput.blur();
+    await expect(discountInput).toHaveValue('0');
+
+    await drawerSection.getByRole('tab', { name: /Biometano/ }).click();
+    const bioCiInput = drawerSection.locator('#biometano-carbon-intensity-number');
+    const originalBioCi = await bioCiInput.inputValue();
+    await bioCiInput.fill('-10');
+    await expect(drawerSection.getByText(/Valor não pode ser negativo/)).toBeVisible();
+    await bioCiInput.blur();
+    await expect(bioCiInput).toHaveValue(originalBioCi);
 
     const sourceChip = drawerSection
       .getByRole('button', { name: /^Ver detalhes da fonte / })

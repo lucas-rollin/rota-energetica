@@ -5,7 +5,8 @@ import {
   useSharedFleetSize,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
-import { DEFAULT_PARAMETERS, LOCAL_POLLUTANTS_DATA } from '../../lib/data/catalogs';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
+import { LOCAL_POLLUTANTS_DATA } from '../../lib/data/pollutants';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';

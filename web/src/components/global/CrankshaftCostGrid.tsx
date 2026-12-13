@@ -1,4 +1,5 @@
 import React from 'react';
+import type { CrankshaftBrId } from '../../lib/calc/crankshaft';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 
@@ -12,7 +13,8 @@ interface CrankshaftCostGridProps {
   elecPriceBrl: number;
   bioPriceBrl: number;
   dieselPriceBrl: number;
-  cheapestBrIsElec: boolean;
+  cheapestBrId: CrankshaftBrId;
+  dieselLabel?: string;
 }
 
 export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
@@ -25,7 +27,8 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
   elecPriceBrl,
   bioPriceBrl,
   dieselPriceBrl,
-  cheapestBrIsElec,
+  cheapestBrId,
+  dieselLabel = FUEL_THEME.diesel.label,
 }) => {
   return (
     <div className="bg-base-100 border-base-300/70 flex flex-col justify-between rounded-xl border p-4 lg:col-span-5">
@@ -47,7 +50,7 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
               <span className={`text-xs font-bold ${FUEL_THEME.eletrico.textClass}`}>
                 🇧🇷 Eletricidade A4 (pátio multi-frota)
               </span>
-              {cheapestBrIsElec && (
+              {cheapestBrId === 'eletrico' && (
                 <span className="badge badge-sm badge-success">Menor BR</span>
               )}
             </div>
@@ -70,7 +73,7 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
               <span className={`text-xs font-bold ${FUEL_THEME.biometano.textClass}`}>
                 🇧🇷 Biometano BR
               </span>
-              {!cheapestBrIsElec && (
+              {cheapestBrId === 'biometano' && (
                 <span className="badge badge-sm badge-success">Menor BR</span>
               )}
             </div>
@@ -87,9 +90,14 @@ export const CrankshaftCostGrid: React.FC<CrankshaftCostGridProps> = ({
           </div>
 
           <div className={`rounded-lg border p-3 ${FUEL_THEME.diesel.surfaceCardClass}`}>
-            <span className={`text-xs font-bold ${FUEL_THEME.diesel.textClass}`}>
-              🇧🇷 Diesel B15
-            </span>
+            <div className="flex items-center justify-between gap-1">
+              <span className={`text-xs font-bold ${FUEL_THEME.diesel.textClass}`}>
+                🇧🇷 {dieselLabel}
+              </span>
+              {cheapestBrId === 'diesel' && (
+                <span className="badge badge-sm badge-success">Menor BR</span>
+              )}
+            </div>
             <div className="mt-1 flex items-baseline justify-between gap-2">
               <span
                 className={`font-mono text-lg font-black ${FUEL_THEME.diesel.textClass}`}

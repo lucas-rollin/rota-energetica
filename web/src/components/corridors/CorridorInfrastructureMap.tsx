@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Map as MapIcon, Table as TableIcon } from 'lucide-react';
-import { CORRIDORS_DATA, STATIONS_DATA } from '../../lib/data/catalogs';
+import { CORRIDORS_DATA, STATIONS_DATA } from '../../lib/data/corridors';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { formatNumber } from '../../lib/utils/format';
@@ -187,10 +187,14 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     return ['TODOS', ...Array.from(ufs).sort()];
   }, [visibleStations]);
 
+  const effectiveTableUfFilter = availableTableUfs.includes(tableUfFilter)
+    ? tableUfFilter
+    : 'TODOS';
+
   const tableStations = useMemo(() => {
-    if (tableUfFilter === 'TODOS') return visibleStations;
-    return visibleStations.filter((s) => s.state === tableUfFilter);
-  }, [visibleStations, tableUfFilter]);
+    if (effectiveTableUfFilter === 'TODOS') return visibleStations;
+    return visibleStations.filter((s) => s.state === effectiveTableUfFilter);
+  }, [visibleStations, effectiveTableUfFilter]);
 
   const summaryText = useMemo(() => {
     const networks: string[] = [];
@@ -354,7 +358,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
       <StationsTable
         visible={viewMode === 'table'}
         availableUfs={availableTableUfs}
-        selectedUf={tableUfFilter}
+        selectedUf={effectiveTableUfFilter}
         onSelectUf={setTableUfFilter}
         stations={tableStations}
       />

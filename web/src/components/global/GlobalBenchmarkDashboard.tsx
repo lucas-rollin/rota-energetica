@@ -4,8 +4,10 @@ import {
   calculateGlobalGridWtw,
   REFERENCE_DIESEL_THERMAL_EFFICIENCY,
 } from '../../lib/calc';
-import { DEFAULT_PARAMETERS, GLOBAL_BENCHMARKS_DATA } from '../../lib/data/catalogs';
+import { GLOBAL_BENCHMARKS_DATA } from '../../lib/data/benchmarks';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
+import { getDieselLabel } from '../../lib/theme/fuels';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -83,9 +85,10 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
     dieselMwhEq,
     bioMwhEq,
     elecMwhEq,
-    cheapestBrIsElec,
+    cheapestBrId,
     cheapestBrMwhEq,
   } = crankshaftMetrics;
+  const dieselLabel = getDieselLabel(liveParameters.general.biodiesel_blend.value);
 
   return (
     <div className="space-y-5">
@@ -95,8 +98,9 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
         foreignMinRenewablePct={foreignMinRenewablePct}
         foreignMaxRenewablePct={foreignMaxRenewablePct}
         bioWtWCnpe={liveParameters.vehicles.biometano.carbon_intensity?.value ?? 8.55}
-        cheapestBrIsElec={cheapestBrIsElec}
+        cheapestBrId={cheapestBrId}
         cheapestBrMwhEq={cheapestBrMwhEq}
+        dieselLabel={dieselLabel}
       />
 
       <RegionalMatrixTable
@@ -117,7 +121,8 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
           elecPriceBrl={elecPriceBrl}
           bioPriceBrl={bioPriceBrl}
           dieselPriceBrl={dieselPriceBrl}
-          cheapestBrIsElec={cheapestBrIsElec}
+          cheapestBrId={cheapestBrId}
+          dieselLabel={dieselLabel}
         />
       </div>
 

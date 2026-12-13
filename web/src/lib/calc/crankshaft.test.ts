@@ -42,18 +42,19 @@ describe('crankshaft.ts', () => {
     expect(metrics.bioMwhEq).toBeGreaterThan(0);
     expect(metrics.elecMwhEq).toBeGreaterThan(0);
     expect(metrics.cheapestBrMwhEq).toBeCloseTo(
-      Math.min(metrics.bioMwhEq, metrics.elecMwhEq),
+      Math.min(metrics.dieselMwhEq, metrics.bioMwhEq, metrics.elecMwhEq),
       6
     );
-    expect(metrics.cheapestBrIsElec).toBe(metrics.elecMwhEq <= metrics.bioMwhEq);
+    expect(metrics.cheapestBrId).toBe('eletrico');
   });
 
-  it('handles electric vs biometano cheapest flip and fallback charging/payload defaults', () => {
+  it('handles electric, biometano, and diesel cheapest flips and fallback defaults', () => {
     const params = structuredClone(defaultParams);
     delete params.vehicles.eletrico.charging_efficiency;
     delete params.vehicles.eletrico.payload_penalty_kg;
     params.vehicles.eletrico.energy_price.value = 0.3;
     params.vehicles.biometano.energy_price.value = 8.0;
+    params.vehicles.diesel.energy_price.value = 8.0;
 
     const elecCheapest = calculateCrankshaftMetrics(params);
     expect(elecCheapest.payloadPenaltyAbsKg).toBe(2400);
@@ -61,14 +62,20 @@ describe('crankshaft.ts', () => {
       0.9 * REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY,
       6
     );
-    expect(elecCheapest.cheapestBrIsElec).toBe(true);
+    expect(elecCheapest.cheapestBrId).toBe('eletrico');
     expect(elecCheapest.cheapestBrMwhEq).toBeCloseTo(elecCheapest.elecMwhEq, 6);
 
     params.vehicles.eletrico.energy_price.value = 3.5;
     params.vehicles.biometano.energy_price.value = 2.0;
     const bioCheapest = calculateCrankshaftMetrics(params);
-    expect(bioCheapest.cheapestBrIsElec).toBe(false);
+    expect(bioCheapest.cheapestBrId).toBe('biometano');
     expect(bioCheapest.cheapestBrMwhEq).toBeCloseTo(bioCheapest.bioMwhEq, 6);
+
+    params.vehicles.biometano.energy_price.value = 7.5;
+    params.vehicles.diesel.energy_price.value = 3.5;
+    const dieselCheapest = calculateCrankshaftMetrics(params);
+    expect(dieselCheapest.cheapestBrId).toBe('diesel');
+    expect(dieselCheapest.cheapestBrMwhEq).toBeCloseTo(dieselCheapest.dieselMwhEq, 6);
   });
 
   it('throws on zero or non-positive divisors instead of returning Infinity', () => {

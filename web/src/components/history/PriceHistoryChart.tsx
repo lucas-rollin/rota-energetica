@@ -15,7 +15,7 @@ import {
   useSharedPriceWindow,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
-import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { usePricesHistory } from '../../lib/data/usePricesHistory';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../lib/types/parameters';
@@ -245,7 +245,12 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
           <button
             key={opt.id}
             type="button"
-            onClick={() => setManualRange({ mode: opt.id, windowKey })}
+            onClick={() => {
+              setManualRange({ mode: opt.id, windowKey });
+              if (opt.id === 'all' && unitMode !== 'nominal') {
+                setUnitMode('nominal');
+              }
+            }}
             aria-pressed={rangeMode === opt.id}
             className={`join-item btn btn-xs ${
               rangeMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'
@@ -267,7 +272,12 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
           <button
             key={opt.id}
             type="button"
-            onClick={() => setUnitMode(opt.id)}
+            onClick={() => {
+              setUnitMode(opt.id);
+              if (opt.id !== 'nominal' && rangeMode === 'all') {
+                setManualRange({ mode: 'anp', windowKey });
+              }
+            }}
             aria-pressed={unitMode === opt.id}
             className={`join-item btn btn-xs ${
               unitMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'

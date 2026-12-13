@@ -2,11 +2,8 @@ import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
-import {
-  CORRIDORS_DATA,
-  DEFAULT_PARAMETERS,
-  STATION_SOURCE_IDS,
-} from '../../lib/data/catalogs';
+import { CORRIDORS_DATA, STATION_SOURCE_IDS } from '../../lib/data/corridors';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getSource } from '../../lib/data/sources';
 import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types';
