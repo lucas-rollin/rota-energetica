@@ -4,9 +4,14 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-from pipeline.models.common import JsonCatalogModel, QualityBadge, SourceId
+from pipeline.models.common import (
+    IsoTimestampStr,
+    JsonCatalogModel,
+    QualityBadge,
+    SourceId,
+)
 
 StationTechnology = Literal["biomethane_cng", "electric_hpc"]
 StationStatus = Literal["Operacional", "Em Expansão", "Planejado"]
@@ -62,6 +67,8 @@ class PowertrainEvaluation(BaseModel):
     )
     emission_reduction_percent: float = Field(
         ...,
+        ge=-100,
+        le=100,
         description="Redução percentual de emissões de GEE vs diesel.",
         title="Emission Reduction Percent",
     )
@@ -113,7 +120,7 @@ class FreightCorridor(BaseModel):
         description="Principais rodovias que compõem o corredor.",
         title="Highways",
     )
-    route_waypoints: list[list[float]] | None = Field(
+    route_waypoints: list[tuple[float, float]] | None = Field(
         default=None,
         description="Sequência ordenada de coordenadas [longitude, latitude] representando o traçado esquemático do corredor.",
         title="Route Waypoints",
@@ -147,7 +154,7 @@ class CorridorsCatalog(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data de geração do catálogo.",
         title="Generated At",
@@ -261,6 +268,16 @@ class FuelStation(BaseModel):
         title="Source Id",
     )
 
+    @model_validator(mode="after")
+    def _validate_electric_hpc_power(self) -> FuelStation:
+        if self.technology == "electric_hpc" and (
+            self.power_kw is None or self.power_kw <= 150
+        ):
+            raise ValueError(
+                "FuelStation with technology 'electric_hpc' requires power_kw > 150 kW."
+            )
+        return self
+
 
 class CorridorFuelStationsCatalog(JsonCatalogModel):
     """Catalog of georeferenced highway refueling and HPC charging hubs."""
@@ -274,7 +291,7 @@ class CorridorFuelStationsCatalog(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data de geração do catálogo.",
         title="Generated At",

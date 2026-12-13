@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from pipeline.models.common import JsonCatalogModel, SourceId
+from pipeline.models.common import IsoTimestampStr, JsonCatalogModel, SourceId
 
 
 class LegalLimitsWhtc(BaseModel):
@@ -16,21 +16,25 @@ class LegalLimitsWhtc(BaseModel):
 
     nox_g_kwh: float = Field(
         ...,
+        ge=0,
         description="Limite regulatório de NOx em g/kWh (ciclo WHTC).",
         title="NOx Limit (g/kWh)",
     )
     pm_g_kwh: float = Field(
         ...,
+        ge=0,
         description="Limite regulatório de Material Particulado em g/kWh.",
         title="PM Limit (g/kWh)",
     )
     co_g_kwh: float = Field(
         ...,
+        ge=0,
         description="Limite regulatório de Monóxido de Carbono em g/kWh.",
         title="CO Limit (g/kWh)",
     )
     ch4_slip_g_kwh: float = Field(
         ...,
+        ge=0,
         description="Limite regulatório de metano fugitivo (slip) em g/kWh.",
         title="CH4 Slip Limit (g/kWh)",
     )
@@ -95,11 +99,15 @@ class PowertrainPollutants(BaseModel):
     )
     nox_reduction_percent: float = Field(
         ...,
+        ge=-100,
+        le=100,
         description="Redução percentual de NOx em relação ao diesel Euro VI.",
         title="NOx Reduction Percent",
     )
     pm_reduction_percent: float = Field(
         ...,
+        ge=-100,
+        le=100,
         description="Redução percentual de Material Particulado vs diesel Euro VI.",
         title="PM Reduction Percent",
     )
@@ -117,7 +125,7 @@ class LocalPollutantsCatalog(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data de geração do catálogo.",
         title="Generated At",
@@ -229,7 +237,7 @@ class GlobalBenchmarksCatalog(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data de geração do catálogo.",
         title="Generated At",

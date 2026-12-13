@@ -7,21 +7,25 @@
       "properties": {
         "nox_g_kwh": {
           "description": "Limite regulatório de NOx em g/kWh (ciclo WHTC).",
+          "minimum": 0,
           "title": "NOx Limit (g/kWh)",
           "type": "number"
         },
         "pm_g_kwh": {
           "description": "Limite regulatório de Material Particulado em g/kWh.",
+          "minimum": 0,
           "title": "PM Limit (g/kWh)",
           "type": "number"
         },
         "co_g_kwh": {
           "description": "Limite regulatório de Monóxido de Carbono em g/kWh.",
+          "minimum": 0,
           "title": "CO Limit (g/kWh)",
           "type": "number"
         },
         "ch4_slip_g_kwh": {
           "description": "Limite regulatório de metano fugitivo (slip) em g/kWh.",
+          "minimum": 0,
           "title": "CH4 Slip Limit (g/kWh)",
           "type": "number"
         }
@@ -93,11 +97,15 @@
         },
         "nox_reduction_percent": {
           "description": "Redução percentual de NOx em relação ao diesel Euro VI.",
+          "maximum": 100,
+          "minimum": -100,
           "title": "NOx Reduction Percent",
           "type": "number"
         },
         "pm_reduction_percent": {
           "description": "Redução percentual de Material Particulado vs diesel Euro VI.",
+          "maximum": 100,
+          "minimum": -100,
           "title": "PM Reduction Percent",
           "type": "number"
         }
@@ -142,6 +150,7 @@
     },
     "generated_at": {
       "description": "Data de geração do catálogo.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
       "title": "Generated At",
       "type": "string"
     },

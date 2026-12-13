@@ -6,7 +6,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from pipeline.models.common import JsonCatalogModel, QualityBadge, SourceId
+from pipeline.models.common import (
+    IsoDateStr,
+    IsoTimestampStr,
+    JsonCatalogModel,
+    QualityBadge,
+    SourceId,
+)
 
 
 class PricePoint(BaseModel):
@@ -14,23 +20,27 @@ class PricePoint(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    week: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-W[0-9]{2}$")] = Field(
+    week: Annotated[
+        str, StringConstraints(pattern=r"^[0-9]{4}-W(?:0[1-9]|[1-4][0-9]|5[0-3])$")
+    ] = Field(
         ...,
         description="ISO year and week string (e.g. '2026-W24').",
         title="Week",
     )
-    date: str = Field(
+    date: IsoDateStr = Field(
         ...,
         description="Reference calendar date (start of collection or week, AAAA-MM-DD).",
         title="Date",
     )
     price_nominal: float = Field(
         ...,
+        gt=0,
         description="Nominal price in original unit (e.g. R$/L, R$/m³, US$/bbl).",
         title="Price Nominal",
     )
     price_mj: float | None = Field(
         default=None,
+        gt=0,
         description="Converted energy price in R$/MJ using LHV, if applicable.",
         title="Price per MJ",
     )
@@ -57,7 +67,7 @@ class FuelSeries(BaseModel):
         description="Source ID registered in sources.json (e.g. P01, P02).",
         title="Source Id",
     )
-    retrieved_at: str | None = Field(
+    retrieved_at: IsoDateStr | None = Field(
         default=None,
         description="Reference retrieval date from manifest.json (AAAA-MM-DD).",
         title="Retrieved At",
@@ -91,12 +101,12 @@ class PricesHistory(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Timestamp of dataset generation.",
         title="Generated At",
     )
-    reference_uf: str = Field(
+    reference_uf: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")] = Field(
         default="SC",
         description="Reference federated state (UF).",
         title="Reference UF",
@@ -113,13 +123,15 @@ class DefaultPriceItem(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    value: float = Field(..., title="Value")
-    unit: str = Field(..., title="Unit")
-    source_id: str = Field(..., title="Source Id")
+    value: float = Field(..., gt=0, title="Value")
+    unit: str = Field(..., min_length=1, title="Unit")
+    source_id: SourceId = Field(..., title="Source Id")
     badge: QualityBadge = Field(..., title="Badge")
     notes: str = Field(..., title="Notes")
-    weeks_window: int | None = Field(default=None, title="Weeks Window")
-    reference_uf: str = Field(..., title="Reference UF")
+    weeks_window: int | None = Field(default=None, ge=1, title="Weeks Window")
+    reference_uf: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")] = Field(
+        ..., title="Reference UF"
+    )
     is_fallback: bool = Field(default=False, title="Is Fallback")
 
 
@@ -132,7 +144,7 @@ class DefaultPricesCatalog(JsonCatalogModel):
         title="$schema",
     )
     schema_version: Literal[1] = Field(default=1, title="Schema Version")
-    generated_at: str = Field(..., title="Generated At")
+    generated_at: IsoTimestampStr = Field(..., title="Generated At")
     defaults: dict[str, DefaultPriceItem] = Field(
         default_factory=dict, title="Defaults"
     )

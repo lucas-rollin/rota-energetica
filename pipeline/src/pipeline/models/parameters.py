@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
+import math
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from pipeline.config import BEN_BIODIESEL_LHV_MJ_PER_L, BEN_DIESEL_FOSSIL_LHV_MJ_PER_L
-from pipeline.models.common import JsonCatalogModel, QualityBadge, SourceId
+from pipeline.models.common import (
+    IsoTimestampStr,
+    JsonCatalogModel,
+    QualityBadge,
+    SourceId,
+)
 
 
 class ParameterItem(BaseModel):
@@ -58,6 +62,30 @@ class ParameterItem(BaseModel):
         description="Incremento sugerido para o slider/controle numérico.",
         title="Step",
     )
+
+    @model_validator(mode="after")
+    def _validate_bounds_and_step(self) -> ParameterItem:
+        if not math.isfinite(self.value):
+            raise ValueError(f"Parameter value must be finite (got {self.value}).")
+        if self.min is not None and not math.isfinite(self.min):
+            raise ValueError(f"Parameter min must be finite (got {self.min}).")
+        if self.max is not None and not math.isfinite(self.max):
+            raise ValueError(f"Parameter max must be finite (got {self.max}).")
+        if self.min is not None and self.max is not None and self.min > self.max:
+            raise ValueError(
+                f"Parameter min ({self.min}) cannot exceed max ({self.max})."
+            )
+        if self.min is not None and self.value < self.min:
+            raise ValueError(
+                f"Parameter value ({self.value}) is below min ({self.min})."
+            )
+        if self.max is not None and self.value > self.max:
+            raise ValueError(
+                f"Parameter value ({self.value}) exceeds max ({self.max})."
+            )
+        if self.step is not None and (not math.isfinite(self.step) or self.step <= 0):
+            raise ValueError(f"Parameter step must be positive (got {self.step}).")
+        return self
 
 
 class GeneralParameters(BaseModel):
@@ -181,7 +209,7 @@ class SimulationParameters(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data de geração ou última revisão dos parâmetros (timestamp ISO-8601, ex.: AAAA-MM-DDTHH:MM:SS-03:00).",
         title="Generated At",
@@ -197,7 +225,15 @@ class SimulationParameters(JsonCatalogModel):
 
     @model_validator(mode="after")
     def _validate_input_vs_derived_fields(self) -> SimulationParameters:
-        """Enforce strict input-XOR-derived separation across vehicle parameters."""
+        """Enforce canonical powertrain keys and strict input-XOR-derived field separation."""
+        expected_keys = {"diesel", "gnv", "biometano", "eletrico"}
+        actual_keys = set(self.vehicles.keys())
+        if actual_keys != expected_keys:
+            raise ValueError(
+                "SimulationParameters.vehicles must contain exact canonical keys "
+                f"{sorted(expected_keys)} (got {sorted(actual_keys)})."
+            )
+
         for alt_id, vehicle in self.vehicles.items():
             if alt_id == "diesel":
                 if vehicle.energy_density is not None:
@@ -230,16 +266,6 @@ class SimulationParameters(JsonCatalogModel):
                     )
         return self
 
-    @classmethod
-    def export_schema(cls, output_path: Path) -> None:
-        """Export JSON Schema to file."""
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        schema = cls.model_json_schema()
-        schema = {"$schema": "https://json-schema.org/draft/2020-12/schema", **schema}
-        output_path.write_text(
-            json.dumps(schema, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
-
 
 def compute_diesel_blended_lhv(params: SimulationParameters) -> float:
     """Compute volumetric blended LHV (MJ/L) for Diesel B from general.biodiesel_blend."""
@@ -251,7 +277,12 @@ def compute_biomethane_consumption(params: SimulationParameters) -> float:
     """Derive volumetric biomethane consumption (km/m³) preserving GNV MJ/km demand."""
     gnv = params.vehicles["gnv"]
     bio = params.vehicles["biometano"]
-    assert gnv.consumption is not None
-    assert gnv.energy_density is not None
-    assert bio.energy_density is not None
+    if (
+        gnv.consumption is None
+        or gnv.energy_density is None
+        or bio.energy_density is None
+    ):
+        raise ValueError(
+            "gnv.consumption, gnv.energy_density, and biometano.energy_density are required."
+        )
     return gnv.consumption.value * (bio.energy_density.value / gnv.energy_density.value)
