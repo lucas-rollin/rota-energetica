@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Info, TriangleAlert } from 'lucide-react';
-import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
@@ -115,6 +115,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           <ResultCards
             results={results}
             dieselPurchasePrice={vehiclePurchasePrices.diesel}
+            dieselLabel={getDieselLabel(effectiveParams.general.biodiesel_blend.value)}
             vehiclePurchasePrices={vehiclePurchasePrices}
             energyPrices={energyPrices}
             residualBand={residualBand}
@@ -167,7 +168,10 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
               <TcoComparisonChart
                 results={results}
                 params={effectiveParams}
-                horizonYears={Math.round(effectiveParams.general.horizon_years.value)}
+                horizonYears={Math.max(
+                  1,
+                  Math.round(effectiveParams.general.horizon_years.value)
+                )}
                 fleetSize={fleetSize}
                 dieselLabel={getDieselLabel(
                   effectiveParams.general.biodiesel_blend.value

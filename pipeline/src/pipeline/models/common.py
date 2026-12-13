@@ -14,6 +14,13 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 QualityBadge = Literal["Primária", "Adaptada", "Ilustrativa"]
 SourceCategory = Literal["A", "B", "C", "D"]
 SourceId = Annotated[str, StringConstraints(pattern=r"^[A-Z][0-9]{2}$")]
+IsoDateStr = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+IsoTimestampStr = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
+    ),
+]
 
 
 def get_current_iso_timestamp() -> str:

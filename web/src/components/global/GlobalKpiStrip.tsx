@@ -1,5 +1,6 @@
 import React from 'react';
 import { Banknote, Globe, Leaf, Zap } from 'lucide-react';
+import type { CrankshaftBrId } from '../../lib/calc/crankshaft';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 
@@ -9,8 +10,9 @@ interface GlobalKpiStripProps {
   foreignMinRenewablePct: number;
   foreignMaxRenewablePct: number;
   bioWtWCnpe: number;
-  cheapestBrIsElec: boolean;
+  cheapestBrId: CrankshaftBrId;
   cheapestBrMwhEq: number;
+  dieselLabel?: string;
 }
 
 export const GlobalKpiStrip: React.FC<GlobalKpiStripProps> = ({
@@ -19,10 +21,17 @@ export const GlobalKpiStrip: React.FC<GlobalKpiStripProps> = ({
   foreignMinRenewablePct,
   foreignMaxRenewablePct,
   bioWtWCnpe,
-  cheapestBrIsElec,
+  cheapestBrId,
   cheapestBrMwhEq,
+  dieselLabel = FUEL_THEME.diesel.label,
 }) => {
-  const cheapestFuelTheme = cheapestBrIsElec ? FUEL_THEME.eletrico : FUEL_THEME.biometano;
+  const cheapestFuelTheme = FUEL_THEME[cheapestBrId];
+  const cheapestFuelSubtitle =
+    cheapestBrId === 'eletrico'
+      ? 'Eletricidade A4 (pátio)'
+      : cheapestBrId === 'biometano'
+        ? 'Biometano Brasil'
+        : dieselLabel;
 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -71,9 +80,7 @@ export const GlobalKpiStrip: React.FC<GlobalKpiStripProps> = ({
           R$ {formatNumber(cheapestBrMwhEq, 0)}{' '}
           <span className="text-base-content/70 text-xs font-normal">/MWh-eq</span>
         </div>
-        <p className="text-base-content/75 mt-0.5 text-xs">
-          {cheapestBrIsElec ? 'Eletricidade A4 (pátio)' : 'Biometano Brasil'}
-        </p>
+        <p className="text-base-content/75 mt-0.5 text-xs">{cheapestFuelSubtitle}</p>
       </div>
 
       <div className="bg-base-100 border-base-300/70 rounded-xl border p-3.5">

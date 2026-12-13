@@ -1,0 +1,23 @@
+name: Solicitação de Remoção ou Correção de Dados
+description: Solicite a retirada ou revisão de dados conforme LICENSE-DATA.md §6.
+title: "[Dados / Remoção]: "
+labels: ["data-governance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conforme previsto em [`LICENSE-DATA.md`](https://github.com/lucas-rollin/rota-energetica/blob/main/LICENSE-DATA.md), detentores de direitos ou responsáveis por bases citadas podem solicitar a remoção ou retificação de registros. O item será retirado de `data/processed/` e do site na próxima publicação.
+  - type: input
+    id: source_id
+    attributes:
+      label: Código da fonte ou arquivo afetado
+      description: Ex.: P06, I09, data/processed/corridor_fuel_stations.json
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalhes da solicitação
+      description: Descreva os motivos da remoção ou correção e, se aplicável, a atribuição correta.
+    validations:
+      required: true

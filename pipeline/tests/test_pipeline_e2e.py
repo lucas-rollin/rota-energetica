@@ -181,13 +181,21 @@ def test_cli_build_check_defaults_and_export_schemas(
     )
     assert cli.build_cmd(["--raw-dir", str(raw_dir), "--output", str(out_history)]) == 0
 
-    # 3. defaults dry-run & --apply (preserves biomethane unless --biomethane-price is passed)
-    seeded_params = SimulationParameters.load(data_dir / "parameters.json")
-    seeded_params.vehicles["biometano"].energy_price.value = 5.45
-    seeded_params.save(data_dir / "parameters.json")
-
+    # 3. defaults dry-run & --apply: syncs standard P05/Adaptada biomethane with GNV shift
     assert cli.defaults_cmd(["--history", str(out_history)]) == 0
     assert (processed_dir / "default_prices.json").exists()
+    assert cli.defaults_cmd(["--history", str(out_history), "--apply"]) == 0
+    synced_params = SimulationParameters.load(data_dir / "parameters.json")
+    assert synced_params.vehicles["diesel"].energy_price.value == pytest.approx(7.20)
+    assert synced_params.vehicles["gnv"].energy_price.value == pytest.approx(4.90)
+    assert synced_params.vehicles["biometano"].energy_price.value == pytest.approx(5.89)
+
+    # Custom biomethane contracts (badge != 'Adaptada') are preserved unless --biomethane-price is passed
+    seeded_params = SimulationParameters.load(data_dir / "parameters.json")
+    seeded_params.vehicles["biometano"].energy_price.value = 5.45
+    seeded_params.vehicles["biometano"].energy_price.badge = "Ilustrativa"
+    seeded_params.save(data_dir / "parameters.json")
+
     assert cli.defaults_cmd(["--history", str(out_history), "--apply"]) == 0
     updated_params = SimulationParameters.load(data_dir / "parameters.json")
     assert updated_params.vehicles["diesel"].energy_price.value == pytest.approx(7.20)

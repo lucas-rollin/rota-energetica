@@ -6,14 +6,17 @@
       "description": "Calculated default price baseline with provenance.",
       "properties": {
         "value": {
+          "exclusiveMinimum": 0,
           "title": "Value",
           "type": "number"
         },
         "unit": {
+          "minLength": 1,
           "title": "Unit",
           "type": "string"
         },
         "source_id": {
+          "pattern": "^[A-Z][0-9]{2}$",
           "title": "Source Id",
           "type": "string"
         },
@@ -33,6 +36,7 @@
         "weeks_window": {
           "anyOf": [
             {
+              "minimum": 1,
               "type": "integer"
             },
             {
@@ -43,6 +47,7 @@
           "title": "Weeks Window"
         },
         "reference_uf": {
+          "pattern": "^[A-Z]{2}$",
           "title": "Reference UF",
           "type": "string"
         },
@@ -86,6 +91,7 @@
       "type": "integer"
     },
     "generated_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
       "title": "Generated At",
       "type": "string"
     },

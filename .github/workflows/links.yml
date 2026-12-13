@@ -27,5 +27,5 @@ jobs:
             --timeout 20
             --max-retries 2
             --accept 200..299,403,429
-            README.md CONTRIBUTING.md LICENSE-DATA.md docs/ data/sources.json web/src/
+            README.md CONTRIBUTING.md LICENSE-DATA.md SECURITY.md CODE_OF_CONDUCT.md CITATION.cff web/README.md pipeline/README.md data/processed/README.md docs/ data/sources.json web/src/
           fail: true

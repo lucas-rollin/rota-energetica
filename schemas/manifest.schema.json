@@ -13,6 +13,7 @@
         },
         "file": {
           "description": "Caminho do arquivo, relativo à raiz do repositório, com '/'.",
+          "minLength": 1,
           "title": "File",
           "type": "string"
         },
@@ -33,6 +34,7 @@
         },
         "retrieved_at": {
           "description": "Data do download (AAAA-MM-DD).",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "title": "Retrieved At",
           "type": "string"
         },
@@ -60,6 +62,7 @@
           "anyOf": [
             {
               "items": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                 "type": "string"
               },
               "maxItems": 2,
@@ -123,6 +126,7 @@
     },
     "generated_at": {
       "description": "Data da última alteração do manifest.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
       "title": "Generated At",
       "type": "string"
     },

@@ -4,7 +4,7 @@ import {
   BASE_CHART_LEGEND,
   getChartTheme,
   getNarrowChartMedia,
-  TCO_BREAKDOWN_COLORS,
+  getTcoBreakdownColors,
 } from '../../../lib/theme/chartTheme';
 import type { AlternativeId } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
@@ -20,11 +20,11 @@ export interface TcoAlternativeItem {
 
 function formatYAxisCurrency(value: number, isPerKm: boolean): string {
   if (isPerKm) {
-    return `R$ ${value.toFixed(2)}`;
+    return `R$ ${formatNumber(value, 2)}`;
   }
-  if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-  return `R$ ${value}`;
+  if (value >= 1_000_000) return `R$ ${formatNumber(value / 1_000_000, 1)}M`;
+  if (value >= 1_000) return `R$ ${formatNumber(value / 1_000, 0)}k`;
+  return `R$ ${formatNumber(value, 0)}`;
 }
 
 export interface BuildTcoComparisonInput {
@@ -101,7 +101,9 @@ export function buildTcoComparisonTableAndSummary({
     ];
   });
 
-  const summaryText = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} anos${
+  const summaryText = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} ${
+    horizonYears === 1 ? 'ano' : 'anos'
+  }${
     fleetSize > 1 ? ` para frota de ${fleetSize} caminhões` : ''
   }. A alternativa com menor TCO acumulado é ${minAlt.name}. Destaque: ${minAlt.name}.`;
 
@@ -121,6 +123,7 @@ export function buildTcoComparisonOption({
   const categories = alternatives.map((a) => a.name);
   const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
     getChartTheme(isDark);
+  const breakdownColors = getTcoBreakdownColors(isDark);
 
   const isTotal = metricMode === 'total';
   const multiplier = isTotal ? fleetSize : 1;
@@ -187,7 +190,8 @@ export function buildTcoComparisonOption({
 
         for (const item of items) {
           if (item.value <= 0) continue;
-          const pct = sum > 0 ? ((item.value / sum) * 100).toFixed(1) : '0';
+          const pct =
+            sum > 0 ? formatNumber((item.value / sum) * 100, 1) : formatNumber(0, 1);
           const valStr = isTotal
             ? formatCurrency(item.value, 0)
             : `R$ ${formatNumber(item.value, 2)}/km`;
@@ -199,8 +203,9 @@ export function buildTcoComparisonOption({
         }
 
         const sumStr = isTotal ? formatCurrency(sum, 0) : `R$ ${formatNumber(sum, 2)}/km`;
+        const totalLabel = isTotal ? 'TCO Total' : 'Custo Nivelado';
         html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; justify-content: space-between; font-weight: bold;">
-          <span>TCO Total</span>
+          <span>${totalLabel}</span>
           <span style="font-family: monospace; color: ${tooltipText};">${sumStr}</span>
         </div>`;
         html += `</div>`;
@@ -249,7 +254,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: netInvestmentData,
-        color: TCO_BREAKDOWN_COLORS.netInvestment,
+        color: breakdownColors.netInvestment,
         emphasis: { focus: 'series' },
       },
       {
@@ -257,7 +262,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: energyData,
-        color: TCO_BREAKDOWN_COLORS.energy,
+        color: breakdownColors.energy,
         emphasis: { focus: 'series' },
       },
       {
@@ -265,7 +270,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: maintenanceData,
-        color: TCO_BREAKDOWN_COLORS.maintenance,
+        color: breakdownColors.maintenance,
         emphasis: { focus: 'series' },
       },
       {
@@ -273,7 +278,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: arlaData,
-        color: TCO_BREAKDOWN_COLORS.arla,
+        color: breakdownColors.arla,
         emphasis: { focus: 'series' },
       },
     ],

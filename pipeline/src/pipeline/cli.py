@@ -140,6 +140,21 @@ def _run_build(parsed: argparse.Namespace) -> int:
     aneel_file = (
         raw_dir / "aneel" / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
     )
+    if not parsed.skip_gates:
+        missing_inputs: list[str] = []
+        if not anp_files:
+            missing_inputs.append(f"ANP CSVs under '{anp_dir}'")
+        if not brent_file.is_file():
+            missing_inputs.append(f"EIA Brent CSV '{brent_file}'")
+        if not aneel_file.is_file():
+            missing_inputs.append(f"ANEEL tariff CSV '{aneel_file}'")
+        if missing_inputs:
+            print(
+                "Error: Required raw input(s) missing for 'pipeline build': "
+                + "; ".join(missing_inputs),
+                file=sys.stderr,
+            )
+            return 1
 
     manifest_path = repo_root / "data" / "manifest.json"
     retrieved_at_by_source: dict[str, str] = {}
@@ -175,6 +190,12 @@ def _run_build(parsed: argparse.Namespace) -> int:
             DEFAULT_CONFIG,
             sources_catalog=sources_catalog,
         )
+        for required_fuel in ("diesel_s10", "gnv", "eletrico", "brent"):
+            fuel_series = history.fuels.get(required_fuel)
+            if not fuel_series or not fuel_series.series:
+                gate_errors.append(
+                    f"Required fuel series '{required_fuel}' is missing or empty."
+                )
         for warn in gate_warnings:
             print(f"Warning: {warn}", file=sys.stderr)
         if gate_errors:
@@ -245,7 +266,7 @@ def configure_defaults_parser(parser: argparse.ArgumentParser) -> None:
         "--biomethane-price",
         type=float,
         default=None,
-        help="Explicit biomethane reference price (R$/m³); only overwrites parameters.json when passed.",
+        help="Explicit biomethane reference price (R$/m³); overrides custom/non-Adaptada parameters.json entries.",
     )
 
 
@@ -290,10 +311,38 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
-    try:
-        from pipeline.aggregator import parse_aneel_csv
+    biomethane_item = None
+    single_truck_monthly_kwh = 120000.0 / (0.8 * 0.9) / 12.0
+    if params_path.exists():
+        params = SimulationParameters.load(params_path)
+        bio_vehicle = params.vehicles.get("biometano")
+        if bio_vehicle is not None:
+            biomethane_item = bio_vehicle.energy_price
+        elec_vehicle = params.vehicles.get("eletrico")
+        annual_km = params.general.annual_distance_km.value
+        if (
+            elec_vehicle is not None
+            and elec_vehicle.consumption is not None
+            and elec_vehicle.consumption.value > 0
+        ):
+            eff = (
+                elec_vehicle.charging_efficiency.value
+                if elec_vehicle.charging_efficiency is not None
+                and elec_vehicle.charging_efficiency.value > 0
+                else 1.0
+            )
+            single_truck_monthly_kwh = (
+                annual_km / (elec_vehicle.consumption.value * eff) / 12.0
+            )
 
-        aneel_data = parse_aneel_csv(aneel_file, DEFAULT_CONFIG)
+    try:
+        from pipeline.aggregator import parse_aneel_tariff_detail
+
+        aneel_data = parse_aneel_tariff_detail(
+            aneel_file,
+            DEFAULT_CONFIG,
+            single_truck_monthly_kwh=single_truck_monthly_kwh,
+        )
     except Exception as e:
         print(
             f"Error: Failed to parse ANEEL data ({e}); nothing was written.",
@@ -301,19 +350,13 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
         )
         return 1
 
-    biomethane_item = None
-    if params_path.exists():
-        params = SimulationParameters.load(params_path)
-        bio_vehicle = params.vehicles.get("biometano")
-        if bio_vehicle is not None:
-            biomethane_item = bio_vehicle.energy_price
-
     catalog = compute_default_prices(
         history,
         DEFAULT_CONFIG,
         aneel_data=aneel_data,
         biomethane_price=parsed.biomethane_price,
         biomethane_item=biomethane_item,
+        single_truck_monthly_kwh=single_truck_monthly_kwh,
     )
     wrote_defaults = save_if_payload_changed(catalog, defaults_path)
     if wrote_defaults:
@@ -383,9 +426,15 @@ def _run_stations(parsed: argparse.Namespace) -> int:
     corridors_path = repo_root / "data" / "processed" / "corridors.json"
     sources_path = repo_root / "data" / "sources.json"
 
-    if not parsed.skip_geojson and raw_geojson.exists():
-        uf_count = build_brazil_states_geojson(raw_geojson, out_geojson)
-        print(f"Built '{out_geojson}' ({uf_count} UF features).")
+    if not parsed.skip_geojson:
+        if raw_geojson.exists():
+            uf_count = build_brazil_states_geojson(raw_geojson, out_geojson)
+            print(f"Built '{out_geojson}' ({uf_count} UF features).")
+        else:
+            print(
+                f"Warning: IBGE GeoJSON input not found at '{raw_geojson}'; skipping '{out_geojson}' rebuild.",
+                file=sys.stderr,
+            )
 
     def collect_errors(stations_catalog: CorridorFuelStationsCatalog) -> list[str]:
         errors = validate_stations_catalog(
@@ -398,6 +447,12 @@ def _run_stations(parsed: argparse.Namespace) -> int:
         return errors
 
     if parsed.input_csv is not None:
+        if not parsed.input_csv.is_file():
+            print(
+                f"Error: Stations input CSV not found at '{parsed.input_csv}'.",
+                file=sys.stderr,
+            )
+            return 1
         # Validate before writing so a bad CSV cannot overwrite the existing catalog.
         catalog = stations_catalog_from_csv(parsed.input_csv)
         if collect_errors(catalog):
@@ -406,13 +461,19 @@ def _run_stations(parsed: argparse.Namespace) -> int:
         save_if_payload_changed(catalog, stations_path)
         print(f"Ingested {len(catalog.stations)} stations into '{stations_path}'.")
 
-    if stations_path.exists():
-        stations_catalog = CorridorFuelStationsCatalog.load(stations_path)
-        if collect_errors(stations_catalog):
-            return 1
+    if not stations_path.exists():
         print(
-            f"Validated '{stations_path}' ({len(stations_catalog.stations)} stations, 0 errors)."
+            f"Error: Stations catalog not found at '{stations_path}'.",
+            file=sys.stderr,
         )
+        return 1
+
+    stations_catalog = CorridorFuelStationsCatalog.load(stations_path)
+    if collect_errors(stations_catalog):
+        return 1
+    print(
+        f"Validated '{stations_path}' ({len(stations_catalog.stations)} stations, 0 errors)."
+    )
 
     return 0
 

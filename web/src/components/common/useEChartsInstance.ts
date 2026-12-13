@@ -17,8 +17,8 @@ export function useEChartsInstance(
     let chart = echarts.getInstanceByDom(el);
     if (!chart) {
       chart = echarts.init(el, null, { renderer: 'svg' });
-      chartInstance.current = chart;
     }
+    chartInstance.current = chart;
 
     chart.setOption(option, true);
   }, [containerRef, option]);

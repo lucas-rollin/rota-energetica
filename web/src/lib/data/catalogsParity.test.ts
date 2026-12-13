@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import parametersJson from '../../../../data/parameters.json';
-import corridorsJson from '../../../../data/processed/corridors.json';
-import globalBenchmarksJson from '../../../../data/processed/global_benchmarks.json';
-import localPollutantsJson from '../../../../data/processed/local_pollutants.json';
+import { GLOBAL_BENCHMARKS_DATA } from './benchmarks';
+import { CORRIDORS_DATA, STATIONS_DATA, STATION_SOURCE_IDS } from './corridors';
+import { DEFAULT_PARAMETERS } from './parameters';
+import { LOCAL_POLLUTANTS_DATA } from './pollutants';
 import { simulate } from '../calc';
-import type { SimulationParameters } from '../types/parameters';
 
 describe('processed catalogs parity with simulation parameters', () => {
-  const params = parametersJson as unknown as SimulationParameters;
+  const params = DEFAULT_PARAMETERS;
+  const corridorsJson = CORRIDORS_DATA;
+  const localPollutantsJson = LOCAL_POLLUTANTS_DATA;
+  const globalBenchmarksJson = GLOBAL_BENCHMARKS_DATA;
   const sim = simulate(params);
+
+  it('exposes valid station source IDs matching stations catalog', () => {
+    expect(STATIONS_DATA.stations.length).toBeGreaterThan(0);
+    expect(STATION_SOURCE_IDS.length).toBeGreaterThan(0);
+  });
 
   it('matches corridors.json emission reductions and payload penalties against simulate(parameters)', () => {
     expect(sim.biometano.deltas).toBeDefined();

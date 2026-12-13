@@ -4,8 +4,10 @@ import {
   calculateGlobalGridWtw,
   REFERENCE_DIESEL_THERMAL_EFFICIENCY,
 } from '../../lib/calc';
-import { DEFAULT_PARAMETERS, GLOBAL_BENCHMARKS_DATA } from '../../lib/data/catalogs';
+import { GLOBAL_BENCHMARKS_DATA } from '../../lib/data/benchmarks';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
+import { getDieselLabel } from '../../lib/theme/fuels';
 import type { GlobalBenchmarksCatalog, RegionBenchmark } from '../../lib/types/catalogs';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -36,16 +38,22 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
     .map((k) => regions[k])
     .filter(Boolean) as RegionBenchmark[];
 
-  const br = regions.brasil;
+  const br = regions.brasil ?? regionList[0];
   const foreignRegions = regionList.filter((r) => r.code !== 'BR');
-  const foreignMinRenewablePct = Math.min(
-    ...foreignRegions.map((r) => r.renewable_grid_share_percent)
-  );
-  const foreignMaxRenewablePct = Math.max(
-    ...foreignRegions.map((r) => r.renewable_grid_share_percent)
-  );
+  const foreignShares = foreignRegions.map((r) => r.renewable_grid_share_percent);
+  const foreignMinRenewablePct =
+    foreignShares.length > 0 ? Math.min(...foreignShares) : 0;
+  const foreignMaxRenewablePct =
+    foreignShares.length > 0 ? Math.max(...foreignShares) : 0;
 
   const { crankshaftMetrics, wtwComparison, calcError } = useMemo(() => {
+    if (!br) {
+      return {
+        crankshaftMetrics: null,
+        wtwComparison: null,
+        calcError: 'Catálogo de regiões indisponível.',
+      };
+    }
     try {
       return {
         crankshaftMetrics: calculateCrankshaftMetrics(liveParameters),
@@ -62,9 +70,9 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
             : 'Erro ao calcular métricas para comparação global.',
       };
     }
-  }, [liveParameters, regions]);
+  }, [br, liveParameters, regions]);
 
-  if (calcError || !crankshaftMetrics || !wtwComparison) {
+  if (!br || calcError || !crankshaftMetrics || !wtwComparison) {
     return (
       <div role="alert" className="alert alert-error rounded-xl text-xs">
         <span className="font-bold">Erro no benchmark global:</span>
@@ -83,9 +91,10 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
     dieselMwhEq,
     bioMwhEq,
     elecMwhEq,
-    cheapestBrIsElec,
+    cheapestBrId,
     cheapestBrMwhEq,
   } = crankshaftMetrics;
+  const dieselLabel = getDieselLabel(liveParameters.general.biodiesel_blend.value);
 
   return (
     <div className="space-y-5">
@@ -95,8 +104,9 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
         foreignMinRenewablePct={foreignMinRenewablePct}
         foreignMaxRenewablePct={foreignMaxRenewablePct}
         bioWtWCnpe={liveParameters.vehicles.biometano.carbon_intensity?.value ?? 8.55}
-        cheapestBrIsElec={cheapestBrIsElec}
+        cheapestBrId={cheapestBrId}
         cheapestBrMwhEq={cheapestBrMwhEq}
+        dieselLabel={dieselLabel}
       />
 
       <RegionalMatrixTable
@@ -105,7 +115,7 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <GlobalWtwBars comparison={wtwComparison} />
+        <GlobalWtwBars comparison={wtwComparison} dieselLabel={dieselLabel} />
 
         <CrankshaftCostGrid
           dieselThermalEfficiency={REFERENCE_DIESEL_THERMAL_EFFICIENCY}
@@ -117,7 +127,8 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
           elecPriceBrl={elecPriceBrl}
           bioPriceBrl={bioPriceBrl}
           dieselPriceBrl={dieselPriceBrl}
-          cheapestBrIsElec={cheapestBrIsElec}
+          cheapestBrId={cheapestBrId}
+          dieselLabel={dieselLabel}
         />
       </div>
 

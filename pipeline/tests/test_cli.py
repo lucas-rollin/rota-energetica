@@ -165,3 +165,26 @@ def test_stations_rejects_invalid_csv_without_overwriting_catalog(
 
     assert cli.stations_cmd(["--skip-geojson", "--input-csv", str(bad_csv)]) == 1
     assert stations_path.read_bytes() == original
+
+
+def test_build_aborts_when_brent_or_aneel_raw_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """Verify 'pipeline build' refuses to emit broken output when Brent or ANEEL CSV is missing."""
+    repo_root = Path(__file__).resolve().parents[2]
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "parameters.json").write_bytes(
+        (repo_root / "data" / "parameters.json").read_bytes()
+    )
+    anp_dir = tmp_path / "data" / "raw" / "anp"
+    anp_dir.mkdir(parents=True)
+    (anp_dir / "ca-2026-01.csv").write_text(
+        "Estado - Sigla;Municipio;Produto;Data da Coleta;Valor de Venda\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;7,20\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(cli, "get_repo_root", lambda: tmp_path)
+
+    out_history = tmp_path / "data" / "processed" / "prices_history.json"
+    assert cli.build_cmd(["--output", str(out_history)]) == 1
+    assert not out_history.exists()

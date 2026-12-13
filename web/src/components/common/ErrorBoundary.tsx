@@ -24,10 +24,22 @@ export class ErrorBoundary extends React.Component<
     this.state = { hasError: false, message: null };
   }
 
-  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
-    const message =
-      error instanceof Error ? error.message : 'Erro inesperado ao renderizar a seção.';
-    return { hasError: true, message };
+  static getDerivedStateFromError(_error: unknown): ErrorBoundaryState {
+    return {
+      hasError: true,
+      message:
+        'Ocorreu uma falha inesperada ao renderizar este painel. Tente novamente ou restaure os parâmetros padrão.',
+    };
+  }
+
+  override componentDidCatch(error: unknown, info: React.ErrorInfo): void {
+    if (typeof console !== 'undefined' && typeof console.error === 'function') {
+      console.error(
+        `[ErrorBoundary${this.props.sectionLabel ? `: ${this.props.sectionLabel}` : ''}]`,
+        error,
+        info.componentStack
+      );
+    }
   }
 
   private handleReset = () => {

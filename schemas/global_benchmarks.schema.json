@@ -113,6 +113,7 @@
     },
     "generated_at": {
       "description": "Data de geração do catálogo.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
       "title": "Generated At",
       "type": "string"
     },

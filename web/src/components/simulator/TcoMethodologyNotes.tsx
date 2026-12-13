@@ -87,6 +87,8 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
   ];
 
+  const horizonYears = Math.max(1, Math.round(general.horizon_years.value));
+
   return (
     <ChapterMethodology
       id={TCO_METHODOLOGY_ID}
@@ -96,10 +98,10 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       <p>
         <strong>TCO descontado e custo nivelado (R$/km):</strong> soma o preço de
         aquisição (V₀) ao valor presente dos custos operacionais anuais descontados a{' '}
-        {formatNumber(general.discount_rate.value * 100, 1)}% a.a. em{' '}
-        {Math.round(general.horizon_years.value)} anos, subtraindo o valor presente da
-        revenda residual. O custo nivelado divide o TCO pelos quilômetros descontados no
-        mesmo horizonte.
+        {formatNumber(general.discount_rate.value * 100, 1)}% a.a. em {horizonYears}{' '}
+        {horizonYears === 1 ? 'ano' : 'anos'}, subtraindo o valor presente da revenda
+        residual. O custo nivelado divide o TCO pelos quilômetros descontados no mesmo
+        horizonte.
       </p>
       <p>
         <strong>Parcelas operacionais e premissas:</strong> inclui energia (considerando a

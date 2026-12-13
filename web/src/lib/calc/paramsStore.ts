@@ -6,18 +6,39 @@ const PARAMS_CHANGE_EVENT = 'rota:params-change';
 const PRICE_WINDOW_CHANGE_EVENT = 'rota:price-window-change';
 const FLEET_SIZE_CHANGE_EVENT = 'rota:fleet-size-change';
 
-let currentSharedParams: SimulationParameters | null = null;
-let currentSharedPriceWindow: ActivePriceWindow | null = null;
-let currentSharedFleetSize: number | null = null;
+const PARAMS_STORE_KEY = Symbol.for('rota.paramsStore');
+
+interface SharedParamsStore {
+  params: SimulationParameters | null;
+  priceWindow: ActivePriceWindow | null;
+  fleetSize: number | null;
+}
+
+type WindowWithStore = Window & {
+  [PARAMS_STORE_KEY]?: SharedParamsStore;
+};
+
+function getClientStore(): SharedParamsStore | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as WindowWithStore;
+  if (!win[PARAMS_STORE_KEY]) {
+    win[PARAMS_STORE_KEY] = {
+      params: null,
+      priceWindow: null,
+      fleetSize: null,
+    };
+  }
+  return win[PARAMS_STORE_KEY];
+}
 
 /**
  * Publishes updated simulation parameters across Astro islands on the main scroll page.
  */
 export function setSharedSimulationParams(params: SimulationParameters): void {
-  currentSharedParams = params;
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(PARAMS_CHANGE_EVENT));
-  }
+  const store = getClientStore();
+  if (!store) return;
+  store.params = params;
+  window.dispatchEvent(new CustomEvent(PARAMS_CHANGE_EVENT));
 }
 
 function subscribeParams(callback: () => void): () => void {
@@ -43,7 +64,7 @@ export function useSharedSimulationParams(
 ): SimulationParameters | undefined {
   return useSyncExternalStore(
     subscribeParams,
-    () => currentSharedParams ?? defaults,
+    () => getClientStore()?.params ?? defaults,
     () => defaults
   );
 }
@@ -53,10 +74,10 @@ export function useSharedSimulationParams(
  * so `PriceHistoryChart` highlights the corresponding period.
  */
 export function setSharedPriceWindow(windowSelection: ActivePriceWindow | null): void {
-  currentSharedPriceWindow = windowSelection;
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(PRICE_WINDOW_CHANGE_EVENT));
-  }
+  const store = getClientStore();
+  if (!store) return;
+  store.priceWindow = windowSelection;
+  window.dispatchEvent(new CustomEvent(PRICE_WINDOW_CHANGE_EVENT));
 }
 
 function subscribePriceWindow(callback: () => void): () => void {
@@ -73,7 +94,7 @@ function subscribePriceWindow(callback: () => void): () => void {
 export function useSharedPriceWindow(): ActivePriceWindow | null {
   return useSyncExternalStore(
     subscribePriceWindow,
-    () => currentSharedPriceWindow,
+    () => getClientStore()?.priceWindow ?? null,
     () => null
   );
 }
@@ -83,10 +104,10 @@ export function useSharedPriceWindow(): ActivePriceWindow | null {
  * opt-in to sync with the active simulator fleet size.
  */
 export function setSharedFleetSize(fleetSize: number): void {
-  currentSharedFleetSize = fleetSize;
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(FLEET_SIZE_CHANGE_EVENT));
-  }
+  const store = getClientStore();
+  if (!store) return;
+  store.fleetSize = fleetSize;
+  window.dispatchEvent(new CustomEvent(FLEET_SIZE_CHANGE_EVENT));
 }
 
 function subscribeFleetSize(callback: () => void): () => void {
@@ -103,7 +124,7 @@ function subscribeFleetSize(callback: () => void): () => void {
 export function useSharedFleetSize(defaultFleetSize = 1): number {
   return useSyncExternalStore(
     subscribeFleetSize,
-    () => currentSharedFleetSize ?? defaultFleetSize,
+    () => getClientStore()?.fleetSize ?? defaultFleetSize,
     () => defaultFleetSize
   );
 }

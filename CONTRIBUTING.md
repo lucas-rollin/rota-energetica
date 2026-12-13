@@ -56,6 +56,8 @@ Todo PR precisa passar nos mesmos portões automatizados de [`.github/workflows/
   - Lint e formatação com ESLint e Prettier (`pnpm lint` e `pnpm format:check`).
   - Checagem de tipos Astro/TypeScript (`pnpm check`) e build limpo (`pnpm build`).
   - Testes unitários com Vitest (`pnpm test:coverage`), exigindo `≥80%` de cobertura em *lines*, *statements*, *functions* e *branches* nos módulos cobertos.
+- **Documentação (`*.md`):**
+  - Opcional na verificação local: se utilizar `markdownlint-cli2` globalmente ou no editor, siga as regras de [`.markdownlint-cli2.jsonc`](.markdownlint-cli2.jsonc) (não é executado automaticamente em `scripts/ci.py` nem no CI).
 - **Acessibilidade e E2E (`web/tests/e2e/`):**
   - Suíte Playwright (`pnpm test:e2e`) com auditoria `@axe-core/playwright` (`0` violações `critical` ou `serious` WCAG 2.1 AA nas rotas `/` e `/fontes` em tema claro e escuro), ausência de overflow horizontal em `390px` e fonte mínima de `12px` (`text-xs`), além de tabelas acessíveis nos gráficos.
 - **Idioma e commits:** Interface, documentação (`docs/`) e mensagens exibidas ao usuário são escritas em **Português do Brasil (pt-BR)**; identificadores de código e mensagens de commit seguem inglês no formato [Conventional Commits](https://www.conventionalcommits.org/).

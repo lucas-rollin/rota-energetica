@@ -50,6 +50,7 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
   onVehicleReset,
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [advancedTab, setAdvancedTab] = useState<AdvancedTabId>('general');
 
   useEffect(() => {
@@ -121,6 +122,25 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
             className="flex flex-wrap gap-1.5"
             role="tablist"
             aria-label="Categorias de parâmetros do simulador"
+            onKeyDown={(e) => {
+              const currentIndex = tabs.findIndex((t) => t.id === advancedTab);
+              if (currentIndex === -1) return;
+              let nextIndex: number | null = null;
+              if (e.key === 'ArrowRight') {
+                nextIndex = (currentIndex + 1) % tabs.length;
+              } else if (e.key === 'ArrowLeft') {
+                nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+              } else if (e.key === 'Home') {
+                nextIndex = 0;
+              } else if (e.key === 'End') {
+                nextIndex = tabs.length - 1;
+              }
+              if (nextIndex === null) return;
+              e.preventDefault();
+              const nextTab = tabs[nextIndex];
+              setAdvancedTab(nextTab.id);
+              tabRefs.current[nextTab.id]?.focus();
+            }}
           >
             {tabs.map((tab) => {
               const isActive = advancedTab === tab.id;
@@ -128,9 +148,15 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
               return (
                 <button
                   key={tab.id}
+                  id={`advanced-tab-${tab.id}`}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
                   type="button"
                   role="tab"
+                  tabIndex={isActive ? 0 : -1}
                   aria-selected={isActive}
+                  aria-controls={`advanced-tabpanel-${tab.id}`}
                   onClick={() => setAdvancedTab(tab.id)}
                   className={`btn btn-xs gap-1.5 ${
                     isActive
@@ -155,7 +181,13 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div
+          id={`advanced-tabpanel-${advancedTab}`}
+          role="tabpanel"
+          aria-labelledby={`advanced-tab-${advancedTab}`}
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto p-4 focus:outline-none"
+        >
           {advancedTab === 'general' ? (
             <GeneralParametersPanel
               parameters={params.general}

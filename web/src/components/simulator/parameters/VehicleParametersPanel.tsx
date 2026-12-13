@@ -125,6 +125,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               label="Consumo operacional específico"
               item={parameters.consumption}
               defaultItem={defaultParameters.consumption}
+              mustBePositive
               onChange={(val) => onChange('consumption', val)}
               onReset={() => onReset('consumption')}
             />
@@ -166,6 +167,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
               label="Densidade energética (Poder Calorífico Inferior)"
               item={parameters.energy_density}
               defaultItem={defaultParameters.energy_density}
+              mustBePositive
               onChange={(val) => onChange('energy_density', val)}
               onReset={() => onReset('energy_density')}
             />
@@ -240,6 +242,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
             label="Eficiência de recarga (rede AC para bateria)"
             item={parameters.charging_efficiency}
             defaultItem={defaultParameters.charging_efficiency}
+            mustBePositive
             onChange={(val) => onChange('charging_efficiency', val)}
             onReset={() => onReset('charging_efficiency')}
           />

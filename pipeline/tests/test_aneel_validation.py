@@ -295,3 +295,18 @@ def test_validation_gates_all_error_branches():
     assert any("unknown source_id" in e for e in errs)
     assert any("non-positive price" in e for e in errs)
     assert any("sample_size=0" in e for e in errs)
+
+
+def test_aneel_pre_lc194_vigencia_notes_and_dynamic_single_truck():
+    """Pre-LC 194/2022 ANEEL vigencia formats 25% ICMS + 30.5% total tax dynamically."""
+    from pipeline.defaults import compute_default_prices
+
+    cfg = PipelineConfig()
+    catalog = compute_default_prices(
+        _valid_history(),
+        cfg,
+        aneel_data=(0.95, "REH 2.900/2021", "2021-08-22", 1.52),
+    )
+    notes = catalog.defaults["eletrico"].notes
+    assert "30,5%: ICMS 25%" in notes
+    assert "~R$ 1,52/kWh" in notes

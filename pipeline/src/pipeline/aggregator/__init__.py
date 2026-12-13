@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pipeline.aggregator.aneel import aggregate_aneel_series, parse_aneel_csv
+from pipeline.aggregator.aneel import (
+    AneelTariffSummary,
+    aggregate_aneel_series,
+    parse_aneel_csv,
+    parse_aneel_tariff_detail,
+)
 from pipeline.aggregator.anp import (
     AnpAggregationStats,
     aggregate_anp_series,
@@ -56,7 +61,8 @@ def build_prices_history(
 
     diesel_lhv = compute_diesel_blended_lhv(parameters)
     gnv_density = parameters.vehicles["gnv"].energy_density
-    assert gnv_density is not None
+    if gnv_density is None:
+        raise ValueError("vehicles.gnv.energy_density is required.")
     gnv_lhv = gnv_density.value
     eletrico_vehicle = parameters.vehicles.get("eletrico")
     eletrico_lhv = (
@@ -124,6 +130,7 @@ def build_prices_history(
 
 
 __all__ = [
+    "AneelTariffSummary",
     "AnpAggregationStats",
     "aggregate_aneel_series",
     "aggregate_anp_series",
@@ -131,6 +138,7 @@ __all__ = [
     "detect_file_encoding",
     "normalize_headers",
     "parse_aneel_csv",
+    "parse_aneel_tariff_detail",
     "parse_anp_csv",
     "parse_brent_csv",
     "validate_prices_history_gates",

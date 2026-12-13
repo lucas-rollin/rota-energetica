@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from pipeline.aggregator import parse_aneel_csv
+from pipeline.aggregator import parse_aneel_tariff_detail
 from pipeline.config import DEFAULT_CONFIG
 from pipeline.defaults import (
     apply_default_prices_to_parameters,
@@ -27,6 +27,7 @@ from pipeline.models import (
     SourcesCatalog,
     compute_biomethane_consumption,
     compute_diesel_blended_lhv,
+    export_all_schemas,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -163,8 +164,8 @@ def test_load_and_validate_real_sources_catalog():
 
 
 def test_export_parameters_schema(tmp_path: Path):
-    schema_file = tmp_path / "parameters.schema.json"
-    SimulationParameters.export_schema(schema_file)
+    exported = export_all_schemas(tmp_path)
+    schema_file = exported["parameters.schema.json"]
     assert schema_file.exists()
 
     schema_data = json.loads(schema_file.read_text(encoding="utf-8"))
@@ -339,7 +340,7 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
     )
 
     assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
-    aneel_data = parse_aneel_csv(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
+    aneel_data = parse_aneel_tariff_detail(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
     computed = compute_default_prices(
         history,
         DEFAULT_CONFIG,
@@ -361,15 +362,31 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         assert disk_item.badge == expected.badge
         assert disk_item.notes == expected.notes
 
-    # Verify apply_default_prices_to_parameters preserves custom biomethane unless overwrite_biomethane=True
+    # Verify apply_default_prices_to_parameters syncs standard dynamic biomethane (P05 + Adaptada)
+    # when GNV shifts, while preserving custom contracts (e.g. badge='Ilustrativa')
+    dynamic_params_path = tmp_path / "dynamic_parameters.json"
+    dynamic_params = SimulationParameters.load(params_path)
+    dynamic_params.vehicles["biometano"].energy_price.value = 5.00
+    dynamic_params.save(dynamic_params_path)
+    synced, synced_diffs = apply_default_prices_to_parameters(
+        dynamic_params_path, computed
+    )
+    assert (
+        synced.vehicles["biometano"].energy_price.value
+        == computed.defaults["biometano"].value
+    )
+    assert any("biometano" in d for d in synced_diffs)
+
     custom_params_path = tmp_path / "parameters.json"
     custom_params = SimulationParameters.load(params_path)
     custom_params.vehicles["biometano"].energy_price.value = 3.85
+    custom_params.vehicles["biometano"].energy_price.badge = "Ilustrativa"
     custom_params.vehicles["biometano"].energy_price.notes = "Contrato agroindustrial"
     custom_params.save(custom_params_path)
 
     preserved, _ = apply_default_prices_to_parameters(custom_params_path, computed)
     assert preserved.vehicles["biometano"].energy_price.value == 3.85
+    assert preserved.vehicles["biometano"].energy_price.badge == "Ilustrativa"
     assert (
         preserved.vehicles["biometano"].energy_price.notes == "Contrato agroindustrial"
     )
@@ -542,3 +559,54 @@ def test_golden_vectors_match_normative_formulas():
         ],
         rel=1e-9,
     )
+
+
+def _collect_source_ids_recursive(node: object) -> set[str]:
+    found: set[str] = set()
+    if isinstance(node, dict):
+        for key, val in node.items():
+            if key == "source_id" and isinstance(val, str):
+                found.add(val)
+            elif key == "source_ids" and isinstance(val, list):
+                found.update(v for v in val if isinstance(v, str))
+            else:
+                found |= _collect_source_ids_recursive(val)
+    elif isinstance(node, list):
+        for item in node:
+            found |= _collect_source_ids_recursive(item)
+    return found
+
+
+def test_processed_catalogs_exclude_category_c_and_match_readme_attribution():
+    """No Category-C source_ids may appear in data/processed/*.json, and README must stay in sync."""
+    sources = SourcesCatalog.load(REPO_ROOT / "data" / "sources.json").sources
+    cat_c_ids = {s.id for s in sources if s.category == "C"}
+    assert cat_c_ids == {"V05", "V06"}
+
+    readme_text = (REPO_ROOT / "data" / "processed" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    readme_map: dict[str, set[str]] = {}
+    for line in readme_text.splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) >= 3:
+            filename = cells[0].strip("`")
+            readme_map[filename] = set(re.findall(r"`([A-Z]\d{2})`", cells[2]))
+
+    for catalog_path in sorted((REPO_ROOT / "data" / "processed").glob("*.json")):
+        if catalog_path.name.endswith(".geo.json"):
+            continue
+        payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+        referenced = _collect_source_ids_recursive(payload)
+        assert referenced.isdisjoint(cat_c_ids), (
+            f"{catalog_path.name} leaked Category-C source(s): {sorted(referenced & cat_c_ids)}"
+        )
+        assert catalog_path.name in readme_map, (
+            f"{catalog_path.name} missing from data/processed/README.md attribution table"
+        )
+        assert readme_map[catalog_path.name] == referenced, (
+            f"Attribution mismatch for {catalog_path.name}: "
+            f"README={sorted(readme_map[catalog_path.name])} vs JSON={sorted(referenced)}"
+        )

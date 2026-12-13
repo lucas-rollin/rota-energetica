@@ -80,6 +80,8 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
   const lastViewportKeyRef = useRef<string>('');
   const onHoverStationRef = useRef(onHoverStation);
   const [brazilGeoJson, setBrazilGeoJson] = useState<unknown>(null);
+  const [loadError, setLoadError] = useState<boolean>(false);
+  const [retryToken, setRetryToken] = useState<number>(0);
 
   useEffect(() => {
     onHoverStationRef.current = onHoverStation;
@@ -88,15 +90,22 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
   // Lazy-load Brazil UF GeoJSON only once this island is hydrated via client:visible
   useEffect(() => {
     let active = true;
-    import('../../../../data/processed/brazil_states.geo.json').then((mod) => {
-      if (active) {
-        setBrazilGeoJson('default' in mod ? mod.default : mod);
-      }
-    });
+    import('../../../../data/processed/brazil_states.geo.json')
+      .then((mod) => {
+        if (active) {
+          setBrazilGeoJson('default' in mod ? mod.default : mod);
+          setLoadError(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setLoadError(true);
+        }
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryToken]);
 
   useEffect(() => {
     if (visible) {
@@ -120,7 +129,6 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
     let chart = echarts.getInstanceByDom(chartContainerRef.current);
     if (!chart) {
       chart = echarts.init(chartContainerRef.current, null, { renderer: 'canvas' });
-      chartInstanceRef.current = chart;
 
       chart.on('mouseover', (params: unknown) => {
         const p = params as { data?: { station?: FuelStation } };
@@ -130,7 +138,11 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
         const p = params as { data?: { station?: FuelStation } };
         if (p.data?.station?.id) onHoverStationRef.current(null);
       });
+      chart.on('globalout', () => {
+        onHoverStationRef.current(null);
+      });
     }
+    chartInstanceRef.current = chart;
 
     const currentViewportKey = `${viewportScope}:${selectedCorridor.id}:${viewportTick}`;
     const shouldResetViewport = lastViewportKeyRef.current !== currentViewportKey;
@@ -171,8 +183,12 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
 
   useEffect(() => {
     if (!chartContainerRef.current) return;
-    const observer = new ResizeObserver(() => {
-      chartInstanceRef.current?.resize();
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+          chartInstanceRef.current?.resize();
+        }
+      }
     });
     observer.observe(chartContainerRef.current);
     return () => observer.disconnect();
@@ -237,9 +253,27 @@ export const CorridorMapCanvas: React.FC<CorridorMapCanvasProps> = ({
             role="img"
             aria-label={summaryText}
           />
-          {!brazilGeoJson && (
+          {!brazilGeoJson && !loadError && (
             <div className="text-base-content/70 pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-medium">
               Carregando malha territorial...
+            </div>
+          )}
+          {!brazilGeoJson && loadError && (
+            <div
+              role="alert"
+              className="text-base-content/85 absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs font-medium"
+            >
+              <span>Não foi possível carregar a malha territorial.</span>
+              <button
+                type="button"
+                className="btn btn-outline btn-xs"
+                onClick={() => {
+                  setLoadError(false);
+                  setRetryToken((t) => t + 1);
+                }}
+              >
+                Tentar novamente
+              </button>
             </div>
           )}
         </div>

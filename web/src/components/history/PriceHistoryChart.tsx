@@ -15,7 +15,7 @@ import {
   useSharedPriceWindow,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
-import { DEFAULT_PARAMETERS } from '../../lib/data/catalogs';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { usePricesHistory } from '../../lib/data/usePricesHistory';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../lib/types/parameters';
@@ -232,12 +232,19 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     },
   ];
 
+  const latestYear = useMemo(() => {
+    const pts = dieselSeries?.series;
+    const lastWeek = pts && pts.length > 0 ? pts[pts.length - 1].week : null;
+    return lastWeek ? lastWeek.slice(0, 4) : '2026';
+  }, [dieselSeries]);
+  const recentLabel = Number(latestYear) > 2025 ? `2025–${latestYear}` : '2025';
+
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <div className="join" role="group" aria-label="Período da série histórica">
         {(
           [
-            { id: 'recent', label: '2025–2026' },
+            { id: 'recent', label: recentLabel },
             { id: 'anp', label: 'Desde 2020' },
             { id: 'all', label: 'Brent 1987+' },
           ] as const
@@ -245,7 +252,12 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
           <button
             key={opt.id}
             type="button"
-            onClick={() => setManualRange({ mode: opt.id, windowKey })}
+            onClick={() => {
+              setManualRange({ mode: opt.id, windowKey });
+              if (opt.id === 'all' && unitMode !== 'nominal') {
+                setUnitMode('nominal');
+              }
+            }}
             aria-pressed={rangeMode === opt.id}
             className={`join-item btn btn-xs ${
               rangeMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'
@@ -267,7 +279,12 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
           <button
             key={opt.id}
             type="button"
-            onClick={() => setUnitMode(opt.id)}
+            onClick={() => {
+              setUnitMode(opt.id);
+              if (opt.id !== 'nominal' && rangeMode === 'all') {
+                setManualRange({ mode: 'anp', windowKey });
+              }
+            }}
             aria-pressed={unitMode === opt.id}
             className={`join-item btn btn-xs ${
               unitMode === opt.id ? 'btn-primary' : 'btn-ghost text-base-content/70'

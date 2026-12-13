@@ -16,7 +16,7 @@ import {
   calculateYearlyCumulativeCosts,
   getDieselPaybackOutcomes,
 } from '../../../lib/calc/payback';
-import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
+import { FUEL_THEME, getDieselLabel, getFuelHex } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer, type ChartTableData } from '../../common/ChartContainer';
@@ -40,11 +40,11 @@ interface PaybackTimelineChartProps {
   fleetSize?: number;
 }
 
-const ALTERNATIVES: { id: AlternativeId; name: string; color: string }[] = [
-  { id: 'diesel', name: FUEL_THEME.diesel.label, color: FUEL_THEME.diesel.hex },
-  { id: 'gnv', name: 'GNV', color: FUEL_THEME.gnv.hex },
-  { id: 'biometano', name: 'Biometano', color: FUEL_THEME.biometano.hex },
-  { id: 'eletrico', name: 'Elétrico', color: FUEL_THEME.eletrico.hex },
+const ALTERNATIVE_IDS: { id: AlternativeId; name: string }[] = [
+  { id: 'diesel', name: FUEL_THEME.diesel.label },
+  { id: 'gnv', name: 'GNV' },
+  { id: 'biometano', name: 'Biometano' },
+  { id: 'eletrico', name: 'Elétrico' },
 ];
 
 export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
@@ -59,10 +59,12 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   const dieselLabel = getDieselLabel(params.general.biodiesel_blend.value);
   const alternatives = useMemo(
     () =>
-      ALTERNATIVES.map((alt) =>
-        alt.id === 'diesel' ? { ...alt, name: dieselLabel } : alt
-      ),
-    [dieselLabel]
+      ALTERNATIVE_IDS.map((alt) => ({
+        id: alt.id,
+        name: alt.id === 'diesel' ? dieselLabel : alt.name,
+        color: getFuelHex(alt.id, isDark),
+      })),
+    [dieselLabel, isDark]
   );
 
   // Compute yearly cumulative costs (t = 0..h)

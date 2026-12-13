@@ -1,4 +1,5 @@
 import type { AlternativeId, SimulationParameters } from '../types/parameters';
+import type { SimulationResults } from '../types/scenario';
 import { simulate } from './simulator';
 
 export type EsgTargetFuel = 'biometano' | 'eletrico' | 'gnv';
@@ -32,6 +33,8 @@ export interface EsgFleetResult {
   scope3Ton: number;
   /** Scope 1 reduction percentage vs Diesel B (negative = increase). */
   reductionScope1Percent: number;
+  /** Per-powertrain simulation results computed during ESG evaluation (avoids duplicate simulate() calls). */
+  simulationResults: SimulationResults;
 }
 
 /**
@@ -118,5 +121,6 @@ export function calculateFleetEsg(input: EsgFleetInput): EsgFleetResult {
     scope2Ton,
     scope3Ton,
     reductionScope1Percent,
+    simulationResults: sim,
   };
 }

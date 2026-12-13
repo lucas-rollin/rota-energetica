@@ -8,6 +8,7 @@ import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/for
 interface ResultCardsProps {
   results: SimulationResults;
   dieselPurchasePrice: number;
+  dieselLabel?: string;
   vehiclePurchasePrices: Record<AlternativeId, number>;
   energyPrices?: Record<AlternativeId, { value: number; unit: string }>;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
@@ -60,6 +61,7 @@ const POWERTRAIN_ICONS: Record<AlternativeId, React.ReactNode> = {
 export const ResultCards: React.FC<ResultCardsProps> = ({
   results,
   dieselPurchasePrice,
+  dieselLabel,
   vehiclePurchasePrices,
   energyPrices,
   residualBand,
@@ -93,7 +95,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   <div className="flex min-w-0 items-center gap-1.5">
                     {POWERTRAIN_ICONS[alt]}
                     <h3 className="text-base-content truncate text-sm font-bold">
-                      {res.label}
+                      {isDiesel && dieselLabel ? dieselLabel : res.label}
                     </h3>
                   </div>
                   {isLowestTco && (

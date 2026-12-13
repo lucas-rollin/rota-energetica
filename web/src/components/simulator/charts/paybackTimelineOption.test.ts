@@ -87,7 +87,7 @@ describe('paybackTimelineOption.ts', () => {
     expect(byId('diesel').markPoint).toBeUndefined();
 
     const yAxis = option.yAxis as { axisLabel: { formatter: (v: number) => string } };
-    expect(yAxis.axisLabel.formatter(2_500_000)).toBe('R$ 2.5M');
+    expect(yAxis.axisLabel.formatter(2_500_000)).toBe('R$ 2,5M');
     expect(yAxis.axisLabel.formatter(45_000)).toBe('R$ 45k');
     expect(yAxis.axisLabel.formatter(500)).toBe('R$ 500');
 

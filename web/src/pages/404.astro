@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ArrowLeft, BookOpen, Compass } from 'lucide-react';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<Layout
+  title="Página não encontrada (404) — Rota Energética"
+  description="O endereço acessado não foi encontrado no Rota Energética."
+  noindex={true}
+>
+  <section
+    aria-labelledby="not-found-title"
+    class="mx-auto flex max-w-xl flex-col items-center py-12 text-center sm:py-20"
+  >
+    <span class="bg-primary/10 text-primary mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl">
+      <Compass className="h-6 w-6" aria-hidden="true" />
+    </span>
+    <p class="text-primary text-xs font-semibold tracking-wider uppercase">Erro 404</p>
+    <h1
+      id="not-found-title"
+      class="text-base-content mt-1.5 text-2xl font-black tracking-tight sm:text-3xl"
+    >
+      Página não encontrada
+    </h1>
+    <p class="text-base-content/75 mt-3 text-sm leading-relaxed sm:text-base">
+      O caminho solicitado não existe ou foi movido. Volte ao simulador principal ou
+      consulte a página de fontes e licenças dos dados.
+    </p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <a href={baseUrl} class="btn btn-primary btn-sm gap-2">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>Voltar ao início</span>
+      </a>
+      <a href={`${baseUrl}fontes`} class="btn btn-outline btn-sm gap-2">
+        <BookOpen className="h-4 w-4" aria-hidden="true" />
+        <span>Fontes &amp; Licenças</span>
+      </a>
+    </div>
+  </section>
+</Layout>

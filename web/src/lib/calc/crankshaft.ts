@@ -4,6 +4,8 @@ import { resolveVehicleConsumption, resolveVehicleEnergyDensity } from './cost';
 export const REFERENCE_DIESEL_THERMAL_EFFICIENCY = 0.42;
 export const REFERENCE_ELECTRIC_DRIVETRAIN_EFFICIENCY = 0.9;
 
+export type CrankshaftBrId = 'eletrico' | 'biometano' | 'diesel';
+
 export interface CrankshaftComparisonMetrics {
   dieselPriceBrl: number;
   bioPriceBrl: number;
@@ -14,7 +16,7 @@ export interface CrankshaftComparisonMetrics {
   dieselMwhEq: number;
   bioMwhEq: number;
   elecMwhEq: number;
-  cheapestBrIsElec: boolean;
+  cheapestBrId: CrankshaftBrId;
   cheapestBrMwhEq: number;
 }
 
@@ -26,6 +28,17 @@ export function calculateMwhEqCost(
   energyDensityMjPerUnit: number,
   efficiency: number
 ): number {
+  if (
+    !Number.isFinite(priceBrlPerUnit) ||
+    !Number.isFinite(energyDensityMjPerUnit) ||
+    energyDensityMjPerUnit <= 0 ||
+    !Number.isFinite(efficiency) ||
+    efficiency <= 0
+  ) {
+    throw new Error(
+      'Price, energy density, and efficiency must be finite positive numbers for MWh-eq calculation.'
+    );
+  }
   const kwhPerUnit = energyDensityMjPerUnit / 3.6;
   return (priceBrlPerUnit / kwhPerUnit / efficiency) * 1000;
 }
@@ -68,8 +81,16 @@ export function calculateCrankshaftMetrics(
   const bioMwhEq = calculateMwhEqCost(bioPriceBrl, bioLhv, bioImpliedEfficiency);
   const elecMwhEq = calculateMwhEqCost(elecPriceBrl, elecLhv, elecGridToShaftEff);
 
-  const cheapestBrIsElec = elecMwhEq <= bioMwhEq;
-  const cheapestBrMwhEq = cheapestBrIsElec ? elecMwhEq : bioMwhEq;
+  let cheapestBrId: CrankshaftBrId = 'eletrico';
+  let cheapestBrMwhEq = elecMwhEq;
+  if (bioMwhEq < cheapestBrMwhEq) {
+    cheapestBrId = 'biometano';
+    cheapestBrMwhEq = bioMwhEq;
+  }
+  if (dieselMwhEq < cheapestBrMwhEq) {
+    cheapestBrId = 'diesel';
+    cheapestBrMwhEq = dieselMwhEq;
+  }
 
   return {
     dieselPriceBrl,
@@ -81,7 +102,7 @@ export function calculateCrankshaftMetrics(
     dieselMwhEq,
     bioMwhEq,
     elecMwhEq,
-    cheapestBrIsElec,
+    cheapestBrId,
     cheapestBrMwhEq,
   };
 }

@@ -59,7 +59,7 @@ describe('tcoComparisonModel.ts', () => {
     ]);
 
     const yAxis = option.yAxis as { axisLabel: { formatter: (v: number) => string } };
-    expect(yAxis.axisLabel.formatter(2_500_000)).toBe('R$ 2.5M');
+    expect(yAxis.axisLabel.formatter(2_500_000)).toBe('R$ 2,5M');
     expect(yAxis.axisLabel.formatter(45_000)).toBe('R$ 45k');
     expect(yAxis.axisLabel.formatter(500)).toBe('R$ 500');
 
@@ -95,12 +95,12 @@ describe('tcoComparisonModel.ts', () => {
     const perKmYAxis = perKmOption.yAxis as {
       axisLabel: { formatter: (v: number) => string };
     };
-    expect(perKmYAxis.axisLabel.formatter(3.5)).toBe('R$ 3.50');
+    expect(perKmYAxis.axisLabel.formatter(3.5)).toBe('R$ 3,50');
     const perKmTooltip = perKmOption.tooltip as { formatter: (p: unknown) => string };
-    expect(
-      perKmTooltip.formatter([
-        { seriesName: 'Energia', value: 2.5, color: '#c27828', name: 'GNV' },
-      ])
-    ).toContain('/km');
+    const perKmHtml = perKmTooltip.formatter([
+      { seriesName: 'Energia', value: 2.5, color: '#c27828', name: 'GNV' },
+    ]);
+    expect(perKmHtml).toContain('/km');
+    expect(perKmHtml).toContain('Custo Nivelado');
   });
 });

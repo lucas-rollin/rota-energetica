@@ -7,7 +7,7 @@ import {
   getChartTheme,
   getNarrowChartMedia,
 } from '../../lib/theme/chartTheme';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { getFuelHex } from '../../lib/theme/fuels';
 import { escapeHtml, formatNumber } from '../../lib/utils/format';
 import {
   toCostPerKm,
@@ -97,6 +97,9 @@ export function buildPriceHistoryChartOption({
 
   const chartTheme = getChartTheme(isDark);
   const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } = chartTheme;
+  const dieselColor = getFuelHex('diesel', isDark);
+  const gnvColor = getFuelHex('gnv', isDark);
+  const eletricoColor = getFuelHex('eletrico', isDark);
 
   const unitSuffix = (nominalUnit: string) =>
     unitMode === 'nominal' ? nominalUnit : unitMode === 'per_km' ? 'R$/km' : 'R$/MJ';
@@ -109,8 +112,59 @@ export function buildPriceHistoryChartOption({
       data: dieselData,
       showSymbol: false,
       smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.diesel.hex },
-      itemStyle: { color: FUEL_THEME.diesel.hex },
+      lineStyle: { width: 2.2, color: dieselColor },
+      itemStyle: { color: dieselColor },
+    },
+    {
+      name: `GNV (${unitSuffix(gnvSeries?.unit_nominal ?? 'R$/m³')})`,
+      type: 'line',
+      yAxisIndex: 0,
+      data: gnvData,
+      showSymbol: false,
+      smooth: false,
+      lineStyle: { width: 2.2, color: gnvColor },
+      itemStyle: { color: gnvColor },
+    },
+  ];
+
+  if (eletricoSeries?.series.length) {
+    seriesList.push({
+      name: `Elétrico (${unitSuffix(eletricoSeries.unit_nominal ?? 'R$/kWh')})`,
+      type: 'line',
+      step: 'end',
+      yAxisIndex: 0,
+      data: eletricoData,
+      showSymbol: false,
+      smooth: false,
+      lineStyle: { width: 2.2, color: eletricoColor },
+      itemStyle: { color: eletricoColor },
+    });
+  }
+
+  if (unitMode === 'nominal') {
+    seriesList.push({
+      name: `Petróleo Brent (${brentSeries?.unit_nominal ?? 'US$/bbl'})`,
+      type: 'line',
+      yAxisIndex: 1,
+      data: brentData,
+      showSymbol: false,
+      smooth: false,
+      lineStyle: { width: 1.8, type: 'dashed', color: chartTheme.brentLine },
+      itemStyle: { color: chartTheme.brentLine },
+    });
+  }
+
+  const legendNames = seriesList.map((s) => s.name as string);
+  if (markAreaData.length > 0 || markLineData.length > 0) {
+    seriesList.push({
+      name: '__baseline_highlight__',
+      type: 'line',
+      yAxisIndex: 0,
+      data: [],
+      silent: true,
+      showSymbol: false,
+      legendHoverLink: false,
+      tooltip: { show: false },
       markArea:
         markAreaData.length > 0
           ? {
@@ -145,43 +199,6 @@ export function buildPriceHistoryChartOption({
               data: markLineData,
             }
           : undefined,
-    },
-    {
-      name: `GNV (${unitSuffix(gnvSeries?.unit_nominal ?? 'R$/m³')})`,
-      type: 'line',
-      yAxisIndex: 0,
-      data: gnvData,
-      showSymbol: false,
-      smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.gnv.hex },
-      itemStyle: { color: FUEL_THEME.gnv.hex },
-    },
-  ];
-
-  if (eletricoSeries?.series.length) {
-    seriesList.push({
-      name: `Elétrico (${unitSuffix(eletricoSeries.unit_nominal ?? 'R$/kWh')})`,
-      type: 'line',
-      step: 'end',
-      yAxisIndex: 0,
-      data: eletricoData,
-      showSymbol: false,
-      smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.eletrico.hex },
-      itemStyle: { color: FUEL_THEME.eletrico.hex },
-    });
-  }
-
-  if (unitMode === 'nominal') {
-    seriesList.push({
-      name: `Petróleo Brent (${brentSeries?.unit_nominal ?? 'US$/bbl'})`,
-      type: 'line',
-      yAxisIndex: 1,
-      data: brentData,
-      showSymbol: false,
-      smooth: false,
-      lineStyle: { width: 1.8, type: 'dashed', color: chartTheme.brentLine },
-      itemStyle: { color: chartTheme.brentLine },
     });
   }
 
@@ -225,7 +242,10 @@ export function buildPriceHistoryChartOption({
         return html;
       },
     },
-    legend: BASE_CHART_LEGEND,
+    legend: {
+      ...BASE_CHART_LEGEND,
+      data: legendNames,
+    },
     grid: BASE_CHART_GRID,
     xAxis: {
       type: 'category',
@@ -243,7 +263,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `R$ ${v.toFixed(1)}`,
+                formatter: (v: number) => `R$ ${formatNumber(v, 1)}`,
               },
               splitLine: { lineStyle: { type: 'dashed', color: gridLine } },
             },
@@ -254,7 +274,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `US$ ${v.toFixed(0)}`,
+                formatter: (v: number) => `US$ ${formatNumber(v, 0)}`,
               },
               splitLine: { show: false },
             },
@@ -270,7 +290,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `R$ ${v.toFixed(2)}`,
+                formatter: (v: number) => `R$ ${formatNumber(v, 2)}`,
               },
               splitLine: { lineStyle: { type: 'dashed', color: gridLine } },
             },

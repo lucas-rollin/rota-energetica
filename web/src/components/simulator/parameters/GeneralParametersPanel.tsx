@@ -29,6 +29,7 @@ export const GeneralParametersPanel: React.FC<GeneralParametersPanelProps> = ({
           label="Distância anual percorrida"
           item={parameters.annual_distance_km}
           defaultItem={defaultParameters.annual_distance_km}
+          mustBePositive
           onChange={(val) => onChange('annual_distance_km', val)}
           onReset={() => onReset('annual_distance_km')}
         />
@@ -38,6 +39,7 @@ export const GeneralParametersPanel: React.FC<GeneralParametersPanelProps> = ({
           label="Horizonte de análise econômica"
           item={parameters.horizon_years}
           defaultItem={defaultParameters.horizon_years}
+          mustBePositive
           onChange={(val) => onChange('horizon_years', val)}
           onReset={() => onReset('horizon_years')}
         />

@@ -2,12 +2,20 @@ import React, { useId, useState } from 'react';
 import type { ParameterItem } from '../../../lib/types/parameters';
 import { RangeInput } from '../../common/RangeSlider';
 import { SourceRef } from '../../common/SourceRef';
+import {
+  getInvalidDraftMessage,
+  getParameterOutOfBounds,
+  getParameterValidationContext,
+  isAcceptableParameterValue,
+  parseParameterDraft,
+} from './parameterValidation';
 
 interface ParameterControlProps {
   id?: string;
   label: string;
   item: ParameterItem;
   defaultItem: ParameterItem;
+  mustBePositive?: boolean;
   onChange: (value: number) => void;
   onReset?: () => void;
 }
@@ -17,6 +25,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   label,
   item,
   defaultItem,
+  mustBePositive = false,
   onChange,
   onReset,
 }) => {
@@ -28,27 +37,15 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [draft, setDraft] = useState('');
 
-  const min = item.min ?? 0;
-  const max = item.max ?? 100;
+  const validationCtx = getParameterValidationContext(item, mustBePositive);
+  const { min, max, hasHardLimit } = validationCtx;
   const step = item.step ?? 1;
-  const mustBePositive = item.min !== undefined && item.min > 0;
-  // Ratios are physically bounded to [0, 1]; typing a percent (e.g. 15 for 15%) would break the math.
-  const isFraction = item.unit.startsWith('fração') || item.unit === 'L/L';
-  const hasHardLimit = mustBePositive || isFraction;
-  const isAcceptable = (val: number) =>
-    Number.isFinite(val) &&
-    (!mustBePositive || val > 0) &&
-    (!isFraction || (val >= 0 && val <= 1));
+  const isAcceptable = (val: number) => isAcceptableParameterValue(val, validationCtx);
 
   const isModified = Math.abs(item.value - defaultItem.value) > 1e-6;
-  const isOutOfBounds =
-    item.min !== undefined && item.value < item.min
-      ? 'below'
-      : item.max !== undefined && item.value > item.max
-        ? 'above'
-        : null;
+  const isOutOfBounds = getParameterOutOfBounds(item);
 
-  const parsedDraft = parseFloat(draft.replace(',', '.'));
+  const parsedDraft = parseParameterDraft(draft);
   const isDraftInvalid =
     isFocused && hasHardLimit && draft.trim() !== '' && !isAcceptable(parsedDraft);
 
@@ -66,7 +63,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     setDraft(raw);
-    const val = parseFloat(raw.replace(',', '.'));
+    const val = parseParameterDraft(raw);
     if (isAcceptable(val)) {
       onChange(val);
     }
@@ -74,7 +71,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
 
   const handleNumberBlur = () => {
     // Invalid or unchanged drafts revert to the current value instead of being committed.
-    const val = parseFloat(draft.replace(',', '.'));
+    const val = parseParameterDraft(draft);
     if (isAcceptable(val) && val !== item.value) {
       onChange(val);
     }
@@ -189,9 +186,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
 
       {isDraftInvalid ? (
         <p className="text-error mt-1 text-xs font-medium" role="alert">
-          {isFraction
-            ? `Informe uma fração entre 0 e 1, ex.: 0,15 para 15% (faixa recomendada: ${min} a ${max}).`
-            : `Valor deve ser maior que zero (faixa recomendada: ${min} a ${max}).`}
+          {getInvalidDraftMessage(validationCtx)}
         </p>
       ) : (
         isOutOfBounds && (

@@ -130,7 +130,9 @@ export const SourceModal: React.FC<SourceModalProps> = ({
             </div>
           </div>
           <form method="dialog" className="modal-backdrop">
-            <button type="submit">fechar</button>
+            <button type="submit" tabIndex={-1} aria-hidden="true">
+              fechar
+            </button>
           </form>
         </>
       )}

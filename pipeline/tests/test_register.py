@@ -38,6 +38,18 @@ def test_entry_validation():
             sha256="a" * 64,
         )
 
+    # Invalid file paths (absolute, traversal, backslash, empty)
+    for bad_file in ("/etc/passwd", "../secret.csv", "data\\raw\\test.csv", ""):
+        with pytest.raises(ValidationError):
+            Entry(
+                source_id="P01",
+                file=bad_file,
+                origin_url="https://example.com",
+                acquisition="manual",
+                retrieved_at="2026-10-09",
+                sha256="a" * 64,
+            )
+
     # Invalid sha256 (not 64 hex chars)
     with pytest.raises(ValidationError):
         Entry(
@@ -107,6 +119,17 @@ def test_inspect_csv(tmp_path: Path):
     assert rows == 3
     assert date_range == ["2026-01-02", "2026-06-30"]
 
+    aneel_csv = tmp_path / "aneel_vigencia.csv"
+    aneel_csv.write_text(
+        "SigAgente;DatInicioVigencia;DatFimVigencia;VlrTUSD\n"
+        "CELESC-DIS;2024-08-22;2025-08-21;300,00\n"
+        "CELESC-DIS;2025-08-22;2026-08-21;310,00\n",
+        encoding="utf-8",
+    )
+    a_rows, a_range = inspect_csv(aneel_csv)
+    assert a_rows == 2
+    assert a_range == ["2024-08-22", "2026-08-21"]
+
 
 def test_register_cli_dry_run(tmp_path: Path):
     sample_csv = tmp_path / "test_data.csv"
@@ -125,6 +148,8 @@ def test_register_cli_dry_run(tmp_path: Path):
             str(sample_csv),
             "--manifest",
             str(manifest_file),
+            "--root",
+            str(tmp_path),
             "--dry-run",
         ]
     )
@@ -149,6 +174,8 @@ def test_register_cli_execution(tmp_path: Path):
             str(sample_csv),
             "--manifest",
             str(manifest_file),
+            "--root",
+            str(tmp_path),
         ]
     )
     assert ret == 0
@@ -158,8 +185,37 @@ def test_register_cli_execution(tmp_path: Path):
     assert content["schema_version"] == 1
     assert len(content["entries"]) == 1
     assert content["entries"][0]["source_id"] == "P02"
+    assert content["entries"][0]["file"] == "test_data.csv"
     assert content["entries"][0]["rows"] == 2
     assert content["entries"][0]["date_range"] == ["2026-01-01", "2026-02-01"]
+
+
+def test_register_rejects_file_outside_root(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+    outside_csv = tmp_path / "outside.csv"
+    outside_csv.write_text("Date,Price\n2026-01-01,75.0\n", encoding="utf-8")
+    manifest_file = repo_dir / "manifest.json"
+
+    ret = register_main(
+        [
+            "--source",
+            "P02",
+            "--origin-url",
+            "https://eia.gov",
+            "--file",
+            str(outside_csv),
+            "--manifest",
+            str(manifest_file),
+            "--root",
+            str(repo_dir),
+        ]
+    )
+    assert ret == 1
+    assert not manifest_file.exists()
+    assert "outside repository root" in capsys.readouterr().err
 
 
 def test_verify_manifest_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
@@ -216,3 +272,84 @@ def test_verify_manifest_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[s
     verified, total, errs = verify_manifest(missing_manifest, tmp_path)
     assert (verified, total) == (0, 0)
     assert any("not found" in e for e in errs)
+
+    # Traversal entry in raw JSON is rejected on load; symlink escape is caught by verify_manifest
+    traversal_manifest = tmp_path / "traversal_manifest.json"
+    traversal_manifest.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "generated_at": "2026-12-07T10:00:00-03:00",
+                "entries": [
+                    {
+                        "source_id": "P02",
+                        "file": "../outside.csv",
+                        "origin_url": "https://datahub.io/core/oil-prices",
+                        "acquisition": "manual",
+                        "retrieved_at": "2026-11-29",
+                        "sha256": "a" * 64,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    verified, total, errs = verify_manifest(traversal_manifest, tmp_path)
+    assert (verified, total) == (0, 0)
+    assert any("Invalid manifest" in e for e in errs)
+
+    outside_target = tmp_path / "outside_secret.csv"
+    outside_target.write_text("secret\n", encoding="utf-8")
+    root_dir = tmp_path / "sandbox_root"
+    (root_dir / "data").mkdir(parents=True)
+    symlink_file = root_dir / "data" / "escape.csv"
+    symlink_file.symlink_to(outside_target)
+    symlink_manifest = root_dir / "manifest.json"
+    Manifest(
+        generated_at="2026-12-07T10:00:00-03:00",
+        entries=[
+            Entry(
+                source_id="P02",
+                file="data/escape.csv",
+                origin_url="https://datahub.io/core/oil-prices",
+                acquisition="manual",
+                retrieved_at="2026-11-29",
+                sha256=compute_sha256(outside_target),
+            )
+        ],
+    ).save(symlink_manifest)
+    verified, total, errs = verify_manifest(symlink_manifest, root_dir)
+    assert (verified, total) == (0, 1)
+    assert any("escapes root" in e for e in errs)
+
+
+def test_register_rejects_unknown_source_id(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    repo_root = Path(__file__).resolve().parents[2]
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True)
+    (data_dir / "sources.json").write_bytes(
+        (repo_root / "data" / "sources.json").read_bytes()
+    )
+    sample_csv = data_dir / "sample.csv"
+    sample_csv.write_text("Date,Price\n2026-01-01,75.0\n", encoding="utf-8")
+    manifest_file = data_dir / "manifest.json"
+
+    ret = register_main(
+        [
+            "--source",
+            "P99",
+            "--origin-url",
+            "https://example.org",
+            "--file",
+            str(sample_csv),
+            "--manifest",
+            str(manifest_file),
+            "--root",
+            str(tmp_path),
+        ]
+    )
+    assert ret == 1
+    assert not manifest_file.exists()
+    assert "Unknown source_id 'P99'" in capsys.readouterr().err

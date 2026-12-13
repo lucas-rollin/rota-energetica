@@ -1,0 +1,23 @@
+{
+  "name": "Rota Energética",
+  "short_name": "Rota Energética",
+  "description": "Simulador educacional de transição energética para frotas pesadas de transporte de carga.",
+  "start_url": "/rota-energetica/",
+  "scope": "/rota-energetica/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#233830",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/rota-energetica/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/rota-energetica/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

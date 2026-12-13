@@ -1,5 +1,6 @@
 import React from 'react';
 import { getSource } from '../../lib/data/sources';
+import { getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 import {
@@ -23,6 +24,8 @@ export const GlobalMethodologyNotes: React.FC<GlobalMethodologyNotesProps> = ({
   elecGridToShaftEff,
 }) => {
   const { diesel, biometano, eletrico } = parameters.vehicles;
+  const dieselLabel = getDieselLabel(parameters.general.biodiesel_blend.value);
+  const brGridGKwh = (eletrico.carbon_intensity?.value ?? 20.85) * 3.6;
 
   const sources: ChapterMethodologySource[] = [
     ...benchmarkSourceIds.map((id) => ({
@@ -53,12 +56,12 @@ export const GlobalMethodologyNotes: React.FC<GlobalMethodologyNotesProps> = ({
         consumo e eficiência de recarga ativos no simulador (
         {formatNumber(eletrico.consumption?.value ?? 0.8, 2)} km/kWh e{' '}
         {formatNumber((eletrico.charging_efficiency?.value ?? 0.9) * 100, 0)}%) sobre a
-        intensidade elétrica de cada região em 2024 frente ao Diesel B15 nacional. O
-        Brasil adota a intensidade WtW do Programa MOVER/EPE (E09: 75,1 gCO₂eq/kWh
-        incluindo T&amp;D), enquanto União Europeia, Estados Unidos e China usam fatores
-        de geração direta (Ember 2025, I17). Eventuais créditos negativos de metano
-        evitado (ex.: vinhaça em rotas específicas) ficam fora desta fronteira
-        conservadora CNPE/simulador.
+        intensidade elétrica de cada região em 2024 frente ao {dieselLabel} nacional. O
+        Brasil adota a intensidade WtW do Programa MOVER/EPE (E09:{' '}
+        {formatNumber(brGridGKwh, 1)} gCO₂eq/kWh incluindo T&amp;D), enquanto União
+        Europeia, Estados Unidos e China usam fatores de geração direta (Ember 2025, I17).
+        Eventuais créditos negativos de metano evitado (ex.: vinhaça em rotas específicas)
+        ficam fora desta fronteira conservadora CNPE/simulador.
       </p>
       <p>
         <strong>Custo no virabrequim Brasil (R$/MWh-eq):</strong> converte os preços

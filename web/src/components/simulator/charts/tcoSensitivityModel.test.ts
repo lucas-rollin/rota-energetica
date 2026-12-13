@@ -90,7 +90,7 @@ describe('tcoSensitivityModel.ts', () => {
 
     const xAxis = option.xAxis as { axisLabel: { formatter: (v: number) => string } };
     expect(xAxis.axisLabel.formatter(-250_000)).toBe('−R$ 250k');
-    expect(xAxis.axisLabel.formatter(1_500_000)).toBe('+R$ 1.5M');
+    expect(xAxis.axisLabel.formatter(1_500_000)).toBe('+R$ 1,5M');
     expect(xAxis.axisLabel.formatter(0)).toBe('R$ 0');
 
     const series = option.series as Array<Record<string, unknown>>;

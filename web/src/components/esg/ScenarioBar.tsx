@@ -106,7 +106,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
           <RangeSlider
             id="esg-fleet-size"
             label="Frota convertida"
-            valueLabel={`${fleetSize} caminhões`}
+            valueLabel={`${fleetSize} ${fleetSize === 1 ? 'caminhão' : 'caminhões'}`}
             value={fleetSize}
             min={1}
             max={250}

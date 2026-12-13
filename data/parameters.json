@@ -344,7 +344,7 @@
         "notes": "Equivalência física exata (1 kWh = 3,6 MJ — BEN/EPE)",
         "min": 3.6,
         "max": 3.6,
-        "step": 0.0
+        "step": 0.1
       },
       "carbon_intensity": {
         "value": 20.85,

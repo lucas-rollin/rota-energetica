@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { calculateFleetEsg, type EsgTargetFuel } from '../../lib/calc/esg';
-import { simulate } from '../../lib/calc/simulator';
 import {
   useSharedFleetSize,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
-import { DEFAULT_PARAMETERS, LOCAL_POLLUTANTS_DATA } from '../../lib/data/catalogs';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
+import { LOCAL_POLLUTANTS_DATA } from '../../lib/data/pollutants';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
@@ -55,14 +55,15 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
 
   const { esg, simResults, calcError } = useMemo(() => {
     try {
+      const fleetEsg = calculateFleetEsg({
+        parameters: liveParameters,
+        targetFuel,
+        fleetSize,
+        monthlyMileage,
+      });
       return {
-        esg: calculateFleetEsg({
-          parameters: liveParameters,
-          targetFuel,
-          fleetSize,
-          monthlyMileage,
-        }),
-        simResults: simulate(liveParameters),
+        esg: fleetEsg,
+        simResults: fleetEsg.simulationResults,
         calcError: null as string | null,
       };
     } catch (err: unknown) {
@@ -102,7 +103,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       emissionsGPerKm: simResults.biometano.emissionsGPerKm,
       carbonIntensityGPerMj: simResults.biometano.effectiveCarbonIntensity,
       energyMjPerKm: simResults.biometano.energyMjPerKm,
-      minWidthPct: 12,
+      minWidthPct: 0,
     },
     {
       id: 'eletrico',
@@ -110,7 +111,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       emissionsGPerKm: simResults.eletrico.emissionsGPerKm,
       carbonIntensityGPerMj: simResults.eletrico.effectiveCarbonIntensity,
       energyMjPerKm: simResults.eletrico.energyMjPerKm,
-      minWidthPct: 10,
+      minWidthPct: 0,
     },
     {
       id: 'gnv',
@@ -166,7 +167,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
         cbioSourceId={cbioSourceId}
       />
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
         <WtwChart
           rows={wtwRows}
           unit={wtwUnit}

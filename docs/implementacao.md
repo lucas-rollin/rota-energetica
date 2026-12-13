@@ -11,7 +11,7 @@ data/raw/ (ANP, EIA, ANEEL, IBGE)
 data/processed/*.json  +  data/parameters.json  +  data/sources.json  +  data/manifest.json
    │                         (modelos Pydantic exportam 9 schemas em schemas/*.schema.json)
    ▼  importação estática em tempo de build / fetch (Astro + React + TypeScript)
-Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astro)
+Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro, fontes.astro e 404.astro)
 ```
 
 - **Schemas e validação Python:** Modelos em `pipeline/src/pipeline/models/` geram os 9 JSON Schemas em `schemas/` (checados por `test_schemas.py`, incluindo `$schema`).
@@ -33,6 +33,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 | **Seção 4.4** Valor residual | Cenários `-15 p.p.`, `0 p.p.` e `+15 p.p.` com `clamp` | `applyResidualScenario` e `simulateResidualSensitivity` (`web/src/lib/calc/simulator.ts`) |
 | **Seção 4.5** Financeiro base | Padrões de `D`, `h` inteiro positivo e `r` | `data/parameters.json`, `validateSimulationParameters` (`simulator.ts`) |
 | **Seção 4.6** *Payback* | `Fluxo_acum(t)` (`0..h`), cruzamento operacional vs. Diesel e etapa final de revenda (`TCO`) | `calculateYearlyCumulativeCosts`, `calculateDieselPaybackCrossovers` e `getDieselPaybackOutcomes` (`web/src/lib/calc/payback.ts`), `PaybackTimelineChart.tsx` (`#simulador`) |
+| **Seção 4.7** Sensibilidade (Tornado) | Análise OAT (`oat` na diferença de TCO vs. Diesel) e pontos de empate (*break-even*) | `calculateTcoSensitivity`, `calculateDieselBreakEvens` (`web/src/lib/calc/sensitivity.ts`), `tcoSensitivityModel.ts`, `TcoComparisonChart.tsx` (`#simulador`) |
 | **Seção 5.1** Fronteira WtW | Alinhamento de fronteiras regulatórias | `data/sources.json` (`E01`, `E02`, `E04`, `E09`), `web/src/components/esg/MethodologyNotes.tsx` |
 | **Seção 5.2** Emissões e Diesel B | Ponderação energética (`35.5` e `33.14` MJ/L) | `web/src/lib/calc/emissions.ts`, `compute_diesel_blended_lhv` (`models/parameters.py`) |
 | **Seção 5.3** Escopos e poluentes | Escopos 1/2/3 e limites WHTC / PROCONVE P8 | `calculateFleetEsg` (`web/src/lib/calc/esg.ts`), `EsgDashboard.tsx` (`#emissoes`), `local_pollutants.json` |
@@ -49,7 +50,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro e fontes.astr
 
 1. **Crédito de metano evitado em `global_benchmarks.json`:** A Seção 6.3 não admite crédito negativo não padronizado de metano evitado na fronteira WtW, mas `global_benchmarks.json` mantém `biomethane_vinasse = -18.4` (`GlobalKpiStrip.tsx`, `GlobalWtwBars.tsx`), com ressalva em `GlobalMethodologyNotes.tsx` frente ao fator CNPE (`8,55 gCO₂eq/MJ`).
 2. **Paridade manual entre JSON Schemas e tipos TypeScript:** enquanto a paridade matemática das fórmulas é verificada automaticamente via [`data/golden_vectors.json`](../data/golden_vectors.json) (em `web/src/lib/calc/calculator.test.ts` e `pipeline/tests/test_parameters.py`), a correspondência entre `schemas/*.schema.json` e `web/src/lib/types/*.ts` é mantida manualmente (sem geração automática de tipos); os dados em `data/` são validados via Pydantic e `sources.test.ts` confere referências.
-3. **Arredondamento no `VehicleQuickEditor.tsx`:** Exibe e edita consumo em 1 casa decimal (`decimals={1}`), enquanto `VehicleParametersPanel.tsx` mantém precisão integral; para `biometano`, ambos mostram apenas o valor derivado em leitura.
+3. **Arredondamento no `VehicleQuickEditor.tsx`:** Exibe e edita consumo com `2` casas decimais para `eletrico` (step `0,05`) e `1` casa decimal para combustíveis líquidos/gasosos, enquanto `VehicleParametersPanel.tsx` mantém precisão integral; para `biometano`, ambos mostram apenas o valor derivado em leitura.
 
 ## 4. Verificação Integrada
 

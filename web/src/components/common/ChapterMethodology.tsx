@@ -43,7 +43,7 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
       id={id}
       className="bg-base-100 border-base-300/70 group scroll-mt-24 rounded-xl border p-3.5 text-xs lg:scroll-mt-16"
     >
-      <summary className="text-base-content flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none">
+      <summary className="text-base-content flex cursor-pointer list-none items-center justify-between gap-2 font-semibold select-none [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <ChevronDown
           className="text-base-content/75 h-4 w-4 shrink-0 transition-transform duration-200 group-open:rotate-180"
@@ -79,7 +79,7 @@ export const ChapterMethodology: React.FC<ChapterMethodologyProps> = ({
 
             {showFontesLink && (
               <a
-                href={`${baseUrl}fontes`}
+                href={`${baseUrl}fontes/`}
                 className="link link-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold"
               >
                 <span>Catálogo completo</span>

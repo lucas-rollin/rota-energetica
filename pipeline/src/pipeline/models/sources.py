@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from pipeline.models.common import (
+    IsoDateStr,
+    IsoTimestampStr,
     JsonCatalogModel,
     QualityBadge,
     SourceCategory,
@@ -81,10 +83,7 @@ class Source(BaseModel):
         description="Notas metodológicas, conversões ou ressalvas técnicas.",
         title="Notes",
     )
-    accessed_at: Annotated[
-        str | None,
-        StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$"),
-    ] = Field(
+    accessed_at: IsoDateStr | None = Field(
         default=None,
         description="Data de última verificação ou acesso da referência (AAAA-MM-DD).",
         title="Accessed At",
@@ -124,11 +123,30 @@ class Entry(BaseModel):
         description="ID da fonte em docs/fontes.md (ex.: P01).",
         title="Source Id",
     )
-    file: str = Field(
+    file: Annotated[str, StringConstraints(min_length=1)] = Field(
         ...,
         description="Caminho do arquivo, relativo à raiz do repositório, com '/'.",
         title="File",
     )
+
+    @field_validator("file")
+    @classmethod
+    def _validate_relative_posix_file(cls, value: str) -> str:
+        if value.strip() != value:
+            raise ValueError(
+                f"Entry 'file' must not have leading/trailing whitespace: '{value}'"
+            )
+        if "\\" in value or value.startswith("/"):
+            raise ValueError(
+                f"Entry 'file' must be a relative POSIX path using '/': '{value}'"
+            )
+        parts = value.split("/")
+        if any(part in ("", ".", "..") for part in parts):
+            raise ValueError(
+                f"Entry 'file' must not contain empty, '.', or '..' segments: '{value}'"
+            )
+        return value
+
     origin_url: Annotated[str, StringConstraints(min_length=1)] = Field(
         ...,
         description="Página ou endereço do arquivo de onde veio.",
@@ -139,7 +157,7 @@ class Entry(BaseModel):
         description="'manual' (baixado à mão) ou 'auto' (baixado pelo pipeline).",
         title="Acquisition",
     )
-    retrieved_at: str = Field(
+    retrieved_at: IsoDateStr = Field(
         ...,
         description="Data do download (AAAA-MM-DD).",
         title="Retrieved At",
@@ -155,7 +173,7 @@ class Entry(BaseModel):
         description="Linhas de dados, sem o cabeçalho (arquivos tabulares).",
         title="Rows",
     )
-    date_range: list[str] | None = Field(
+    date_range: list[IsoDateStr] | None = Field(
         default=None,
         min_length=2,
         max_length=2,
@@ -181,7 +199,7 @@ class Manifest(JsonCatalogModel):
         default=1,
         title="Schema Version",
     )
-    generated_at: str = Field(
+    generated_at: IsoTimestampStr = Field(
         ...,
         description="Data da última alteração do manifest.",
         title="Generated At",
@@ -229,7 +247,10 @@ class Manifest(JsonCatalogModel):
         for i, existing in enumerate(self.entries):
             if existing.file == entry.file:
                 sha_changed = existing.sha256 != entry.sha256
+                source_changed = existing.source_id != entry.source_id
                 self.entries[i] = entry
+                if source_changed:
+                    self.entries.sort(key=lambda e: (e.source_id, e.file))
                 self.generated_at = get_current_iso_timestamp()
                 if sha_changed:
                     msg = f"Updated '{entry.file}' (SHA-256 changed: {existing.sha256[:8]}... -> {entry.sha256[:8]}...)"

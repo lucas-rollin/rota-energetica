@@ -185,13 +185,15 @@ def test_synthetic_anp_parsing_and_fallback(tmp_path: Path):
 
 
 def test_synthetic_brent_parsing(tmp_path: Path):
-    """Test parsing and sorting of Brent weekly CSV series."""
+    """Test parsing, sorting, non-finite filtering, and weekly deduplication of Brent CSV."""
     brent_file = tmp_path / "brent_test.csv"
     brent_file.write_text(
         "Date,Price\n"
         "2026-06-12,85.50\n"
-        "2026-06-19,81.00\n"
+        "2026-06-13,86.50\n"  # same ISO week -> aggregated to 86.00
+        " 2026-06-19 , 81.00 \n"
         "2026-06-26,0\n"  # zero price must be filtered out
+        "2026-07-03,NaN\n"  # NaN must be filtered out
         "invalid,90.00\n",
         encoding="utf-8",
     )
@@ -199,9 +201,61 @@ def test_synthetic_brent_parsing(tmp_path: Path):
     points = parse_brent_csv(brent_file)
     assert len(points) == 2
     assert points[0].week == "2026-W24"
-    assert points[0].price_nominal == 85.50
+    assert points[0].price_nominal == 86.00
+    assert points[0].sample_size == 2
     assert points[1].week == "2026-W25"
     assert points[1].price_nominal == 81.00
+
+
+def test_anp_overlap_detection_and_target_dropped_ratio(tmp_path: Path):
+    """Non-target gasoline errors do not pollute target dropped_ratio; overlaps emit warnings."""
+    csv_a = tmp_path / "anp_a.csv"
+    create_synthetic_anp_csv(
+        csv_a,
+        [
+            {
+                "uf": "SC",
+                "municipio": "FLORIANOPOLIS",
+                "produto": "DIESEL S10",
+                "data": "18/05/2026",
+                "valor": "7,20",
+            },
+            {
+                "uf": "SC",
+                "municipio": "BLUMENAU",
+                "produto": "DIESEL S10",
+                "data": "20/05/2026",
+                "valor": "7,30",
+            },
+            {
+                "uf": "SC",
+                "municipio": "FLORIANOPOLIS",
+                "produto": "GASOLINA COMUM",
+                "data": "bad-date",
+                "valor": "NaN",
+            },
+        ],
+    )
+    csv_b = tmp_path / "anp_b.csv"
+    create_synthetic_anp_csv(
+        csv_b,
+        [
+            {
+                "uf": "SC",
+                "municipio": "JOINVILLE",
+                "produto": "DIESEL S10",
+                "data": "19/05/2026",
+                "valor": "7,40",
+            },
+        ],
+    )
+    cfg = PipelineConfig(min_municipalities_per_week=1, reference_uf="SC")
+    series, stats = aggregate_anp_series([csv_a, csv_b], cfg)
+    assert len(series["diesel_s10"]) == 1
+    assert stats.target_total_rows == 3
+    assert stats.target_dropped_rows == 0
+    assert stats.dropped_ratio == 0.0
+    assert stats.overlapping_file_pairs == (("anp_a.csv", "anp_b.csv"),)
 
 
 def test_compute_and_apply_defaults(tmp_path: Path):
@@ -392,7 +446,7 @@ def test_processed_files_referential_integrity():
         )
         assert len(series.series) > 0, f"Fuel series '{fuel_key}' has empty series"
 
-    # Verify no raw station/store lines exist in published processed file (LICENSE-DATA §5)
+    # Verify no raw station/store lines exist in published processed file (LICENSE-DATA §4)
     content = history_path.read_text(encoding="utf-8")
     assert "CNPJ" not in content
     assert "Revenda" not in content
@@ -764,3 +818,58 @@ def test_anp_concat_handles_varying_column_order_and_optional_columns(tmp_path: 
     assert stats.files_scanned == 2
     assert stats.kept_rows == 2
     assert [pt.price_nominal for pt in series["diesel_s10"]] == [6.1, 6.2]
+
+
+def test_parsers_reject_non_finite_values_and_collapse_duplicate_weeks(tmp_path: Path):
+    """Non-finite or non-positive observations must be filtered and duplicate ISO weeks deduplicated."""
+    from pipeline.aggregator import (
+        parse_aneel_csv,
+        parse_aneel_tariff_detail,
+        parse_brent_csv,
+    )
+
+    anp_csv = tmp_path / "anp_dirty.csv"
+    anp_csv.write_text(
+        "Estado - Sigla;Municipio;Produto;Data da Coleta;Valor de Venda\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;NaN\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;inf\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;0\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;-5,00\n"
+        "SC;FLORIANOPOLIS;DIESEL S10;05/01/2026;6,40\n",
+        encoding="utf-8",
+    )
+    cfg = PipelineConfig(min_municipalities_per_week=1, reference_uf="SC")
+    anp_series, stats = aggregate_anp_series([anp_csv], cfg)
+    assert stats.kept_rows == 1
+    assert [pt.price_nominal for pt in anp_series["diesel_s10"]] == [6.4]
+
+    brent_csv = tmp_path / "brent_dup.csv"
+    brent_csv.write_text(
+        "Date,Price\n2026-01-05,NaN\n2026-01-05,0\n2026-01-05,70.0\n2026-01-07,72.0\n",
+        encoding="utf-8",
+    )
+    brent_pts = parse_brent_csv(brent_csv)
+    assert len(brent_pts) == 1
+    assert brent_pts[0].week == "2026-W02"
+    assert brent_pts[0].price_nominal == 71.0
+
+    aneel_csv = tmp_path / "aneel_dirty.csv"
+    aneel_csv.write_text(
+        "SigAgente;DscBaseTarifaria;DscSubGrupo;DscModalidadeTarifaria;DscClasse;DscSubClasse;DscDetalhe;NomPostoTarifario;DscUnidadeTerciaria;DscREH;DatInicioVigencia;DatFimVigencia;VlrTUSD;VlrTE\n"
+        "CELESC;Tarifa de Aplicação;B3;Convencional;Não se aplica;Não se aplica;Não se aplica;Não se aplica;MWh;REH 3000;2026-08-22;2027-08-21;NaN;200,00\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Non-finite ANEEL value"):
+        parse_aneel_csv(aneel_csv, cfg)
+
+    aneel_valid = tmp_path / "aneel_valid.csv"
+    aneel_valid.write_text(
+        "SigAgente;DscBaseTarifaria;DscSubGrupo;DscModalidadeTarifaria;DscClasse;DscSubClasse;DscDetalhe;NomPostoTarifario;DscUnidadeTerciaria;DscREH;DatInicioVigencia;DatFimVigencia;VlrTUSD;VlrTE\n"
+        "CELESC;Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;Não se aplica;Fora ponta;MWh;REH 3000;2026-08-22;2027-08-21;150,00;250,00\n"
+        "CELESC;Tarifa de Aplicação;A4;Verde;Não se aplica;Não se aplica;Não se aplica;Não se aplica;kW;REH 3000;2026-08-22;2027-08-21;20,00;0,00\n",
+        encoding="utf-8",
+    )
+    detail = parse_aneel_tariff_detail(aneel_valid, cfg)
+    assert detail.price_kwh > 0
+    assert detail.single_truck_price_kwh > detail.price_kwh
+    assert detail.vigencia == "2026-08-22"

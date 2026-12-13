@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getFuelHex } from '../../lib/theme/fuels';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import {
   buildCorridorMapOption,
@@ -182,7 +183,7 @@ describe('corridorMapOption.ts', () => {
     const elecSeries = elecOnly.series as Array<Record<string, unknown>>;
     const elecByName = (name: string) => elecSeries.find((s) => s.name === name)!;
     expect((elecByName('Eixo Coberto').lineStyle as Record<string, unknown>).color).toBe(
-      MAP_COLORS.corridorCoveredElectric
+      getFuelHex('eletrico', true)
     );
     const hpcData = elecByName('Eletropostos HPC (>150 kW)').data as Array<
       Record<string, unknown>
@@ -197,7 +198,7 @@ describe('corridorMapOption.ts', () => {
     ) => Record<string, unknown> | null;
     const elecPolygon = customRenderElec({ dataIndex: 0 }, { coord: (pt) => pt });
     expect((elecPolygon?.style as Record<string, unknown>).stroke).toBe(
-      MAP_COLORS.electric
+      getFuelHex('eletrico', true)
     );
 
     const tooltip = elecOnly.tooltip as { formatter: (params: unknown) => string };

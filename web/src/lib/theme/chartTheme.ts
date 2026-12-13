@@ -74,6 +74,17 @@ export const TCO_BREAKDOWN_COLORS = {
   arla: '#8e5d7a', // Muted mauve
 } as const;
 
+export const TCO_BREAKDOWN_COLORS_DARK = {
+  netInvestment: '#94a3b8', // Slate 400 (≥3:1 against dark base-100)
+  energy: '#e09645', // Warm ochre light
+  maintenance: '#7fa899', // Sage-teal light
+  arla: '#c084a8', // Mauve light
+} as const;
+
+export function getTcoBreakdownColors(isDark: boolean) {
+  return isDark ? TCO_BREAKDOWN_COLORS_DARK : TCO_BREAKDOWN_COLORS;
+}
+
 /**
  * Tornado (OAT sensitivity) palette: input at its low vs. high test value.
  * Neutral slate / warm ochre so bars are never read as one of the 4 fuel hues.

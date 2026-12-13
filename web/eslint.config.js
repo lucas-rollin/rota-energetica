@@ -22,7 +22,7 @@ export default [
   reactHooks.configs.flat.recommended,
   // Project-specific rule overrides
   {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.astro'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.mjs', '**/*.astro'],
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'warn',

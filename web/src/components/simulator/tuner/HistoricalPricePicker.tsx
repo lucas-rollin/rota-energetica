@@ -26,6 +26,16 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
   } = usePricesHistory(showDatePicker);
   const [startDateInput, setStartDateInput] = useState<string>('');
   const [endDateInput, setEndDateInput] = useState<string>('');
+  const windowKey = activePriceWindow
+    ? `${activePriceWindow.startDate}:${activePriceWindow.endDate}`
+    : null;
+  const [prevWindowKey, setPrevWindowKey] = useState<string | null>(windowKey);
+
+  if (windowKey !== prevWindowKey) {
+    setPrevWindowKey(windowKey);
+    setStartDateInput(activePriceWindow?.startDate ?? '');
+    setEndDateInput(activePriceWindow?.endDate ?? '');
+  }
 
   const dateBounds = useMemo(
     () => (loadedHistory ? getAnpDateBounds(loadedHistory) : null),

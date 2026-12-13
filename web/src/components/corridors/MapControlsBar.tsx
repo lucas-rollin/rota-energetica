@@ -155,11 +155,16 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           onChange={onAutonomyKmChange}
         />
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Predefinições de autonomia"
+        >
           {AUTONOMY_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
+              aria-pressed={autonomyKm === preset.km}
               onClick={() => onAutonomyKmChange(preset.km)}
               className={`btn btn-xs ${
                 autonomyKm === preset.km ? 'btn-primary' : 'btn-outline border-base-300'

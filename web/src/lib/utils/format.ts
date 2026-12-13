@@ -2,15 +2,43 @@
  * Utility functions for consistent Portuguese (pt-BR) number and currency formatting.
  */
 
+const numberFormatterCache = new Map<number, Intl.NumberFormat>();
+const currencyFormatterCache = new Map<number, Intl.NumberFormat>();
+
+function getNumberFormatter(decimals: number): Intl.NumberFormat {
+  const safeDecimals = Math.max(0, Math.min(20, Math.trunc(decimals)));
+  let formatter = numberFormatterCache.get(safeDecimals);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: safeDecimals,
+      maximumFractionDigits: safeDecimals,
+    });
+    numberFormatterCache.set(safeDecimals, formatter);
+  }
+  return formatter;
+}
+
+function getCurrencyFormatter(decimals: number): Intl.NumberFormat {
+  const safeDecimals = Math.max(0, Math.min(20, Math.trunc(decimals)));
+  let formatter = currencyFormatterCache.get(safeDecimals);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: safeDecimals,
+      maximumFractionDigits: safeDecimals,
+    });
+    currencyFormatterCache.set(safeDecimals, formatter);
+  }
+  return formatter;
+}
+
 /**
  * Formats a number in pt-BR locale with fixed decimals.
  */
 export function formatNumber(value: number, decimals: number = 2): string {
   if (!Number.isFinite(value)) return '-';
-  return new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
+  return getNumberFormatter(decimals).format(value);
 }
 
 /**
@@ -18,12 +46,7 @@ export function formatNumber(value: number, decimals: number = 2): string {
  */
 export function formatCurrency(value: number, decimals: number = 2): string {
   if (!Number.isFinite(value)) return 'R$ -';
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
+  return getCurrencyFormatter(decimals).format(value);
 }
 
 /**
@@ -35,14 +58,12 @@ export function formatPercent(
   showSign: boolean = true
 ): string {
   if (!Number.isFinite(value)) return '-';
-  const formatted = new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(Math.abs(value));
-
-  if (Math.abs(value) < 1e-6) {
-    return `0,0%`;
+  const safeDecimals = Math.max(0, Math.trunc(decimals));
+  const zeroThreshold = 0.5 * 10 ** -safeDecimals;
+  if (Math.abs(value) < zeroThreshold) {
+    return `${formatNumber(0, safeDecimals)}%`;
   }
+  const formatted = formatNumber(Math.abs(value), safeDecimals);
   const sign = value > 0 ? '+' : '-';
   return showSign ? `${sign}${formatted}%` : `${formatted}%`;
 }

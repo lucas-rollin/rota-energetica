@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import date
 
 from pipeline.aggregator.anp import AnpAggregationStats
@@ -29,9 +30,26 @@ def validate_prices_history_gates(
         if stats.files_scanned == 0 or stats.kept_rows == 0:
             errors.append("No valid ANP rows ingested across input files.")
         elif stats.dropped_ratio > config.max_dropped_row_ratio:
+            dropped = (
+                stats.target_dropped_rows
+                if stats.target_total_rows is not None
+                else stats.dropped_rows
+            )
+            total = (
+                stats.target_total_rows
+                if stats.target_total_rows is not None
+                else stats.total_rows
+            )
             errors.append(
                 f"ANP dropped-row ratio {stats.dropped_ratio:.2%} exceeds limit "
-                f"{config.max_dropped_row_ratio:.2%} ({stats.dropped_rows}/{stats.total_rows})."
+                f"{config.max_dropped_row_ratio:.2%} ({dropped}/{total})."
+            )
+        if stats.overlapping_file_pairs:
+            pair_labels = ", ".join(
+                f"{a} & {b}" for a, b in stats.overlapping_file_pairs
+            )
+            warnings.append(
+                f"Overlapping ANP input date ranges detected: {pair_labels}."
             )
 
     known_sources = (
@@ -86,19 +104,29 @@ def validate_prices_history_gates(
             errors.append(
                 f"Fuel '{fuel_key}' references unknown source_id '{series_obj.source_id}'."
             )
-        bad_price = next(
-            (
-                pt
-                for pt in series_obj.series
-                if pt.price_nominal <= 0
-                or (pt.price_mj is not None and pt.price_mj <= 0)
-            ),
-            None,
-        )
-        if bad_price is not None:
-            errors.append(
-                f"Fuel '{fuel_key}' has non-positive price at week {bad_price.week}."
-            )
+        if not series_obj.series:
+            errors.append(f"Fuel '{fuel_key}' has an empty series.")
+            continue
+        prev_week: str | None = None
+        for pt in series_obj.series:
+            if not math.isfinite(pt.price_nominal) or (
+                pt.price_mj is not None and not math.isfinite(pt.price_mj)
+            ):
+                errors.append(
+                    f"Fuel '{fuel_key}' has non-finite price at week {pt.week}."
+                )
+                break
+            if pt.price_nominal <= 0 or (pt.price_mj is not None and pt.price_mj <= 0):
+                errors.append(
+                    f"Fuel '{fuel_key}' has non-positive price at week {pt.week}."
+                )
+                break
+            if prev_week is not None and pt.week <= prev_week:
+                errors.append(
+                    f"Fuel '{fuel_key}' has unsorted or duplicate week '{pt.week}' (previous '{prev_week}')."
+                )
+                break
+            prev_week = pt.week
         bad_sample = next(
             (
                 pt

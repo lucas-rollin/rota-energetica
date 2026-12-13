@@ -19,6 +19,8 @@ describe('format.ts', () => {
     expect(formatPercent(-5.6, 1, true)).toBe('-5,6%');
     expect(formatPercent(-5.6, 1, false)).toBe('5,6%');
     expect(formatPercent(0.0000001, 1, true)).toBe('0,0%');
+    expect(formatPercent(-0.04, 1, true)).toBe('0,0%');
+    expect(formatPercent(-0.4, 0, true)).toBe('0%');
     expect(formatPercent(Number.NaN)).toBe('-');
   });
 

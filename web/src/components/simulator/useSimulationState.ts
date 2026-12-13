@@ -4,7 +4,6 @@ import {
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
-  validateSimulationParameters,
   type ResidualScenarioId,
 } from '../../lib/calc';
 import {
@@ -76,16 +75,6 @@ export function useSimulationState(defaults: SimulationParameters) {
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
 
   useEffect(() => {
-    try {
-      // Same (non-strict) check simulate() applies, so every island follows the simulator.
-      validateSimulationParameters(params);
-      setSharedSimulationParams(params);
-    } catch {
-      // Preserve last valid shared params so downstream islands never crash on invalid inputs
-    }
-  }, [params]);
-
-  useEffect(() => {
     if (Number.isFinite(fleetSize) && fleetSize >= 1) {
       setSharedFleetSize(fleetSize);
     }
@@ -145,6 +134,12 @@ export function useSimulationState(defaults: SimulationParameters) {
     }
   }, [params, effectiveParams]);
 
+  useEffect(() => {
+    if (results !== null && !simulationError) {
+      setSharedSimulationParams(params);
+    }
+  }, [params, results, simulationError]);
+
   const handleApplyPreset = (newParams: SimulationParameters, presetId: string) => {
     setParams(newParams);
     setActivePresetId(presetId);
@@ -152,44 +147,51 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   const handleApplyHistoricalPrices = (resolution: HistoricalFuelPricesResolution) => {
-    setActivePresetId('custom');
-    setActivePriceWindow(resolution.window.isDefault ? null : resolution.window);
-    setParams((prev) => ({
-      ...prev,
+    const isDefaultWindow = Boolean(resolution.window.isDefault);
+    const resolvedEletrico = isDefaultWindow
+      ? defaults.vehicles.eletrico.energy_price.value
+      : resolution.eletrico;
+    const nextParams: SimulationParameters = {
+      ...params,
       vehicles: {
-        ...prev.vehicles,
+        ...params.vehicles,
         diesel:
           resolution.diesel !== null
             ? {
-                ...prev.vehicles.diesel,
+                ...params.vehicles.diesel,
                 energy_price: {
-                  ...prev.vehicles.diesel.energy_price,
+                  ...params.vehicles.diesel.energy_price,
                   value: resolution.diesel,
                 },
               }
-            : prev.vehicles.diesel,
+            : params.vehicles.diesel,
         gnv:
           resolution.gnv !== null
             ? {
-                ...prev.vehicles.gnv,
+                ...params.vehicles.gnv,
                 energy_price: {
-                  ...prev.vehicles.gnv.energy_price,
+                  ...params.vehicles.gnv.energy_price,
                   value: resolution.gnv,
                 },
               }
-            : prev.vehicles.gnv,
+            : params.vehicles.gnv,
         eletrico:
-          resolution.eletrico !== null
+          resolvedEletrico !== null
             ? {
-                ...prev.vehicles.eletrico,
+                ...params.vehicles.eletrico,
                 energy_price: {
-                  ...prev.vehicles.eletrico.energy_price,
-                  value: resolution.eletrico,
+                  ...params.vehicles.eletrico.energy_price,
+                  value: resolvedEletrico,
                 },
               }
-            : prev.vehicles.eletrico,
+            : params.vehicles.eletrico,
       },
-    }));
+    };
+    const matchesDefaults =
+      isDefaultWindow && countAlteredParams(nextParams, defaults) === 0;
+    setActivePresetId(matchesDefaults ? 'default' : 'custom');
+    setActivePriceWindow(isDefaultWindow ? null : resolution.window);
+    setParams(nextParams);
   };
 
   const handleGeneralChange = <K extends keyof GeneralParameters>(
@@ -199,13 +201,17 @@ export function useSimulationState(defaults: SimulationParameters) {
     // A focus/blur without an actual edit must not drop the active preset or price window.
     if (params.general[key]?.value === value) return;
     setActivePresetId('custom');
-    setParams((prev) => ({
-      ...prev,
-      general: {
-        ...prev.general,
-        [key]: { ...prev.general[key], value },
-      },
-    }));
+    setParams((prev) => {
+      const currentGeneral = prev.general[key];
+      if (!currentGeneral) return prev;
+      return {
+        ...prev,
+        general: {
+          ...prev.general,
+          [key]: { ...currentGeneral, value },
+        },
+      };
+    });
   };
 
   const handleGeneralReset = <K extends keyof GeneralParameters>(key: K) => {

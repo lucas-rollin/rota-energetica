@@ -34,7 +34,7 @@ flowchart TD
 
 - **Polars:** Agrega dados da ANP, EIA e ANEEL com baixo uso de memória.
 - **Pydantic:** Fonte única de verdade com `extra="forbid"` para premissas, metadados e histórico.
-- **Privacidade:** Nenhuma linha por posto ou CNPJ entra nos JSONs públicos (`LICENSE-DATA.md`, seção 5); apenas agregações por município e estado.
+- **Privacidade:** Nenhuma linha por posto ou CNPJ entra nos JSONs públicos (`LICENSE-DATA.md`, seção 4); apenas agregações por município e estado.
 
 ## 2. Estrutura de Arquivos
 
@@ -87,7 +87,7 @@ cd pipeline
 # Grava data/processed/default_prices.json sem alterar data/parameters.json
 uv run pipeline defaults
 
-# Atualiza também data/parameters.json (preserva vehicles.biometano.energy_price)
+# Atualiza também data/parameters.json (sincroniza Biometano padrão P05 + "Adaptada"; preserva contratos customizados)
 uv run pipeline defaults --apply
 
 # Opcional: sobrescrever explicitamente o preço de referência do biometano (R$/m³)
@@ -96,7 +96,7 @@ uv run pipeline defaults --apply --biomethane-price 5.92
 
 - Diesel B (S10): Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
 - GNV: Mediana de 12 semanas da ANP em SC (`P01`, **Adaptada**).
-- Biometano: Referência estática adaptada de R$ 5,92/m³ para SC (`P05`, **Adaptada**).
+- Biometano: Estimativa dinâmica adaptada para SC ancorada à mediana de 12 semanas do GNV ANP (`P01`) + prêmio da molécula Campos Novos-SC (`P05` / `P09`, **Adaptada**); preserva entradas customizadas com outro selo salvo `--biomethane-price`.
 - Eletricidade: Grupo A4 Verde CELESC/ANEEL (fora de ponta + 400 kW / 40 MWh-mês) com 22,5% de tributos por dentro (`ICMS 17% + PIS/COFINS efetivo 5,5%`; `P06`, **Adaptada**).
 
 ### 3.3 `pipeline export-schemas`

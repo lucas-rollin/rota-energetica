@@ -17,7 +17,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
   params,
   fleetSize,
 }) => {
-  const horizonYears = Math.round(params.general.horizon_years.value);
+  const horizonYears = Math.max(1, Math.round(params.general.horizon_years.value));
   const dieselLabel = getDieselLabel(params.general.biodiesel_blend.value);
 
   // Find the alternative with maximum cumulative TCO savings vs Diesel
@@ -35,7 +35,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
         <div className="min-w-0">
           <h3 className="text-base-content text-sm font-bold">
             Frota: {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} ·{' '}
-            {horizonYears} anos
+            {horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}
           </h3>
           <p className="text-base-content/70 text-xs">
             {dieselLabel} mantém o menor TCO neste cenário.
@@ -66,7 +66,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
             </span>
             <span className="text-base-content/70 text-xs">
               {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} · {horizonYears}{' '}
-              anos
+              {horizonYears === 1 ? 'ano' : 'anos'}
             </span>
           </div>
 

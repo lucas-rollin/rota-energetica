@@ -6,12 +6,14 @@ interface Props {
   title?: string;
   description?: string;
   fullWidth?: boolean;
+  noindex?: boolean;
 }
 
 const {
   title = 'Rota Energética',
   description = 'Simulador educacional de transição energética para frotas pesadas de transporte de carga.',
   fullWidth = false,
+  noindex = false,
 } = Astro.props;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
@@ -66,7 +68,7 @@ const navItems: {
     match: () => false,
   },
   {
-    href: `${baseUrl}fontes`,
+    href: `${baseUrl}fontes/`,
     label: 'Fontes & Licenças',
     match: (p: string) => p.includes('fontes'),
   },
@@ -78,8 +80,16 @@ const navItems: {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#233830" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
     <link rel="icon" href={`${baseUrl}favicon.ico`} />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href={`${baseUrl}apple-touch-icon.png`}
+    />
+    <link rel="manifest" href={`${baseUrl}manifest.webmanifest`} />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -100,6 +110,10 @@ const navItems: {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta
+      name="twitter:image:alt"
+      content="Rota Energética — Simulador Educacional de Transição Energética em Frotas Pesadas"
+    />
     <title>{title}</title>
     <script is:inline>
       (() => {
@@ -120,6 +134,12 @@ const navItems: {
     </script>
   </head>
   <body class="min-h-screen flex flex-col overflow-x-clip bg-base-200/50 text-base-content antialiased">
+    <a
+      href="#conteudo-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-content focus:shadow-lg"
+    >
+      Pular para o conteúdo principal
+    </a>
     <!-- Extension Project Header Notice -->
     <header class="w-full bg-base-100 border-b border-base-300/70 sticky top-0 z-30">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -173,6 +193,7 @@ const navItems: {
                 <a
                   href={item.href}
                   data-section-link={item.sectionId}
+                  aria-current={active ? 'page' : undefined}
                   class={`btn btn-xs sm:btn-sm btn-ghost text-xs whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-base-200/80 text-primary font-bold shadow-xs'
@@ -257,10 +278,12 @@ const navItems: {
 
     <!-- Main Content Area -->
     <main
+      id="conteudo-principal"
+      tabindex="-1"
       class={
         fullWidth
-          ? 'flex-1 w-full'
-          : 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6'
+          ? 'flex-1 w-full focus:outline-none'
+          : 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 focus:outline-none'
       }
     >
       <slot />
@@ -279,7 +302,7 @@ const navItems: {
         </p>
 
         <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
-          <a href={`${baseUrl}fontes`} class="link link-hover">
+          <a href={`${baseUrl}fontes/`} class="link link-hover">
             Fontes &amp; Licenças
           </a>
           <a
@@ -289,6 +312,7 @@ const navItems: {
             class="link link-hover"
           >
             LICENSE-DATA.md
+            <span class="sr-only"> (abre em nova aba)</span>
           </a>
           <a
             href="https://github.com/lucas-rollin/rota-energetica"
@@ -297,6 +321,7 @@ const navItems: {
             class="link link-hover"
           >
             GitHub (MIT)
+            <span class="sr-only"> (abre em nova aba)</span>
           </a>
         </div>
       </div>
@@ -369,6 +394,11 @@ const navItems: {
             const isActive = Boolean(activeId) && id === activeId;
             for (const cls of ACTIVE_CLASSES) link.classList.toggle(cls, isActive);
             for (const cls of IDLE_CLASSES) link.classList.toggle(cls, !isActive);
+            if (isActive) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
           }
         };
 
