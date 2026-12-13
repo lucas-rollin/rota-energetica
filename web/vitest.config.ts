@@ -14,6 +14,7 @@ export default defineConfig({
         'src/components/history/priceHistoryData.ts',
         'src/components/history/priceHistoryOption.ts',
         'src/components/simulator/useSimulationState.ts',
+        'src/components/simulator/parameters/parameterValidation.ts',
         'src/components/simulator/charts/tcoComparisonModel.ts',
         'src/components/simulator/charts/tcoSensitivityModel.ts',
         'src/components/simulator/charts/paybackTimelineOption.ts',
