@@ -16,7 +16,10 @@ export function usePricesHistory(enabled: boolean) {
     let active = true;
     loadPricesHistory().then(
       (data) => {
-        if (active) setHistory(data);
+        if (active) {
+          setFailed(false);
+          setHistory(data);
+        }
       },
       () => {
         if (active) setFailed(true);

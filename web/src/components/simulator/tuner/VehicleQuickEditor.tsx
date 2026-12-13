@@ -120,9 +120,10 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
               </span>
             ) : (
               <DecimalInput
-                step={0.1}
-                decimals={1}
-                min={0.1}
+                step={selectedVehicle.consumption?.step ?? 0.1}
+                decimals={selectedAltTab === 'eletrico' ? 2 : 1}
+                min={selectedVehicle.consumption?.min ?? 0.1}
+                max={selectedVehicle.consumption?.max}
                 value={consumptionValue}
                 onChange={(val) => {
                   if (val > 0) onVehicleChange(selectedAltTab, 'consumption', val);

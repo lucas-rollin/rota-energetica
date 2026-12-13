@@ -103,7 +103,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       emissionsGPerKm: simResults.biometano.emissionsGPerKm,
       carbonIntensityGPerMj: simResults.biometano.effectiveCarbonIntensity,
       energyMjPerKm: simResults.biometano.energyMjPerKm,
-      minWidthPct: 12,
+      minWidthPct: 0,
     },
     {
       id: 'eletrico',
@@ -111,7 +111,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       emissionsGPerKm: simResults.eletrico.emissionsGPerKm,
       carbonIntensityGPerMj: simResults.eletrico.effectiveCarbonIntensity,
       energyMjPerKm: simResults.eletrico.energyMjPerKm,
-      minWidthPct: 10,
+      minWidthPct: 0,
     },
     {
       id: 'gnv',
@@ -167,7 +167,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
         cbioSourceId={cbioSourceId}
       />
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
         <WtwChart
           rows={wtwRows}
           unit={wtwUnit}

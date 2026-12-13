@@ -160,12 +160,12 @@ describe('paramsStore.ts (pure Node)', () => {
     unsub?.();
   });
 
-  it('dispatches fleet size updates and handles SSR defaults', () => {
+  it('dispatches fleet size updates and keeps SSR isolated', () => {
     delete (globalThis as GlobalWindowStub).window;
     expect(useSharedFleetSize(4)).toBe(4);
     expect(latestHook?.getServerSnapshot()).toBe(4);
     expect(() => setSharedFleetSize(10)).not.toThrow();
-    expect(useSharedFleetSize(4)).toBe(10);
+    expect(useSharedFleetSize(4)).toBe(4);
     expect(latestHook?.getServerSnapshot()).toBe(4);
 
     const win = installWindowStub();
@@ -184,6 +184,7 @@ describe('paramsStore.ts (pure Node)', () => {
     expect(eventCount).toBe(1);
     expect(calls).toBe(1);
     expect(latestHook?.getSnapshot()).toBe(25);
+    expect(useSharedFleetSize(1)).toBe(25);
     unsub?.();
   });
 });

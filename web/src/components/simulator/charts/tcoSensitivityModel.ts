@@ -104,9 +104,9 @@ export function formatSignedCurrency(value: number): string {
 function formatSignedAxis(value: number): string {
   const abs = Math.abs(value);
   const prefix = value > 0 ? '+' : value < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${prefix}R$ ${(abs / 1_000_000).toFixed(1)}M`;
-  if (abs >= 1_000) return `${prefix}R$ ${(abs / 1_000).toFixed(0)}k`;
-  return `${prefix}R$ ${abs.toFixed(0)}`;
+  if (abs >= 1_000_000) return `${prefix}R$ ${formatNumber(abs / 1_000_000, 1)}M`;
+  if (abs >= 1_000) return `${prefix}R$ ${formatNumber(abs / 1_000, 0)}k`;
+  return `${prefix}R$ ${formatNumber(abs, 0)}`;
 }
 
 function describeGap(gap: number, labels: TornadoLabels): string {

@@ -246,7 +246,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `R$ ${v.toFixed(1)}`,
+                formatter: (v: number) => `R$ ${formatNumber(v, 1)}`,
               },
               splitLine: { lineStyle: { type: 'dashed', color: gridLine } },
             },
@@ -257,7 +257,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `US$ ${v.toFixed(0)}`,
+                formatter: (v: number) => `US$ ${formatNumber(v, 0)}`,
               },
               splitLine: { show: false },
             },
@@ -273,7 +273,7 @@ export function buildPriceHistoryChartOption({
               axisLabel: {
                 fontSize: 11,
                 color: 'currentColor',
-                formatter: (v: number) => `R$ ${v.toFixed(2)}`,
+                formatter: (v: number) => `R$ ${formatNumber(v, 2)}`,
               },
               splitLine: { lineStyle: { type: 'dashed', color: gridLine } },
             },

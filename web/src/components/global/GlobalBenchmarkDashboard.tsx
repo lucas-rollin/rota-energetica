@@ -109,7 +109,7 @@ const GlobalBenchmarkDashboardContent: React.FC<GlobalBenchmarkDashboardProps> =
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <GlobalWtwBars comparison={wtwComparison} />
+        <GlobalWtwBars comparison={wtwComparison} dieselLabel={dieselLabel} />
 
         <CrankshaftCostGrid
           dieselThermalEfficiency={REFERENCE_DIESEL_THERMAL_EFFICIENCY}

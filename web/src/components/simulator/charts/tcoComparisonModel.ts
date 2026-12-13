@@ -20,11 +20,11 @@ export interface TcoAlternativeItem {
 
 function formatYAxisCurrency(value: number, isPerKm: boolean): string {
   if (isPerKm) {
-    return `R$ ${value.toFixed(2)}`;
+    return `R$ ${formatNumber(value, 2)}`;
   }
-  if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-  return `R$ ${value}`;
+  if (value >= 1_000_000) return `R$ ${formatNumber(value / 1_000_000, 1)}M`;
+  if (value >= 1_000) return `R$ ${formatNumber(value / 1_000, 0)}k`;
+  return `R$ ${formatNumber(value, 0)}`;
 }
 
 export interface BuildTcoComparisonInput {
@@ -188,7 +188,8 @@ export function buildTcoComparisonOption({
 
         for (const item of items) {
           if (item.value <= 0) continue;
-          const pct = sum > 0 ? ((item.value / sum) * 100).toFixed(1) : '0';
+          const pct =
+            sum > 0 ? formatNumber((item.value / sum) * 100, 1) : formatNumber(0, 1);
           const valStr = isTotal
             ? formatCurrency(item.value, 0)
             : `R$ ${formatNumber(item.value, 2)}/km`;
@@ -200,8 +201,9 @@ export function buildTcoComparisonOption({
         }
 
         const sumStr = isTotal ? formatCurrency(sum, 0) : `R$ ${formatNumber(sum, 2)}/km`;
+        const totalLabel = isTotal ? 'TCO Total' : 'Custo Nivelado';
         html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; justify-content: space-between; font-weight: bold;">
-          <span>TCO Total</span>
+          <span>${totalLabel}</span>
           <span style="font-family: monospace; color: ${tooltipText};">${sumStr}</span>
         </div>`;
         html += `</div>`;

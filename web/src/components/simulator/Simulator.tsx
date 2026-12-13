@@ -115,6 +115,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           <ResultCards
             results={results}
             dieselPurchasePrice={vehiclePurchasePrices.diesel}
+            dieselLabel={getDieselLabel(effectiveParams.general.biodiesel_blend.value)}
             vehiclePurchasePrices={vehiclePurchasePrices}
             energyPrices={energyPrices}
             residualBand={residualBand}

@@ -388,7 +388,13 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(fleetInput).toHaveValue('1');
 
     await fleetInput.fill('');
+    await fleetInput.blur();
     await expect(fleetInput).toHaveValue('1');
+
+    await fleetInput.fill('500');
+    await fleetInput.blur();
+    await expect(fleetInput).toHaveValue('300');
+    await fleetInput.fill('1');
 
     const mileageInput = page.locator('#tuner-mileage');
     await mileageInput.fill('-10000');
@@ -624,5 +630,76 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.locator('label[title="Alternar tema claro/escuro"]').click();
     await expect(html).toHaveAttribute('data-theme', 'light');
     await assertNoSeriousA11yViolations(page, '/fontes light');
+  });
+
+  test('static publishing assets and skip-to-content link work cleanly', async ({
+    page,
+    request,
+  }) => {
+    const robotsRes = await request.get('/rota-energetica/robots.txt');
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain('sitemap.xml');
+
+    const sitemapRes = await request.get('/rota-energetica/sitemap.xml');
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapBody = await sitemapRes.text();
+    expect(sitemapBody).toContain('https://lucas-rollin.github.io/rota-energetica/');
+    expect(sitemapBody).toContain(
+      'https://lucas-rollin.github.io/rota-energetica/fontes/'
+    );
+
+    const manifestRes = await request.get('/rota-energetica/manifest.webmanifest');
+    expect(manifestRes.status()).toBe(200);
+    const manifestJson = await manifestRes.json();
+    expect(manifestJson.short_name).toBe('Rota Energética');
+
+    await page.goto('/rota-energetica/404.html');
+    await expect(
+      page.getByRole('heading', { name: /Página não encontrada/ })
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Voltar ao início' }).click();
+    await expect(page).toHaveURL(/\/rota-energetica\/?$/);
+
+    const skipLink = page.getByRole('link', {
+      name: 'Pular para o conteúdo principal',
+    });
+    await expect(skipLink).toHaveAttribute('href', '#conteudo-principal');
+    await skipLink.focus();
+    await expect(skipLink).toBeFocused();
+  });
+
+  test('advanced tablist supports arrow keys and default 12-week price preset does not mark custom', async ({
+    page,
+  }) => {
+    await page.goto('/rota-energetica/');
+    await waitForSimulatorHydrated(page);
+
+    await page.getByRole('button', { name: /Todos os parâmetros e fontes/ }).click();
+    const dialog = page.getByRole('dialog', {
+      name: 'Parâmetros Completos, Selos de Qualidade e Fontes',
+    });
+    await expect(dialog).toBeVisible();
+
+    const generalTab = dialog.getByRole('tab', { name: 'Globais & Operação' });
+    const dieselTab = dialog.getByRole('tab', { name: /Diesel B/ });
+    await generalTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(dieselTab).toHaveAttribute('aria-selected', 'true');
+    await expect(dieselTab).toBeFocused();
+    await expect(dialog.getByRole('tabpanel')).toHaveAttribute(
+      'aria-labelledby',
+      'advanced-tab-diesel'
+    );
+    await page.keyboard.press('Escape');
+
+    const resetBtn = page.getByRole('button', { name: /Padrão — restaurar/ });
+    await expect(resetBtn).toBeDisabled();
+
+    await page.getByRole('button', { name: /Por período/ }).click();
+    await page.getByRole('button', { name: 'Pico 2022' }).click();
+    await expect(resetBtn).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Últimas 12 sem.' }).click();
+    await expect(resetBtn).toBeDisabled();
   });
 });

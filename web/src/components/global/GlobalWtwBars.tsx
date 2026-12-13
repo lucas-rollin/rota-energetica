@@ -5,6 +5,7 @@ import { formatNumber } from '../../lib/utils/format';
 
 interface GlobalWtwBarsProps {
   comparison: GlobalWtwComparison;
+  dieselLabel?: string;
 }
 
 const REGION_BAR_META: Record<
@@ -38,7 +39,10 @@ const REGION_BAR_META: Record<
   },
 };
 
-export const GlobalWtwBars: React.FC<GlobalWtwBarsProps> = ({ comparison }) => {
+export const GlobalWtwBars: React.FC<GlobalWtwBarsProps> = ({
+  comparison,
+  dieselLabel = 'Diesel B15',
+}) => {
   const maxEmissions = Math.max(
     1,
     ...comparison.rows.map((row) => Math.max(0, row.emissionsGPerKm))
@@ -56,12 +60,17 @@ export const GlobalWtwBars: React.FC<GlobalWtwBarsProps> = ({ comparison }) => {
         Mesmo perfil pesado do simulador (
         {formatNumber(comparison.bevConsumptionKmPerKwh, 2)} km/kWh ×{' '}
         {formatNumber(comparison.bevChargingEfficiency * 100, 0)}% recarga ⇒{' '}
-        {formatNumber(comparison.gridKwhPerKm, 2)} kWh/km na rede) vs. Diesel B15 ativo.
+        {formatNumber(comparison.gridKwhPerKm, 2)} kWh/km na rede) vs. {dieselLabel}{' '}
+        ativo.
       </p>
 
       <div className="space-y-3">
         {comparison.rows.map((row) => {
           const meta = REGION_BAR_META[row.key];
+          const rowTitle =
+            row.key === 'br-diesel'
+              ? `🇧🇷 Brasil · ${dieselLabel} (Referência)`
+              : meta.title;
           const detailSuffix =
             row.gridCarbonIntensityGKwh !== null
               ? ` (${formatNumber(row.gridCarbonIntensityGKwh, 0)} g/kWh${
@@ -77,7 +86,7 @@ export const GlobalWtwBars: React.FC<GlobalWtwBarsProps> = ({ comparison }) => {
             <div key={row.key}>
               <div className="mb-1 flex justify-between gap-2 text-xs">
                 <span className={`font-semibold ${meta.labelClass}`}>
-                  {meta.title}
+                  {rowTitle}
                   {detailSuffix}
                 </span>
                 <span className={`shrink-0 font-mono font-bold ${meta.labelClass}`}>

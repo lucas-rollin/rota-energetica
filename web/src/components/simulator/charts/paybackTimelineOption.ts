@@ -318,9 +318,9 @@ export function buildPaybackTimelineOption({
         fontSize: 11,
         color: 'currentColor',
         formatter: (value: number) => {
-          if (value >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1)}M`;
-          if (value >= 1_000) return `R$ ${(value / 1_000).toFixed(0)}k`;
-          return `R$ ${value}`;
+          if (value >= 1_000_000) return `R$ ${formatNumber(value / 1_000_000, 1)}M`;
+          if (value >= 1_000) return `R$ ${formatNumber(value / 1_000, 0)}k`;
+          return `R$ ${formatNumber(value, 0)}`;
         },
       },
       splitLine: {

@@ -22,6 +22,11 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 
 const sources = sourcesData.sources;
 
+const formatTableNumber = (value: number): string =>
+  Number.isFinite(value)
+    ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 }).format(value)
+    : '-';
+
 // Flatten parameters for the reference table
 interface FlattenedParam {
   group: string;
@@ -298,7 +303,7 @@ paramRows.push(
                     )}
                   </td>
                   <td class="text-right font-mono font-bold whitespace-nowrap">
-                    {row.item.value}
+                    {formatTableNumber(row.item.value)}
                   </td>
                   <td class="font-mono text-base-content/75 whitespace-nowrap">
                     {row.item.unit}

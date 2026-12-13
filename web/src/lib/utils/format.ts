@@ -35,14 +35,12 @@ export function formatPercent(
   showSign: boolean = true
 ): string {
   if (!Number.isFinite(value)) return '-';
-  const formatted = new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(Math.abs(value));
-
-  if (Math.abs(value) < 1e-6) {
-    return `0,0%`;
+  const safeDecimals = Math.max(0, Math.trunc(decimals));
+  const zeroThreshold = 0.5 * 10 ** -safeDecimals;
+  if (Math.abs(value) < zeroThreshold) {
+    return `${formatNumber(0, safeDecimals)}%`;
   }
+  const formatted = formatNumber(Math.abs(value), safeDecimals);
   const sign = value > 0 ? '+' : '-';
   return showSign ? `${sign}${formatted}%` : `${formatted}%`;
 }
