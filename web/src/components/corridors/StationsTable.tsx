@@ -29,6 +29,7 @@ export const StationsTable: React.FC<StationsTableProps> = ({
               key={uf}
               type="button"
               onClick={() => onSelectUf(uf)}
+              aria-pressed={selectedUf === uf}
               className={`btn btn-xs ${selectedUf === uf ? 'btn-primary' : 'btn-ghost'}`}
             >
               {uf}
@@ -55,48 +56,56 @@ export const StationsTable: React.FC<StationsTableProps> = ({
             </tr>
           </thead>
           <tbody>
-            {stations.map((st) => (
-              <tr key={st.id} className="hover:bg-base-200/40">
-                <td className="text-xs font-semibold">
-                  {st.name}
-                  {st.operator_network && (
-                    <span className="text-base-content/75 block text-xs font-normal">
-                      {st.operator_network}
-                    </span>
-                  )}
-                </td>
-                <td className="text-xs whitespace-nowrap">
-                  {st.technology === 'biomethane_cng' ? (
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.biometano.badgeClass}`}
-                    >
-                      GNV / Biometano
-                    </span>
-                  ) : (
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.eletrico.badgeClass}`}
-                    >
-                      HPC &gt;150 kW
-                    </span>
-                  )}
-                </td>
-                <td className="font-mono text-xs whitespace-nowrap">
-                  {st.highway}
-                  {st.km_marker != null ? ` km ${formatNumber(st.km_marker, 0)}` : ''}
-                </td>
-                <td className="text-xs whitespace-nowrap">
-                  {st.city} / <span className="font-semibold">{st.state}</span>
-                </td>
-                <td className="text-base-content/80 text-xs">{st.capacity_spec}</td>
-                <td className="text-xs whitespace-nowrap">{st.status}</td>
-                <td className="text-xs whitespace-nowrap">
-                  <span className="text-base-content/85 font-medium">
-                    {getSource(st.source_id)?.publisher ?? st.source_id}
-                  </span>{' '}
-                  <span className="text-base-content/75 text-xs">({st.badge})</span>
+            {stations.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="text-base-content/75 py-6 text-center text-xs">
+                  Nenhum ponto encontrado para os filtros selecionados.
                 </td>
               </tr>
-            ))}
+            ) : (
+              stations.map((st) => (
+                <tr key={st.id} className="hover:bg-base-200/40">
+                  <td className="text-xs font-semibold">
+                    {st.name}
+                    {st.operator_network && (
+                      <span className="text-base-content/75 block text-xs font-normal">
+                        {st.operator_network}
+                      </span>
+                    )}
+                  </td>
+                  <td className="text-xs whitespace-nowrap">
+                    {st.technology === 'biomethane_cng' ? (
+                      <span
+                        className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.biometano.badgeClass}`}
+                      >
+                        GNV / Biometano
+                      </span>
+                    ) : (
+                      <span
+                        className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${FUEL_THEME.eletrico.badgeClass}`}
+                      >
+                        HPC &gt;150 kW
+                      </span>
+                    )}
+                  </td>
+                  <td className="font-mono text-xs whitespace-nowrap">
+                    {st.highway}
+                    {st.km_marker != null ? ` km ${formatNumber(st.km_marker, 0)}` : ''}
+                  </td>
+                  <td className="text-xs whitespace-nowrap">
+                    {st.city} / <span className="font-semibold">{st.state}</span>
+                  </td>
+                  <td className="text-base-content/80 text-xs">{st.capacity_spec}</td>
+                  <td className="text-xs whitespace-nowrap">{st.status}</td>
+                  <td className="text-xs whitespace-nowrap">
+                    <span className="text-base-content/85 font-medium">
+                      {getSource(st.source_id)?.publisher ?? st.source_id}
+                    </span>{' '}
+                    <span className="text-base-content/75 text-xs">({st.badge})</span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

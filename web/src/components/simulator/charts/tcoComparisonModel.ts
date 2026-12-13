@@ -4,7 +4,7 @@ import {
   BASE_CHART_LEGEND,
   getChartTheme,
   getNarrowChartMedia,
-  TCO_BREAKDOWN_COLORS,
+  getTcoBreakdownColors,
 } from '../../../lib/theme/chartTheme';
 import type { AlternativeId } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
@@ -121,6 +121,7 @@ export function buildTcoComparisonOption({
   const categories = alternatives.map((a) => a.name);
   const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
     getChartTheme(isDark);
+  const breakdownColors = getTcoBreakdownColors(isDark);
 
   const isTotal = metricMode === 'total';
   const multiplier = isTotal ? fleetSize : 1;
@@ -249,7 +250,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: netInvestmentData,
-        color: TCO_BREAKDOWN_COLORS.netInvestment,
+        color: breakdownColors.netInvestment,
         emphasis: { focus: 'series' },
       },
       {
@@ -257,7 +258,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: energyData,
-        color: TCO_BREAKDOWN_COLORS.energy,
+        color: breakdownColors.energy,
         emphasis: { focus: 'series' },
       },
       {
@@ -265,7 +266,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: maintenanceData,
-        color: TCO_BREAKDOWN_COLORS.maintenance,
+        color: breakdownColors.maintenance,
         emphasis: { focus: 'series' },
       },
       {
@@ -273,7 +274,7 @@ export function buildTcoComparisonOption({
         type: 'bar',
         stack: 'total',
         data: arlaData,
-        color: TCO_BREAKDOWN_COLORS.arla,
+        color: breakdownColors.arla,
         emphasis: { focus: 'series' },
       },
     ],

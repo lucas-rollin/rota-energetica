@@ -1,6 +1,6 @@
 import type * as echarts from 'echarts/core';
 import { getChartTheme } from '../../lib/theme/chartTheme';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { FUEL_THEME, getFuelHex } from '../../lib/theme/fuels';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { escapeHtml, formatNumber } from '../../lib/utils/format';
 import {
@@ -66,11 +66,15 @@ export function ringCoordsToSvgPath(
   return segments.join(' ');
 }
 
-function buildStationTooltipHtml(st: FuelStation, effectiveRadiusKm: number): string {
+function buildStationTooltipHtml(
+  st: FuelStation,
+  effectiveRadiusKm: number,
+  isDark: boolean
+): string {
   const badgeColor =
     st.technology === 'biomethane_cng'
-      ? FUEL_THEME.biometano.hex
-      : FUEL_THEME.eletrico.hex;
+      ? getFuelHex('biometano', isDark)
+      : getFuelHex('eletrico', isDark);
   const techLabel =
     st.technology === 'biomethane_cng' ? 'GNV / Biometano' : 'Eletroposto HPC';
   const kmInfo = st.km_marker != null ? ` • km ${formatNumber(st.km_marker, 0)}` : '';
@@ -108,6 +112,8 @@ export function buildCorridorMapOption({
   isDark,
 }: BuildCorridorMapOptionInput): echarts.EChartsCoreOption {
   const chartTheme = getChartTheme(isDark);
+  const bioColor = getFuelHex('biometano', isDark);
+  const elecColor = getFuelHex('eletrico', isDark);
 
   const otherCorridorLines = corridors
     .filter((c) => c.id !== selectedCorridor.id && c.route_waypoints?.length)
@@ -118,9 +124,9 @@ export function buildCorridorMapOption({
 
   const coveredRouteColor =
     showBiomethaneCng && !showElectricHpc
-      ? MAP_COLORS.corridorCovered
+      ? bioColor
       : !showBiomethaneCng && showElectricHpc
-        ? MAP_COLORS.corridorCoveredElectric
+        ? elecColor
         : chartTheme.corridorMixed;
 
   const coveredSegments = corridorSegments
@@ -163,12 +169,8 @@ export function buildCorridorMapOption({
         };
       });
 
-  const bioPoints = showBiomethaneCng
-    ? toScatterPoints('biomethane_cng', MAP_COLORS.biomethane)
-    : [];
-  const hpcPoints = showElectricHpc
-    ? toScatterPoints('electric_hpc', MAP_COLORS.electric)
-    : [];
+  const bioPoints = showBiomethaneCng ? toScatterPoints('biomethane_cng', bioColor) : [];
+  const hpcPoints = showElectricHpc ? toScatterPoints('electric_hpc', elecColor) : [];
 
   const geoConfig: Record<string, unknown> = {
     map: 'brasil_uf',
@@ -215,7 +217,7 @@ export function buildCorridorMapOption({
         };
         const st = item.data?.station;
         if (st) {
-          return buildStationTooltipHtml(st, effectiveRadiusKm);
+          return buildStationTooltipHtml(st, effectiveRadiusKm, isDark);
         }
         return escapeHtml(item.name ?? '');
       },
@@ -317,7 +319,7 @@ export function buildCorridorMapOption({
               fill: isBio
                 ? MAP_COLORS.biomethaneUnifiedFill
                 : MAP_COLORS.electricUnifiedFill,
-              stroke: isBio ? MAP_COLORS.biomethane : MAP_COLORS.electric,
+              stroke: isBio ? bioColor : elecColor,
               lineWidth: 1.8,
               lineDash: [5, 3],
             },
@@ -333,7 +335,7 @@ export function buildCorridorMapOption({
         symbol: 'circle',
         symbolSize: 9,
         itemStyle: {
-          color: MAP_COLORS.biomethane,
+          color: bioColor,
           borderColor: '#ffffff',
           borderWidth: 1.5,
         },
@@ -350,7 +352,7 @@ export function buildCorridorMapOption({
         symbol: 'circle',
         symbolSize: 9,
         itemStyle: {
-          color: MAP_COLORS.electric,
+          color: elecColor,
           borderColor: '#ffffff',
           borderWidth: 1.5,
         },

@@ -4,6 +4,7 @@ export interface FuelThemeConfig {
   id: AlternativeId;
   label: string;
   hex: string;
+  hexDark: string;
   fillRgba: string;
   strokeRgba: string;
   dotClass: string;
@@ -33,11 +34,16 @@ export function getDieselLabel(biodieselBlend: number): string {
   return `Diesel B${Math.round(biodieselBlend * 100)}`;
 }
 
+export function getFuelHex(id: AlternativeId, isDark: boolean): string {
+  return isDark ? FUEL_THEME[id].hexDark : FUEL_THEME[id].hex;
+}
+
 export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
   diesel: {
     id: 'diesel',
     label: 'Diesel B15',
     hex: '#57534e',
+    hexDark: '#a8a29e',
     fillRgba: 'rgba(87, 83, 78, 0.14)',
     strokeRgba: 'rgba(87, 83, 78, 0.52)',
     dotClass: 'bg-stone-600 dark:bg-stone-400',
@@ -63,6 +69,7 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     id: 'biometano',
     label: 'Biometano',
     hex: '#15803d',
+    hexDark: '#4ade80',
     fillRgba: 'rgba(21, 128, 61, 0.14)',
     strokeRgba: 'rgba(21, 128, 61, 0.52)',
     dotClass: 'bg-green-700 dark:bg-green-500',
@@ -88,6 +95,7 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     id: 'eletrico',
     label: 'Elétrico (BEV)',
     hex: '#0284c7',
+    hexDark: '#38bdf8',
     fillRgba: 'rgba(2, 132, 199, 0.15)',
     strokeRgba: 'rgba(2, 132, 199, 0.54)',
     dotClass: 'bg-sky-600 dark:bg-sky-400',
@@ -112,6 +120,7 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     id: 'gnv',
     label: 'GNV',
     hex: '#4f46e5',
+    hexDark: '#818cf8',
     fillRgba: 'rgba(79, 70, 229, 0.15)',
     strokeRgba: 'rgba(79, 70, 229, 0.54)',
     dotClass: 'bg-indigo-600 dark:bg-indigo-400',

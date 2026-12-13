@@ -7,7 +7,7 @@ import {
   getChartTheme,
   getNarrowChartMedia,
 } from '../../lib/theme/chartTheme';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { getFuelHex } from '../../lib/theme/fuels';
 import { escapeHtml, formatNumber } from '../../lib/utils/format';
 import {
   toCostPerKm,
@@ -97,6 +97,9 @@ export function buildPriceHistoryChartOption({
 
   const chartTheme = getChartTheme(isDark);
   const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } = chartTheme;
+  const dieselColor = getFuelHex('diesel', isDark);
+  const gnvColor = getFuelHex('gnv', isDark);
+  const eletricoColor = getFuelHex('eletrico', isDark);
 
   const unitSuffix = (nominalUnit: string) =>
     unitMode === 'nominal' ? nominalUnit : unitMode === 'per_km' ? 'R$/km' : 'R$/MJ';
@@ -109,8 +112,8 @@ export function buildPriceHistoryChartOption({
       data: dieselData,
       showSymbol: false,
       smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.diesel.hex },
-      itemStyle: { color: FUEL_THEME.diesel.hex },
+      lineStyle: { width: 2.2, color: dieselColor },
+      itemStyle: { color: dieselColor },
       markArea:
         markAreaData.length > 0
           ? {
@@ -153,8 +156,8 @@ export function buildPriceHistoryChartOption({
       data: gnvData,
       showSymbol: false,
       smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.gnv.hex },
-      itemStyle: { color: FUEL_THEME.gnv.hex },
+      lineStyle: { width: 2.2, color: gnvColor },
+      itemStyle: { color: gnvColor },
     },
   ];
 
@@ -167,8 +170,8 @@ export function buildPriceHistoryChartOption({
       data: eletricoData,
       showSymbol: false,
       smooth: false,
-      lineStyle: { width: 2.2, color: FUEL_THEME.eletrico.hex },
-      itemStyle: { color: FUEL_THEME.eletrico.hex },
+      lineStyle: { width: 2.2, color: eletricoColor },
+      itemStyle: { color: eletricoColor },
     });
   }
 
