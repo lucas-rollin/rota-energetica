@@ -739,7 +739,7 @@
       "powertrain_evaluations": {
         "biometano": {
           "feasibility_label": "Viável nas Extremidades (Sem Apoio no Sul de MG)",
-          "stops_description": "Trecho direto com Bio-GNC (650+ km) ou 1 parada em Pouso Alegre",
+          "stops_description": "Trecho direto com Bio-GNC (650+ km) entre Betim e Guarulhos; sem posto intermediário no Sul de MG",
           "refuel_time_minutes": 20,
           "payload_penalty_kg": -280.0,
           "emission_reduction_percent": 87.6
