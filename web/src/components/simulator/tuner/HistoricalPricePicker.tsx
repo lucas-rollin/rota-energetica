@@ -207,6 +207,13 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
                       end: '2020-12-31',
                       isDefault: false,
                     },
+                    {
+                      id: 'y2015',
+                      label: '2015',
+                      start: '2015-01-01',
+                      end: '2015-12-31',
+                      isDefault: false,
+                    },
                   ] as const
                 ).map((preset) => (
                   <button

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { PricesHistory } from '../../lib/types/prices';
 import {
+  RECENT_WINDOW_WEEKS,
   buildPriceHistoryTableData,
+  getRecentStartWeek,
   indexPriceHistory,
   toCostPerKm,
 } from './priceHistoryData';
@@ -15,6 +17,13 @@ const SAMPLE_HISTORY: PricesHistory = {
       source_id: 'P01',
       unit_nominal: 'R$/L',
       series: [
+        {
+          week: '2014-W50',
+          date: '2014-12-08',
+          price_nominal: 2.6,
+          price_mj: 0.074,
+          is_fallback: false,
+        },
         {
           week: '2019-W50',
           date: '2019-12-09',
@@ -96,21 +105,81 @@ describe('priceHistoryData.ts', () => {
     expect(toCostPerKm(6.0, Number.NaN)).toBeNull();
   });
 
-  it('indexes price history according to recent / anp / all range modes and brent nominal rule', () => {
+  it('indexes price history according to rolling 52-week recent / anp / all range modes and brent nominal rule', () => {
     const recent = indexPriceHistory(SAMPLE_HISTORY, 'recent', 'per_km');
-    expect(recent.weeks).toEqual(['2025-W10']);
+    expect(recent.weeks).toEqual(['2014-W50', '2019-W50', '2024-W10', '2025-W10']);
     expect(recent.brentMap.size).toBe(0);
-    expect(recent.fallbackCount).toBe(1);
+    expect(recent.fallbackCount).toBe(2);
+
+    // Build a 60-week series to verify 'recent' slices strictly to the latest 52 weeks
+    const longDiesel = Array.from({ length: 60 }, (_, idx) => {
+      const yr = idx < 52 ? 2026 : 2027;
+      const wk = idx < 52 ? idx + 1 : idx - 51;
+      return {
+        week: `${yr}-W${String(wk).padStart(2, '0')}`,
+        date: `${yr}-01-01`,
+        price_nominal: 6.5,
+        price_mj: 0.18,
+        is_fallback: idx === 0 || idx === 59,
+      };
+    });
+    const longHistory: PricesHistory = {
+      ...SAMPLE_HISTORY,
+      fuels: {
+        ...SAMPLE_HISTORY.fuels,
+        diesel_s10: {
+          source_id: 'P01',
+          unit_nominal: 'R$/L',
+          series: [
+            {
+              week: '2014-W50',
+              date: '2014-12-08',
+              price_nominal: 2.6,
+              price_mj: 0.074,
+              is_fallback: false,
+            },
+            ...longDiesel,
+          ],
+        },
+        brent: {
+          source_id: 'P02',
+          unit_nominal: 'US$/bbl',
+          series: [
+            {
+              week: '2026-W01',
+              date: '2026-01-01',
+              price_nominal: 70,
+              is_fallback: false,
+            },
+            {
+              week: '2027-W08',
+              date: '2027-02-22',
+              price_nominal: 80,
+              is_fallback: false,
+            },
+          ],
+        },
+      },
+    };
+    expect(getRecentStartWeek(longHistory)).toBe('2026-W09');
+    const longRecent = indexPriceHistory(longHistory, 'recent', 'nominal');
+    expect(longRecent.weeks).toHaveLength(RECENT_WINDOW_WEEKS);
+    expect(longRecent.weeks[0]).toBe('2026-W09');
+    expect(longRecent.weeks[RECENT_WINDOW_WEEKS - 1]).toBe('2027-W08');
+    expect(longRecent.brentMap.has('2026-W01')).toBe(false);
+    expect(longRecent.brentMap.get('2027-W08')?.price_nominal).toBe(80);
+    expect(longRecent.fallbackCount).toBe(1);
 
     const anp = indexPriceHistory(SAMPLE_HISTORY, 'anp', 'nominal');
-    expect(anp.weeks).toEqual(['2024-W10', '2025-W10']);
+    expect(anp.weeks).toEqual(['2019-W50', '2024-W10', '2025-W10']);
     expect(anp.brentMap.get('2025-W10')?.price_nominal).toBe(75.5);
     expect(anp.fallbackCount).toBe(2);
 
     const all = indexPriceHistory(SAMPLE_HISTORY, 'all', 'energy');
-    expect(all.weeks).toEqual(['2019-W50', '2024-W10', '2025-W10']);
+    expect(all.weeks).toEqual(['2014-W50', '2019-W50', '2024-W10', '2025-W10']);
     expect(all.brentMap.size).toBe(0);
 
+    expect(getRecentStartWeek(null)).toBeNull();
     const empty = indexPriceHistory(null, 'all', 'nominal');
     expect(empty.weeks).toEqual([]);
     expect(empty.fallbackCount).toBe(0);

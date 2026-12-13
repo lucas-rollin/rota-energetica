@@ -120,6 +120,15 @@ describe('pricesHistory helpers', () => {
     expect(res?.window.weeksCount).toBe(12);
     expect(res?.diesel).toBe(defaultPricesJson.defaults.diesel.value);
     expect(res?.gnv).toBe(defaultPricesJson.defaults.gnv.value);
-    expect(res?.eletrico).toBe(defaultPricesJson.defaults.eletrico.value);
+
+    // Electricity default uses the latest ANEEL period immediately, so during the ~11 weeks
+    // after a tariff change its 12-week history median can differ from default_prices.json.
+    const eletricoLast12 = (history.fuels.eletrico?.series ?? [])
+      .slice(-12)
+      .map((p) => p.price_nominal);
+    expect(res?.eletrico).toBe(computeRoundedMedian(eletricoLast12));
+    if (new Set(eletricoLast12).size === 1) {
+      expect(res?.eletrico).toBe(defaultPricesJson.defaults.eletrico.value);
+    }
   });
 });

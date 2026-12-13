@@ -77,6 +77,11 @@ def configure_register_parser(parser: argparse.ArgumentParser) -> None:
         help="Root directory to resolve relative manifest file paths (default: <repo_root>).",
     )
     parser.add_argument(
+        "--prune-missing",
+        action="store_true",
+        help="Remove manifest entries for the given --source whose files no longer exist on disk.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Inspect files and print entries without saving to manifest.json.",
@@ -212,12 +217,32 @@ def run_register(parsed: argparse.Namespace) -> int:
             print(f"  Date range: {date_range[0]} -> {date_range[1]}")
         print(f"  Status:     {msg}")
 
+    pruned_files: list[str] = []
+    if getattr(parsed, "prune_missing", False):
+        kept_entries: list[Entry] = []
+        for existing in manifest.entries:
+            if (
+                existing.source_id == parsed.source_id
+                and not (resolved_root / existing.file).is_file()
+            ):
+                pruned_files.append(existing.file)
+                continue
+            kept_entries.append(existing)
+        if pruned_files:
+            manifest.entries = kept_entries
+            from pipeline.models import get_current_iso_timestamp
+
+            manifest.generated_at = get_current_iso_timestamp()
+            for removed in pruned_files:
+                print(f"\nPruned missing entry: {removed} [{parsed.source_id}]")
+
     if parsed.dry_run:
         print("\n[Dry run] Changes were not saved to disk.")
     else:
         manifest.save(manifest_path)
+        prune_suffix = f", {len(pruned_files)} pruned" if pruned_files else ""
         print(
-            f"\nSuccessfully saved {manifest_path} ({registered_count} added, {updated_count} refreshed)."
+            f"\nSuccessfully saved {manifest_path} ({registered_count} added, {updated_count} refreshed{prune_suffix})."
         )
 
     return 0

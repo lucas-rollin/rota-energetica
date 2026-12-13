@@ -1,22 +1,2102 @@
 {
   "$schema": "../../schemas/prices_history.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-03T22:28:19-03:00",
+  "generated_at": "2026-12-13T18:00:11-03:00",
   "reference_uf": "SC",
   "fuels": {
     "diesel_s10": {
       "source_id": "P01",
-      "retrieved_at": "2026-11-29",
+      "retrieved_at": "2026-12-13",
       "unit_nominal": "R$/L",
       "unit_energy": "R$/MJ",
       "series": [
         {
-          "week": "2020-W01",
-          "date": "2020-01-01",
-          "price_nominal": 3.689,
+          "week": "2015-W01",
+          "date": "2015-01-01",
+          "price_nominal": 2.747,
+          "price_mj": 0.0782,
+          "is_fallback": true,
+          "sample_size": 75
+        },
+        {
+          "week": "2015-W02",
+          "date": "2015-01-05",
+          "price_nominal": 2.742,
+          "price_mj": 0.078,
+          "is_fallback": false,
+          "sample_size": 259
+        },
+        {
+          "week": "2015-W03",
+          "date": "2015-01-12",
+          "price_nominal": 2.753,
+          "price_mj": 0.0783,
+          "is_fallback": false,
+          "sample_size": 263
+        },
+        {
+          "week": "2015-W04",
+          "date": "2015-01-19",
+          "price_nominal": 2.749,
+          "price_mj": 0.0782,
+          "is_fallback": false,
+          "sample_size": 256
+        },
+        {
+          "week": "2015-W05",
+          "date": "2015-01-26",
+          "price_nominal": 2.76,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 264
+        },
+        {
+          "week": "2015-W06",
+          "date": "2015-02-02",
+          "price_nominal": 2.894,
+          "price_mj": 0.0823,
+          "is_fallback": false,
+          "sample_size": 270
+        },
+        {
+          "week": "2015-W07",
+          "date": "2015-02-09",
+          "price_nominal": 2.939,
+          "price_mj": 0.0836,
+          "is_fallback": false,
+          "sample_size": 256
+        },
+        {
+          "week": "2015-W08",
+          "date": "2015-02-16",
+          "price_nominal": 2.944,
+          "price_mj": 0.0838,
+          "is_fallback": false,
+          "sample_size": 274
+        },
+        {
+          "week": "2015-W09",
+          "date": "2015-02-23",
+          "price_nominal": 2.912,
+          "price_mj": 0.0829,
+          "is_fallback": false,
+          "sample_size": 254
+        },
+        {
+          "week": "2015-W10",
+          "date": "2015-03-02",
+          "price_nominal": 2.932,
+          "price_mj": 0.0834,
+          "is_fallback": false,
+          "sample_size": 240
+        },
+        {
+          "week": "2015-W11",
+          "date": "2015-03-09",
+          "price_nominal": 2.909,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 270
+        },
+        {
+          "week": "2015-W12",
+          "date": "2015-03-16",
+          "price_nominal": 2.902,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 277
+        },
+        {
+          "week": "2015-W13",
+          "date": "2015-03-23",
+          "price_nominal": 2.899,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 262
+        },
+        {
+          "week": "2015-W14",
+          "date": "2015-03-30",
+          "price_nominal": 2.903,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 268
+        },
+        {
+          "week": "2015-W15",
+          "date": "2015-04-06",
+          "price_nominal": 2.901,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 276
+        },
+        {
+          "week": "2015-W16",
+          "date": "2015-04-13",
+          "price_nominal": 2.903,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 271
+        },
+        {
+          "week": "2015-W17",
+          "date": "2015-04-20",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 269
+        },
+        {
+          "week": "2015-W18",
+          "date": "2015-04-27",
+          "price_nominal": 2.905,
+          "price_mj": 0.0827,
+          "is_fallback": false,
+          "sample_size": 266
+        },
+        {
+          "week": "2015-W19",
+          "date": "2015-05-04",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 276
+        },
+        {
+          "week": "2015-W20",
+          "date": "2015-05-11",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 269
+        },
+        {
+          "week": "2015-W21",
+          "date": "2015-05-18",
+          "price_nominal": 2.912,
+          "price_mj": 0.0829,
+          "is_fallback": false,
+          "sample_size": 270
+        },
+        {
+          "week": "2015-W22",
+          "date": "2015-05-25",
+          "price_nominal": 2.899,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 271
+        },
+        {
+          "week": "2015-W23",
+          "date": "2015-06-01",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 258
+        },
+        {
+          "week": "2015-W24",
+          "date": "2015-06-08",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 268
+        },
+        {
+          "week": "2015-W25",
+          "date": "2015-06-15",
+          "price_nominal": 2.904,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 267
+        },
+        {
+          "week": "2015-W26",
+          "date": "2015-06-22",
+          "price_nominal": 2.899,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 265
+        },
+        {
+          "week": "2015-W27",
+          "date": "2015-06-29",
+          "price_nominal": 2.902,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 275
+        },
+        {
+          "week": "2015-W28",
+          "date": "2015-07-06",
+          "price_nominal": 2.924,
+          "price_mj": 0.0832,
+          "is_fallback": false,
+          "sample_size": 270
+        },
+        {
+          "week": "2015-W29",
+          "date": "2015-07-13",
+          "price_nominal": 2.902,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 271
+        },
+        {
+          "week": "2015-W30",
+          "date": "2015-07-20",
+          "price_nominal": 2.91,
+          "price_mj": 0.0828,
+          "is_fallback": false,
+          "sample_size": 272
+        },
+        {
+          "week": "2015-W31",
+          "date": "2015-07-27",
+          "price_nominal": 2.904,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 279
+        },
+        {
+          "week": "2015-W32",
+          "date": "2015-08-03",
+          "price_nominal": 2.904,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 275
+        },
+        {
+          "week": "2015-W33",
+          "date": "2015-08-10",
+          "price_nominal": 2.904,
+          "price_mj": 0.0826,
+          "is_fallback": false,
+          "sample_size": 278
+        },
+        {
+          "week": "2015-W35",
+          "date": "2015-08-24",
+          "price_nominal": 2.921,
+          "price_mj": 0.0831,
+          "is_fallback": false,
+          "sample_size": 74
+        },
+        {
+          "week": "2015-W36",
+          "date": "2015-08-31",
+          "price_nominal": 2.921,
+          "price_mj": 0.0831,
+          "is_fallback": false,
+          "sample_size": 79
+        },
+        {
+          "week": "2015-W37",
+          "date": "2015-09-07",
+          "price_nominal": 2.914,
+          "price_mj": 0.0829,
+          "is_fallback": false,
+          "sample_size": 74
+        },
+        {
+          "week": "2015-W38",
+          "date": "2015-09-14",
+          "price_nominal": 2.927,
+          "price_mj": 0.0833,
+          "is_fallback": false,
+          "sample_size": 79
+        },
+        {
+          "week": "2015-W39",
+          "date": "2015-09-21",
+          "price_nominal": 2.899,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2015-W40",
+          "date": "2015-09-28",
+          "price_nominal": 2.929,
+          "price_mj": 0.0833,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2015-W41",
+          "date": "2015-10-05",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 113
+        },
+        {
+          "week": "2015-W42",
+          "date": "2015-10-12",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 114
+        },
+        {
+          "week": "2015-W43",
+          "date": "2015-10-19",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 137
+        },
+        {
+          "week": "2015-W44",
+          "date": "2015-10-26",
+          "price_nominal": 3.019,
+          "price_mj": 0.0859,
+          "is_fallback": false,
+          "sample_size": 138
+        },
+        {
+          "week": "2015-W45",
+          "date": "2015-11-02",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 134
+        },
+        {
+          "week": "2015-W46",
+          "date": "2015-11-09",
+          "price_nominal": 3.041,
+          "price_mj": 0.0865,
+          "is_fallback": false,
+          "sample_size": 133
+        },
+        {
+          "week": "2015-W47",
+          "date": "2015-11-16",
+          "price_nominal": 3.013,
+          "price_mj": 0.0857,
+          "is_fallback": false,
+          "sample_size": 152
+        },
+        {
+          "week": "2015-W48",
+          "date": "2015-11-23",
+          "price_nominal": 3.05,
+          "price_mj": 0.0868,
+          "is_fallback": false,
+          "sample_size": 155
+        },
+        {
+          "week": "2015-W49",
+          "date": "2015-11-30",
+          "price_nominal": 3.05,
+          "price_mj": 0.0868,
+          "is_fallback": false,
+          "sample_size": 153
+        },
+        {
+          "week": "2015-W50",
+          "date": "2015-12-07",
+          "price_nominal": 3.044,
+          "price_mj": 0.0866,
+          "is_fallback": false,
+          "sample_size": 175
+        },
+        {
+          "week": "2015-W51",
+          "date": "2015-12-14",
+          "price_nominal": 3.039,
+          "price_mj": 0.0865,
+          "is_fallback": false,
+          "sample_size": 176
+        },
+        {
+          "week": "2015-W52",
+          "date": "2015-12-21",
+          "price_nominal": 3.044,
+          "price_mj": 0.0866,
+          "is_fallback": false,
+          "sample_size": 181
+        },
+        {
+          "week": "2015-W53",
+          "date": "2015-12-28",
+          "price_nominal": 3.044,
+          "price_mj": 0.0866,
+          "is_fallback": false,
+          "sample_size": 184
+        },
+        {
+          "week": "2016-W01",
+          "date": "2016-01-04",
+          "price_nominal": 3.074,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 179
+        },
+        {
+          "week": "2016-W02",
+          "date": "2016-01-11",
+          "price_nominal": 3.08,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 177
+        },
+        {
+          "week": "2016-W03",
+          "date": "2016-01-18",
+          "price_nominal": 3.086,
+          "price_mj": 0.0878,
+          "is_fallback": false,
+          "sample_size": 176
+        },
+        {
+          "week": "2016-W04",
+          "date": "2016-01-25",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 175
+        },
+        {
+          "week": "2016-W05",
+          "date": "2016-02-01",
+          "price_nominal": 3.072,
+          "price_mj": 0.0874,
+          "is_fallback": false,
+          "sample_size": 177
+        },
+        {
+          "week": "2016-W06",
+          "date": "2016-02-08",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 176
+        },
+        {
+          "week": "2016-W07",
+          "date": "2016-02-15",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 178
+        },
+        {
+          "week": "2016-W08",
+          "date": "2016-02-22",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 178
+        },
+        {
+          "week": "2016-W09",
+          "date": "2016-02-29",
+          "price_nominal": 3.091,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 182
+        },
+        {
+          "week": "2016-W10",
+          "date": "2016-03-07",
+          "price_nominal": 3.074,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 180
+        },
+        {
+          "week": "2016-W11",
+          "date": "2016-03-14",
+          "price_nominal": 3.084,
+          "price_mj": 0.0877,
+          "is_fallback": false,
+          "sample_size": 178
+        },
+        {
+          "week": "2016-W12",
+          "date": "2016-03-21",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 177
+        },
+        {
+          "week": "2016-W13",
+          "date": "2016-03-28",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 179
+        },
+        {
+          "week": "2016-W14",
+          "date": "2016-04-04",
+          "price_nominal": 3.084,
+          "price_mj": 0.0877,
+          "is_fallback": false,
+          "sample_size": 176
+        },
+        {
+          "week": "2016-W15",
+          "date": "2016-04-11",
+          "price_nominal": 3.089,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 177
+        },
+        {
+          "week": "2016-W16",
+          "date": "2016-04-18",
+          "price_nominal": 3.088,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 185
+        },
+        {
+          "week": "2016-W17",
+          "date": "2016-04-25",
+          "price_nominal": 3.06,
+          "price_mj": 0.0871,
+          "is_fallback": false,
+          "sample_size": 189
+        },
+        {
+          "week": "2016-W18",
+          "date": "2016-05-02",
+          "price_nominal": 3.07,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 181
+        },
+        {
+          "week": "2016-W19",
+          "date": "2016-05-09",
+          "price_nominal": 3.082,
+          "price_mj": 0.0877,
+          "is_fallback": false,
+          "sample_size": 173
+        },
+        {
+          "week": "2016-W20",
+          "date": "2016-05-16",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 174
+        },
+        {
+          "week": "2016-W21",
+          "date": "2016-05-23",
+          "price_nominal": 3.074,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 173
+        },
+        {
+          "week": "2016-W22",
+          "date": "2016-05-30",
+          "price_nominal": 3.077,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 183
+        },
+        {
+          "week": "2016-W23",
+          "date": "2016-06-06",
+          "price_nominal": 3.084,
+          "price_mj": 0.0877,
+          "is_fallback": false,
+          "sample_size": 186
+        },
+        {
+          "week": "2016-W24",
+          "date": "2016-06-13",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 192
+        },
+        {
+          "week": "2016-W25",
+          "date": "2016-06-20",
+          "price_nominal": 3.08,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 187
+        },
+        {
+          "week": "2016-W26",
+          "date": "2016-06-27",
+          "price_nominal": 3.065,
+          "price_mj": 0.0872,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2016-W27",
+          "date": "2016-07-04",
+          "price_nominal": 3.07,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 186
+        },
+        {
+          "week": "2016-W28",
+          "date": "2016-07-11",
+          "price_nominal": 3.073,
+          "price_mj": 0.0874,
+          "is_fallback": false,
+          "sample_size": 185
+        },
+        {
+          "week": "2016-W29",
+          "date": "2016-07-18",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 185
+        },
+        {
+          "week": "2016-W30",
+          "date": "2016-07-25",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 189
+        },
+        {
+          "week": "2016-W31",
+          "date": "2016-08-01",
+          "price_nominal": 3.08,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 182
+        },
+        {
+          "week": "2016-W32",
+          "date": "2016-08-08",
+          "price_nominal": 3.087,
+          "price_mj": 0.0878,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2016-W33",
+          "date": "2016-08-15",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 194
+        },
+        {
+          "week": "2016-W34",
+          "date": "2016-08-22",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2016-W35",
+          "date": "2016-08-29",
+          "price_nominal": 3.089,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 195
+        },
+        {
+          "week": "2016-W36",
+          "date": "2016-09-05",
+          "price_nominal": 3.089,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 194
+        },
+        {
+          "week": "2016-W37",
+          "date": "2016-09-12",
+          "price_nominal": 3.09,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 189
+        },
+        {
+          "week": "2016-W38",
+          "date": "2016-09-19",
+          "price_nominal": 3.089,
+          "price_mj": 0.0879,
+          "is_fallback": false,
+          "sample_size": 196
+        },
+        {
+          "week": "2016-W39",
+          "date": "2016-09-26",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2016-W40",
+          "date": "2016-10-03",
+          "price_nominal": 3.08,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 187
+        },
+        {
+          "week": "2016-W41",
+          "date": "2016-10-10",
+          "price_nominal": 3.069,
+          "price_mj": 0.0873,
+          "is_fallback": false,
+          "sample_size": 186
+        },
+        {
+          "week": "2016-W42",
+          "date": "2016-10-17",
+          "price_nominal": 3.077,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 191
+        },
+        {
+          "week": "2016-W43",
+          "date": "2016-10-24",
+          "price_nominal": 3.087,
+          "price_mj": 0.0878,
+          "is_fallback": false,
+          "sample_size": 190
+        },
+        {
+          "week": "2016-W44",
+          "date": "2016-10-31",
+          "price_nominal": 3.08,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 191
+        },
+        {
+          "week": "2016-W45",
+          "date": "2016-11-07",
+          "price_nominal": 3.087,
+          "price_mj": 0.0878,
+          "is_fallback": false,
+          "sample_size": 192
+        },
+        {
+          "week": "2016-W46",
+          "date": "2016-11-14",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2016-W47",
+          "date": "2016-11-21",
+          "price_nominal": 3.076,
+          "price_mj": 0.0875,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2016-W48",
+          "date": "2016-11-28",
+          "price_nominal": 3.048,
+          "price_mj": 0.0867,
+          "is_fallback": false,
+          "sample_size": 191
+        },
+        {
+          "week": "2016-W49",
+          "date": "2016-12-05",
+          "price_nominal": 3.062,
+          "price_mj": 0.0871,
+          "is_fallback": false,
+          "sample_size": 189
+        },
+        {
+          "week": "2016-W50",
+          "date": "2016-12-12",
+          "price_nominal": 3.1,
+          "price_mj": 0.0882,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2016-W51",
+          "date": "2016-12-19",
+          "price_nominal": 3.118,
+          "price_mj": 0.0887,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2016-W52",
+          "date": "2016-12-26",
+          "price_nominal": 3.149,
+          "price_mj": 0.0896,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2017-W01",
+          "date": "2017-01-02",
+          "price_nominal": 3.119,
+          "price_mj": 0.0887,
+          "is_fallback": false,
+          "sample_size": 189
+        },
+        {
+          "week": "2017-W02",
+          "date": "2017-01-09",
+          "price_nominal": 3.165,
+          "price_mj": 0.0901,
+          "is_fallback": false,
+          "sample_size": 185
+        },
+        {
+          "week": "2017-W03",
+          "date": "2017-01-16",
+          "price_nominal": 3.169,
+          "price_mj": 0.0902,
+          "is_fallback": false,
+          "sample_size": 184
+        },
+        {
+          "week": "2017-W04",
+          "date": "2017-01-23",
+          "price_nominal": 3.19,
+          "price_mj": 0.0908,
+          "is_fallback": false,
+          "sample_size": 183
+        },
+        {
+          "week": "2017-W05",
+          "date": "2017-01-30",
+          "price_nominal": 3.198,
+          "price_mj": 0.091,
+          "is_fallback": false,
+          "sample_size": 190
+        },
+        {
+          "week": "2017-W06",
+          "date": "2017-02-06",
+          "price_nominal": 3.169,
+          "price_mj": 0.0902,
+          "is_fallback": false,
+          "sample_size": 191
+        },
+        {
+          "week": "2017-W07",
+          "date": "2017-02-13",
+          "price_nominal": 3.186,
+          "price_mj": 0.0907,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2017-W08",
+          "date": "2017-02-20",
+          "price_nominal": 3.135,
+          "price_mj": 0.0892,
+          "is_fallback": false,
+          "sample_size": 197
+        },
+        {
+          "week": "2017-W09",
+          "date": "2017-02-27",
+          "price_nominal": 3.17,
+          "price_mj": 0.0902,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2017-W10",
+          "date": "2017-03-06",
+          "price_nominal": 3.1,
+          "price_mj": 0.0882,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2017-W11",
+          "date": "2017-03-13",
+          "price_nominal": 3.099,
+          "price_mj": 0.0882,
+          "is_fallback": false,
+          "sample_size": 191
+        },
+        {
+          "week": "2017-W12",
+          "date": "2017-03-20",
+          "price_nominal": 3.097,
+          "price_mj": 0.0881,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2017-W13",
+          "date": "2017-03-27",
+          "price_nominal": 3.099,
+          "price_mj": 0.0882,
+          "is_fallback": false,
+          "sample_size": 196
+        },
+        {
+          "week": "2017-W14",
+          "date": "2017-04-03",
+          "price_nominal": 3.094,
+          "price_mj": 0.088,
+          "is_fallback": false,
+          "sample_size": 194
+        },
+        {
+          "week": "2017-W15",
+          "date": "2017-04-10",
+          "price_nominal": 3.079,
+          "price_mj": 0.0876,
+          "is_fallback": false,
+          "sample_size": 197
+        },
+        {
+          "week": "2017-W16",
+          "date": "2017-04-17",
+          "price_nominal": 3.072,
+          "price_mj": 0.0874,
+          "is_fallback": false,
+          "sample_size": 188
+        },
+        {
+          "week": "2017-W17",
+          "date": "2017-04-24",
+          "price_nominal": 3.05,
+          "price_mj": 0.0868,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2017-W18",
+          "date": "2017-05-01",
+          "price_nominal": 3.044,
+          "price_mj": 0.0866,
+          "is_fallback": false,
+          "sample_size": 197
+        },
+        {
+          "week": "2017-W19",
+          "date": "2017-05-08",
+          "price_nominal": 3.04,
+          "price_mj": 0.0865,
+          "is_fallback": false,
+          "sample_size": 195
+        },
+        {
+          "week": "2017-W20",
+          "date": "2017-05-15",
+          "price_nominal": 3.047,
+          "price_mj": 0.0867,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2017-W21",
+          "date": "2017-05-22",
+          "price_nominal": 3.035,
+          "price_mj": 0.0864,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2017-W22",
+          "date": "2017-05-29",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2017-W23",
+          "date": "2017-06-05",
+          "price_nominal": 3.0,
+          "price_mj": 0.0854,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2017-W24",
+          "date": "2017-06-12",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 203
+        },
+        {
+          "week": "2017-W25",
+          "date": "2017-06-19",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2017-W26",
+          "date": "2017-06-26",
+          "price_nominal": 2.99,
+          "price_mj": 0.0851,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2017-W27",
+          "date": "2017-07-03",
+          "price_nominal": 2.985,
+          "price_mj": 0.0849,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2017-W28",
+          "date": "2017-07-10",
+          "price_nominal": 2.945,
+          "price_mj": 0.0838,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2017-W29",
+          "date": "2017-07-17",
+          "price_nominal": 2.899,
+          "price_mj": 0.0825,
+          "is_fallback": false,
+          "sample_size": 203
+        },
+        {
+          "week": "2017-W30",
+          "date": "2017-07-24",
+          "price_nominal": 3.045,
+          "price_mj": 0.0866,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2017-W31",
+          "date": "2017-07-31",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 103
+        },
+        {
+          "week": "2017-W32",
+          "date": "2017-08-07",
+          "price_nominal": 3.122,
+          "price_mj": 0.0888,
+          "is_fallback": false,
+          "sample_size": 121
+        },
+        {
+          "week": "2017-W33",
+          "date": "2017-08-14",
+          "price_nominal": 2.999,
+          "price_mj": 0.0853,
+          "is_fallback": false,
+          "sample_size": 100
+        },
+        {
+          "week": "2017-W34",
+          "date": "2017-08-21",
+          "price_nominal": 3.122,
+          "price_mj": 0.0888,
+          "is_fallback": false,
+          "sample_size": 120
+        },
+        {
+          "week": "2017-W35",
+          "date": "2017-08-28",
+          "price_nominal": 3.092,
+          "price_mj": 0.088,
+          "is_fallback": false,
+          "sample_size": 101
+        },
+        {
+          "week": "2017-W36",
+          "date": "2017-09-04",
+          "price_nominal": 3.199,
+          "price_mj": 0.091,
+          "is_fallback": false,
+          "sample_size": 121
+        },
+        {
+          "week": "2017-W37",
+          "date": "2017-09-11",
+          "price_nominal": 3.1,
+          "price_mj": 0.0882,
+          "is_fallback": false,
+          "sample_size": 104
+        },
+        {
+          "week": "2017-W38",
+          "date": "2017-09-18",
+          "price_nominal": 3.232,
+          "price_mj": 0.092,
+          "is_fallback": false,
+          "sample_size": 124
+        },
+        {
+          "week": "2017-W39",
+          "date": "2017-09-25",
+          "price_nominal": 3.145,
+          "price_mj": 0.0895,
+          "is_fallback": false,
+          "sample_size": 104
+        },
+        {
+          "week": "2017-W40",
+          "date": "2017-10-02",
+          "price_nominal": 3.233,
+          "price_mj": 0.092,
+          "is_fallback": false,
+          "sample_size": 120
+        },
+        {
+          "week": "2017-W41",
+          "date": "2017-10-09",
+          "price_nominal": 3.17,
+          "price_mj": 0.0902,
+          "is_fallback": false,
+          "sample_size": 100
+        },
+        {
+          "week": "2017-W42",
+          "date": "2017-10-16",
+          "price_nominal": 3.255,
+          "price_mj": 0.0926,
+          "is_fallback": false,
+          "sample_size": 119
+        },
+        {
+          "week": "2017-W43",
+          "date": "2017-10-23",
+          "price_nominal": 3.198,
+          "price_mj": 0.091,
+          "is_fallback": false,
+          "sample_size": 102
+        },
+        {
+          "week": "2017-W44",
+          "date": "2017-10-30",
+          "price_nominal": 3.272,
+          "price_mj": 0.0931,
+          "is_fallback": false,
+          "sample_size": 119
+        },
+        {
+          "week": "2017-W45",
+          "date": "2017-11-06",
+          "price_nominal": 3.207,
+          "price_mj": 0.0912,
+          "is_fallback": false,
+          "sample_size": 103
+        },
+        {
+          "week": "2017-W46",
+          "date": "2017-11-13",
+          "price_nominal": 3.298,
+          "price_mj": 0.0938,
+          "is_fallback": false,
+          "sample_size": 121
+        },
+        {
+          "week": "2017-W47",
+          "date": "2017-11-20",
+          "price_nominal": 3.274,
+          "price_mj": 0.0932,
+          "is_fallback": false,
+          "sample_size": 103
+        },
+        {
+          "week": "2017-W48",
+          "date": "2017-11-27",
+          "price_nominal": 3.324,
+          "price_mj": 0.0946,
+          "is_fallback": false,
+          "sample_size": 120
+        },
+        {
+          "week": "2017-W49",
+          "date": "2017-12-04",
+          "price_nominal": 3.293,
+          "price_mj": 0.0937,
+          "is_fallback": false,
+          "sample_size": 102
+        },
+        {
+          "week": "2017-W50",
+          "date": "2017-12-11",
+          "price_nominal": 3.324,
+          "price_mj": 0.0946,
+          "is_fallback": false,
+          "sample_size": 119
+        },
+        {
+          "week": "2017-W51",
+          "date": "2017-12-18",
+          "price_nominal": 3.265,
+          "price_mj": 0.0929,
+          "is_fallback": false,
+          "sample_size": 99
+        },
+        {
+          "week": "2017-W52",
+          "date": "2017-12-25",
+          "price_nominal": 3.319,
+          "price_mj": 0.0944,
+          "is_fallback": false,
+          "sample_size": 123
+        },
+        {
+          "week": "2018-W01",
+          "date": "2018-01-01",
+          "price_nominal": 3.298,
+          "price_mj": 0.0938,
+          "is_fallback": false,
+          "sample_size": 204
+        },
+        {
+          "week": "2018-W02",
+          "date": "2018-01-08",
+          "price_nominal": 3.3,
+          "price_mj": 0.0939,
+          "is_fallback": false,
+          "sample_size": 215
+        },
+        {
+          "week": "2018-W03",
+          "date": "2018-01-15",
+          "price_nominal": 3.3,
+          "price_mj": 0.0939,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2018-W04",
+          "date": "2018-01-22",
+          "price_nominal": 3.317,
+          "price_mj": 0.0944,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2018-W05",
+          "date": "2018-01-29",
+          "price_nominal": 3.308,
+          "price_mj": 0.0941,
+          "is_fallback": false,
+          "sample_size": 213
+        },
+        {
+          "week": "2018-W06",
+          "date": "2018-02-05",
+          "price_nominal": 3.3,
+          "price_mj": 0.0939,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2018-W07",
+          "date": "2018-02-12",
+          "price_nominal": 3.354,
+          "price_mj": 0.0954,
+          "is_fallback": false,
+          "sample_size": 209
+        },
+        {
+          "week": "2018-W08",
+          "date": "2018-02-19",
+          "price_nominal": 3.3,
+          "price_mj": 0.0939,
+          "is_fallback": false,
+          "sample_size": 209
+        },
+        {
+          "week": "2018-W09",
+          "date": "2018-02-26",
+          "price_nominal": 3.332,
+          "price_mj": 0.0948,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2018-W10",
+          "date": "2018-03-05",
+          "price_nominal": 3.314,
+          "price_mj": 0.0943,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2018-W11",
+          "date": "2018-03-12",
+          "price_nominal": 3.324,
+          "price_mj": 0.0946,
+          "is_fallback": false,
+          "sample_size": 208
+        },
+        {
+          "week": "2018-W12",
+          "date": "2018-03-19",
+          "price_nominal": 3.325,
+          "price_mj": 0.0946,
+          "is_fallback": false,
+          "sample_size": 210
+        },
+        {
+          "week": "2018-W13",
+          "date": "2018-03-26",
+          "price_nominal": 3.348,
+          "price_mj": 0.0953,
+          "is_fallback": false,
+          "sample_size": 208
+        },
+        {
+          "week": "2018-W14",
+          "date": "2018-04-02",
+          "price_nominal": 3.341,
+          "price_mj": 0.0951,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2018-W15",
+          "date": "2018-04-09",
+          "price_nominal": 3.349,
+          "price_mj": 0.0953,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2018-W16",
+          "date": "2018-04-16",
+          "price_nominal": 3.369,
+          "price_mj": 0.0959,
+          "is_fallback": false,
+          "sample_size": 211
+        },
+        {
+          "week": "2018-W17",
+          "date": "2018-04-23",
+          "price_nominal": 3.354,
+          "price_mj": 0.0954,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W18",
+          "date": "2018-04-30",
+          "price_nominal": 3.398,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2018-W19",
+          "date": "2018-05-07",
+          "price_nominal": 3.483,
+          "price_mj": 0.0991,
+          "is_fallback": false,
+          "sample_size": 199
+        },
+        {
+          "week": "2018-W20",
+          "date": "2018-05-14",
+          "price_nominal": 3.499,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 204
+        },
+        {
+          "week": "2018-W21",
+          "date": "2018-05-21",
+          "price_nominal": 3.729,
+          "price_mj": 0.1061,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2018-W22",
+          "date": "2018-05-28",
+          "price_nominal": 3.835,
+          "price_mj": 0.1091,
+          "is_fallback": false,
+          "sample_size": 8
+        },
+        {
+          "week": "2018-W23",
+          "date": "2018-06-04",
+          "price_nominal": 3.39,
+          "price_mj": 0.0965,
+          "is_fallback": false,
+          "sample_size": 186
+        },
+        {
+          "week": "2018-W24",
+          "date": "2018-06-11",
+          "price_nominal": 3.379,
+          "price_mj": 0.0961,
+          "is_fallback": false,
+          "sample_size": 193
+        },
+        {
+          "week": "2018-W25",
+          "date": "2018-06-18",
+          "price_nominal": 3.354,
+          "price_mj": 0.0954,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2018-W26",
+          "date": "2018-06-25",
+          "price_nominal": 3.347,
+          "price_mj": 0.0952,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W27",
+          "date": "2018-07-02",
+          "price_nominal": 3.334,
+          "price_mj": 0.0949,
+          "is_fallback": false,
+          "sample_size": 204
+        },
+        {
+          "week": "2018-W28",
+          "date": "2018-07-09",
+          "price_nominal": 3.334,
+          "price_mj": 0.0949,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2018-W29",
+          "date": "2018-07-16",
+          "price_nominal": 3.329,
+          "price_mj": 0.0947,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2018-W30",
+          "date": "2018-07-23",
+          "price_nominal": 3.334,
+          "price_mj": 0.0949,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W31",
+          "date": "2018-07-30",
+          "price_nominal": 3.319,
+          "price_mj": 0.0944,
+          "is_fallback": false,
+          "sample_size": 209
+        },
+        {
+          "week": "2018-W32",
+          "date": "2018-08-06",
+          "price_nominal": 3.338,
+          "price_mj": 0.095,
+          "is_fallback": false,
+          "sample_size": 205
+        },
+        {
+          "week": "2018-W33",
+          "date": "2018-08-13",
+          "price_nominal": 3.307,
+          "price_mj": 0.0941,
+          "is_fallback": false,
+          "sample_size": 211
+        },
+        {
+          "week": "2018-W34",
+          "date": "2018-08-20",
+          "price_nominal": 3.312,
+          "price_mj": 0.0942,
+          "is_fallback": false,
+          "sample_size": 220
+        },
+        {
+          "week": "2018-W35",
+          "date": "2018-08-27",
+          "price_nominal": 3.319,
+          "price_mj": 0.0944,
+          "is_fallback": false,
+          "sample_size": 217
+        },
+        {
+          "week": "2018-W36",
+          "date": "2018-09-03",
+          "price_nominal": 3.369,
+          "price_mj": 0.0959,
+          "is_fallback": false,
+          "sample_size": 210
+        },
+        {
+          "week": "2018-W37",
+          "date": "2018-09-10",
+          "price_nominal": 3.6,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2018-W38",
+          "date": "2018-09-17",
+          "price_nominal": 3.62,
+          "price_mj": 0.103,
+          "is_fallback": false,
+          "sample_size": 219
+        },
+        {
+          "week": "2018-W39",
+          "date": "2018-09-24",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 204
+        },
+        {
+          "week": "2018-W40",
+          "date": "2018-10-01",
+          "price_nominal": 3.619,
+          "price_mj": 0.103,
+          "is_fallback": false,
+          "sample_size": 205
+        },
+        {
+          "week": "2018-W41",
+          "date": "2018-10-08",
+          "price_nominal": 3.66,
+          "price_mj": 0.1041,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W42",
+          "date": "2018-10-15",
+          "price_nominal": 3.66,
+          "price_mj": 0.1041,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2018-W43",
+          "date": "2018-10-22",
+          "price_nominal": 3.69,
           "price_mj": 0.105,
           "is_fallback": false,
-          "sample_size": 172
+          "sample_size": 209
+        },
+        {
+          "week": "2018-W44",
+          "date": "2018-10-29",
+          "price_nominal": 3.69,
+          "price_mj": 0.105,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W45",
+          "date": "2018-11-05",
+          "price_nominal": 3.63,
+          "price_mj": 0.1033,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W46",
+          "date": "2018-11-12",
+          "price_nominal": 3.635,
+          "price_mj": 0.1034,
+          "is_fallback": false,
+          "sample_size": 209
+        },
+        {
+          "week": "2018-W47",
+          "date": "2018-11-19",
+          "price_nominal": 3.61,
+          "price_mj": 0.1027,
+          "is_fallback": false,
+          "sample_size": 200
+        },
+        {
+          "week": "2018-W48",
+          "date": "2018-11-26",
+          "price_nominal": 3.63,
+          "price_mj": 0.1033,
+          "is_fallback": false,
+          "sample_size": 208
+        },
+        {
+          "week": "2018-W49",
+          "date": "2018-12-03",
+          "price_nominal": 3.56,
+          "price_mj": 0.1013,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2018-W50",
+          "date": "2018-12-10",
+          "price_nominal": 3.502,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2018-W51",
+          "date": "2018-12-17",
+          "price_nominal": 3.495,
+          "price_mj": 0.0994,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2018-W52",
+          "date": "2018-12-24",
+          "price_nominal": 3.475,
+          "price_mj": 0.0989,
+          "is_fallback": false,
+          "sample_size": 213
+        },
+        {
+          "week": "2019-W01",
+          "date": "2019-01-02",
+          "price_nominal": 3.405,
+          "price_mj": 0.0969,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2019-W02",
+          "date": "2019-01-07",
+          "price_nominal": 3.399,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 202
+        },
+        {
+          "week": "2019-W03",
+          "date": "2019-01-14",
+          "price_nominal": 3.399,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 216
+        },
+        {
+          "week": "2019-W04",
+          "date": "2019-01-21",
+          "price_nominal": 3.399,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2019-W05",
+          "date": "2019-01-28",
+          "price_nominal": 3.399,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2019-W06",
+          "date": "2019-02-04",
+          "price_nominal": 3.399,
+          "price_mj": 0.0967,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W07",
+          "date": "2019-02-11",
+          "price_nominal": 3.44,
+          "price_mj": 0.0979,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2019-W08",
+          "date": "2019-02-18",
+          "price_nominal": 3.44,
+          "price_mj": 0.0979,
+          "is_fallback": false,
+          "sample_size": 216
+        },
+        {
+          "week": "2019-W09",
+          "date": "2019-02-25",
+          "price_nominal": 3.485,
+          "price_mj": 0.0992,
+          "is_fallback": false,
+          "sample_size": 224
+        },
+        {
+          "week": "2019-W10",
+          "date": "2019-03-04",
+          "price_nominal": 3.485,
+          "price_mj": 0.0992,
+          "is_fallback": false,
+          "sample_size": 220
+        },
+        {
+          "week": "2019-W11",
+          "date": "2019-03-11",
+          "price_nominal": 3.499,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 233
+        },
+        {
+          "week": "2019-W12",
+          "date": "2019-03-18",
+          "price_nominal": 3.499,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 227
+        },
+        {
+          "week": "2019-W13",
+          "date": "2019-03-25",
+          "price_nominal": 3.555,
+          "price_mj": 0.1011,
+          "is_fallback": false,
+          "sample_size": 231
+        },
+        {
+          "week": "2019-W14",
+          "date": "2019-04-01",
+          "price_nominal": 3.54,
+          "price_mj": 0.1007,
+          "is_fallback": false,
+          "sample_size": 229
+        },
+        {
+          "week": "2019-W15",
+          "date": "2019-04-08",
+          "price_nominal": 3.555,
+          "price_mj": 0.1011,
+          "is_fallback": false,
+          "sample_size": 225
+        },
+        {
+          "week": "2019-W16",
+          "date": "2019-04-15",
+          "price_nominal": 3.509,
+          "price_mj": 0.0998,
+          "is_fallback": false,
+          "sample_size": 211
+        },
+        {
+          "week": "2019-W17",
+          "date": "2019-04-22",
+          "price_nominal": 3.589,
+          "price_mj": 0.1021,
+          "is_fallback": false,
+          "sample_size": 213
+        },
+        {
+          "week": "2019-W18",
+          "date": "2019-04-29",
+          "price_nominal": 3.594,
+          "price_mj": 0.1023,
+          "is_fallback": false,
+          "sample_size": 209
+        },
+        {
+          "week": "2019-W19",
+          "date": "2019-05-06",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2019-W20",
+          "date": "2019-05-13",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2019-W21",
+          "date": "2019-05-20",
+          "price_nominal": 3.662,
+          "price_mj": 0.1042,
+          "is_fallback": false,
+          "sample_size": 224
+        },
+        {
+          "week": "2019-W22",
+          "date": "2019-05-27",
+          "price_nominal": 3.642,
+          "price_mj": 0.1036,
+          "is_fallback": false,
+          "sample_size": 224
+        },
+        {
+          "week": "2019-W23",
+          "date": "2019-06-03",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 225
+        },
+        {
+          "week": "2019-W24",
+          "date": "2019-06-10",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 217
+        },
+        {
+          "week": "2019-W25",
+          "date": "2019-06-17",
+          "price_nominal": 3.599,
+          "price_mj": 0.1024,
+          "is_fallback": false,
+          "sample_size": 215
+        },
+        {
+          "week": "2019-W26",
+          "date": "2019-06-24",
+          "price_nominal": 3.589,
+          "price_mj": 0.1021,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2019-W27",
+          "date": "2019-07-01",
+          "price_nominal": 3.564,
+          "price_mj": 0.1014,
+          "is_fallback": false,
+          "sample_size": 203
+        },
+        {
+          "week": "2019-W28",
+          "date": "2019-07-08",
+          "price_nominal": 3.579,
+          "price_mj": 0.1018,
+          "is_fallback": false,
+          "sample_size": 207
+        },
+        {
+          "week": "2019-W29",
+          "date": "2019-07-15",
+          "price_nominal": 3.502,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 217
+        },
+        {
+          "week": "2019-W30",
+          "date": "2019-07-22",
+          "price_nominal": 3.499,
+          "price_mj": 0.0996,
+          "is_fallback": false,
+          "sample_size": 215
+        },
+        {
+          "week": "2019-W31",
+          "date": "2019-07-29",
+          "price_nominal": 3.497,
+          "price_mj": 0.0995,
+          "is_fallback": false,
+          "sample_size": 216
+        },
+        {
+          "week": "2019-W32",
+          "date": "2019-08-05",
+          "price_nominal": 3.492,
+          "price_mj": 0.0994,
+          "is_fallback": false,
+          "sample_size": 220
+        },
+        {
+          "week": "2019-W33",
+          "date": "2019-08-12",
+          "price_nominal": 3.495,
+          "price_mj": 0.0994,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W34",
+          "date": "2019-08-19",
+          "price_nominal": 3.497,
+          "price_mj": 0.0995,
+          "is_fallback": false,
+          "sample_size": 217
+        },
+        {
+          "week": "2019-W35",
+          "date": "2019-08-26",
+          "price_nominal": 3.495,
+          "price_mj": 0.0994,
+          "is_fallback": false,
+          "sample_size": 216
+        },
+        {
+          "week": "2019-W36",
+          "date": "2019-09-02",
+          "price_nominal": 3.492,
+          "price_mj": 0.0994,
+          "is_fallback": false,
+          "sample_size": 215
+        },
+        {
+          "week": "2019-W37",
+          "date": "2019-09-09",
+          "price_nominal": 3.511,
+          "price_mj": 0.0999,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W38",
+          "date": "2019-09-16",
+          "price_nominal": 3.537,
+          "price_mj": 0.1006,
+          "is_fallback": false,
+          "sample_size": 214
+        },
+        {
+          "week": "2019-W39",
+          "date": "2019-09-23",
+          "price_nominal": 3.57,
+          "price_mj": 0.1016,
+          "is_fallback": false,
+          "sample_size": 211
+        },
+        {
+          "week": "2019-W40",
+          "date": "2019-09-30",
+          "price_nominal": 3.597,
+          "price_mj": 0.1023,
+          "is_fallback": false,
+          "sample_size": 219
+        },
+        {
+          "week": "2019-W41",
+          "date": "2019-10-07",
+          "price_nominal": 3.61,
+          "price_mj": 0.1027,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W42",
+          "date": "2019-10-14",
+          "price_nominal": 3.649,
+          "price_mj": 0.1038,
+          "is_fallback": false,
+          "sample_size": 216
+        },
+        {
+          "week": "2019-W43",
+          "date": "2019-10-21",
+          "price_nominal": 3.654,
+          "price_mj": 0.104,
+          "is_fallback": false,
+          "sample_size": 219
+        },
+        {
+          "week": "2019-W44",
+          "date": "2019-10-28",
+          "price_nominal": 3.654,
+          "price_mj": 0.104,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W45",
+          "date": "2019-11-04",
+          "price_nominal": 3.659,
+          "price_mj": 0.1041,
+          "is_fallback": false,
+          "sample_size": 221
+        },
+        {
+          "week": "2019-W46",
+          "date": "2019-11-11",
+          "price_nominal": 3.674,
+          "price_mj": 0.1045,
+          "is_fallback": false,
+          "sample_size": 218
+        },
+        {
+          "week": "2019-W47",
+          "date": "2019-11-18",
+          "price_nominal": 3.684,
+          "price_mj": 0.1048,
+          "is_fallback": false,
+          "sample_size": 206
+        },
+        {
+          "week": "2019-W48",
+          "date": "2019-11-25",
+          "price_nominal": 3.679,
+          "price_mj": 0.1047,
+          "is_fallback": false,
+          "sample_size": 212
+        },
+        {
+          "week": "2019-W49",
+          "date": "2019-12-02",
+          "price_nominal": 3.693,
+          "price_mj": 0.1051,
+          "is_fallback": false,
+          "sample_size": 222
+        },
+        {
+          "week": "2019-W50",
+          "date": "2019-12-09",
+          "price_nominal": 3.687,
+          "price_mj": 0.1049,
+          "is_fallback": false,
+          "sample_size": 220
+        },
+        {
+          "week": "2019-W51",
+          "date": "2019-12-16",
+          "price_nominal": 3.677,
+          "price_mj": 0.1046,
+          "is_fallback": false,
+          "sample_size": 225
+        },
+        {
+          "week": "2019-W52",
+          "date": "2019-12-23",
+          "price_nominal": 3.699,
+          "price_mj": 0.1052,
+          "is_fallback": false,
+          "sample_size": 223
+        },
+        {
+          "week": "2020-W01",
+          "date": "2019-12-30",
+          "price_nominal": 3.699,
+          "price_mj": 0.1052,
+          "is_fallback": false,
+          "sample_size": 215
         },
         {
           "week": "2020-W02",
@@ -2830,17 +4910,2097 @@
     },
     "gnv": {
       "source_id": "P01",
-      "retrieved_at": "2026-11-29",
+      "retrieved_at": "2026-12-13",
       "unit_nominal": "R$/m³",
       "unit_energy": "R$/MJ",
       "series": [
         {
-          "week": "2020-W01",
-          "date": "2020-01-01",
+          "week": "2015-W01",
+          "date": "2015-01-01",
+          "price_nominal": 1.995,
+          "price_mj": 0.0542,
+          "is_fallback": true,
+          "sample_size": 3
+        },
+        {
+          "week": "2015-W02",
+          "date": "2015-01-05",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 36
+        },
+        {
+          "week": "2015-W03",
+          "date": "2015-01-12",
+          "price_nominal": 2.097,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W04",
+          "date": "2015-01-19",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 36
+        },
+        {
+          "week": "2015-W05",
+          "date": "2015-01-26",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 43
+        },
+        {
+          "week": "2015-W06",
+          "date": "2015-02-02",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 38
+        },
+        {
+          "week": "2015-W07",
+          "date": "2015-02-09",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W08",
+          "date": "2015-02-16",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W09",
+          "date": "2015-02-23",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W10",
+          "date": "2015-03-02",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 35
+        },
+        {
+          "week": "2015-W11",
+          "date": "2015-03-09",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 38
+        },
+        {
+          "week": "2015-W12",
+          "date": "2015-03-16",
+          "price_nominal": 2.109,
+          "price_mj": 0.0573,
+          "is_fallback": false,
+          "sample_size": 36
+        },
+        {
+          "week": "2015-W13",
+          "date": "2015-03-23",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 45
+        },
+        {
+          "week": "2015-W14",
+          "date": "2015-03-30",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 39
+        },
+        {
+          "week": "2015-W15",
+          "date": "2015-04-06",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 41
+        },
+        {
+          "week": "2015-W16",
+          "date": "2015-04-13",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 37
+        },
+        {
+          "week": "2015-W17",
+          "date": "2015-04-20",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 43
+        },
+        {
+          "week": "2015-W18",
+          "date": "2015-04-27",
+          "price_nominal": 2.107,
+          "price_mj": 0.0572,
+          "is_fallback": false,
+          "sample_size": 39
+        },
+        {
+          "week": "2015-W19",
+          "date": "2015-05-04",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 45
+        },
+        {
+          "week": "2015-W20",
+          "date": "2015-05-11",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W21",
+          "date": "2015-05-18",
+          "price_nominal": 2.114,
+          "price_mj": 0.0574,
+          "is_fallback": false,
+          "sample_size": 39
+        },
+        {
+          "week": "2015-W22",
+          "date": "2015-05-25",
+          "price_nominal": 2.114,
+          "price_mj": 0.0574,
+          "is_fallback": false,
+          "sample_size": 47
+        },
+        {
+          "week": "2015-W23",
+          "date": "2015-06-01",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 43
+        },
+        {
+          "week": "2015-W24",
+          "date": "2015-06-08",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 46
+        },
+        {
+          "week": "2015-W25",
+          "date": "2015-06-15",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 40
+        },
+        {
+          "week": "2015-W26",
+          "date": "2015-06-22",
+          "price_nominal": 2.129,
+          "price_mj": 0.0578,
+          "is_fallback": false,
+          "sample_size": 37
+        },
+        {
+          "week": "2015-W27",
+          "date": "2015-06-29",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 39
+        },
+        {
+          "week": "2015-W28",
+          "date": "2015-07-06",
+          "price_nominal": 2.124,
+          "price_mj": 0.0577,
+          "is_fallback": false,
+          "sample_size": 37
+        },
+        {
+          "week": "2015-W29",
+          "date": "2015-07-13",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 34
+        },
+        {
+          "week": "2015-W30",
+          "date": "2015-07-20",
+          "price_nominal": 2.165,
+          "price_mj": 0.0588,
+          "is_fallback": false,
+          "sample_size": 41
+        },
+        {
+          "week": "2015-W31",
+          "date": "2015-07-27",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 39
+        },
+        {
+          "week": "2015-W32",
+          "date": "2015-08-03",
+          "price_nominal": 2.154,
+          "price_mj": 0.0585,
+          "is_fallback": false,
+          "sample_size": 38
+        },
+        {
+          "week": "2015-W33",
+          "date": "2015-08-10",
+          "price_nominal": 2.149,
+          "price_mj": 0.0584,
+          "is_fallback": false,
+          "sample_size": 38
+        },
+        {
+          "week": "2015-W35",
+          "date": "2015-08-24",
+          "price_nominal": 2.159,
+          "price_mj": 0.0586,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2015-W36",
+          "date": "2015-08-31",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2015-W37",
+          "date": "2015-09-08",
+          "price_nominal": 2.194,
+          "price_mj": 0.0596,
+          "is_fallback": false,
+          "sample_size": 13
+        },
+        {
+          "week": "2015-W38",
+          "date": "2015-09-14",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2015-W39",
+          "date": "2015-09-21",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2015-W40",
+          "date": "2015-09-28",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2015-W41",
+          "date": "2015-10-05",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2015-W42",
+          "date": "2015-10-12",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2015-W43",
+          "date": "2015-10-19",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2015-W44",
+          "date": "2015-10-26",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2015-W45",
+          "date": "2015-11-02",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2015-W46",
+          "date": "2015-11-09",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2015-W47",
+          "date": "2015-11-16",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2015-W48",
+          "date": "2015-11-23",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2015-W49",
+          "date": "2015-11-30",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 33
+        },
+        {
+          "week": "2015-W50",
+          "date": "2015-12-07",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 34
+        },
+        {
+          "week": "2015-W51",
+          "date": "2015-12-14",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2015-W52",
+          "date": "2015-12-21",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2015-W53",
+          "date": "2015-12-28",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2016-W01",
+          "date": "2016-01-04",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2016-W02",
+          "date": "2016-01-11",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W03",
+          "date": "2016-01-18",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W04",
+          "date": "2016-01-25",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 32
+        },
+        {
+          "week": "2016-W05",
+          "date": "2016-02-01",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W06",
+          "date": "2016-02-08",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2016-W07",
+          "date": "2016-02-15",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2016-W08",
+          "date": "2016-02-22",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2016-W09",
+          "date": "2016-02-29",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W10",
+          "date": "2016-03-07",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W11",
+          "date": "2016-03-14",
+          "price_nominal": 2.249,
+          "price_mj": 0.0611,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W12",
+          "date": "2016-03-21",
+          "price_nominal": 2.249,
+          "price_mj": 0.0611,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W13",
+          "date": "2016-03-28",
+          "price_nominal": 2.249,
+          "price_mj": 0.0611,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W14",
+          "date": "2016-04-04",
+          "price_nominal": 2.254,
+          "price_mj": 0.0612,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W15",
+          "date": "2016-04-11",
+          "price_nominal": 2.254,
+          "price_mj": 0.0612,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W16",
+          "date": "2016-04-18",
+          "price_nominal": 2.254,
+          "price_mj": 0.0612,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W17",
+          "date": "2016-04-25",
+          "price_nominal": 2.249,
+          "price_mj": 0.0611,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2016-W18",
+          "date": "2016-05-02",
+          "price_nominal": 2.249,
+          "price_mj": 0.0611,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2016-W19",
+          "date": "2016-05-09",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W20",
+          "date": "2016-05-16",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W21",
+          "date": "2016-05-23",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W22",
+          "date": "2016-05-30",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2016-W23",
+          "date": "2016-06-06",
+          "price_nominal": 2.197,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W24",
+          "date": "2016-06-13",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2016-W25",
+          "date": "2016-06-20",
+          "price_nominal": 2.245,
+          "price_mj": 0.061,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2016-W26",
+          "date": "2016-06-27",
+          "price_nominal": 2.22,
+          "price_mj": 0.0603,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W27",
+          "date": "2016-07-04",
+          "price_nominal": 2.21,
+          "price_mj": 0.06,
+          "is_fallback": false,
+          "sample_size": 31
+        },
+        {
+          "week": "2016-W28",
+          "date": "2016-07-11",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W29",
+          "date": "2016-07-18",
+          "price_nominal": 2.189,
+          "price_mj": 0.0595,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2016-W30",
+          "date": "2016-07-25",
+          "price_nominal": 2.144,
+          "price_mj": 0.0582,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W31",
+          "date": "2016-08-01",
+          "price_nominal": 2.119,
+          "price_mj": 0.0576,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W32",
+          "date": "2016-08-08",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W33",
+          "date": "2016-08-15",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W34",
+          "date": "2016-08-22",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2016-W35",
+          "date": "2016-08-29",
+          "price_nominal": 2.114,
+          "price_mj": 0.0574,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W36",
+          "date": "2016-09-05",
+          "price_nominal": 2.164,
+          "price_mj": 0.0588,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W37",
+          "date": "2016-09-12",
+          "price_nominal": 2.112,
+          "price_mj": 0.0574,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2016-W38",
+          "date": "2016-09-19",
+          "price_nominal": 2.124,
+          "price_mj": 0.0577,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2016-W39",
+          "date": "2016-09-26",
+          "price_nominal": 2.139,
+          "price_mj": 0.0581,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W40",
+          "date": "2016-10-03",
+          "price_nominal": 2.164,
+          "price_mj": 0.0588,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2016-W41",
+          "date": "2016-10-10",
+          "price_nominal": 2.164,
+          "price_mj": 0.0588,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2016-W42",
+          "date": "2016-10-17",
+          "price_nominal": 2.134,
+          "price_mj": 0.058,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W43",
+          "date": "2016-10-24",
+          "price_nominal": 2.115,
+          "price_mj": 0.0574,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2016-W44",
+          "date": "2016-10-31",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W45",
+          "date": "2016-11-07",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W46",
+          "date": "2016-11-14",
+          "price_nominal": 2.132,
+          "price_mj": 0.0579,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2016-W47",
+          "date": "2016-11-21",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2016-W48",
+          "date": "2016-11-28",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2016-W49",
+          "date": "2016-12-05",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2016-W50",
+          "date": "2016-12-12",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2016-W51",
+          "date": "2016-12-19",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2016-W52",
+          "date": "2016-12-26",
+          "price_nominal": 2.145,
+          "price_mj": 0.0583,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2017-W01",
+          "date": "2017-01-02",
+          "price_nominal": 2.144,
+          "price_mj": 0.0582,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2017-W02",
+          "date": "2017-01-09",
+          "price_nominal": 2.166,
+          "price_mj": 0.0588,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2017-W03",
+          "date": "2017-01-16",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2017-W04",
+          "date": "2017-01-23",
+          "price_nominal": 2.054,
+          "price_mj": 0.0558,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2017-W05",
+          "date": "2017-01-30",
+          "price_nominal": 2.049,
+          "price_mj": 0.0556,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W06",
+          "date": "2017-02-06",
+          "price_nominal": 2.049,
+          "price_mj": 0.0556,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2017-W07",
+          "date": "2017-02-13",
+          "price_nominal": 1.985,
+          "price_mj": 0.0539,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2017-W08",
+          "date": "2017-02-20",
+          "price_nominal": 1.964,
+          "price_mj": 0.0533,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W09",
+          "date": "2017-02-27",
+          "price_nominal": 1.954,
+          "price_mj": 0.0531,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2017-W10",
+          "date": "2017-03-06",
+          "price_nominal": 1.99,
+          "price_mj": 0.054,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W11",
+          "date": "2017-03-13",
+          "price_nominal": 1.947,
+          "price_mj": 0.0529,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2017-W12",
+          "date": "2017-03-20",
+          "price_nominal": 1.902,
+          "price_mj": 0.0517,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2017-W13",
+          "date": "2017-03-27",
+          "price_nominal": 1.902,
+          "price_mj": 0.0517,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2017-W14",
+          "date": "2017-04-03",
+          "price_nominal": 1.902,
+          "price_mj": 0.0517,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2017-W15",
+          "date": "2017-04-10",
+          "price_nominal": 1.905,
+          "price_mj": 0.0517,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2017-W16",
+          "date": "2017-04-17",
+          "price_nominal": 1.945,
+          "price_mj": 0.0528,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2017-W17",
+          "date": "2017-04-24",
+          "price_nominal": 1.948,
+          "price_mj": 0.0529,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2017-W18",
+          "date": "2017-05-01",
+          "price_nominal": 1.949,
+          "price_mj": 0.0529,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W19",
+          "date": "2017-05-08",
+          "price_nominal": 1.954,
+          "price_mj": 0.0531,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2017-W20",
+          "date": "2017-05-15",
+          "price_nominal": 1.954,
+          "price_mj": 0.0531,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2017-W21",
+          "date": "2017-05-22",
+          "price_nominal": 1.91,
+          "price_mj": 0.0519,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2017-W22",
+          "date": "2017-05-29",
+          "price_nominal": 1.91,
+          "price_mj": 0.0519,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W23",
+          "date": "2017-06-05",
+          "price_nominal": 1.91,
+          "price_mj": 0.0519,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2017-W24",
+          "date": "2017-06-12",
+          "price_nominal": 1.927,
+          "price_mj": 0.0523,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2017-W25",
+          "date": "2017-06-19",
+          "price_nominal": 1.927,
+          "price_mj": 0.0523,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2017-W26",
+          "date": "2017-06-26",
+          "price_nominal": 1.905,
+          "price_mj": 0.0517,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2017-W27",
+          "date": "2017-07-03",
+          "price_nominal": 1.944,
+          "price_mj": 0.0528,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2017-W28",
+          "date": "2017-07-10",
+          "price_nominal": 1.942,
+          "price_mj": 0.0527,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2017-W29",
+          "date": "2017-07-17",
+          "price_nominal": 1.935,
+          "price_mj": 0.0526,
+          "is_fallback": false,
+          "sample_size": 33
+        },
+        {
+          "week": "2017-W30",
+          "date": "2017-07-24",
+          "price_nominal": 1.955,
+          "price_mj": 0.0531,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2017-W31",
+          "date": "2017-07-31",
+          "price_nominal": 1.974,
+          "price_mj": 0.0536,
+          "is_fallback": false,
+          "sample_size": 14
+        },
+        {
+          "week": "2017-W32",
+          "date": "2017-08-07",
+          "price_nominal": 1.966,
+          "price_mj": 0.0534,
+          "is_fallback": false,
+          "sample_size": 12
+        },
+        {
+          "week": "2017-W33",
+          "date": "2017-08-14",
+          "price_nominal": 1.979,
+          "price_mj": 0.0537,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2017-W34",
+          "date": "2017-08-21",
+          "price_nominal": 1.998,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 11
+        },
+        {
+          "week": "2017-W35",
+          "date": "2017-08-28",
+          "price_nominal": 2.002,
+          "price_mj": 0.0544,
+          "is_fallback": false,
+          "sample_size": 16
+        },
+        {
+          "week": "2017-W36",
+          "date": "2017-09-04",
+          "price_nominal": 1.99,
+          "price_mj": 0.054,
+          "is_fallback": false,
+          "sample_size": 9
+        },
+        {
+          "week": "2017-W37",
+          "date": "2017-09-11",
+          "price_nominal": 1.997,
+          "price_mj": 0.0542,
+          "is_fallback": false,
+          "sample_size": 16
+        },
+        {
+          "week": "2017-W38",
+          "date": "2017-09-18",
+          "price_nominal": 1.998,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 10
+        },
+        {
+          "week": "2017-W39",
+          "date": "2017-09-25",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 16
+        },
+        {
+          "week": "2017-W40",
+          "date": "2017-10-02",
+          "price_nominal": 1.994,
+          "price_mj": 0.0542,
+          "is_fallback": false,
+          "sample_size": 12
+        },
+        {
+          "week": "2017-W41",
+          "date": "2017-10-09",
+          "price_nominal": 1.995,
+          "price_mj": 0.0542,
+          "is_fallback": false,
+          "sample_size": 16
+        },
+        {
+          "week": "2017-W42",
+          "date": "2017-10-16",
+          "price_nominal": 1.994,
+          "price_mj": 0.0542,
+          "is_fallback": false,
+          "sample_size": 9
+        },
+        {
+          "week": "2017-W43",
+          "date": "2017-10-23",
+          "price_nominal": 1.922,
+          "price_mj": 0.0522,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2017-W44",
+          "date": "2017-10-30",
+          "price_nominal": 1.997,
+          "price_mj": 0.0542,
+          "is_fallback": false,
+          "sample_size": 9
+        },
+        {
+          "week": "2017-W45",
+          "date": "2017-11-06",
+          "price_nominal": 1.972,
+          "price_mj": 0.0536,
+          "is_fallback": false,
+          "sample_size": 13
+        },
+        {
+          "week": "2017-W46",
+          "date": "2017-11-13",
+          "price_nominal": 1.99,
+          "price_mj": 0.054,
+          "is_fallback": false,
+          "sample_size": 7
+        },
+        {
+          "week": "2017-W47",
+          "date": "2017-11-20",
+          "price_nominal": 2.04,
+          "price_mj": 0.0554,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2017-W48",
+          "date": "2017-11-27",
+          "price_nominal": 1.972,
+          "price_mj": 0.0536,
+          "is_fallback": false,
+          "sample_size": 9
+        },
+        {
+          "week": "2017-W49",
+          "date": "2017-12-04",
+          "price_nominal": 2.039,
+          "price_mj": 0.0554,
+          "is_fallback": false,
+          "sample_size": 14
+        },
+        {
+          "week": "2017-W50",
+          "date": "2017-12-11",
+          "price_nominal": 1.982,
+          "price_mj": 0.0538,
+          "is_fallback": false,
+          "sample_size": 10
+        },
+        {
+          "week": "2017-W51",
+          "date": "2017-12-18",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2017-W52",
+          "date": "2017-12-26",
+          "price_nominal": 1.998,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 13
+        },
+        {
+          "week": "2018-W01",
+          "date": "2018-01-02",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2018-W02",
+          "date": "2018-01-08",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2018-W03",
+          "date": "2018-01-15",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 33
+        },
+        {
+          "week": "2018-W04",
+          "date": "2018-01-22",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 33
+        },
+        {
+          "week": "2018-W05",
+          "date": "2018-01-29",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 33
+        },
+        {
+          "week": "2018-W06",
+          "date": "2018-02-05",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2018-W07",
+          "date": "2018-02-12",
+          "price_nominal": 2.09,
+          "price_mj": 0.0568,
+          "is_fallback": false,
+          "sample_size": 30
+        },
+        {
+          "week": "2018-W08",
+          "date": "2018-02-19",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 28
+        },
+        {
+          "week": "2018-W09",
+          "date": "2018-02-26",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2018-W10",
+          "date": "2018-03-05",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2018-W11",
+          "date": "2018-03-12",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2018-W12",
+          "date": "2018-03-19",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2018-W13",
+          "date": "2018-03-26",
+          "price_nominal": 2.024,
+          "price_mj": 0.055,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2018-W14",
+          "date": "2018-04-02",
+          "price_nominal": 2.024,
+          "price_mj": 0.055,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2018-W15",
+          "date": "2018-04-09",
+          "price_nominal": 1.999,
+          "price_mj": 0.0543,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2018-W16",
+          "date": "2018-04-16",
+          "price_nominal": 2.095,
+          "price_mj": 0.0569,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W17",
+          "date": "2018-04-23",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2018-W18",
+          "date": "2018-04-30",
+          "price_nominal": 2.1,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2018-W19",
+          "date": "2018-05-07",
+          "price_nominal": 2.099,
+          "price_mj": 0.057,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2018-W20",
+          "date": "2018-05-14",
+          "price_nominal": 2.145,
+          "price_mj": 0.0583,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2018-W21",
+          "date": "2018-05-21",
+          "price_nominal": 2.149,
+          "price_mj": 0.0584,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2018-W22",
+          "date": "2018-05-28",
+          "price_nominal": 2.089,
+          "price_mj": 0.0567,
+          "is_fallback": false,
+          "sample_size": 7
+        },
+        {
+          "week": "2018-W23",
+          "date": "2018-06-04",
+          "price_nominal": 2.198,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2018-W24",
+          "date": "2018-06-11",
+          "price_nominal": 2.197,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2018-W25",
+          "date": "2018-06-18",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2018-W26",
+          "date": "2018-06-25",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2018-W27",
+          "date": "2018-07-02",
+          "price_nominal": 2.189,
+          "price_mj": 0.0595,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W28",
+          "date": "2018-07-09",
+          "price_nominal": 2.199,
+          "price_mj": 0.0597,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W29",
+          "date": "2018-07-16",
+          "price_nominal": 2.497,
+          "price_mj": 0.0678,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2018-W30",
+          "date": "2018-07-23",
+          "price_nominal": 2.499,
+          "price_mj": 0.0679,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W31",
+          "date": "2018-07-30",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W32",
+          "date": "2018-08-06",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2018-W33",
+          "date": "2018-08-13",
+          "price_nominal": 2.597,
+          "price_mj": 0.0705,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2018-W34",
+          "date": "2018-08-20",
+          "price_nominal": 2.597,
+          "price_mj": 0.0705,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2018-W35",
+          "date": "2018-08-27",
+          "price_nominal": 2.599,
+          "price_mj": 0.0706,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W36",
+          "date": "2018-09-03",
+          "price_nominal": 2.599,
+          "price_mj": 0.0706,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2018-W37",
+          "date": "2018-09-10",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2018-W38",
+          "date": "2018-09-17",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2018-W39",
+          "date": "2018-09-24",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2018-W40",
+          "date": "2018-10-01",
+          "price_nominal": 2.699,
+          "price_mj": 0.0733,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2018-W41",
+          "date": "2018-10-08",
+          "price_nominal": 2.839,
+          "price_mj": 0.0771,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2018-W42",
+          "date": "2018-10-15",
+          "price_nominal": 2.845,
+          "price_mj": 0.0773,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2018-W43",
+          "date": "2018-10-22",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2018-W44",
+          "date": "2018-10-29",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2018-W45",
+          "date": "2018-11-05",
+          "price_nominal": 2.895,
+          "price_mj": 0.0786,
+          "is_fallback": false,
+          "sample_size": 16
+        },
+        {
+          "week": "2018-W46",
+          "date": "2018-11-12",
+          "price_nominal": 2.897,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2018-W47",
+          "date": "2018-11-19",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2018-W48",
+          "date": "2018-11-26",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2018-W49",
+          "date": "2018-12-03",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2018-W50",
+          "date": "2018-12-10",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2018-W51",
+          "date": "2018-12-17",
+          "price_nominal": 2.879,
+          "price_mj": 0.0782,
+          "is_fallback": false,
+          "sample_size": 12
+        },
+        {
+          "week": "2018-W52",
+          "date": "2018-12-24",
+          "price_nominal": 2.865,
+          "price_mj": 0.0778,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2019-W01",
+          "date": "2019-01-02",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 15
+        },
+        {
+          "week": "2019-W02",
+          "date": "2019-01-07",
+          "price_nominal": 2.934,
+          "price_mj": 0.0797,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2019-W03",
+          "date": "2019-01-14",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2019-W04",
+          "date": "2019-01-21",
+          "price_nominal": 2.934,
+          "price_mj": 0.0797,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W05",
+          "date": "2019-01-28",
+          "price_nominal": 2.964,
+          "price_mj": 0.0805,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2019-W06",
+          "date": "2019-02-04",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2019-W07",
+          "date": "2019-02-11",
+          "price_nominal": 2.934,
+          "price_mj": 0.0797,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2019-W08",
+          "date": "2019-02-18",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W09",
+          "date": "2019-02-25",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W10",
+          "date": "2019-03-04",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2019-W11",
+          "date": "2019-03-11",
+          "price_nominal": 2.959,
+          "price_mj": 0.0804,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2019-W12",
+          "date": "2019-03-18",
+          "price_nominal": 2.959,
+          "price_mj": 0.0804,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2019-W13",
+          "date": "2019-03-25",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2019-W14",
+          "date": "2019-04-01",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2019-W15",
+          "date": "2019-04-08",
+          "price_nominal": 2.969,
+          "price_mj": 0.0806,
+          "is_fallback": false,
+          "sample_size": 17
+        },
+        {
+          "week": "2019-W16",
+          "date": "2019-04-15",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2019-W17",
+          "date": "2019-04-22",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2019-W18",
+          "date": "2019-04-29",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W19",
+          "date": "2019-05-06",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2019-W20",
+          "date": "2019-05-13",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2019-W21",
+          "date": "2019-05-20",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W22",
+          "date": "2019-05-27",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W23",
+          "date": "2019-06-03",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 26
+        },
+        {
+          "week": "2019-W24",
+          "date": "2019-06-10",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W25",
+          "date": "2019-06-17",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2019-W26",
+          "date": "2019-06-24",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W27",
+          "date": "2019-07-01",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 18
+        },
+        {
+          "week": "2019-W28",
+          "date": "2019-07-08",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2019-W29",
+          "date": "2019-07-15",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W30",
+          "date": "2019-07-22",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2019-W31",
+          "date": "2019-07-29",
+          "price_nominal": 2.907,
+          "price_mj": 0.079,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2019-W32",
+          "date": "2019-08-05",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2019-W33",
+          "date": "2019-08-12",
+          "price_nominal": 2.865,
+          "price_mj": 0.0778,
+          "is_fallback": false,
+          "sample_size": 22
+        },
+        {
+          "week": "2019-W34",
+          "date": "2019-08-19",
+          "price_nominal": 2.868,
+          "price_mj": 0.0779,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W35",
+          "date": "2019-08-26",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2019-W36",
+          "date": "2019-09-02",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 29
+        },
+        {
+          "week": "2019-W37",
+          "date": "2019-09-09",
+          "price_nominal": 2.895,
+          "price_mj": 0.0786,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2019-W38",
+          "date": "2019-09-16",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W39",
+          "date": "2019-09-23",
+          "price_nominal": 2.89,
+          "price_mj": 0.0785,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2019-W40",
+          "date": "2019-09-30",
+          "price_nominal": 2.898,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 19
+        },
+        {
+          "week": "2019-W41",
+          "date": "2019-10-07",
+          "price_nominal": 2.849,
+          "price_mj": 0.0774,
+          "is_fallback": false,
+          "sample_size": 25
+        },
+        {
+          "week": "2019-W42",
+          "date": "2019-10-14",
+          "price_nominal": 2.849,
+          "price_mj": 0.0774,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W43",
+          "date": "2019-10-21",
+          "price_nominal": 2.849,
+          "price_mj": 0.0774,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2019-W44",
+          "date": "2019-10-28",
+          "price_nominal": 2.849,
+          "price_mj": 0.0774,
+          "is_fallback": false,
+          "sample_size": 27
+        },
+        {
+          "week": "2019-W45",
+          "date": "2019-11-04",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W46",
+          "date": "2019-11-11",
+          "price_nominal": 2.874,
+          "price_mj": 0.0781,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W47",
+          "date": "2019-11-18",
           "price_nominal": 2.924,
           "price_mj": 0.0794,
           "is_fallback": false,
-          "sample_size": 13
+          "sample_size": 27
+        },
+        {
+          "week": "2019-W48",
+          "date": "2019-11-25",
+          "price_nominal": 2.924,
+          "price_mj": 0.0794,
+          "is_fallback": false,
+          "sample_size": 24
+        },
+        {
+          "week": "2019-W49",
+          "date": "2019-12-02",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W50",
+          "date": "2019-12-09",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 20
+        },
+        {
+          "week": "2019-W51",
+          "date": "2019-12-16",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2019-W52",
+          "date": "2019-12-23",
+          "price_nominal": 2.899,
+          "price_mj": 0.0787,
+          "is_fallback": false,
+          "sample_size": 23
+        },
+        {
+          "week": "2020-W01",
+          "date": "2019-12-30",
+          "price_nominal": 2.949,
+          "price_mj": 0.0801,
+          "is_fallback": false,
+          "sample_size": 14
         },
         {
           "week": "2020-W02",
@@ -20086,8 +24246,2088 @@
       "unit_energy": "R$/MJ",
       "series": [
         {
+          "week": "2015-W01",
+          "date": "2015-01-01",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W02",
+          "date": "2015-01-05",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W03",
+          "date": "2015-01-12",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W04",
+          "date": "2015-01-19",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W05",
+          "date": "2015-01-26",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W06",
+          "date": "2015-02-02",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W07",
+          "date": "2015-02-09",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W08",
+          "date": "2015-02-16",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W09",
+          "date": "2015-02-23",
+          "price_nominal": 0.47,
+          "price_mj": 0.1306,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W10",
+          "date": "2015-03-02",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W11",
+          "date": "2015-03-09",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W12",
+          "date": "2015-03-16",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W13",
+          "date": "2015-03-23",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W14",
+          "date": "2015-03-30",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W15",
+          "date": "2015-04-06",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W16",
+          "date": "2015-04-13",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W17",
+          "date": "2015-04-20",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W18",
+          "date": "2015-04-27",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W19",
+          "date": "2015-05-04",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W20",
+          "date": "2015-05-11",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W21",
+          "date": "2015-05-18",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W22",
+          "date": "2015-05-25",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W23",
+          "date": "2015-06-01",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W24",
+          "date": "2015-06-08",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W25",
+          "date": "2015-06-15",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W26",
+          "date": "2015-06-22",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W27",
+          "date": "2015-06-29",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W28",
+          "date": "2015-07-06",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W29",
+          "date": "2015-07-13",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W30",
+          "date": "2015-07-20",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W31",
+          "date": "2015-07-27",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W32",
+          "date": "2015-08-03",
+          "price_nominal": 0.57,
+          "price_mj": 0.1583,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W33",
+          "date": "2015-08-10",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W35",
+          "date": "2015-08-24",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W36",
+          "date": "2015-08-31",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W37",
+          "date": "2015-09-07",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W38",
+          "date": "2015-09-14",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W39",
+          "date": "2015-09-21",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W40",
+          "date": "2015-09-28",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W41",
+          "date": "2015-10-05",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W42",
+          "date": "2015-10-12",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W43",
+          "date": "2015-10-19",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W44",
+          "date": "2015-10-26",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W45",
+          "date": "2015-11-02",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W46",
+          "date": "2015-11-09",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W47",
+          "date": "2015-11-16",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W48",
+          "date": "2015-11-23",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W49",
+          "date": "2015-11-30",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W50",
+          "date": "2015-12-07",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W51",
+          "date": "2015-12-14",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W52",
+          "date": "2015-12-21",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2015-W53",
+          "date": "2015-12-28",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W01",
+          "date": "2016-01-04",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W02",
+          "date": "2016-01-11",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W03",
+          "date": "2016-01-18",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W04",
+          "date": "2016-01-25",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W05",
+          "date": "2016-02-01",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W06",
+          "date": "2016-02-08",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W07",
+          "date": "2016-02-15",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W08",
+          "date": "2016-02-22",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W09",
+          "date": "2016-02-29",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W10",
+          "date": "2016-03-07",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W11",
+          "date": "2016-03-14",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W12",
+          "date": "2016-03-21",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W13",
+          "date": "2016-03-28",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W14",
+          "date": "2016-04-04",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W15",
+          "date": "2016-04-11",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W16",
+          "date": "2016-04-18",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W17",
+          "date": "2016-04-25",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W18",
+          "date": "2016-05-02",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W19",
+          "date": "2016-05-09",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W20",
+          "date": "2016-05-16",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W21",
+          "date": "2016-05-23",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W22",
+          "date": "2016-05-30",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W23",
+          "date": "2016-06-06",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W24",
+          "date": "2016-06-13",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W25",
+          "date": "2016-06-20",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W26",
+          "date": "2016-06-27",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W27",
+          "date": "2016-07-04",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W28",
+          "date": "2016-07-11",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W29",
+          "date": "2016-07-18",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W30",
+          "date": "2016-07-25",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W31",
+          "date": "2016-08-01",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W32",
+          "date": "2016-08-08",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W33",
+          "date": "2016-08-15",
+          "price_nominal": 0.59,
+          "price_mj": 0.1639,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W34",
+          "date": "2016-08-22",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W35",
+          "date": "2016-08-29",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W36",
+          "date": "2016-09-05",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W37",
+          "date": "2016-09-12",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W38",
+          "date": "2016-09-19",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W39",
+          "date": "2016-09-26",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W40",
+          "date": "2016-10-03",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W41",
+          "date": "2016-10-10",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W42",
+          "date": "2016-10-17",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W43",
+          "date": "2016-10-24",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W44",
+          "date": "2016-10-31",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W45",
+          "date": "2016-11-07",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W46",
+          "date": "2016-11-14",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W47",
+          "date": "2016-11-21",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W48",
+          "date": "2016-11-28",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W49",
+          "date": "2016-12-05",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W50",
+          "date": "2016-12-12",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W51",
+          "date": "2016-12-19",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2016-W52",
+          "date": "2016-12-26",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W01",
+          "date": "2017-01-02",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W02",
+          "date": "2017-01-09",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W03",
+          "date": "2017-01-16",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W04",
+          "date": "2017-01-23",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W05",
+          "date": "2017-01-30",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W06",
+          "date": "2017-02-06",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W07",
+          "date": "2017-02-13",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W08",
+          "date": "2017-02-20",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W09",
+          "date": "2017-02-27",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W10",
+          "date": "2017-03-06",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W11",
+          "date": "2017-03-13",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W12",
+          "date": "2017-03-20",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W13",
+          "date": "2017-03-27",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W14",
+          "date": "2017-04-03",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W15",
+          "date": "2017-04-10",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W16",
+          "date": "2017-04-17",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W17",
+          "date": "2017-04-24",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W18",
+          "date": "2017-05-01",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W19",
+          "date": "2017-05-08",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W20",
+          "date": "2017-05-15",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W21",
+          "date": "2017-05-22",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W22",
+          "date": "2017-05-29",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W23",
+          "date": "2017-06-05",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W24",
+          "date": "2017-06-12",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W25",
+          "date": "2017-06-19",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W26",
+          "date": "2017-06-26",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W27",
+          "date": "2017-07-03",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W28",
+          "date": "2017-07-10",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W29",
+          "date": "2017-07-17",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W30",
+          "date": "2017-07-24",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W31",
+          "date": "2017-07-31",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W32",
+          "date": "2017-08-07",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W33",
+          "date": "2017-08-14",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W34",
+          "date": "2017-08-21",
+          "price_nominal": 0.56,
+          "price_mj": 0.1556,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W35",
+          "date": "2017-08-28",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W36",
+          "date": "2017-09-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W37",
+          "date": "2017-09-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W38",
+          "date": "2017-09-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W39",
+          "date": "2017-09-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W40",
+          "date": "2017-10-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W41",
+          "date": "2017-10-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W42",
+          "date": "2017-10-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W43",
+          "date": "2017-10-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W44",
+          "date": "2017-10-30",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W45",
+          "date": "2017-11-06",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W46",
+          "date": "2017-11-13",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W47",
+          "date": "2017-11-20",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W48",
+          "date": "2017-11-27",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W49",
+          "date": "2017-12-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W50",
+          "date": "2017-12-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W51",
+          "date": "2017-12-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2017-W52",
+          "date": "2017-12-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W01",
+          "date": "2018-01-01",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W02",
+          "date": "2018-01-08",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W03",
+          "date": "2018-01-15",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W04",
+          "date": "2018-01-22",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W05",
+          "date": "2018-01-29",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W06",
+          "date": "2018-02-05",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W07",
+          "date": "2018-02-12",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W08",
+          "date": "2018-02-19",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W09",
+          "date": "2018-02-26",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W10",
+          "date": "2018-03-05",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W11",
+          "date": "2018-03-12",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W12",
+          "date": "2018-03-19",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W13",
+          "date": "2018-03-26",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W14",
+          "date": "2018-04-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W15",
+          "date": "2018-04-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W16",
+          "date": "2018-04-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W17",
+          "date": "2018-04-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W18",
+          "date": "2018-04-30",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W19",
+          "date": "2018-05-07",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W20",
+          "date": "2018-05-14",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W21",
+          "date": "2018-05-21",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W22",
+          "date": "2018-05-28",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W23",
+          "date": "2018-06-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W24",
+          "date": "2018-06-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W25",
+          "date": "2018-06-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W26",
+          "date": "2018-06-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W27",
+          "date": "2018-07-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W28",
+          "date": "2018-07-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W29",
+          "date": "2018-07-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W30",
+          "date": "2018-07-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W31",
+          "date": "2018-07-30",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W32",
+          "date": "2018-08-06",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W33",
+          "date": "2018-08-13",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W34",
+          "date": "2018-08-20",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W35",
+          "date": "2018-08-27",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W36",
+          "date": "2018-09-03",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W37",
+          "date": "2018-09-10",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W38",
+          "date": "2018-09-17",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W39",
+          "date": "2018-09-24",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W40",
+          "date": "2018-10-01",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W41",
+          "date": "2018-10-08",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W42",
+          "date": "2018-10-15",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W43",
+          "date": "2018-10-22",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W44",
+          "date": "2018-10-29",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W45",
+          "date": "2018-11-05",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W46",
+          "date": "2018-11-12",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W47",
+          "date": "2018-11-19",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W48",
+          "date": "2018-11-26",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W49",
+          "date": "2018-12-03",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W50",
+          "date": "2018-12-10",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W51",
+          "date": "2018-12-17",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2018-W52",
+          "date": "2018-12-24",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W01",
+          "date": "2019-01-02",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W02",
+          "date": "2019-01-07",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W03",
+          "date": "2019-01-14",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W04",
+          "date": "2019-01-21",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W05",
+          "date": "2019-01-28",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W06",
+          "date": "2019-02-04",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W07",
+          "date": "2019-02-11",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W08",
+          "date": "2019-02-18",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W09",
+          "date": "2019-02-25",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W10",
+          "date": "2019-03-04",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W11",
+          "date": "2019-03-11",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W12",
+          "date": "2019-03-18",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W13",
+          "date": "2019-03-25",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W14",
+          "date": "2019-04-01",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W15",
+          "date": "2019-04-08",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W16",
+          "date": "2019-04-15",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W17",
+          "date": "2019-04-22",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W18",
+          "date": "2019-04-29",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W19",
+          "date": "2019-05-06",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W20",
+          "date": "2019-05-13",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W21",
+          "date": "2019-05-20",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W22",
+          "date": "2019-05-27",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W23",
+          "date": "2019-06-03",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W24",
+          "date": "2019-06-10",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W25",
+          "date": "2019-06-17",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W26",
+          "date": "2019-06-24",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W27",
+          "date": "2019-07-01",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W28",
+          "date": "2019-07-08",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W29",
+          "date": "2019-07-15",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W30",
+          "date": "2019-07-22",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W31",
+          "date": "2019-07-29",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W32",
+          "date": "2019-08-05",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W33",
+          "date": "2019-08-12",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W34",
+          "date": "2019-08-19",
+          "price_nominal": 0.7,
+          "price_mj": 0.1944,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W35",
+          "date": "2019-08-26",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W36",
+          "date": "2019-09-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W37",
+          "date": "2019-09-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W38",
+          "date": "2019-09-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W39",
+          "date": "2019-09-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W40",
+          "date": "2019-09-30",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W41",
+          "date": "2019-10-07",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W42",
+          "date": "2019-10-14",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W43",
+          "date": "2019-10-21",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W44",
+          "date": "2019-10-28",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W45",
+          "date": "2019-11-04",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W46",
+          "date": "2019-11-11",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W47",
+          "date": "2019-11-18",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W48",
+          "date": "2019-11-25",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W49",
+          "date": "2019-12-02",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W50",
+          "date": "2019-12-09",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W51",
+          "date": "2019-12-16",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2019-W52",
+          "date": "2019-12-23",
+          "price_nominal": 0.63,
+          "price_mj": 0.175,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
           "week": "2020-W01",
-          "date": "2020-01-01",
+          "date": "2019-12-30",
           "price_nominal": 0.63,
           "price_mj": 0.175,
           "is_fallback": false,

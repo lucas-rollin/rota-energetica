@@ -353,3 +353,86 @@ def test_register_rejects_unknown_source_id(
     assert ret == 1
     assert not manifest_file.exists()
     assert "Unknown source_id 'P99'" in capsys.readouterr().err
+
+
+def test_register_prune_missing_removes_only_deleted_entries_for_source(tmp_path: Path):
+    old_anp = tmp_path / "data" / "raw" / "anp" / "ca-2026-m07-diesel-gnv.csv"
+    new_anp = tmp_path / "data" / "raw" / "anp" / "ca-2026-02.csv"
+    other_brent = tmp_path / "data" / "raw" / "eia" / "brent-weekly.csv"
+    old_anp.parent.mkdir(parents=True)
+    other_brent.parent.mkdir(parents=True)
+    old_anp.write_text(
+        "Data da Coleta;Produto;Valor de Venda\n01/07/2026;DIESEL S10;6,50\n",
+        encoding="utf-8",
+    )
+    new_anp.write_text(
+        "Data da Coleta;Produto;Valor de Venda\n01/07/2026;DIESEL S10;6,55\n",
+        encoding="utf-8",
+    )
+    other_brent.write_text("Date,Price\n2026-07-01,75.0\n", encoding="utf-8")
+
+    manifest_file = tmp_path / "data" / "manifest.json"
+    assert (
+        register_main(
+            [
+                "--source",
+                "P01",
+                "--origin-url",
+                "https://anp.gov.br",
+                "--file",
+                str(old_anp),
+                "--manifest",
+                str(manifest_file),
+                "--root",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+    assert (
+        register_main(
+            [
+                "--source",
+                "P02",
+                "--origin-url",
+                "https://eia.gov",
+                "--file",
+                str(other_brent),
+                "--manifest",
+                str(manifest_file),
+                "--root",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+
+    # Simulate replacing monthly slice with full semester file and deleting other source file
+    old_anp.unlink()
+    other_brent.unlink()
+
+    assert (
+        register_main(
+            [
+                "--source",
+                "P01",
+                "--origin-url",
+                "https://anp.gov.br",
+                "--file",
+                str(new_anp),
+                "--manifest",
+                str(manifest_file),
+                "--root",
+                str(tmp_path),
+                "--prune-missing",
+            ]
+        )
+        == 0
+    )
+
+    loaded = Manifest.load(manifest_file)
+    files_by_source = [(e.source_id, e.file) for e in loaded.entries]
+    assert ("P01", "data/raw/anp/ca-2026-02.csv") in files_by_source
+    assert ("P01", "data/raw/anp/ca-2026-m07-diesel-gnv.csv") not in files_by_source
+    # Entries belonging to other sources (P02) are untouched
+    assert ("P02", "data/raw/eia/brent-weekly.csv") in files_by_source

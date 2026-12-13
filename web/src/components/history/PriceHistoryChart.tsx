@@ -30,6 +30,7 @@ import { withErrorBoundary } from '../common/ErrorBoundary';
 import { useEChartsInstance } from '../common/useEChartsInstance';
 import {
   buildPriceHistoryTableData,
+  getRecentStartWeek,
   indexPriceHistory,
   type HighlightWindow,
   type RangeMode,
@@ -76,12 +77,20 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     windowKey: string | null;
   }>({ mode: 'recent', windowKey: null });
 
-  // Automatically expand to 2020+ when a pre-2025 period is chosen in "Preços de Energia",
-  // while still honoring subsequent manual range toggles.
+  const activeHistory = pricesHistory ?? loadedHistory;
+  const recentStartWeek = useMemo(
+    () => getRecentStartWeek(activeHistory),
+    [activeHistory]
+  );
+
+  // Automatically expand to 2015+ when a period older than the rolling 1-year window
+  // is chosen in "Preços de Energia", while still honoring manual range toggles.
   const rangeMode: RangeMode =
     manualRange.windowKey === windowKey
       ? manualRange.mode
-      : sharedPriceWindow && sharedPriceWindow.startWeek < '2025-W01'
+      : sharedPriceWindow &&
+          recentStartWeek !== null &&
+          sharedPriceWindow.startWeek < recentStartWeek
         ? 'anp'
         : manualRange.mode;
 
@@ -92,7 +101,6 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     liveParams?.vehicles.eletrico.charging_efficiency?.value ?? 0.9;
   const eletricoEffectiveConsumption = eletricoBaseConsumption * eletricoChargeEfficiency;
 
-  const activeHistory = pricesHistory ?? loadedHistory;
   const referenceUf = activeHistory?.reference_uf ?? 'SC';
   const dieselSeries = activeHistory?.fuels.diesel_s10;
   const gnvSeries = activeHistory?.fuels.gnv;
@@ -232,20 +240,13 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
     },
   ];
 
-  const latestYear = useMemo(() => {
-    const pts = dieselSeries?.series;
-    const lastWeek = pts && pts.length > 0 ? pts[pts.length - 1].week : null;
-    return lastWeek ? lastWeek.slice(0, 4) : '2026';
-  }, [dieselSeries]);
-  const recentLabel = Number(latestYear) > 2025 ? `2025–${latestYear}` : '2025';
-
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <div className="join" role="group" aria-label="Período da série histórica">
         {(
           [
-            { id: 'recent', label: recentLabel },
-            { id: 'anp', label: 'Desde 2020' },
+            { id: 'recent', label: 'Último ano' },
+            { id: 'anp', label: 'Desde 2015' },
             { id: 'all', label: 'Brent 1987+' },
           ] as const
         ).map((opt) => (
