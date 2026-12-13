@@ -139,6 +139,12 @@ export function buildPriceHistoryTableData({
 
   // Show latest 24 weeks in accessible table for readability
   const recentWeeks = weeks.slice(-24).reverse();
+  const tableCaption =
+    weeks.length > 24
+      ? `Exibindo as ${recentWeeks.length} semanas mais recentes (${recentWeeks[recentWeeks.length - 1]} a ${recentWeeks[0]}) de ${weeks.length} semanas no período.`
+      : recentWeeks.length > 0
+        ? `Exibindo todas as ${recentWeeks.length} semanas no período (${recentWeeks[recentWeeks.length - 1]} a ${recentWeeks[0]}).`
+        : undefined;
   const rows = recentWeeks.map((w) => {
     const d = dieselMap.get(w);
     const g = gnvMap.get(w);
@@ -180,5 +186,5 @@ export function buildPriceHistoryTableData({
     ];
   });
 
-  return { headers, rows };
+  return { headers, rows, caption: tableCaption };
 }

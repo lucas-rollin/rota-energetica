@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lucas-rollin.github.io/rota-energetica/sitemap.xml

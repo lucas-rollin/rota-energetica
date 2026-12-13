@@ -159,3 +159,10 @@
     cursor: not-allowed;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html.scroll-smooth {
+    scroll-behavior: auto;
+  }
+}

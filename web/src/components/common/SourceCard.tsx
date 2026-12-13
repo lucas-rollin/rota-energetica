@@ -213,7 +213,7 @@ export const SourceCard: React.FC<SourceCardProps> = ({
   return (
     <article
       id={`source-${source.id}`}
-      className="bg-base-100 border-base-200 hover:border-primary/40 flex flex-col justify-between rounded-2xl border p-4 shadow-xs transition-colors"
+      className="bg-base-100 border-base-200 hover:border-primary/40 flex scroll-mt-24 flex-col justify-between rounded-2xl border p-4 shadow-xs transition-colors lg:scroll-mt-16"
     >
       {content}
     </article>

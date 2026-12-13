@@ -5,6 +5,7 @@ import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 export interface ChartTableData {
   headers: string[];
   rows: (string | number)[][];
+  caption?: string;
 }
 
 interface ChartContainerProps {
@@ -112,10 +113,14 @@ export const ChartContainer: React.FC<ChartContainerProps> = ({
         </div>
 
         <div className={viewMode === 'table' ? 'block' : 'hidden'}>
+          {tableData.caption && (
+            <p className="text-base-content/75 mb-2 text-xs">{tableData.caption}</p>
+          )}
           <div className="overflow-x-auto">
             <table className="table-zebra table-sm table w-full text-left text-xs">
               <caption className="sr-only">
-                {title} - Tabela de dados equivalentes
+                {title} — Tabela de dados equivalentes
+                {tableData.caption ? `. ${tableData.caption}` : ''}
               </caption>
               <thead>
                 <tr className="border-base-300 border-b">

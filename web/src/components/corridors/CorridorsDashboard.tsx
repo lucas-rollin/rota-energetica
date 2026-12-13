@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
@@ -37,6 +37,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   parameters = DEFAULT_PARAMETERS,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
+  const [showRefMetricsNote, setShowRefMetricsNote] = useState(false);
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
 
@@ -168,15 +169,16 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                     <th>
                       <span className="inline-flex items-center gap-1">
                         <span>Viabilidade (Ref.)</span>
-                        <span
-                          tabIndex={0}
-                          role="note"
-                          title={REFERENCE_METRICS_NOTE}
-                          aria-label={REFERENCE_METRICS_NOTE}
-                          className="text-base-content/75 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center focus:outline-none"
+                        <button
+                          type="button"
+                          onClick={() => setShowRefMetricsNote((prev) => !prev)}
+                          aria-expanded={showRefMetricsNote}
+                          aria-controls="corridor-ref-metrics-note"
+                          aria-label="Explicação dos parâmetros de referência"
+                          className="text-base-content/75 hover:text-primary focus-visible:text-primary focus-visible:ring-primary/50 inline-flex cursor-pointer items-center rounded focus-visible:ring-2 focus-visible:outline-none"
                         >
                           <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
+                        </button>
                       </span>
                     </th>
                     <th>Abastecimento</th>
@@ -256,6 +258,14 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                 </tbody>
               </table>
             </div>
+            {showRefMetricsNote && (
+              <p
+                id="corridor-ref-metrics-note"
+                className="border-base-300/60 bg-base-200/35 text-base-content/80 border-t px-3 py-2 text-xs leading-relaxed"
+              >
+                {REFERENCE_METRICS_NOTE}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -280,7 +290,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           <strong>Hubs agregados e escopo regional:</strong> os marcadores operacionais do
           mapa consolidam entroncamentos rodoviários a partir de redes públicas e
           distribuidoras — não representam inventário exaustivo de postos individuais nem
-          endereços privados (ver <code>LICENSE-DATA.md</code> §5), e pontos não
+          endereços privados (ver <code>LICENSE-DATA.md</code> §4), e pontos não
           operacionais não contam na cobertura. Hubs GNV baseados apenas no cadastro ANP (
           <code>I07</code>) recebem selo <em>Ilustrativa</em> para prontidão de alta vazão
           pesada, pois o cadastro oficial não discrimina bicos para caminhões (diferente
