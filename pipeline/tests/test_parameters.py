@@ -329,7 +329,7 @@ def test_load_and_validate_new_processed_datasets():
 
 
 def test_parameters_match_computed_defaults(tmp_path: Path):
-    """Verify committed parameters.json defaults match prices_history.json + default_prices.json + CELESC fixture."""
+    """Verify committed parameters.json defaults match default_prices.json, prices_history.json, and ANEEL when present."""
     params_path = REPO_ROOT / "data" / "parameters.json"
     params = SimulationParameters.load(params_path)
     history = PricesHistory.load(
@@ -339,28 +339,77 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         REPO_ROOT / "data" / "processed" / "default_prices.json"
     )
 
-    assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
-    aneel_data = parse_aneel_tariff_detail(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
-    computed = compute_default_prices(
-        history,
-        DEFAULT_CONFIG,
-        aneel_data=aneel_data,
-        biomethane_item=params.vehicles["biometano"].energy_price,
-    )
-
+    # 1. parameters.json and default_prices.json must stay in lockstep for all four fuels.
     for fuel_key in ("diesel", "gnv", "biometano", "eletrico"):
-        expected = computed.defaults[fuel_key]
         param_item = params.vehicles[fuel_key].energy_price
         disk_item = defaults_disk.defaults[fuel_key]
+        assert param_item.value == disk_item.value
+        assert param_item.unit == disk_item.unit
+        assert param_item.source_id == disk_item.source_id
+        assert param_item.badge == disk_item.badge
+        assert param_item.notes == disk_item.notes
 
-        assert param_item.value == expected.value
-        assert param_item.source_id == expected.source_id
-        assert param_item.badge == expected.badge
-        assert param_item.notes == expected.notes
+    # 2. Recompute ANP/biomethane defaults from committed prices_history.json;
+    #    validate eletrico against raw ANEEL CSV when available locally (gitignored in CI).
+    raw_aneel_path = (
+        REPO_ROOT
+        / "data"
+        / "raw"
+        / "aneel"
+        / "tarifas-homologadas-distribuidoras-energia-eletrica.csv"
+    )
+    elec_v = params.vehicles["eletrico"]
+    assert elec_v.consumption is not None and elec_v.charging_efficiency is not None
+    single_truck_monthly_kwh = (
+        params.general.annual_distance_km.value
+        / (elec_v.consumption.value * elec_v.charging_efficiency.value)
+        / 12.0
+    )
+    live_aneel = (
+        parse_aneel_tariff_detail(
+            raw_aneel_path,
+            DEFAULT_CONFIG,
+            single_truck_monthly_kwh=single_truck_monthly_kwh,
+        )
+        if raw_aneel_path.is_file()
+        else None
+    )
+    computed_live = compute_default_prices(
+        history,
+        DEFAULT_CONFIG,
+        aneel_data=live_aneel,
+        biomethane_item=params.vehicles["biometano"].energy_price,
+        single_truck_monthly_kwh=single_truck_monthly_kwh,
+    )
+    live_fuels = (
+        ("diesel", "gnv", "biometano", "eletrico")
+        if live_aneel
+        else ("diesel", "gnv", "biometano")
+    )
+    for fuel_key in live_fuels:
+        expected = computed_live.defaults[fuel_key]
+        disk_item = defaults_disk.defaults[fuel_key]
         assert disk_item.value == expected.value
         assert disk_item.source_id == expected.source_id
         assert disk_item.badge == expected.badge
         assert disk_item.notes == expected.notes
+
+    # 3. Independently verify the static CELESC A4 Verde fixture produces expected defaults.
+    assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
+    fixture_aneel = parse_aneel_tariff_detail(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
+    assert fixture_aneel.price_kwh == 0.91
+    assert fixture_aneel.vigencia == "2026-08-22"
+    computed = compute_default_prices(
+        history,
+        DEFAULT_CONFIG,
+        aneel_data=fixture_aneel,
+        biomethane_item=params.vehicles["biometano"].energy_price,
+    )
+    assert computed.defaults["eletrico"].value == 0.91
+    assert (
+        "REH" in computed.defaults["eletrico"].notes
+        or "3.602" in computed.defaults["eletrico"].notes
+    )
 
     # Verify apply_default_prices_to_parameters syncs standard dynamic biomethane (P05 + Adaptada)
     # when GNV shifts, while preserving custom contracts (e.g. badge='Ilustrativa')

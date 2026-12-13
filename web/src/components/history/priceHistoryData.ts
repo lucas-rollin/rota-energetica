@@ -5,6 +5,17 @@ import type { ChartTableData } from '../common/ChartContainer';
 export type RangeMode = 'recent' | 'anp' | 'all';
 export type UnitMode = 'per_km' | 'nominal' | 'energy';
 
+export const RECENT_WINDOW_WEEKS = 52;
+
+export function getRecentStartWeek(activeHistory: PricesHistory | null): string | null {
+  const refSeries =
+    activeHistory?.fuels.diesel_s10?.series ??
+    activeHistory?.fuels.gnv?.series ??
+    activeHistory?.fuels.eletrico?.series;
+  if (!refSeries || refSeries.length === 0) return null;
+  return refSeries.slice(-RECENT_WINDOW_WEEKS)[0]?.week ?? null;
+}
+
 export interface HighlightWindow {
   startWeek: string;
   endWeek: string;
@@ -51,7 +62,11 @@ export function indexPriceHistory(
   unitMode: UnitMode
 ): IndexedPriceHistory {
   const minWeek =
-    rangeMode === 'recent' ? '2025-W01' : rangeMode === 'anp' ? '2015-W01' : '0000-W00';
+    rangeMode === 'recent'
+      ? (getRecentStartWeek(activeHistory) ?? '0000-W00')
+      : rangeMode === 'anp'
+        ? '2015-W01'
+        : '0000-W00';
 
   const weekSet = new Set<string>();
   const dieselMap = indexSeriesPoints(

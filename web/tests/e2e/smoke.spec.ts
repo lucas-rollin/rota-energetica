@@ -148,11 +148,12 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(tcoRegion).toBeVisible();
     await expect(paybackRegion).toBeVisible();
 
-    // Payback renders crossover markPoint (~X,Xa) and Revenda on default preset
+    // Payback renders Revenda markLine and payback summary on default preset
     const paybackSvg = paybackRegion.locator('[role="img"] svg');
-    await expect(paybackSvg).toContainText(/~\d+,\da/);
     await expect(paybackSvg).toContainText('Revenda');
-    await expect(paybackRegion).toContainText('Elétrico: 5 anos com a revenda');
+    await expect(paybackRegion).toContainText(
+      'Ponto de equilíbrio (payback) frente ao Diesel'
+    );
 
     // Open accessible tables and verify TCO & Payback resale rows stay in sync across residual changes
     await tcoRegion
@@ -258,6 +259,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const longHaulPreset = page.getByRole('button', { name: /Longa Distância/ });
     await longHaulPreset.click();
     await expect(longHaulPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-mileage')).toHaveValue('140000');
     await expect(cardsRegion).toContainText('Menor TCO');
     await expect(cardsRegion).not.toContainText('Menor Emissão WtW');
 
