@@ -60,6 +60,18 @@ export function validateRatio(name: string, value: number, allowZero = true): vo
   }
 }
 
+function validatePositive(name: string, value: number): void {
+  if (value <= 0) {
+    throw new Error(`Parameter '${name}' must be positive (received: ${value})`);
+  }
+}
+
+function validateNonNegative(name: string, value: number): void {
+  if (value < 0) {
+    throw new Error(`Parameter '${name}' must be non-negative (received: ${value})`);
+  }
+}
+
 /**
  * Returns mild warning messages when parameters deviate from recommended historical reference bounds [min, max].
  * Does not disrupt the simulation calculation or chart rendering.
@@ -190,6 +202,7 @@ export function validateSimulationParameters(
     g.annual_distance_km.max,
     strict
   );
+  validatePositive('annual_distance_km', g.annual_distance_km.value);
   validateBounds(
     'horizon_years',
     g.horizon_years.value,
@@ -197,6 +210,7 @@ export function validateSimulationParameters(
     g.horizon_years.max,
     strict
   );
+  validatePositive('horizon_years', g.horizon_years.value);
   if (strict && !Number.isInteger(g.horizon_years.value)) {
     throw new Error(
       `Parameter 'horizon_years' must be a positive integer (received: ${g.horizon_years.value})`
@@ -209,6 +223,7 @@ export function validateSimulationParameters(
     g.discount_rate.max,
     strict
   );
+  validateNonNegative('discount_rate', g.discount_rate.value);
   validateBounds(
     'biodiesel_blend',
     g.biodiesel_blend.value,
@@ -224,6 +239,10 @@ export function validateSimulationParameters(
     g.diesel_fossil_carbon_intensity.max,
     strict
   );
+  validateNonNegative(
+    'diesel_fossil_carbon_intensity',
+    g.diesel_fossil_carbon_intensity.value
+  );
   validateBounds(
     'biodiesel_carbon_intensity',
     g.biodiesel_carbon_intensity.value,
@@ -231,6 +250,7 @@ export function validateSimulationParameters(
     g.biodiesel_carbon_intensity.max,
     strict
   );
+  validateNonNegative('biodiesel_carbon_intensity', g.biodiesel_carbon_intensity.value);
   validateBounds(
     'arla_price',
     g.arla_price.value,
@@ -238,6 +258,7 @@ export function validateSimulationParameters(
     g.arla_price.max,
     strict
   );
+  validateNonNegative('arla_price', g.arla_price.value);
   if (g.cbio_price) {
     validateBounds(
       'cbio_price',
@@ -246,6 +267,7 @@ export function validateSimulationParameters(
       g.cbio_price.max,
       strict
     );
+    validateNonNegative('cbio_price', g.cbio_price.value);
   }
 
   for (const alt of ALTERNATIVE_IDS) {
@@ -262,6 +284,7 @@ export function validateSimulationParameters(
       v.energy_price.max,
       strict
     );
+    validateNonNegative(`${alt}.energy_price`, v.energy_price.value);
     if (alt !== 'biometano') {
       if (!v.consumption) {
         throw new Error(`Parameter '${alt}.consumption' is required`);
@@ -273,6 +296,7 @@ export function validateSimulationParameters(
         v.consumption.max,
         strict
       );
+      validatePositive(`${alt}.consumption`, v.consumption.value);
     }
     if (alt !== 'diesel') {
       if (!v.energy_density) {
@@ -285,6 +309,7 @@ export function validateSimulationParameters(
         v.energy_density.max,
         strict
       );
+      validatePositive(`${alt}.energy_density`, v.energy_density.value);
       if (!v.carbon_intensity) {
         throw new Error(`Parameter '${alt}.carbon_intensity' is required`);
       }
@@ -295,6 +320,7 @@ export function validateSimulationParameters(
         v.carbon_intensity.max,
         strict
       );
+      validateNonNegative(`${alt}.carbon_intensity`, v.carbon_intensity.value);
     }
     validateBounds(
       `${alt}.vehicle_purchase_price`,
@@ -303,12 +329,17 @@ export function validateSimulationParameters(
       v.vehicle_purchase_price.max,
       strict
     );
+    validateNonNegative(`${alt}.vehicle_purchase_price`, v.vehicle_purchase_price.value);
     validateBounds(
       `${alt}.maintenance_cost_per_km`,
       v.maintenance_cost_per_km.value,
       v.maintenance_cost_per_km.min,
       v.maintenance_cost_per_km.max,
       strict
+    );
+    validateNonNegative(
+      `${alt}.maintenance_cost_per_km`,
+      v.maintenance_cost_per_km.value
     );
     validateBounds(
       `${alt}.residual_value_ratio`,

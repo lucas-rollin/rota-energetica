@@ -457,6 +457,27 @@ describe('Calculator Engine Unit Tests', () => {
           isDiesel: false,
         })
       ).toThrow(/must be positive/i);
+      expect(() => calculateAnnuityDiscountFactor(-1, 5)).toThrow(/greater than -1/i);
+
+      const negDiscount = structuredClone(defaultParams);
+      negDiscount.general.discount_rate.value = -0.1;
+      expect(() => simulate(negDiscount)).toThrow(/non-negative/);
+
+      const negBioCi = structuredClone(defaultParams);
+      negBioCi.vehicles.biometano.carbon_intensity!.value = -10;
+      expect(() => simulate(negBioCi)).toThrow(/non-negative/);
+
+      const zeroDist = structuredClone(defaultParams);
+      zeroDist.general.annual_distance_km.value = 0;
+      expect(() => simulate(zeroDist)).toThrow(/must be positive/);
+
+      const zeroConsumption = structuredClone(defaultParams);
+      zeroConsumption.vehicles.diesel.consumption!.value = 0;
+      expect(() => simulate(zeroConsumption)).toThrow(/must be positive/);
+
+      const zeroLhv = structuredClone(defaultParams);
+      zeroLhv.vehicles.gnv.energy_density!.value = 0;
+      expect(() => simulate(zeroLhv)).toThrow(/must be positive/);
     });
   });
 });

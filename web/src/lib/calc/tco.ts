@@ -32,8 +32,11 @@ export interface TcoResult {
  * Σ(t=1..h) 1 / (1+r)^t
  */
 export function calculateAnnuityDiscountFactor(rate: number, years: number): number {
-  if (years <= 0) {
+  if (!Number.isFinite(years) || years <= 0) {
     throw new Error(`Time horizon must be positive (received: ${years})`);
+  }
+  if (!Number.isFinite(rate) || rate <= -1) {
+    throw new Error(`Discount rate must be greater than -1 (received: ${rate})`);
   }
   if (Math.abs(rate) < 1e-12) {
     return years;

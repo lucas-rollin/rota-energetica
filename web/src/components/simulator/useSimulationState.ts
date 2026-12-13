@@ -4,7 +4,6 @@ import {
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
-  validateSimulationParameters,
   type ResidualScenarioId,
 } from '../../lib/calc';
 import {
@@ -76,16 +75,6 @@ export function useSimulationState(defaults: SimulationParameters) {
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
 
   useEffect(() => {
-    try {
-      // Same (non-strict) check simulate() applies, so every island follows the simulator.
-      validateSimulationParameters(params);
-      setSharedSimulationParams(params);
-    } catch {
-      // Preserve last valid shared params so downstream islands never crash on invalid inputs
-    }
-  }, [params]);
-
-  useEffect(() => {
     if (Number.isFinite(fleetSize) && fleetSize >= 1) {
       setSharedFleetSize(fleetSize);
     }
@@ -144,6 +133,12 @@ export function useSimulationState(defaults: SimulationParameters) {
       };
     }
   }, [params, effectiveParams]);
+
+  useEffect(() => {
+    if (results !== null && !simulationError) {
+      setSharedSimulationParams(params);
+    }
+  }, [params, results, simulationError]);
 
   const handleApplyPreset = (newParams: SimulationParameters, presetId: string) => {
     setParams(newParams);

@@ -8,6 +8,7 @@ interface ParameterControlProps {
   label: string;
   item: ParameterItem;
   defaultItem: ParameterItem;
+  mustBePositive?: boolean;
   onChange: (value: number) => void;
   onReset?: () => void;
 }
@@ -17,6 +18,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   label,
   item,
   defaultItem,
+  mustBePositive = false,
   onChange,
   onReset,
 }) => {
@@ -31,13 +33,13 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const min = item.min ?? 0;
   const max = item.max ?? 100;
   const step = item.step ?? 1;
-  const mustBePositive = item.min !== undefined && item.min > 0;
+  const isSigned = item.min !== undefined && item.min < 0;
   // Ratios are physically bounded to [0, 1]; typing a percent (e.g. 15 for 15%) would break the math.
   const isFraction = item.unit.startsWith('fração') || item.unit === 'L/L';
-  const hasHardLimit = mustBePositive || isFraction;
+  const hasHardLimit = mustBePositive || isFraction || !isSigned;
   const isAcceptable = (val: number) =>
     Number.isFinite(val) &&
-    (!mustBePositive || val > 0) &&
+    (mustBePositive ? val > 0 : isSigned || val >= 0) &&
     (!isFraction || (val >= 0 && val <= 1));
 
   const isModified = Math.abs(item.value - defaultItem.value) > 1e-6;
@@ -190,8 +192,10 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
       {isDraftInvalid ? (
         <p className="text-error mt-1 text-xs font-medium" role="alert">
           {isFraction
-            ? `Informe uma fração entre 0 e 1, ex.: 0,15 para 15% (faixa recomendada: ${min} a ${max}).`
-            : `Valor deve ser maior que zero (faixa recomendada: ${min} a ${max}).`}
+            ? `Informe uma fração ${mustBePositive ? 'maior que 0 até 1' : 'entre 0 e 1'}, ex.: 0,15 para 15% (faixa recomendada: ${min} a ${max}).`
+            : mustBePositive
+              ? `Valor deve ser maior que zero (faixa recomendada: ${min} a ${max}).`
+              : `Valor não pode ser negativo (faixa recomendada: ${min} a ${max}).`}
         </p>
       ) : (
         isOutOfBounds && (

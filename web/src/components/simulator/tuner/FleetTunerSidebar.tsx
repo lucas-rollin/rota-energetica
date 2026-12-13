@@ -180,13 +180,12 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               <DecimalInput
                 step={0.5}
                 decimals={1}
-                min={(params.general.discount_rate.min ?? 0) * 100}
+                min={0}
                 max={(params.general.discount_rate.max ?? 0.3) * 100}
                 value={discountRate * 100}
                 onChange={(pct) => {
-                  const minFrac = params.general.discount_rate.min ?? 0;
                   const maxFrac = params.general.discount_rate.max ?? 0.3;
-                  const clamped = Math.min(maxFrac, Math.max(minFrac, pct / 100));
+                  const clamped = Math.min(maxFrac, Math.max(0, pct / 100));
                   onGeneralChange('discount_rate', clamped);
                 }}
                 className="text-base-content min-w-0 flex-1 bg-transparent text-right font-mono font-bold focus:outline-none"
