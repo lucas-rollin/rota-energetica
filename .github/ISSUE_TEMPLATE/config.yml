@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Governança e Remoção de Dados (LICENSE-DATA.md §6)
+    url: https://github.com/lucas-rollin/rota-energetica/blob/main/LICENSE-DATA.md
+    about: Consulte as diretrizes de licenciamento, atribuição e remoção de bases de dados.

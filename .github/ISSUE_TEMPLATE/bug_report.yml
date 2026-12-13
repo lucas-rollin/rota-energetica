@@ -1,0 +1,28 @@
+name: Relato de Bug ou Inconsistência
+description: Reporte um erro de cálculo, interface, acessibilidade ou pipeline.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento observado e o comportamento esperado.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Área afetada
+      options:
+        - Simulador TCO (web)
+        - Histórico de Preços / ESG / Corredores / Global (web)
+        - Pipeline de Dados Python (pipeline)
+        - Documentação / Fontes
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      description: Informe parâmetros alterados, navegador/sistema ou comando executado.

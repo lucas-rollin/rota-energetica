@@ -1,5 +1,6 @@
 {
   "name": "web",
+  "private": true,
   "type": "module",
   "version": "1.1.0",
   "license": "MIT",
@@ -36,7 +37,7 @@
     "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-react-hooks": "^7.1.1",
