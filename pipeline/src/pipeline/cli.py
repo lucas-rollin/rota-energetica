@@ -311,10 +311,38 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
-    try:
-        from pipeline.aggregator import parse_aneel_csv
+    biomethane_item = None
+    single_truck_monthly_kwh = 120000.0 / (0.8 * 0.9) / 12.0
+    if params_path.exists():
+        params = SimulationParameters.load(params_path)
+        bio_vehicle = params.vehicles.get("biometano")
+        if bio_vehicle is not None:
+            biomethane_item = bio_vehicle.energy_price
+        elec_vehicle = params.vehicles.get("eletrico")
+        annual_km = params.general.annual_distance_km.value
+        if (
+            elec_vehicle is not None
+            and elec_vehicle.consumption is not None
+            and elec_vehicle.consumption.value > 0
+        ):
+            eff = (
+                elec_vehicle.charging_efficiency.value
+                if elec_vehicle.charging_efficiency is not None
+                and elec_vehicle.charging_efficiency.value > 0
+                else 1.0
+            )
+            single_truck_monthly_kwh = (
+                annual_km / (elec_vehicle.consumption.value * eff) / 12.0
+            )
 
-        aneel_data = parse_aneel_csv(aneel_file, DEFAULT_CONFIG)
+    try:
+        from pipeline.aggregator import parse_aneel_tariff_detail
+
+        aneel_data = parse_aneel_tariff_detail(
+            aneel_file,
+            DEFAULT_CONFIG,
+            single_truck_monthly_kwh=single_truck_monthly_kwh,
+        )
     except Exception as e:
         print(
             f"Error: Failed to parse ANEEL data ({e}); nothing was written.",
@@ -322,19 +350,13 @@ def _run_defaults(parsed: argparse.Namespace) -> int:
         )
         return 1
 
-    biomethane_item = None
-    if params_path.exists():
-        params = SimulationParameters.load(params_path)
-        bio_vehicle = params.vehicles.get("biometano")
-        if bio_vehicle is not None:
-            biomethane_item = bio_vehicle.energy_price
-
     catalog = compute_default_prices(
         history,
         DEFAULT_CONFIG,
         aneel_data=aneel_data,
         biomethane_price=parsed.biomethane_price,
         biomethane_item=biomethane_item,
+        single_truck_monthly_kwh=single_truck_monthly_kwh,
     )
     wrote_defaults = save_if_payload_changed(catalog, defaults_path)
     if wrote_defaults:

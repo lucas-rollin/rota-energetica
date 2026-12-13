@@ -185,13 +185,15 @@ def test_synthetic_anp_parsing_and_fallback(tmp_path: Path):
 
 
 def test_synthetic_brent_parsing(tmp_path: Path):
-    """Test parsing and sorting of Brent weekly CSV series."""
+    """Test parsing, sorting, non-finite filtering, and weekly deduplication of Brent CSV."""
     brent_file = tmp_path / "brent_test.csv"
     brent_file.write_text(
         "Date,Price\n"
         "2026-06-12,85.50\n"
-        "2026-06-19,81.00\n"
+        "2026-06-13,86.50\n"  # same ISO week -> aggregated to 86.00
+        " 2026-06-19 , 81.00 \n"
         "2026-06-26,0\n"  # zero price must be filtered out
+        "2026-07-03,NaN\n"  # NaN must be filtered out
         "invalid,90.00\n",
         encoding="utf-8",
     )
@@ -199,9 +201,61 @@ def test_synthetic_brent_parsing(tmp_path: Path):
     points = parse_brent_csv(brent_file)
     assert len(points) == 2
     assert points[0].week == "2026-W24"
-    assert points[0].price_nominal == 85.50
+    assert points[0].price_nominal == 86.00
+    assert points[0].sample_size == 2
     assert points[1].week == "2026-W25"
     assert points[1].price_nominal == 81.00
+
+
+def test_anp_overlap_detection_and_target_dropped_ratio(tmp_path: Path):
+    """Non-target gasoline errors do not pollute target dropped_ratio; overlaps emit warnings."""
+    csv_a = tmp_path / "anp_a.csv"
+    create_synthetic_anp_csv(
+        csv_a,
+        [
+            {
+                "uf": "SC",
+                "municipio": "FLORIANOPOLIS",
+                "produto": "DIESEL S10",
+                "data": "18/05/2026",
+                "valor": "7,20",
+            },
+            {
+                "uf": "SC",
+                "municipio": "BLUMENAU",
+                "produto": "DIESEL S10",
+                "data": "20/05/2026",
+                "valor": "7,30",
+            },
+            {
+                "uf": "SC",
+                "municipio": "FLORIANOPOLIS",
+                "produto": "GASOLINA COMUM",
+                "data": "bad-date",
+                "valor": "NaN",
+            },
+        ],
+    )
+    csv_b = tmp_path / "anp_b.csv"
+    create_synthetic_anp_csv(
+        csv_b,
+        [
+            {
+                "uf": "SC",
+                "municipio": "JOINVILLE",
+                "produto": "DIESEL S10",
+                "data": "19/05/2026",
+                "valor": "7,40",
+            },
+        ],
+    )
+    cfg = PipelineConfig(min_municipalities_per_week=1, reference_uf="SC")
+    series, stats = aggregate_anp_series([csv_a, csv_b], cfg)
+    assert len(series["diesel_s10"]) == 1
+    assert stats.target_total_rows == 3
+    assert stats.target_dropped_rows == 0
+    assert stats.dropped_ratio == 0.0
+    assert stats.overlapping_file_pairs == (("anp_a.csv", "anp_b.csv"),)
 
 
 def test_compute_and_apply_defaults(tmp_path: Path):
@@ -392,7 +446,7 @@ def test_processed_files_referential_integrity():
         )
         assert len(series.series) > 0, f"Fuel series '{fuel_key}' has empty series"
 
-    # Verify no raw station/store lines exist in published processed file (LICENSE-DATA §5)
+    # Verify no raw station/store lines exist in published processed file (LICENSE-DATA §4)
     content = history_path.read_text(encoding="utf-8")
     assert "CNPJ" not in content
     assert "Revenda" not in content

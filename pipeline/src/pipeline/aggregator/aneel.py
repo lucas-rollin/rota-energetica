@@ -2,12 +2,56 @@
 
 from __future__ import annotations
 
+import io
+import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import polars as pl
 
+from pipeline.aggregator.anp import detect_file_encoding
 from pipeline.config import PipelineConfig
 from pipeline.models import PricePoint, round_half_up
+
+
+@dataclass(frozen=True)
+class AneelTariffSummary:
+    """Latest commercial depot electricity tariff and 1-truck sensitivity estimate."""
+
+    price_kwh: float
+    reh: str
+    vigencia: str
+    single_truck_price_kwh: float
+
+
+def _parse_br_float(raw: object, field_name: str, file_path: Path) -> float:
+    text = str(raw).strip().replace(",", ".")
+    val = float(text)
+    if not math.isfinite(val):
+        raise ValueError(
+            f"Non-finite ANEEL value for '{field_name}' ({raw!r}) in {file_path}"
+        )
+    return val
+
+
+def _scan_aneel_csv_clean(file_path: Path) -> pl.LazyFrame:
+    encoding = detect_file_encoding(file_path)
+    if encoding in ("utf-8", "utf-8-sig"):
+        return pl.scan_csv(
+            file_path,
+            separator=";",
+            encoding="utf8",
+            ignore_errors=False,
+            infer_schema_length=0,
+        )
+    utf8_bytes = file_path.read_bytes().decode(encoding).encode("utf-8")
+    return pl.read_csv(
+        io.BytesIO(utf8_bytes),
+        separator=";",
+        encoding="utf8",
+        ignore_errors=False,
+        infer_schema_length=0,
+    ).lazy()
 
 
 def _assert_unique_vigencia(
@@ -30,24 +74,15 @@ def _assert_unique_vigencia(
         )
 
 
-def _extract_aneel_tariff_periods(
+def _extract_aneel_tariff_components(
     file_path: Path,
     config: PipelineConfig,
-) -> list[tuple[str, str, str, float]]:
-    """Extract chronological ex-tax ANEEL tariff periods (start, end, reh, base_kwh).
-
-    Prefers Group A4 Verde (off-peak MWh energy + contracted kW demand amortized
-    over ``config.depot_monthly_kwh_reference``), falling back to Group B3 Convencional.
-    """
+) -> list[tuple[str, str, str, float, float]]:
+    """Extract chronological ex-tax ANEEL tariff periods (start, end, reh, energy_kwh, demand_kw)."""
     if not file_path.exists():
         raise FileNotFoundError(f"ANEEL data file not found at: {file_path}")
 
-    lf = pl.scan_csv(
-        file_path,
-        separator=";",
-        encoding="utf8-lossy",
-        ignore_errors=True,
-    )
+    lf = _scan_aneel_csv_clean(file_path)
 
     base_lf = lf.filter(
         (pl.col("SigAgente").str.strip_chars() == config.aneel_distributor)
@@ -57,7 +92,7 @@ def _extract_aneel_tariff_periods(
         & (pl.col("DscDetalhe").str.strip_chars() == "Não se aplica")
     )
 
-    periods: list[tuple[str, str, str, float]] = []
+    periods: list[tuple[str, str, str, float, float]] = []
 
     if config.aneel_depot_subgroup == "A4":
         a4_energy = (
@@ -71,7 +106,13 @@ def _extract_aneel_tariff_periods(
                 & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "MWh")
             )
             .select(
-                ["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD", "VlrTE"]
+                [
+                    pl.col("DatInicioVigencia").str.strip_chars(),
+                    pl.col("DatFimVigencia").fill_null("").str.strip_chars(),
+                    pl.col("DscREH").str.strip_chars(),
+                    pl.col("VlrTUSD").str.strip_chars(),
+                    pl.col("VlrTE").str.strip_chars(),
+                ]
             )
             .unique()
             .collect()
@@ -85,7 +126,14 @@ def _extract_aneel_tariff_periods(
                 )
                 & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "kW")
             )
-            .select(["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD"])
+            .select(
+                [
+                    pl.col("DatInicioVigencia").str.strip_chars(),
+                    pl.col("DatFimVigencia").fill_null("").str.strip_chars(),
+                    pl.col("DscREH").str.strip_chars(),
+                    pl.col("VlrTUSD").str.strip_chars(),
+                ]
+            )
             .unique()
             .collect()
         )
@@ -106,19 +154,19 @@ def _extract_aneel_tariff_periods(
                 )
             _assert_unique_vigencia(joined, config.aneel_distributor, file_path)
             for row in joined.iter_rows(named=True):
-                tusd_mwh = float(str(row["VlrTUSD"]).replace(",", "."))
-                te_mwh = float(str(row["VlrTE"]).replace(",", "."))
-                demand_kw = float(str(row["VlrTUSD_dem"]).replace(",", "."))
+                tusd_mwh = _parse_br_float(row["VlrTUSD"], "VlrTUSD", file_path)
+                te_mwh = _parse_br_float(row["VlrTE"], "VlrTE", file_path)
+                demand_kw = _parse_br_float(
+                    row["VlrTUSD_dem"], "VlrTUSD_dem", file_path
+                )
                 energy_kwh = (tusd_mwh + te_mwh) / 1000.0
-                demand_kwh = (
-                    demand_kw * config.depot_charger_kw
-                ) / config.depot_monthly_kwh_reference
                 periods.append(
                     (
-                        str(row["DatInicioVigencia"]).strip(),
-                        str(row["DatFimVigencia"] or "").strip(),
-                        str(row["DscREH"]).strip(),
-                        energy_kwh + demand_kwh,
+                        str(row["DatInicioVigencia"]),
+                        str(row["DatFimVigencia"]),
+                        str(row["DscREH"]),
+                        energy_kwh,
+                        demand_kw,
                     )
                 )
             return periods
@@ -129,7 +177,15 @@ def _extract_aneel_tariff_periods(
             & (pl.col("DscModalidadeTarifaria").str.strip_chars() == "Convencional")
             & (pl.col("DscUnidadeTerciaria").str.strip_chars() == "MWh")
         )
-        .select(["DatInicioVigencia", "DatFimVigencia", "DscREH", "VlrTUSD", "VlrTE"])
+        .select(
+            [
+                pl.col("DatInicioVigencia").str.strip_chars(),
+                pl.col("DatFimVigencia").fill_null("").str.strip_chars(),
+                pl.col("DscREH").str.strip_chars(),
+                pl.col("VlrTUSD").str.strip_chars(),
+                pl.col("VlrTE").str.strip_chars(),
+            ]
+        )
         .unique()
         .sort("DatInicioVigencia")
         .collect()
@@ -142,17 +198,63 @@ def _extract_aneel_tariff_periods(
     _assert_unique_vigencia(df, config.aneel_distributor, file_path)
 
     for row in df.iter_rows(named=True):
-        vlr_tusd = float(str(row["VlrTUSD"]).replace(",", "."))
-        vlr_te = float(str(row["VlrTE"]).replace(",", "."))
+        vlr_tusd = _parse_br_float(row["VlrTUSD"], "VlrTUSD", file_path)
+        vlr_te = _parse_br_float(row["VlrTE"], "VlrTE", file_path)
         periods.append(
             (
-                str(row["DatInicioVigencia"]).strip(),
-                str(row["DatFimVigencia"] or "").strip(),
-                str(row["DscREH"]).strip(),
+                str(row["DatInicioVigencia"]),
+                str(row["DatFimVigencia"]),
+                str(row["DscREH"]),
                 (vlr_tusd + vlr_te) / 1000.0,
+                0.0,
             )
         )
     return periods
+
+
+def _extract_aneel_tariff_periods(
+    file_path: Path,
+    config: PipelineConfig,
+) -> list[tuple[str, str, str, float]]:
+    """Extract chronological ex-tax ANEEL tariff periods (start, end, reh, base_kwh)."""
+    raw_components = _extract_aneel_tariff_components(file_path, config)
+    return [
+        (
+            start,
+            end,
+            reh,
+            energy_kwh
+            + (demand_kw * config.depot_charger_kw)
+            / config.depot_monthly_kwh_reference,
+        )
+        for start, end, reh, energy_kwh, demand_kw in raw_components
+    ]
+
+
+def parse_aneel_tariff_detail(
+    file_path: Path,
+    config: PipelineConfig,
+    single_truck_monthly_kwh: float = 120000.0 / (0.8 * 0.9) / 12.0,
+) -> AneelTariffSummary:
+    """Parse latest depot electricity tariff plus dynamic 1-truck sensitivity tariff."""
+    components = _extract_aneel_tariff_components(file_path, config)
+    vigencia, _, reh, energy_kwh, demand_kw = components[-1]
+    tax_denom = 1.0 - config.electricity_effective_tax_rate_on(vigencia)
+    depot_base_kwh = (
+        energy_kwh
+        + (demand_kw * config.depot_charger_kw) / config.depot_monthly_kwh_reference
+    )
+    single_base_kwh = energy_kwh + (
+        (demand_kw * config.depot_charger_kw) / single_truck_monthly_kwh
+        if single_truck_monthly_kwh > 0
+        else 0.0
+    )
+    return AneelTariffSummary(
+        price_kwh=round_half_up(depot_base_kwh / tax_denom, 2),
+        reh=reh,
+        vigencia=vigencia,
+        single_truck_price_kwh=round_half_up(single_base_kwh / tax_denom, 2),
+    )
 
 
 def parse_aneel_csv(
@@ -164,12 +266,8 @@ def parse_aneel_csv(
     Returns:
         (price_kwh_with_tax, reh_resolution, effective_date)
     """
-    periods = _extract_aneel_tariff_periods(file_path, config)
-    vigencia, _, reh, base_kwh = periods[-1]
-    effective_kwh = base_kwh / (
-        1.0 - config.electricity_effective_tax_rate_on(vigencia)
-    )
-    return round_half_up(effective_kwh, 2), reh, vigencia
+    summary = parse_aneel_tariff_detail(file_path, config)
+    return summary.price_kwh, summary.reh, summary.vigencia
 
 
 def aggregate_aneel_series(

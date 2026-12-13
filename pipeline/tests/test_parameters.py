@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from pipeline.aggregator import parse_aneel_csv
+from pipeline.aggregator import parse_aneel_tariff_detail
 from pipeline.config import DEFAULT_CONFIG
 from pipeline.defaults import (
     apply_default_prices_to_parameters,
@@ -339,7 +339,7 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
     )
 
     assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
-    aneel_data = parse_aneel_csv(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
+    aneel_data = parse_aneel_tariff_detail(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
     computed = compute_default_prices(
         history,
         DEFAULT_CONFIG,

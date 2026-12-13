@@ -5,6 +5,7 @@ from __future__ import annotations
 import statistics
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pipeline.config import PipelineConfig
 from pipeline.models import (
@@ -17,6 +18,9 @@ from pipeline.models import (
     round_half_up,
 )
 
+if TYPE_CHECKING:
+    from pipeline.aggregator.aneel import AneelTariffSummary
+
 AUTOMATED_FUEL_KEYS = frozenset({"diesel", "gnv", "eletrico"})
 
 
@@ -28,9 +32,13 @@ def is_dynamic_biomethane_item(item: ParameterItem, config: PipelineConfig) -> b
 def compute_default_prices(
     history: PricesHistory,
     config: PipelineConfig,
-    aneel_data: tuple[float, str, str] | None = None,
+    aneel_data: AneelTariffSummary
+    | tuple[float, str, str]
+    | tuple[float, str, str, float]
+    | None = None,
     biomethane_price: float | None = None,
     biomethane_item: ParameterItem | None = None,
+    single_truck_monthly_kwh: float = 120000.0 / (0.8 * 0.9) / 12.0,
 ) -> DefaultPricesCatalog:
     """Calculate rolling median of the last N weeks for fuels, plus ANEEL and biomethane defaults."""
     defaults: dict[str, DefaultPriceItem] = {}
@@ -126,17 +134,42 @@ def compute_default_prices(
     )
 
     # Electricity: ANEEL A4 Verde medium-voltage depot tariff + statutory taxes
-    if aneel_data:
-        price_kwh, reh, vigencia = aneel_data
-        tax_pct_str = f"{config.electricity_effective_tax_rate * 100:.1f}".replace(
-            ".", ","
+    if aneel_data is not None:
+        if isinstance(aneel_data, tuple):
+            if len(aneel_data) == 4:
+                price_kwh, reh, vigencia, single_truck_price_kwh = aneel_data
+            else:
+                price_kwh, reh, vigencia = aneel_data
+                single_truck_price_kwh = None
+        else:
+            price_kwh = aneel_data.price_kwh
+            reh = aneel_data.reh
+            vigencia = aneel_data.vigencia
+            single_truck_price_kwh = aneel_data.single_truck_price_kwh
+
+        icms_rate = (
+            config.electricity_icms_rate_pre_lc194
+            if vigencia < config.electricity_lc194_effective_date
+            else config.electricity_icms_rate
         )
-        icms_pct_str = f"{config.electricity_icms_rate * 100:.0f}"
+        total_tax_rate = config.electricity_effective_tax_rate_on(vigencia)
+        tax_pct_str = f"{total_tax_rate * 100:.1f}".replace(".", ",")
+        icms_pct_str = f"{icms_rate * 100:.0f}"
         pis_pct_str = (
             f"{config.electricity_pis_cofins_effective_rate * 100:.1f}".replace(
                 ".", ","
             )
         )
+        single_truck_note = ""
+        if single_truck_price_kwh is not None:
+            single_mwh_str = f"{single_truck_monthly_kwh / 1000.0:.1f}".replace(
+                ".", ","
+            )
+            single_price_str = f"{single_truck_price_kwh:.2f}".replace(".", ",")
+            single_truck_note = (
+                f"; para 1 caminhão dedicado ~{single_mwh_str} MWh-mês a tarifa efetiva "
+                f"sobe para ~R$ {single_price_str}/kWh"
+            )
         defaults["eletrico"] = DefaultPriceItem(
             value=price_kwh,
             unit="R$/kWh",
@@ -145,8 +178,8 @@ def compute_default_prices(
             notes=(
                 f"Tarifa homologada ANEEL {config.aneel_depot_subgroup} {config.aneel_depot_modality} "
                 f"(Fora Ponta + demanda {config.depot_charger_kw:.0f} kW amortizada em "
-                f"{config.depot_monthly_kwh_reference / 1000:.0f} MWh-mês, ~3 caminhões por carregador; "
-                f"para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) "
+                f"{config.depot_monthly_kwh_reference / 1000:.0f} MWh-mês, ~3 caminhões por carregador"
+                f"{single_truck_note}) "
                 f"para base própria ({config.aneel_distributor}, {reh}, vigência {vigencia}) "
                 f"com tributos por dentro ({tax_pct_str}%: ICMS {icms_pct_str}% + PIS/COFINS efetivo {pis_pct_str}%; sem bandeiras)"
             ),

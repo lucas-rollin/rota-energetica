@@ -158,12 +158,46 @@ def test_validate_stations_catalog_flags_corridor_buffer_drift():
     stations = CorridorFuelStationsCatalog.load(
         REPO_ROOT / "data" / "processed" / "corridor_fuel_stations.json"
     )
-    # Force an off-route corridor assignment on a Curitiba station
+    # Force an off-route corridor assignment, duplicate corridor_id, and Category C source
     st = next(
         s for s in stations.stations if s.id == "gnv-pr-campo-largo-277"
     ).model_copy(
-        update={"corridor_ids": ["curitiba-paranagua", "eixo-nordeste-litoral"]}
+        update={
+            "corridor_ids": [
+                "curitiba-paranagua",
+                "curitiba-paranagua",
+                "eixo-nordeste-litoral",
+            ],
+            "source_id": "V05",
+        }
     )
     drifted = stations.model_copy(update={"stations": [st]})
     errors = validate_stations_catalog(drifted, corridors, sources)
     assert any("eixo-nordeste-litoral" in e and "> 15 km" in e for e in errors)
+    assert any("duplicate corridor_id" in e for e in errors)
+    assert any("Category C source" in e for e in errors)
+
+
+def test_ingest_stations_csv_handles_comma_decimals_extra_cols_and_quoted_commas(
+    tmp_path: Path,
+):
+    from pipeline.stations import haversine_distance_km
+
+    csv_file = tmp_path / "stations_commas.csv"
+    csv_file.write_bytes(
+        (
+            "id;name;technology;corridor_ids;highway;city;state;latitude;longitude;power_kw;capacity_spec;source_id;badge\n"
+            'st-comma;Estação São Paulo;electric_hpc;"sp-rj,sp-curitiba,br-116";BR-116;Guarulhos;SP;"-23,46";"-46,53";"240,5";240 kW;I01;Ilustrativa;extra-trailing-col\n'
+        ).encode("cp1252")
+    )
+    parsed = ingest_stations_csv(csv_file)
+    assert len(parsed) == 1
+    assert parsed[0].name == "Estação São Paulo"
+    assert parsed[0].corridor_ids == ["sp-rj", "sp-curitiba", "br-116"]
+    assert parsed[0].latitude == pytest.approx(-23.46)
+    assert parsed[0].longitude == pytest.approx(-46.53)
+    assert parsed[0].power_kw == pytest.approx(240.5)
+
+    # Antipodal points must never fail sqrt(1 - a) domain clamping
+    dist = haversine_distance_km(0.0, 0.0, 0.0, 180.0)
+    assert dist > 20000.0

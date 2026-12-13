@@ -121,12 +121,22 @@ def build_brazil_states_geojson(
     return len(processed_features)
 
 
-def sanitize_station_record(raw: dict[str, Any]) -> dict[str, Any]:
+def _parse_optional_float(value: Any, field_name: str) -> float:
+    text = str(value).strip().replace(",", ".")
+    parsed = float(text)
+    if not math.isfinite(parsed):
+        raise ValueError(f"Non-finite value for '{field_name}': {value!r}")
+    return parsed
+
+
+def sanitize_station_record(raw: dict[Any, Any]) -> dict[str, Any]:
     """Strip PII/CNPJ columns and normalize a raw station dictionary."""
     cleaned = {
-        k: v
+        k.strip(): v
         for k, v in raw.items()
-        if k.strip().lower() not in FORBIDDEN_PII_FIELDS and v not in ("", None)
+        if isinstance(k, str)
+        and k.strip().lower() not in FORBIDDEN_PII_FIELDS
+        and v not in ("", None)
     }
     if "corridor_ids" in cleaned and isinstance(cleaned["corridor_ids"], str):
         cleaned["corridor_ids"] = [
@@ -135,13 +145,13 @@ def sanitize_station_record(raw: dict[str, Any]) -> dict[str, Any]:
     if "state" in cleaned and isinstance(cleaned["state"], str):
         cleaned["state"] = cleaned["state"].strip().upper()
     if "km_marker" in cleaned and cleaned["km_marker"] is not None:
-        cleaned["km_marker"] = float(cleaned["km_marker"])
+        cleaned["km_marker"] = _parse_optional_float(cleaned["km_marker"], "km_marker")
     if "power_kw" in cleaned and cleaned["power_kw"] is not None:
-        cleaned["power_kw"] = float(cleaned["power_kw"])
+        cleaned["power_kw"] = _parse_optional_float(cleaned["power_kw"], "power_kw")
     if "latitude" in cleaned:
-        cleaned["latitude"] = float(cleaned["latitude"])
+        cleaned["latitude"] = _parse_optional_float(cleaned["latitude"], "latitude")
     if "longitude" in cleaned:
-        cleaned["longitude"] = float(cleaned["longitude"])
+        cleaned["longitude"] = _parse_optional_float(cleaned["longitude"], "longitude")
     if "high_flow_truck_ready" in cleaned and isinstance(
         cleaned["high_flow_truck_ready"], str
     ):
@@ -160,13 +170,16 @@ def ingest_stations_csv(
     Automatically strips forbidden PII/CNPJ columns and filters out slow EV
     chargers below ``min_hpc_power_kw``.
     """
+    from pipeline.aggregator.anp import detect_file_encoding
+
     stations: list[FuelStation] = []
     seen_ids: set[str] = set()
+    encoding = detect_file_encoding(csv_path)
 
-    with open(csv_path, encoding="utf-8-sig", newline="") as f:
-        sample = f.read(1024)
+    with open(csv_path, encoding=encoding, newline="") as f:
+        header_line = f.readline()
         f.seek(0)
-        delimiter = ";" if sample.count(";") >= sample.count(",") else ","
+        delimiter = ";" if header_line.count(";") >= header_line.count(",") else ","
         reader = csv.DictReader(f, delimiter=delimiter)
 
         for row_num, row in enumerate(reader, start=2):
@@ -201,6 +214,7 @@ def haversine_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) ->
         math.sin(dlat / 2.0) ** 2
         + math.cos(lat1 * rad) * math.cos(lat2 * rad) * math.sin(dlon / 2.0) ** 2
     )
+    a = max(0.0, min(1.0, a))
     return 2.0 * EARTH_RADIUS_KM * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
 
 
@@ -265,7 +279,7 @@ def validate_stations_catalog(
     """Validate referential integrity, spatial buffer alignment, and data governance rules."""
     errors: list[str] = []
     corridors_by_id = {c.id: c for c in corridors_catalog.corridors}
-    known_sources = {s.id for s in sources_catalog.sources}
+    sources_by_id = {s.id: s for s in sources_catalog.sources}
     seen_ids: set[str] = set()
 
     for station in stations_catalog.stations:
@@ -273,13 +287,24 @@ def validate_stations_catalog(
             errors.append(f"Duplicate station ID '{station.id}'")
         seen_ids.add(station.id)
 
-        if station.source_id not in known_sources:
+        source = sources_by_id.get(station.source_id)
+        if source is None:
             errors.append(
                 f"Station '{station.id}' references unknown source_id '{station.source_id}'"
             )
+        elif source.category == "C":
+            errors.append(
+                f"Station '{station.id}' references restricted Category C source '{station.source_id}'"
+            )
 
-        listed_corridors = set(station.corridor_ids)
+        listed_corridors: set[str] = set()
         for cid in station.corridor_ids:
+            if cid in listed_corridors:
+                errors.append(
+                    f"Station '{station.id}' has duplicate corridor_id '{cid}'"
+                )
+                continue
+            listed_corridors.add(cid)
             corridor = corridors_by_id.get(cid)
             if corridor is None:
                 errors.append(
