@@ -63,7 +63,7 @@ Para a chave completa de identificadores, critérios dos selos e categorias jur�
 | Site | Astro (estático), React, TypeScript |
 | Interface e gráficos | Tailwind CSS, DaisyUI, Apache ECharts |
 | Pipeline de dados | Python, Polars (`uv`) |
-| Testes | Vitest (site), pytest (pipeline) |
+| Testes | Vitest (site), Playwright + Axe (E2E/A11y), pytest (pipeline) |
 | CI/CD e deploy | GitHub Actions, GitHub Pages |
 
 ## Estrutura
