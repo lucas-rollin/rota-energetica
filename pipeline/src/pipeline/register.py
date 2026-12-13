@@ -78,6 +78,13 @@ def configure_register_parser(parser: argparse.ArgumentParser) -> None:
         help="Path to manifest.json (default: <repo_root>/data/manifest.json).",
     )
     parser.add_argument(
+        "--root",
+        dest="root_dir",
+        type=Path,
+        default=None,
+        help="Root directory to resolve relative manifest file paths (default: <repo_root>).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Inspect files and print entries without saving to manifest.json.",
@@ -109,7 +116,10 @@ def resolve_file_paths(file_inputs: list[str], repo_root: Path) -> list[Path]:
                 if path.is_file() and path not in resolved_paths:
                     resolved_paths.append(path)
         else:
-            path = Path(pattern).resolve()
+            candidate = Path(pattern)
+            if not candidate.is_file():
+                candidate = repo_root / pattern
+            path = candidate.resolve()
             if path.is_file() and path not in resolved_paths:
                 resolved_paths.append(path)
             else:
@@ -122,7 +132,11 @@ def resolve_file_paths(file_inputs: list[str], repo_root: Path) -> list[Path]:
 
 def run_register(parsed: argparse.Namespace) -> int:
     """Execute the register workflow from parsed CLI arguments."""
-    repo_root = find_repo_root()
+    repo_root = (
+        Path(parsed.root_dir).resolve()
+        if getattr(parsed, "root_dir", None)
+        else find_repo_root()
+    )
 
     manifest_path = (
         Path(parsed.manifest_path).resolve()
@@ -156,12 +170,17 @@ def run_register(parsed: argparse.Namespace) -> int:
     registered_count = 0
     updated_count = 0
 
+    resolved_root = repo_root.resolve()
     for path in file_paths:
         try:
-            rel_path = path.relative_to(repo_root).as_posix()
+            rel_path = path.resolve().relative_to(resolved_root).as_posix()
         except ValueError:
-            # If outside repo root, use relative path from current dir
-            rel_path = path.as_posix()
+            print(
+                f"Error: File '{path}' is outside repository root '{resolved_root}'. "
+                "Refusing to record an external or absolute path in manifest.json.",
+                file=sys.stderr,
+            )
+            return 1
 
         print(f"\nProcessing: {rel_path}")
         sha256, rows, date_range = inspect_file(path)
@@ -234,10 +253,16 @@ def verify_manifest(manifest_path: Path, root_dir: Path) -> tuple[int, int, list
     if not manifest.entries:
         return 0, 0, [f"Manifest '{manifest_path}' contains no entries."]
 
+    resolved_root = root_dir.resolve()
     verified = 0
     errors: list[str] = []
     for entry in manifest.entries:
-        file_path = root_dir / entry.file
+        file_path = (resolved_root / entry.file).resolve()
+        if not file_path.is_relative_to(resolved_root):
+            errors.append(
+                f"Invalid path for {entry.source_id}: '{entry.file}' escapes root '{root_dir}'."
+            )
+            continue
         if not file_path.is_file():
             errors.append(
                 f"Missing file for {entry.source_id}: '{entry.file}' (expected at '{file_path}')"

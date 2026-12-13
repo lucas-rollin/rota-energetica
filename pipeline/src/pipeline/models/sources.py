@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from pipeline.models.common import (
     JsonCatalogModel,
@@ -124,11 +124,30 @@ class Entry(BaseModel):
         description="ID da fonte em docs/fontes.md (ex.: P01).",
         title="Source Id",
     )
-    file: str = Field(
+    file: Annotated[str, StringConstraints(min_length=1)] = Field(
         ...,
         description="Caminho do arquivo, relativo à raiz do repositório, com '/'.",
         title="File",
     )
+
+    @field_validator("file")
+    @classmethod
+    def _validate_relative_posix_file(cls, value: str) -> str:
+        if value.strip() != value:
+            raise ValueError(
+                f"Entry 'file' must not have leading/trailing whitespace: '{value}'"
+            )
+        if "\\" in value or value.startswith("/"):
+            raise ValueError(
+                f"Entry 'file' must be a relative POSIX path using '/': '{value}'"
+            )
+        parts = value.split("/")
+        if any(part in ("", ".", "..") for part in parts):
+            raise ValueError(
+                f"Entry 'file' must not contain empty, '.', or '..' segments: '{value}'"
+            )
+        return value
+
     origin_url: Annotated[str, StringConstraints(min_length=1)] = Field(
         ...,
         description="Página ou endereço do arquivo de onde veio.",

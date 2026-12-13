@@ -20,6 +20,11 @@ from pipeline.models import (
 AUTOMATED_FUEL_KEYS = frozenset({"diesel", "gnv", "eletrico"})
 
 
+def is_dynamic_biomethane_item(item: ParameterItem, config: PipelineConfig) -> bool:
+    """Return True when biomethane uses the standard ANP-tracked adapted model."""
+    return item.source_id == config.biomethane_source_id and item.badge == "Adaptada"
+
+
 def compute_default_prices(
     history: PricesHistory,
     config: PipelineConfig,
@@ -71,7 +76,7 @@ def compute_default_prices(
     )
     gnv_default = defaults.get("gnv")
     if biomethane_price is not None:
-        bio_value = biomethane_price
+        bio_value = round_half_up(biomethane_price, 2)
         bio_source_id = (
             biomethane_item.source_id
             if biomethane_item is not None
@@ -84,11 +89,7 @@ def compute_default_prices(
             else default_bio_notes
         )
     elif gnv_default is not None and (
-        biomethane_item is None
-        or (
-            biomethane_item.source_id == config.biomethane_source_id
-            and biomethane_item.badge == "Adaptada"
-        )
+        biomethane_item is None or is_dynamic_biomethane_item(biomethane_item, config)
     ):
         bio_value = round_half_up(
             Decimal(str(gnv_default.value))
@@ -165,16 +166,26 @@ def apply_default_prices_to_parameters(
     defaults_catalog: DefaultPricesCatalog,
     *,
     overwrite_biomethane: bool = False,
+    config: PipelineConfig | None = None,
 ) -> tuple[SimulationParameters, list[str]]:
     """Update data/parameters.json with calculated default prices and return diff summary."""
+    from pipeline.config import DEFAULT_CONFIG
+
+    cfg = config or DEFAULT_CONFIG
     params = SimulationParameters.load(parameters_path)
     diffs: list[str] = []
 
     for fuel_key, default_item in defaults_catalog.defaults.items():
-        if fuel_key not in AUTOMATED_FUEL_KEYS and not overwrite_biomethane:
-            continue
         if fuel_key in params.vehicles:
             old_item = params.vehicles[fuel_key].energy_price
+            if fuel_key not in AUTOMATED_FUEL_KEYS and not overwrite_biomethane:
+                if not (
+                    fuel_key == "biometano"
+                    and is_dynamic_biomethane_item(old_item, cfg)
+                    and default_item.source_id == cfg.biomethane_source_id
+                    and default_item.badge == "Adaptada"
+                ):
+                    continue
             old_val = old_item.value
             old_source = old_item.source_id
             old_badge = old_item.badge

@@ -361,15 +361,31 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         assert disk_item.badge == expected.badge
         assert disk_item.notes == expected.notes
 
-    # Verify apply_default_prices_to_parameters preserves custom biomethane unless overwrite_biomethane=True
+    # Verify apply_default_prices_to_parameters syncs standard dynamic biomethane (P05 + Adaptada)
+    # when GNV shifts, while preserving custom contracts (e.g. badge='Ilustrativa')
+    dynamic_params_path = tmp_path / "dynamic_parameters.json"
+    dynamic_params = SimulationParameters.load(params_path)
+    dynamic_params.vehicles["biometano"].energy_price.value = 5.00
+    dynamic_params.save(dynamic_params_path)
+    synced, synced_diffs = apply_default_prices_to_parameters(
+        dynamic_params_path, computed
+    )
+    assert (
+        synced.vehicles["biometano"].energy_price.value
+        == computed.defaults["biometano"].value
+    )
+    assert any("biometano" in d for d in synced_diffs)
+
     custom_params_path = tmp_path / "parameters.json"
     custom_params = SimulationParameters.load(params_path)
     custom_params.vehicles["biometano"].energy_price.value = 3.85
+    custom_params.vehicles["biometano"].energy_price.badge = "Ilustrativa"
     custom_params.vehicles["biometano"].energy_price.notes = "Contrato agroindustrial"
     custom_params.save(custom_params_path)
 
     preserved, _ = apply_default_prices_to_parameters(custom_params_path, computed)
     assert preserved.vehicles["biometano"].energy_price.value == 3.85
+    assert preserved.vehicles["biometano"].energy_price.badge == "Ilustrativa"
     assert (
         preserved.vehicles["biometano"].energy_price.notes == "Contrato agroindustrial"
     )

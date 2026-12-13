@@ -13,6 +13,7 @@
         },
         "file": {
           "description": "Caminho do arquivo, relativo à raiz do repositório, com '/'.",
+          "minLength": 1,
           "title": "File",
           "type": "string"
         },
