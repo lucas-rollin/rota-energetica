@@ -363,12 +363,44 @@ describe('Calculator Engine Unit Tests', () => {
         exp.diesel.operational_cost_per_km,
         6
       );
+      expect(res5.diesel.tcoBreakdown.pvOperational).toBeCloseTo(
+        exp.diesel.pv_operational,
+        4
+      );
+      expect(res5.diesel.tcoBreakdown.pvResidual).toBeCloseTo(exp.diesel.pv_residual, 4);
       expect(res5.diesel.tco).toBeCloseTo(exp.diesel.tco, 4);
+      expect(res5.diesel.levelizedCostPerKm).toBeCloseTo(
+        exp.diesel.levelized_cost_per_km,
+        6
+      );
+      expect(res5.diesel.energyMjPerKm).toBeCloseTo(exp.diesel.energy_mj_per_km, 6);
       expect(res5.diesel.emissionsGPerKm).toBeCloseTo(exp.diesel.emissions_g_per_km, 4);
+      expect(res5.diesel.annualEmissionsTon).toBeCloseTo(
+        exp.diesel.annual_emissions_ton,
+        6
+      );
+
+      expect(res5.eletrico.tcoBreakdown.pvOperational).toBeCloseTo(
+        exp.eletrico.pv_operational,
+        4
+      );
+      expect(res5.eletrico.tcoBreakdown.pvResidual).toBeCloseTo(
+        exp.eletrico.pv_residual,
+        4
+      );
       expect(res5.eletrico.tco).toBeCloseTo(exp.eletrico.tco, 4);
+      expect(res5.eletrico.levelizedCostPerKm).toBeCloseTo(
+        exp.eletrico.levelized_cost_per_km,
+        6
+      );
+      expect(res5.eletrico.energyMjPerKm).toBeCloseTo(exp.eletrico.energy_mj_per_km, 6);
       expect(res5.eletrico.emissionsGPerKm).toBeCloseTo(
         exp.eletrico.emissions_g_per_km,
         4
+      );
+      expect(res5.eletrico.annualEmissionsTon).toBeCloseTo(
+        exp.eletrico.annual_emissions_ton,
+        6
       );
 
       const cum5 = calculateYearlyCumulativeCosts(res5, goldenParams, 1);
@@ -390,16 +422,15 @@ describe('Calculator Engine Unit Tests', () => {
         goldenVectorsJson.horizon_6y_payback_crossover.horizon_years;
       const res6 = simulate(params6);
       const cum6 = calculateYearlyCumulativeCosts(res6, params6, 1);
+      const exp6 = goldenVectorsJson.horizon_6y_payback_crossover.expected;
       const crossovers = calculateDieselPaybackCrossovers(cum6.seriesData, 6, [
         { id: 'diesel', name: 'Diesel B15' },
         { id: 'eletrico', name: 'Elétrico' },
       ]);
+      expect(cum6.seriesData.diesel[6]).toBeCloseTo(exp6.diesel_year6_cumulative, 4);
+      expect(cum6.seriesData.eletrico[6]).toBeCloseTo(exp6.eletrico_year6_cumulative, 1);
       expect(crossovers).toHaveLength(1);
-      expect(crossovers[0].years).toBeCloseTo(
-        goldenVectorsJson.horizon_6y_payback_crossover.expected
-          .eletrico_payback_years_vs_diesel,
-        6
-      );
+      expect(crossovers[0].years).toBeCloseTo(exp6.eletrico_payback_years_vs_diesel, 6);
     });
 
     it('handles h = 1 unit horizon accurately', () => {

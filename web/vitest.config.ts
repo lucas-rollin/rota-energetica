@@ -8,9 +8,12 @@ export default defineConfig({
       reporter: ['text', 'html'],
       include: [
         'src/lib/**/*.ts',
+        'src/components/common/useEChartsInstance.ts',
         'src/components/corridors/corridorSelection.ts',
         'src/components/corridors/corridorMapOption.ts',
         'src/components/history/priceHistoryData.ts',
+        'src/components/history/priceHistoryOption.ts',
+        'src/components/simulator/useSimulationState.ts',
         'src/components/simulator/charts/tcoComparisonModel.ts',
         'src/components/simulator/charts/tcoSensitivityModel.ts',
         'src/components/simulator/charts/paybackTimelineOption.ts',

@@ -54,4 +54,4 @@ pnpm test:e2e      # Smoke tests E2E (Playwright; requer `pnpm build`)
 ```
 
 - **Unitários e cobertura:** `pnpm test:coverage` exige cobertura mínima de 80% em `src/lib/**/*.ts` (exceto `src/lib/types/**` e `index.ts`) e nos módulos de lógica pura de `corridors/`, `history/` e `simulator/charts/` (`corridorSelection.ts`, `corridorMapOption.ts`, `priceHistoryData.ts`, `tcoComparisonModel.ts`, `tcoSensitivityModel.ts`, `paybackTimelineOption.ts`). Além do motor matemático, valida integridade de `source_id` e metadados dos catálogos.
-- **E2E:** `tests/e2e/smoke.spec.ts` sobe `pnpm preview` em `http://localhost:4321/rota-energetica/` (requer `pnpm build` antes), checa ausência de erros de console/HTTP e testa a interatividade das ilhas do simulador, histórico e corredores.
+- **E2E:** `tests/e2e/smoke.spec.ts` sobe `pnpm preview` em `http://127.0.0.1:4322/rota-energetica/` (requer `pnpm build` antes), checa ausência de erros de console/HTTP e testa a interatividade das ilhas do simulador, histórico e corredores.

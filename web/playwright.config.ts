@@ -1,9 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-const isCi = Boolean(
-  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-    ?.CI
-);
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } })
+  .process?.env;
+const isCi = Boolean(env?.CI);
+const previewPort = Number(env?.PLAYWRIGHT_PORT ?? 4322);
+const baseUrl = `http://127.0.0.1:${previewPort}/rota-energetica/`;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -13,13 +14,13 @@ export default defineConfig({
   retries: isCi ? 2 : 0,
   reporter: isCi ? 'github' : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4321/rota-energetica/',
+    baseURL: baseUrl,
     channel: isCi ? undefined : 'chrome',
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'pnpm preview --port 4321 --host 127.0.0.1 --ignore-lock',
-    url: 'http://127.0.0.1:4321/rota-energetica/',
+    command: `pnpm preview --port ${previewPort} --host 127.0.0.1 --ignore-lock`,
+    url: baseUrl,
     reuseExistingServer: !isCi,
     timeout: 60_000,
   },

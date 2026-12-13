@@ -19,10 +19,24 @@ async function assertNoSeriousA11yViolations(
   const seriousOrCritical = results.violations.filter(
     (v) => v.impact === 'critical' || v.impact === 'serious'
   );
+  const moderate = results.violations.filter((v) => v.impact === 'moderate');
 
   expect(
     seriousOrCritical,
     `Expected zero critical/serious WCAG AA violations (${label}), got:\n${seriousOrCritical
+      .map(
+        (v) =>
+          `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes: ${v.nodes
+            .slice(0, 3)
+            .map((n) => n.target.join(' '))
+            .join(', ')})`
+      )
+      .join('\n')}`
+  ).toEqual([]);
+
+  expect(
+    moderate,
+    `Expected zero moderate WCAG AA violations (${label}), got:\n${moderate
       .map(
         (v) =>
           `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes: ${v.nodes
@@ -620,10 +634,50 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.keyboard.press('Escape');
     await expect(a11yDialog).toBeHidden();
 
+    const tcoRegion = page.getByRole('region', { name: /Composição do TCO/ });
+    await tcoRegion
+      .getByRole('button', { name: 'Ver dados em tabela acessível' })
+      .click();
+    await expect(tcoRegion.locator('table')).toBeVisible();
+
+    const corridorsSection = page.locator('#corredores');
+    await corridorsSection.scrollIntoViewIfNeeded();
+    await corridorsSection.getByRole('button', { name: /^Tabela \(/ }).click();
+    await expect(
+      corridorsSection.locator('table', { hasText: 'Ponto / Hub' })
+    ).toBeVisible();
+    await assertNoSeriousA11yViolations(
+      page,
+      '/ dark (chart table & stations table open)'
+    );
+
+    const sourceChip = page
+      .getByRole('button', { name: /^Ver detalhes da fonte / })
+      .first();
+    await sourceChip.click();
+    const sourceDialog = page.locator('dialog[open]', {
+      has: page.locator('#source-dialog-title'),
+    });
+    await expect(sourceDialog).toBeVisible();
+    await assertNoSeriousA11yViolations(page, '/ dark (SourceModal open)');
+    await sourceDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(sourceDialog).toBeHidden();
+
+    const fontesErrors: string[] = [];
+    const fontesFailedResponses: string[] = [];
+    page.on('pageerror', (err) => fontesErrors.push(err.message));
+    page.on('response', (res) => {
+      if (res.status() >= 400 && res.url().includes('/rota-energetica/')) {
+        fontesFailedResponses.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
     await page.getByRole('link', { name: /Fontes & parâmetros/i }).click();
     await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('table').first()).toBeVisible();
+    expect(fontesErrors).toEqual([]);
+    expect(fontesFailedResponses).toEqual([]);
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await assertNoSeriousA11yViolations(page, '/fontes dark');
 
