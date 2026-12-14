@@ -3,7 +3,6 @@ import parametersJson from '../../../../data/parameters.json';
 import corridorFuelStationsJson from '../../../../data/processed/corridor_fuel_stations.json';
 import corridorsJson from '../../../../data/processed/corridors.json';
 import defaultPricesJson from '../../../../data/processed/default_prices.json';
-import globalBenchmarksJson from '../../../../data/processed/global_benchmarks.json';
 import localPollutantsJson from '../../../../data/processed/local_pollutants.json';
 import pricesHistoryJson from '../../../../data/processed/prices_history.json';
 import type {
@@ -136,15 +135,6 @@ describe('sources integrity', () => {
     // Check and collect from all data/processed/*.json catalogs
     expect(getSource(localPollutantsJson.source_id)).toBeDefined();
     allCitedIds.add(localPollutantsJson.source_id);
-
-    expect(globalBenchmarksJson.source_ids).toContain('E01');
-    expect(globalBenchmarksJson.source_ids).toContain('E10');
-    expect(globalBenchmarksJson.source_ids).toContain('I17');
-    expect(globalBenchmarksJson.source_ids).toContain('P11');
-    for (const id of globalBenchmarksJson.source_ids) {
-      expect(getSource(id), `Benchmark source '${id}' not found`).toBeDefined();
-      allCitedIds.add(id);
-    }
 
     for (const corridor of corridorsJson.corridors) {
       for (const id of corridor.source_ids) {

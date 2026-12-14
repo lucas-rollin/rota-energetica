@@ -18,7 +18,6 @@ from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
     DefaultPricesCatalog,
-    GlobalBenchmarksCatalog,
     LocalPollutantsCatalog,
     Manifest,
     ParameterItem,
@@ -315,18 +314,6 @@ def test_load_and_validate_new_processed_datasets():
     assert "88,6%" in pollutants.powertrains["biometano"].urban_impact
     assert "71,0%" in pollutants.powertrains["biometano"].urban_impact
 
-    # 4. Global Benchmarks
-    benchmarks_path = REPO_ROOT / "data" / "processed" / "global_benchmarks.json"
-    assert benchmarks_path.exists(), "data/processed/global_benchmarks.json must exist"
-    benchmarks = GlobalBenchmarksCatalog.load(benchmarks_path)
-    assert benchmarks.schema_version == 1
-    for sid in benchmarks.source_ids:
-        assert sid in known_source_ids
-    assert "brasil" in benchmarks.regions
-    assert "uniao_europeia" in benchmarks.regions
-    assert "estados_unidos" in benchmarks.regions
-    assert "china" in benchmarks.regions
-
 
 def test_parameters_match_computed_defaults(tmp_path: Path):
     """Verify committed parameters.json defaults match default_prices.json, prices_history.json, and ANEEL when present."""
@@ -483,7 +470,7 @@ def test_committed_catalog_timestamps_iso_format():
         REPO_ROOT / "data" / "parameters.json",
         *processed_catalogs,
     ]
-    assert len(catalog_paths) == 8
+    assert len(catalog_paths) == 7
     for path in catalog_paths:
         payload = json.loads(path.read_text(encoding="utf-8"))
         generated_at = payload.get("generated_at")

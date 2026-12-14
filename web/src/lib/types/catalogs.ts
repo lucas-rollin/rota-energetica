@@ -96,26 +96,3 @@ export interface LocalPollutantsCatalog {
   legal_limits_whtc: LegalLimitsWhtc;
   powertrains: Record<string, PowertrainPollutants>;
 }
-
-export interface RegionBenchmark {
-  name: string;
-  code: string;
-  flag: string;
-  grid_reference_year: number;
-  renewable_grid_share_percent: number;
-  grid_carbon_intensity_g_kwh: number;
-  grid_intensity_boundary: string;
-  battery_weight_allowance_kg: number;
-  dominant_pathway: string;
-  regulatory_mechanism: string;
-  capex_subsidy_status: string;
-  battery_weight_regulation: string;
-}
-
-export interface GlobalBenchmarksCatalog {
-  $schema?: string;
-  schema_version: number;
-  generated_at: string;
-  source_ids: string[];
-  regions: Record<string, RegionBenchmark>;
-}

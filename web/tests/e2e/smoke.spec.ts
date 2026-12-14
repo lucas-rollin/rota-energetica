@@ -89,18 +89,11 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await skipLink.focus();
     await expect(skipLink).toBeFocused();
 
-    for (const id of [
-      '#simulador',
-      '#historico',
-      '#emissoes',
-      '#corredores',
-      '#benchmark-global',
-    ]) {
+    for (const id of ['#simulador', '#historico', '#emissoes', '#corredores']) {
       const section = page.locator(id);
       await section.scrollIntoViewIfNeeded();
       await expect(section).toBeVisible();
     }
-    await expect(page.locator('#benchmark-global')).toContainText(/gCO₂eq\/km/);
 
     expect(pageErrors).toEqual([]);
     expect(failedResponses).toEqual([]);
@@ -523,7 +516,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.goto('/rota-energetica/');
     await waitForSimulatorHydrated(page);
 
-    for (const id of ['#historico', '#emissoes', '#corredores', '#benchmark-global']) {
+    for (const id of ['#historico', '#emissoes', '#corredores']) {
       await page.locator(id).scrollIntoViewIfNeeded();
     }
     await page.locator('#topo').scrollIntoViewIfNeeded();
@@ -552,7 +545,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await waitForSimulatorHydrated(page);
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('#theme-controller')).toBeChecked();
-    for (const id of ['#historico', '#emissoes', '#corredores', '#benchmark-global']) {
+    for (const id of ['#historico', '#emissoes', '#corredores']) {
       await page.locator(id).scrollIntoViewIfNeeded();
     }
 
