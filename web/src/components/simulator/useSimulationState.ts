@@ -160,7 +160,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.diesel,
                 energy_price: {
-                  ...params.vehicles.diesel.energy_price,
+                  ...defaults.vehicles.diesel.energy_price,
                   value: resolution.diesel,
                 },
               }
@@ -170,7 +170,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.gnv,
                 energy_price: {
-                  ...params.vehicles.gnv.energy_price,
+                  ...defaults.vehicles.gnv.energy_price,
                   value: resolution.gnv,
                 },
               }
@@ -180,7 +180,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.eletrico,
                 energy_price: {
-                  ...params.vehicles.eletrico.energy_price,
+                  ...defaults.vehicles.eletrico.energy_price,
                   value: resolvedEletrico,
                 },
               }
@@ -262,9 +262,26 @@ export function useSimulationState(defaults: SimulationParameters) {
     key: K
   ) => {
     const defaultField = defaults.vehicles[alt]?.[key];
-    if (defaultField && typeof defaultField === 'object' && 'value' in defaultField) {
-      handleVehicleChange(alt, key, defaultField.value);
+    if (!defaultField || typeof defaultField !== 'object' || !('value' in defaultField)) {
+      return;
     }
+    setActivePresetId('custom');
+    if (key === 'energy_price' && alt !== 'biometano') {
+      setActivePriceWindow(null);
+    }
+    setParams((prev) => {
+      const currentVehicle = prev.vehicles[alt];
+      return {
+        ...prev,
+        vehicles: {
+          ...prev.vehicles,
+          [alt]: {
+            ...currentVehicle,
+            [key]: { ...defaultField },
+          },
+        },
+      };
+    });
   };
 
   const handleResetAll = () => {

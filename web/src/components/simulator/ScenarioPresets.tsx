@@ -7,6 +7,7 @@ export const LONG_HAUL_ANNUAL_KM = 140_000;
 export const REGIONAL_ANNUAL_KM = 50_000;
 export const AGRO_ANNUAL_KM = 110_000;
 export const AGRO_BIOMETHANE_PRICE = 3.2;
+export const GARAGE_TG6_GNV_PRICE = 3.12;
 
 function formatDistanceBadge(annualKm: number): string {
   if (!Number.isFinite(annualKm)) return '-';
@@ -19,6 +20,10 @@ function formatDistanceBadge(annualKm: number): string {
 
 function formatBiomethanePriceBadge(price: number): string {
   return `Bio R$ ${formatNumber(price, 2)}/m³`;
+}
+
+function formatGnvPriceBadge(price: number): string {
+  return `GNV R$ ${formatNumber(price, 2)}/m³`;
 }
 
 export interface ScenarioPreset {
@@ -78,6 +83,22 @@ export const PRESETS: ScenarioPreset[] = [
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
       p.general.annual_distance_km.value = AGRO_ANNUAL_KM;
       p.vehicles.biometano.energy_price.value = AGRO_BIOMETHANE_PRICE;
+      return p;
+    },
+  },
+  {
+    id: 'gnv-garage-tg6',
+    label: 'Garagem SC (TG6)',
+    getBadge: () => formatGnvPriceBadge(GARAGE_TG6_GNV_PRICE),
+    description:
+      'Abastecimento de GNV na garagem pela tarifa regulada TG6 da SCGÁS (Res. ARESC nº 410/2026, exclui compressor próprio), em simetria com a base própria do elétrico.',
+    apply: (def) => {
+      const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
+      p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
+      p.vehicles.gnv.energy_price.source_id = 'P09';
+      p.vehicles.gnv.energy_price.badge = 'Primária';
+      p.vehicles.gnv.energy_price.notes =
+        'Tarifa bruta regulada TG6 Frotista da SCGÁS na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui CAPEX e energia de compressão interna).';
       return p;
     },
   },

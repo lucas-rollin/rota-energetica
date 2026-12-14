@@ -44,6 +44,7 @@ vi.mock('react', async () => {
   };
 });
 
+import { GARAGE_TG6_GNV_PRICE, PRESETS } from './ScenarioPresets';
 import { useSimulationState } from './useSimulationState';
 
 describe('useSimulationState', () => {
@@ -167,5 +168,61 @@ describe('useSimulationState', () => {
     state = useTestSimState();
     expect(state.activePresetId).toBe('default');
     expect(state.alteredCount).toBe(0);
+  });
+
+  it('applies Garagem SC (TG6) preset with P09 source and restores P01 on reset or historical window', () => {
+    const tg6Preset = PRESETS.find((preset) => preset.id === 'gnv-garage-tg6');
+    expect(tg6Preset).toBeDefined();
+
+    let state = useTestSimState();
+    const tg6Params = tg6Preset!.apply(defaultParams);
+    expect(tg6Preset!.getBadge(defaultParams)).toBe('GNV R$ 3,12/m³');
+
+    state.handleApplyPreset(tg6Params, 'gnv-garage-tg6');
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('gnv-garage-tg6');
+    expect(state.params.vehicles.gnv.energy_price.value).toBe(GARAGE_TG6_GNV_PRICE);
+    expect(state.params.vehicles.gnv.energy_price.source_id).toBe('P09');
+    expect(state.params.vehicles.gnv.energy_price.badge).toBe('Primária');
+    expect(state.simulationError).toBeNull();
+
+    // Resetting GNV price restores value and P01 metadata from defaults
+    state.handleVehicleReset('gnv', 'energy_price');
+    state = useTestSimState();
+    expect(state.params.vehicles.gnv.energy_price.value).toBe(
+      defaultParams.vehicles.gnv.energy_price.value
+    );
+    expect(state.params.vehicles.gnv.energy_price.source_id).toBe(
+      defaultParams.vehicles.gnv.energy_price.source_id
+    );
+    expect(state.params.vehicles.gnv.energy_price.badge).toBe(
+      defaultParams.vehicles.gnv.energy_price.badge
+    );
+
+    // Switching from TG6 preset to historical ANP window restores P01 source metadata
+    state.handleApplyPreset(tg6Preset!.apply(defaultParams), 'gnv-garage-tg6');
+    state = useTestSimState();
+    state.handleApplyHistoricalPrices({
+      diesel: 7.4,
+      gnv: 5.1,
+      eletrico: 0.85,
+      window: {
+        startWeek: '2026-W01',
+        endWeek: '2026-W12',
+        startDate: '2026-01-01',
+        endDate: '2026-03-22',
+        weeksCount: 12,
+        label: 'Q1 2026',
+        isDefault: false,
+      },
+    });
+    state = useTestSimState();
+    expect(state.params.vehicles.gnv.energy_price.value).toBe(5.1);
+    expect(state.params.vehicles.gnv.energy_price.source_id).toBe(
+      defaultParams.vehicles.gnv.energy_price.source_id
+    );
+    expect(state.params.vehicles.gnv.energy_price.badge).toBe(
+      defaultParams.vehicles.gnv.energy_price.badge
+    );
   });
 });
