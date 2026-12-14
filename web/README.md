@@ -12,7 +12,6 @@ web/
 │   │   ├── common/         # Primitivos compartilhados (gráficos, inputs, fontes, metodologia)
 │   │   ├── corridors/      # Mapa, tabela e cobertura de corredores
 │   │   ├── esg/            # Escopos 1/2/3, WtW e emissões PROCONVE P8
-│   │   ├── global/         # Comparativo global, matriz regional e virabrequim
 │   │   ├── history/        # Série histórica de preços e tabela acessível
 │   │   └── simulator/      # Simulador TCO e hook `useSimulationState`
 │   │       ├── charts/     # Gráficos de TCO e payback
@@ -20,7 +19,7 @@ web/
 │   │       └── tuner/      # Ajuste rápido, janela histórica e energia
 │   ├── layouts/            # Layout base, navegação, SEO e tema
 │   ├── lib/                # Domínio e utilitários fora da UI
-│   │   ├── calc/           # Motor puro (TCO, payback, sensibilidade, emissões, ESG, virabrequim, global)
+│   │   ├── calc/           # Motor puro (TCO, payback, sensibilidade, emissões, ESG)
 │   │   ├── data/           # Loaders e adaptadores de fontes e séries
 │   │   ├── theme/          # Tokens ECharts, cores de combustíveis e `useDarkMode`
 │   │   ├── types/          # Tipos de parâmetros, cenários, preços e catálogos

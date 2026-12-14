@@ -38,7 +38,7 @@ O simulador não parte da conclusão de que uma tecnologia é superior: ele most
 | Veículo | Cavalo mecânico de longa distância (modelos nominais de referência) |
 | Entradas | Km/ano, preço de cada energia (com seleção por janela histórica), consumo, eficiência de recarga, preço de aquisição, valor residual (cenários conservador/base/otimista), manutenção, horizonte, taxa de desconto, ARLA 32 e teor de biodiesel |
 | Saídas | Custo operacional e nivelado por km, TCO (com valor residual), emissões estimadas (Poço à Roda e Escopos 1/2/3), impacto na carga útil e diferença relativa entre alternativas |
-| Contexto | Série histórica semanal de diesel, GNV, eletricidade (ANEEL A4 Verde) e Brent, análise de corredores rodoviários, poluentes locais (PROCONVE P8) e comparativo internacional |
+| Contexto | Série histórica semanal de diesel, GNV, eletricidade (ANEEL A4 Verde) e Brent, análise de corredores rodoviários e poluentes locais (PROCONVE P8) |
 | Acessibilidade | Gráficos do simulador com visualização em tabela acessível e resumo textual |
 
 O teor de biodiesel é tratado como parâmetro da mistura do diesel. Para a especificação normativa completa (entradas, equações e premissas), consulte [`docs/metodologia.md`](docs/metodologia.md); para o mapeamento dessa especificação na arquitetura de software, consulte [`docs/implementacao.md`](docs/implementacao.md).

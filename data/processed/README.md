@@ -12,9 +12,8 @@ Este diretório contém os catálogos e séries agregadas publicados pelo pipeli
 | `brazil_states.geo.json` | Malha cartográfica simplificada das 27 UFs do Brasil | `I14` (IBGE) | **CC BY 4.0** / uso livre com atribuição ao IBGE (`Categoria B`). |
 | `corridors.json` | Perfil físico, traçado de 10 eixos logísticos e avaliações comparativas | `I12`, `E05`, `P09`, `V01`, `V10`, `I01`, `I05`, `I07`, `I09` | Síntese editorial original (**CC BY 4.0**) combinando bases públicas **Categoria A/B** (`I12`, `E05`, `P09`, `V01`, `V10`, `I07`) e proxies **Ilustrativos** **Categoria D** (`I01`, `I05`, `I09`). |
 | `corridor_fuel_stations.json` | Hubs rodoviários agregados (sem CNPJ/endereço privado) e proxies HPC | `I07`, `I09`, `I15`, `I16`, `I01` | Hubs GNV/Biometano combinam cadastros/concessionárias **Categoria B/D** sem PII (`I09`, `I15`, `I16` Adaptada; `I07` Ilustrativa para alta vazão pesada); hubs HPC (`I01`) são proxies **Ilustrativos** **Categoria D**. |
-| `global_benchmarks.json` | Matriz elétrica internacional (BR, EU-27, US, CN), renováveis e benchmarks | `E01`, `E02`, `E05`, `E08`, `E09`, `E10`, `I13`, `I17`, `P06`, `P11`, `V10` | **Categoria A/B** com atribuição aos titulares (`EPE`, `MCTI`, `CNPE`, `Ember/EIA`, `IEA`, `ANEEL` ODbL para custos locais). |
 
 ## Política de regeneração
 
 - Os arquivos gerados por séries oficiais (`prices_history.json`, `default_prices.json`, `brazil_states.geo.json`) podem ser reconstruídos via `uv run --project pipeline pipeline ...` a partir dos arquivos em `data/raw/`.
-- Os catálogos curados (`corridors.json`, `corridor_fuel_stations.json`, `global_benchmarks.json`, `local_pollutants.json`) passam pelos validadores Pydantic e testes espaciais/referenciais em `pipeline/tests/`.
+- Os catálogos curados (`corridors.json`, `corridor_fuel_stations.json`, `local_pollutants.json`) passam pelos validadores Pydantic e testes espaciais/referenciais em `pipeline/tests/`.

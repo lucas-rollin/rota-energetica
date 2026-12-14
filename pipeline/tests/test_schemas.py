@@ -7,7 +7,6 @@ from pipeline.models import (
     CorridorFuelStationsCatalog,
     CorridorsCatalog,
     DefaultPricesCatalog,
-    GlobalBenchmarksCatalog,
     LocalPollutantsCatalog,
     Manifest,
     PricesHistory,
@@ -30,7 +29,6 @@ def test_no_schema_drift():
         "corridors.schema.json": CorridorsCatalog,
         "corridor_fuel_stations.schema.json": CorridorFuelStationsCatalog,
         "local_pollutants.schema.json": LocalPollutantsCatalog,
-        "global_benchmarks.schema.json": GlobalBenchmarksCatalog,
     }
 
     for filename, model_cls in schema_map.items():
@@ -63,7 +61,6 @@ def test_committed_json_schema_paths_resolve():
         REPO_ROOT / "data" / "processed" / "corridors.json",
         REPO_ROOT / "data" / "processed" / "corridor_fuel_stations.json",
         REPO_ROOT / "data" / "processed" / "local_pollutants.json",
-        REPO_ROOT / "data" / "processed" / "global_benchmarks.json",
     ]
     for json_path in data_files:
         payload = json.loads(json_path.read_text(encoding="utf-8"))

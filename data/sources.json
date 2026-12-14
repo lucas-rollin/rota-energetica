@@ -191,19 +191,6 @@
       "accessed_at": "2026-12-13"
     },
     {
-      "id": "E10",
-      "name": "Balanço Energético Nacional (BEN 2025 — ano-base 2024)",
-      "publisher": "EPE / MME",
-      "description": "Participação de fontes renováveis na oferta interna de energia elétrica brasileira",
-      "url": "https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/balanco-energetico-nacional-2025",
-      "badge": "Primária",
-      "category": "A",
-      "terms": "Dados abertos / publicação governamental federal (Lei nº 9.610/1998, art. 8º, IV)",
-      "attribution": "Fonte: EPE, Balanço Energético Nacional (BEN 2025).",
-      "notes": "Participação oficial de renováveis na matriz elétrica do Brasil: 88,2% no ano-base 2024 (BEN 2025), após 87,9% em 2023 (BEN 2024).",
-      "accessed_at": "2026-12-13"
-    },
-    {
       "id": "V01",
       "name": "Piso Mínimo de Transporte Rodoviário de Carga (Resolução nº 6.084/2026)",
       "publisher": "ANTT",
@@ -400,20 +387,6 @@
       "accessed_at": "2026-12-13"
     },
     {
-      "id": "I13",
-      "name": "Global EV Outlook e Heavy-Duty Vehicle Decarbonization Benchmarks",
-      "publisher": "International Energy Agency (IEA) / ICCT",
-      "description": "Intensidade de emissões de matrizes elétricas internacionais e trajetórias de descarbonização de frotas",
-      "url": "https://www.iea.org/reports/global-ev-outlook-2024",
-      "badge": "Primária",
-      "category": "B",
-      "terms": "Termos de uso IEA (CC BY 4.0 para conteúdos indicados; atribuição obrigatória e uso não comercial para bases completas)",
-      "terms_url": "https://www.iea.org/terms",
-      "attribution": "Fonte: IEA / ICCT.",
-      "notes": "Comparativo internacional Well-to-Wheel de emissões da rede elétrica (Brasil SIN vs Europa, EUA e China) e incentivos como IRA e EU ETS.",
-      "accessed_at": "2026-12-13"
-    },
-    {
       "id": "I14",
       "name": "Malha Territorial Digital das Unidades da Federação",
       "publisher": "IBGE",
@@ -451,20 +424,6 @@
       "terms": "Divulgação institucional / regulação ARSESP",
       "attribution": "Fonte: Naturgy (Gás Natural São Paulo Sul) / ARSESP.",
       "notes": "Atende efetivamente 18 municípios do Sul/Centro-Sul paulista ao longo das rodovias SP-280, SP-270, SP-075 e SP-127 (Sorocaba, Itu, Araçariguama, Boituva, Itapetininga, Botucatu, Tatuí etc.). A malha canalizada não alcança o Vale do Ribeira (trecho paulista da BR-116 Régis Bittencourt).",
-      "accessed_at": "2026-12-13"
-    },
-    {
-      "id": "I17",
-      "name": "Global & European Electricity Review 2025 e Estatísticas EIA (ano-base 2024)",
-      "publisher": "Ember / U.S. EIA",
-      "description": "Intensidade média de carbono de geração elétrica e participação renovável na União Europeia, Estados Unidos e China",
-      "url": "https://ember-energy.org/latest-insights/global-electricity-review-2025/",
-      "badge": "Primária",
-      "category": "B",
-      "terms": "Dados abertos de pesquisa energética (CC BY 4.0 / uso público EIA)",
-      "terms_url": "https://creativecommons.org/licenses/by/4.0/",
-      "attribution": "Fonte: Ember (2025) e U.S. EIA, ano-base 2024.",
-      "notes": "Valores de referência para geração elétrica direta (ano-base 2024): União Europeia (EU-27) 213 gCO₂/kWh e 47,0% renovável (Ember European Electricity Review 2025); Estados Unidos 384 gCO₂/kWh (Ember 2025) e 24,2% renovável (EIA Electric Power Annual); China 555 gCO₂/kWh e 32,8% renovável (Ember 2025).",
       "accessed_at": "2026-12-13"
     }
   ]

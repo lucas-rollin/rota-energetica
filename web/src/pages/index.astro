@@ -13,7 +13,6 @@ import { PriceHistoryChart } from '../components/history/PriceHistoryChart';
 import { EsgDashboard } from '../components/esg/EsgDashboard';
 import { CorridorsDashboard } from '../components/corridors/CorridorsDashboard';
 import { CorridorInfrastructureMap } from '../components/corridors/CorridorInfrastructureMap';
-import { GlobalBenchmarkDashboard } from '../components/global/GlobalBenchmarkDashboard';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -226,29 +225,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <CorridorInfrastructureMap client:visible />
 
       <CorridorsDashboard client:visible />
-    </div>
-  </section>
-
-  <!-- Band 6: Global Benchmark -->
-  <section
-    id="benchmark-global"
-    aria-labelledby="global-heading"
-    class="bg-base-200/60 border-base-300/70 scroll-mt-24 border-t py-8 sm:py-10 lg:scroll-mt-14"
-  >
-    <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-      <div>
-        <span class="text-primary text-xs font-bold tracking-wider uppercase">
-          06 · Contexto Internacional
-        </span>
-        <h2
-          id="global-heading"
-          class="text-base-content text-xl font-extrabold tracking-tight sm:text-2xl"
-        >
-          Brasil vs. União Europeia vs. EUA vs. China
-        </h2>
-      </div>
-
-      <GlobalBenchmarkDashboard client:visible />
     </div>
   </section>
 </Layout>

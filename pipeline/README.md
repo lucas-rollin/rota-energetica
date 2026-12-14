@@ -108,7 +108,7 @@ cd pipeline
 uv run pipeline export-schemas
 ```
 
-- Gera os schemas de `manifest`, `parameters`, `sources`, `prices_history`, `default_prices`, `corridors`, `corridor_fuel_stations`, `local_pollutants` e `global_benchmarks`.
+- Gera os schemas de `manifest`, `parameters`, `sources`, `prices_history`, `default_prices`, `corridors`, `corridor_fuel_stations` e `local_pollutants`.
 - `test_no_schema_drift` na CI garante sincronia com os modelos.
 
 ### 3.4 `pipeline register`

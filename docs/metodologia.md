@@ -12,7 +12,7 @@ Os insumos numéricos e os conjuntos de dados derivados seguem contratos formais
 
 - **Premissas e limites de entrada:** [`data/parameters.json`](../data/parameters.json) (validado por [`schemas/parameters.schema.json`](../schemas/parameters.schema.json)) reúne `general.*` e `vehicles.{diesel,gnv,biometano,eletrico}.*`. Campos derivados por equação (`vehicles.diesel.energy_density`, `vehicles.diesel.carbon_intensity` e `vehicles.biometano.consumption`) **não** entram como parâmetros de entrada.
 - **Catálogo e auditoria:** [`data/sources.json`](../data/sources.json) (`sources.schema.json`) e [`data/manifest.json`](../data/manifest.json) (`manifest.schema.json`).
-- **Dados derivados e contexto (`data/processed/`):** `prices_history.json`, `default_prices.json`, `corridors.json`, `corridor_fuel_stations.json`, `local_pollutants.json` e `global_benchmarks.json` (cada um com seu esquema em `schemas/`), além de `brazil_states.geo.json`.
+- **Dados derivados e contexto (`data/processed/`):** `prices_history.json`, `default_prices.json`, `corridors.json`, `corridor_fuel_stations.json` e `local_pollutants.json` (cada um com seu esquema em `schemas/`), além de `brazil_states.geo.json`.
 - **Vetores de referência cruzada:** [`data/golden_vectors.json`](../data/golden_vectors.json) traz casos numéricos completos para validação independente em planilhas, R ou Python.
 - **Fronteira de reprodutibilidade:** dados brutos em `data/raw/`, `data/parameters.json` e as regras da Seção 3 determinam integralmente os artefatos em `data/processed/`.
 
@@ -25,7 +25,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Alternativas | Diesel B, GNV, biometano e elétrico a bateria | Tecnologias relevantes para descarbonização de frotas pesadas |
 | Canal de abastecimento | Preços públicos de referência | Evita modelar contratos e infraestrutura próprios de cada frota |
 | Veículos | Modelos nominais comercializados no Brasil | Ancoram o cálculo em referências concretas, sem isolar o efeito da tecnologia |
-| Geografia | Preços padrão em SC (com fallback nacional); análise de corredores nacionais e benchmark global | Base regional rastreável com leitura espacial e internacional complementar |
+| Geografia | Preços padrão em SC (com fallback nacional) e análise de corredores nacionais | Base regional rastreável com leitura espacial complementar |
 | Preços | Valores nominais em reais na data de referência (com janela histórica) | Não projeta preços futuros |
 | Evolução dos preços | Constantes em termos reais no horizonte | Isola o efeito das premissas sem projeções especulativas |
 | Horizonte financeiro | 5 anos por padrão (editável) | Premissa de cenário, não vida útil do veículo |
@@ -131,7 +131,6 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
 | h | Horizonte financeiro (inteiro positivo) | anos | `general.horizon_years` |
 | r | Taxa de desconto real anual | fração | `general.discount_rate` |
 | η | Eficiência de recarga da bateria (rede para bateria) | fração | `vehicles.eletrico.charging_efficiency` |
-| η_eixo | Eficiência efetiva tanque/rede ao eixo no benchmark global | fração | *derivado (Seção 6.3)* |
 | PCI | Poder calorífico inferior | MJ/L, MJ/m³ ou MJ/kWh | `vehicles.<alt>.energy_density` *(derivado para `diesel`)* |
 | b | Teor volumétrico obrigatório de biodiesel no Diesel B | fração v/v | `general.biodiesel_blend` |
 | e_biodiesel | Fração energética de biodiesel no Diesel B | fração | *derivado (Seção 5.2)* |
@@ -369,16 +368,6 @@ Sobre uma polilinha de vértices `(lon, lat)`:
 
 Como as rotas usam polilinhas esquemáticas, coberturas e vãos são aproximações comparativas, não medições rodoviárias oficiais.
 
-### 6.3 Comparativo internacional e custo no virabrequim
-
-Emissões por tonelada-quilômetro (`gCO₂eq/t·km`) mantêm a fronteira WtW sem crédito negativo de metano evitado. O custo equivalente no eixo/virabrequim (`R$/MWh-eq`) é:
-
-```text
-custo no eixo (R$/MWh-eq) = (P / (PCI / 3,6) / η_eixo) × 1000
-```
-
-Usa-se `η_eixo = 42%` para Diesel, `0,42 * (MJ_diesel/km / MJ_gás/km)` para gás e `η_recarga * 90%` para elétrico.
-
 ## 7. Apresentação dos resultados e comparação de cenários
 
 Toda exibição de resultados deve incluir:
@@ -426,7 +415,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |
 | Operação | Custos/km, km/ano e impacto informativo de carga útil (`kg`) | Monetização de paradas, jornada e perda de frete |
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências PROCONVE P8 (`NOx`/`MP2,5`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
-| Geografia | Preços padrão em SC (fallback BR), corredores e benchmark global | Preços padrão por UF/corredor |
+| Geografia | Preços padrão em SC (fallback BR) e corredores | Preços padrão por UF/corredor |
 
 Preços públicos de referência não refletem contratos ou infraestrutura própria de frotas, nem os investimentos e ganhos de escala associados.
 

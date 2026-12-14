@@ -5,13 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pipeline.models.benchmarks import (
-    GlobalBenchmarksCatalog,
-    LegalLimitsWhtc,
-    LocalPollutantsCatalog,
-    PowertrainPollutants,
-    RegionBenchmark,
-)
 from pipeline.models.common import (
     JsonCatalogModel,
     QualityBadge,
@@ -40,6 +33,11 @@ from pipeline.models.parameters import (
     compute_biomethane_consumption,
     compute_diesel_blended_lhv,
 )
+from pipeline.models.pollutants import (
+    LegalLimitsWhtc,
+    LocalPollutantsCatalog,
+    PowertrainPollutants,
+)
 from pipeline.models.prices import (
     DefaultPriceItem,
     DefaultPricesCatalog,
@@ -63,7 +61,6 @@ def export_all_schemas(schemas_dir: Path) -> dict[str, Path]:
         "corridors.schema.json": CorridorsCatalog,
         "corridor_fuel_stations.schema.json": CorridorFuelStationsCatalog,
         "local_pollutants.schema.json": LocalPollutantsCatalog,
-        "global_benchmarks.schema.json": GlobalBenchmarksCatalog,
     }
     for filename, model_cls in schema_map.items():
         out_file = schemas_dir / filename
@@ -86,7 +83,6 @@ __all__ = [
     "FuelSeries",
     "FuelStation",
     "GeneralParameters",
-    "GlobalBenchmarksCatalog",
     "JsonCatalogModel",
     "LegalLimitsWhtc",
     "LocalPollutantsCatalog",
@@ -98,7 +94,6 @@ __all__ = [
     "PricesHistory",
     "QualityBadge",
     "RefuelingPoints",
-    "RegionBenchmark",
     "SimulationParameters",
     "Source",
     "SourceCategory",

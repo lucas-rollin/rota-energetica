@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { GLOBAL_BENCHMARKS_DATA } from './benchmarks';
 import { CORRIDORS_DATA, STATIONS_DATA, STATION_SOURCE_IDS } from './corridors';
 import { DEFAULT_PARAMETERS } from './parameters';
 import { LOCAL_POLLUTANTS_DATA } from './pollutants';
@@ -9,7 +8,6 @@ describe('processed catalogs parity with simulation parameters', () => {
   const params = DEFAULT_PARAMETERS;
   const corridorsJson = CORRIDORS_DATA;
   const localPollutantsJson = LOCAL_POLLUTANTS_DATA;
-  const globalBenchmarksJson = GLOBAL_BENCHMARKS_DATA;
   const sim = simulate(params);
 
   it('exposes valid station source IDs matching stations catalog', () => {
@@ -83,14 +81,5 @@ describe('processed catalogs parity with simulation parameters', () => {
     expect(gnv.urban_impact).toContain('64,1%');
     expect(biometano.urban_impact).toContain('88,6%');
     expect(biometano.urban_impact).toContain('71,0%');
-  });
-
-  it('matches global_benchmarks.json Brasil grid carbon intensity with parameters.json SIN WtW intensity', () => {
-    const brasil = globalBenchmarksJson.regions.brasil;
-    const expectedGridGPerKwh = sim.eletrico.effectiveCarbonIntensity * 3.6;
-
-    expect(
-      Math.abs(brasil.grid_carbon_intensity_g_kwh - expectedGridGPerKwh)
-    ).toBeLessThanOrEqual(0.5);
   });
 });
