@@ -8,10 +8,10 @@ Identifica a qual domínio do problema o dado pertence:
 
 | Prefixo | Domínio | Escopo e Exemplos |
 | --- | --- | --- |
-| **P** | **Preços e Volatilidade** | Séries semanais de combustíveis (ANP), Brent (EIA), tarifas de eletricidade (ANEEL) e gás canalizado. |
+| **P** | **Preços e Volatilidade** | Séries semanais de combustíveis (ANP), Brent (EIA), tarifas de eletricidade (ANEEL) e gás canalizado (ARESC/SCGÁS). |
 | **E** | **Emissões e Fatores** | Intensidades regulatórias de carbono (CNPE), emissão média do SIN (MCTI) e teores de biodiesel. |
 | **V** | **Veículos e Desempenho** | Fichas de caminhões (Scania, Sany), tabela FIPE, piso mínimo de frete (ANTT) e manutenção (CNT). |
-| **I** | **Infraestrutura e Contexto** | Eletropostos (ABVE/Tupi), corredores de GNV (Compagás) e capacidade de biometano (ABiogás). |
+| **I** | **Infraestrutura e Contexto** | Eletropostos (ABVE/Tupi), corredores de GNV (Compagás, Necta, Naturgy) e capacidade de biometano (ABiogás). |
 
 ## 2. Eixo Metodológico: Selos de Qualidade Técnica
 
