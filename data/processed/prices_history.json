@@ -1,12 +1,12 @@
 {
   "$schema": "../../schemas/prices_history.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-13T18:00:11-03:00",
+  "generated_at": "2026-12-15T06:14:30-03:00",
   "reference_uf": "SC",
   "fuels": {
     "diesel_s10": {
       "source_id": "P01",
-      "retrieved_at": "2026-12-13",
+      "retrieved_at": "2026-12-15",
       "unit_nominal": "R$/L",
       "unit_energy": "R$/MJ",
       "series": [
@@ -4905,12 +4905,28 @@
           "price_mj": 0.2057,
           "is_fallback": false,
           "sample_size": 115
+        },
+        {
+          "week": "2026-W49",
+          "date": "2026-11-30",
+          "price_nominal": 7.188,
+          "price_mj": 0.2045,
+          "is_fallback": false,
+          "sample_size": 106
+        },
+        {
+          "week": "2026-W50",
+          "date": "2026-12-07",
+          "price_nominal": 7.19,
+          "price_mj": 0.2046,
+          "is_fallback": false,
+          "sample_size": 114
         }
       ]
     },
     "gnv": {
       "source_id": "P01",
-      "retrieved_at": "2026-12-13",
+      "retrieved_at": "2026-12-15",
       "unit_nominal": "R$/m³",
       "unit_energy": "R$/MJ",
       "series": [
@@ -9809,6 +9825,22 @@
           "price_mj": 0.1338,
           "is_fallback": false,
           "sample_size": 26
+        },
+        {
+          "week": "2026-W49",
+          "date": "2026-11-30",
+          "price_nominal": 4.925,
+          "price_mj": 0.1338,
+          "is_fallback": false,
+          "sample_size": 21
+        },
+        {
+          "week": "2026-W50",
+          "date": "2026-12-07",
+          "price_nominal": 4.925,
+          "price_mj": 0.1338,
+          "is_fallback": false,
+          "sample_size": 27
         }
       ]
     },
@@ -29136,6 +29168,22 @@
         {
           "week": "2026-W48",
           "date": "2026-11-23",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W49",
+          "date": "2026-11-30",
+          "price_nominal": 0.91,
+          "price_mj": 0.2528,
+          "is_fallback": false,
+          "sample_size": 1
+        },
+        {
+          "week": "2026-W50",
+          "date": "2026-12-07",
           "price_nominal": 0.91,
           "price_mj": 0.2528,
           "is_fallback": false,
