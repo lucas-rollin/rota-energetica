@@ -91,14 +91,14 @@ export const PRESETS: ScenarioPreset[] = [
     label: 'Garagem SC (TG6)',
     getBadge: () => formatGnvPriceBadge(GARAGE_TG6_GNV_PRICE),
     description:
-      'Abastecimento de GNV na garagem pela tarifa regulada TG6 da SCGÁS (Res. ARESC nº 410/2026, exclui compressor próprio), em simetria com a base própria do elétrico.',
+      'Abastecimento de GNV na garagem pela tarifa regulada TG6 da SCGÁS (Res. ARESC nº 410/2026; exclui energia e CAPEX de compressão interna; Diesel e Biometano mantêm referências de bomba).',
     apply: (def) => {
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
       p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
       p.vehicles.gnv.energy_price.source_id = 'P09';
       p.vehicles.gnv.energy_price.badge = 'Primária';
       p.vehicles.gnv.energy_price.notes =
-        'Tarifa bruta regulada TG6 Frotista da SCGÁS na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui CAPEX e energia de compressão interna).';
+        'Tarifa final com tributos (TG6 Frotista SCGÁS) na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui CAPEX e energia elétrica de compressão interna).';
       return p;
     },
   },

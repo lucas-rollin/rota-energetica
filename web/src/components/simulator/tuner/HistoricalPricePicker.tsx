@@ -292,7 +292,8 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
               )}
 
               <p className="text-base-content/75 text-xs leading-snug">
-                Aplica a mediana semanal de Diesel, GNV e Elétrico no período. Biometano
+                Aplica a mediana semanal de Diesel e GNV em bomba (ANP) e Eletricidade (A4
+                Verde) no período, substituindo eventual tarifa de garagem TG6. Biometano
                 permanece manual (sem série histórica).
               </p>
             </>

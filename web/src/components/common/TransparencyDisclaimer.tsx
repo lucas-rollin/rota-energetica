@@ -10,8 +10,8 @@ export const METHODOLOGY_LIMITATIONS = [
   },
   {
     id: 2,
-    title: '2. Preços Públicos de Referência',
-    body: 'Baseados em pesquisas e tarifas oficiais (ANP, ANEEL), podendo divergir de contratos atacadistas e créditos tributários de frotistas.',
+    title: '2. Preços Públicos e Tarifas Reguladas',
+    body: 'Baseados em pesquisas de bomba (ANP) e tarifas reguladas na entrada da garagem (ANEEL A4 Verde; ARESC/SCGÁS TG6 no cenário de garagem); podem divergir de diesel a granel (TRR), mercado livre (eletricidade ACL ou biometano) e créditos tributários.',
   },
   {
     id: 3,
@@ -26,7 +26,7 @@ export const METHODOLOGY_LIMITATIONS = [
   {
     id: TCO_BOUNDARY_LIMITATION_ID,
     title: '5. Fronteira do TCO',
-    body: 'Exclui custos de infraestrutura própria de eletroposto/gás, reforços de rede elétrica, financiamento, seguros e impostos sobre propriedade.',
+    body: 'Exclui custos de infraestrutura própria (carregadores, compressores e energia elétrica de compressão no GNV), reforços de rede elétrica, financiamento, seguros e impostos sobre propriedade.',
   },
   {
     id: 6,

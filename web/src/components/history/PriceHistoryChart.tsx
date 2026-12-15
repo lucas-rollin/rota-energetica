@@ -342,10 +342,10 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         sources={historySources}
       >
         <p>
-          <strong>Diesel S10 e GNV (ANP):</strong> mediana semanal por município em{' '}
-          {referenceUf}, com fallback automático para a série nacional (BR) em semanas com
-          menos de 3 municípios amostrados ({indexed.fallbackCount} semanas no período
-          exibido).
+          <strong>Diesel S10 e GNV em bomba (ANP):</strong> mediana semanal de revenda por
+          município em {referenceUf}, com fallback automático para a série nacional (BR)
+          em semanas com menos de 3 municípios amostrados ({indexed.fallbackCount} semanas
+          no período exibido). A tarifa regulada de garagem TG6 não integra esta série.
         </p>
         <p>
           <strong>Eletricidade A4 Verde (ANEEL / CELESC):</strong> série semanal alinhada
