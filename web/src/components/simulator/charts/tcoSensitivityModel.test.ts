@@ -127,7 +127,11 @@ describe('tcoSensitivityModel.ts', () => {
     expect(rect.shape.width).toBeGreaterThan(0);
     expect(rect.shape.height).toBeCloseTo(22.4, 5);
 
-    const tooltip = option.tooltip as { formatter: (p: unknown) => string };
+    const tooltip = option.tooltip as {
+      confine?: boolean;
+      formatter: (p: unknown) => string;
+    };
+    expect(tooltip.confine).toBe(true);
     expect(tooltip.formatter([])).toBe('');
     expect(tooltip.formatter([{ dataIndex: 99 }])).toBe('');
     const html = tooltip.formatter([{ dataIndex: 0 }]);

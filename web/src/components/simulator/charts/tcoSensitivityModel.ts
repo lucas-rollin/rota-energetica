@@ -7,6 +7,7 @@ import type {
 } from '../../../lib/calc/sensitivity';
 import {
   BASE_CHART_LEGEND,
+  getBaseTooltipOptions,
   getChartTheme,
   TORNADO_COLORS,
 } from '../../../lib/theme/chartTheme';
@@ -225,16 +226,16 @@ export function buildTornadoOption({
   isDark: boolean;
 }): echarts.EChartsCoreOption {
   const alt = tornado.alternativeId;
-  const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
-    getChartTheme(isDark);
+  const chartTheme = getChartTheme(isDark);
+  const { tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } = chartTheme;
   const categories = tornado.drivers.map((d) => getDriverLabel(d.id, alt));
   const lowData = tornado.drivers.map((d, i) => [i, tornado.baseGap, d.gapAtLowInput]);
   const highData = tornado.drivers.map((d, i) => [i, tornado.baseGap, d.gapAtHighInput]);
 
   const row = (label: string, value: string, strong = false, muted = false) =>
-    `<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:3px;">
-      <span style="color:${muted ? tooltipMuted : tooltipText};font-weight:${strong ? 600 : 400};">${escapeHtml(label)}</span>
-      <span style="font-family:monospace;font-weight:${strong ? 600 : 400};">${escapeHtml(value)}</span>
+    `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-bottom:3px;">
+      <span style="min-width:0;color:${muted ? tooltipMuted : tooltipText};font-weight:${strong ? 600 : 400};">${escapeHtml(label)}</span>
+      <span style="font-family:monospace;white-space:nowrap;flex-shrink:0;font-weight:${strong ? 600 : 400};">${escapeHtml(value)}</span>
     </div>`;
 
   const baseGrid = {
@@ -249,17 +250,15 @@ export function buildTornadoOption({
   return {
     aria: { enabled: true },
     tooltip: {
+      ...getBaseTooltipOptions(chartTheme),
       trigger: 'axis',
-      backgroundColor: tooltipBg,
-      borderColor: tooltipBorder,
-      textStyle: { color: tooltipText },
       axisPointer: { type: 'shadow' },
       formatter: (items: unknown) => {
         const list = items as { dataIndex?: number }[];
         if (!list || list.length === 0) return '';
         const d = tornado.drivers[list[0].dataIndex ?? 0];
         if (!d) return '';
-        let html = `<div style="font-family:inherit;font-size:12px;min-width:250px;">`;
+        let html = `<div style="font-family:inherit;font-size:12px;min-width:min(220px, 100%);">`;
         html += `<div style="font-weight:bold;margin-bottom:6px;border-bottom:1px solid ${tooltipBorder};padding-bottom:4px;">${escapeHtml(
           `${getDriverLabel(d.id, alt)} (${RANGE_LABELS[d.id]})`
         )}</div>`;

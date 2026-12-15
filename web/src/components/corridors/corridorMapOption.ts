@@ -1,5 +1,5 @@
 import type * as echarts from 'echarts/core';
-import { getChartTheme } from '../../lib/theme/chartTheme';
+import { getBaseTooltipOptions, getChartTheme } from '../../lib/theme/chartTheme';
 import { FUEL_THEME, getFuelHex } from '../../lib/theme/fuels';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
 import { escapeHtml, formatNumber } from '../../lib/utils/format';
@@ -203,10 +203,8 @@ export function buildCorridorMapOption({
     aria: { enabled: true },
     animation: false,
     tooltip: {
+      ...getBaseTooltipOptions(chartTheme),
       trigger: 'item',
-      confine: true,
-      backgroundColor: chartTheme.tooltipBg,
-      borderColor: chartTheme.tooltipBorder,
       textStyle: {
         color: chartTheme.tooltipText,
         fontSize: 12,

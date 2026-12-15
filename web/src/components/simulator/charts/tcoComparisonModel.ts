@@ -2,6 +2,7 @@ import type * as echarts from 'echarts/core';
 import {
   BASE_CHART_GRID,
   BASE_CHART_LEGEND,
+  getBaseTooltipOptions,
   getChartTheme,
   getNarrowChartMedia,
   getTcoBreakdownColors,
@@ -121,8 +122,8 @@ export function buildTcoComparisonOption({
   isDark,
 }: Omit<BuildTcoComparisonInput, 'horizonYears'>): echarts.EChartsCoreOption {
   const categories = alternatives.map((a) => a.name);
-  const { tooltipBg, tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } =
-    getChartTheme(isDark);
+  const chartTheme = getChartTheme(isDark);
+  const { tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } = chartTheme;
   const breakdownColors = getTcoBreakdownColors(isDark);
 
   const isTotal = metricMode === 'total';
@@ -166,10 +167,8 @@ export function buildTcoComparisonOption({
       decal: { show: true },
     },
     tooltip: {
+      ...getBaseTooltipOptions(chartTheme),
       trigger: 'axis',
-      backgroundColor: tooltipBg,
-      borderColor: tooltipBorder,
-      textStyle: { color: tooltipText },
       axisPointer: { type: 'shadow' },
       formatter: (params: unknown) => {
         const items = params as {
@@ -185,7 +184,7 @@ export function buildTcoComparisonOption({
           sum += item.value;
         }
 
-        let html = `<div style="font-family: inherit; font-size: 12px; min-width: 180px;">`;
+        let html = `<div style="font-family: inherit; font-size: 12px; min-width: min(180px, 100%);">`;
         html += `<div style="font-weight: bold; margin-bottom: 6px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${escapeHtml(title)}</div>`;
 
         for (const item of items) {
@@ -196,17 +195,17 @@ export function buildTcoComparisonOption({
             ? formatCurrency(item.value, 0)
             : `R$ ${formatNumber(item.value, 2)}/km`;
 
-          html += `<div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
-            <span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
-            <span style="font-weight: 600; font-family: monospace;">${escapeHtml(valStr)} <span style="font-weight: normal; color: ${tooltipMuted};">(${pct}%)</span></span>
+          html += `<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-bottom: 3px;">
+            <span style="min-width: 0;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
+            <span style="font-weight: 600; font-family: monospace; white-space: nowrap; flex-shrink: 0;">${escapeHtml(valStr)} <span style="font-weight: normal; color: ${tooltipMuted};">(${pct}%)</span></span>
           </div>`;
         }
 
         const sumStr = isTotal ? formatCurrency(sum, 0) : `R$ ${formatNumber(sum, 2)}/km`;
         const totalLabel = isTotal ? 'TCO Total' : 'Custo Nivelado';
-        html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; justify-content: space-between; font-weight: bold;">
+        html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-weight: bold;">
           <span>${totalLabel}</span>
-          <span style="font-family: monospace; color: ${tooltipText};">${sumStr}</span>
+          <span style="font-family: monospace; white-space: nowrap; color: ${tooltipText};">${sumStr}</span>
         </div>`;
         html += `</div>`;
         return html;
@@ -255,7 +254,6 @@ export function buildTcoComparisonOption({
         stack: 'total',
         data: netInvestmentData,
         color: breakdownColors.netInvestment,
-        emphasis: { focus: 'series' },
       },
       {
         name: 'Combustível / Energia',
@@ -263,7 +261,6 @@ export function buildTcoComparisonOption({
         stack: 'total',
         data: energyData,
         color: breakdownColors.energy,
-        emphasis: { focus: 'series' },
       },
       {
         name: 'Manutenção & Pneus',
@@ -271,7 +268,6 @@ export function buildTcoComparisonOption({
         stack: 'total',
         data: maintenanceData,
         color: breakdownColors.maintenance,
-        emphasis: { focus: 'series' },
       },
       {
         name: 'ARLA 32',
@@ -279,7 +275,6 @@ export function buildTcoComparisonOption({
         stack: 'total',
         data: arlaData,
         color: breakdownColors.arla,
-        emphasis: { focus: 'series' },
       },
     ],
     media: getNarrowChartMedia(10.5, 12),
