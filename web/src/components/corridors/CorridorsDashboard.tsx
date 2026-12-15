@@ -297,7 +297,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         <p>
           <strong>Hubs agregados e escopo regional:</strong> os marcadores operacionais do
           mapa consolidam entroncamentos rodoviários a partir de redes públicas e
-          distribuidoras — não representam inventário exaustivo de postos individuais nem
+          distribuidoras; não representam inventário exaustivo de postos individuais nem
           endereços privados (ver <code>LICENSE-DATA.md</code> §4), e pontos não
           operacionais não contam na cobertura. Hubs GNV baseados apenas no cadastro ANP (
           <code>I07</code>) recebem selo <em>Ilustrativa</em> para prontidão de alta vazão

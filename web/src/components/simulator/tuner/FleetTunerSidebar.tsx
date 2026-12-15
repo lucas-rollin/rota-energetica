@@ -92,7 +92,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             residualScenario === 'base' &&
             activePriceWindow === null
           }
-          aria-label="Padrão — restaurar parâmetros para os valores originais"
+          aria-label="Padrão: restaurar parâmetros para os valores originais"
           className="btn btn-ghost btn-xs text-base-content/75 hover:text-base-content text-xs"
         >
           ↺ Padrão
