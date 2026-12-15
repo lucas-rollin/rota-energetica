@@ -62,13 +62,13 @@
       "name": "Tabelas tarifárias e Resoluções tarifárias da SCGÁS",
       "publisher": "ARESC / SCGÁS",
       "description": "Tarifas de gás natural da SCGÁS por segmento (incluindo TG6 Frotista)",
-      "url": "https://www.scgas.com.br/scgas/site/noticias/aresc-aprova-novas-tarifas-de-gas-natural-para-o-primeiro-semestre-de-2026",
+      "url": "https://aresc.sc.gov.br/resolucao-aresc-no-410/",
       "badge": "Primária",
       "category": "A",
       "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
       "attribution": "Fonte: ARESC, resoluções tarifárias da SCGÁS.",
-      "notes": "Resoluções ARESC nº 289/2024 (criação do segmento frotista TG6), 377/2025, 407/2026 e 410/2026, reproduzidas nas tabelas tarifárias da SCGÁS com alterações por vigência (degraus). Na Res. ARESC nº 410/2026 (vigência jul/2026), define PV+PR de R$ 2,2084/m³ (usada na estimativa de biometano P05) e tarifa bruta TG6 Frotista de R$ 3,1165/m³ (R$ 2,2084 PV+PR + R$ 0,2804 margem + R$ 0,6277 ICMS 12% e PIS/COFINS 9,25%; arredondada para R$ 3,12/m³ no cenário de garagem, sem compressão interna).",
-      "accessed_at": "2026-12-13"
+      "notes": "Resoluções ARESC nº 289/2024 (criação do segmento frotista TG6), 377/2025, 407/2026 e 410/2026, refletidas nas tabelas tarifárias da SCGÁS por vigência (degraus). Na Res. ARESC nº 410/2026 (vigência jul/2026), define PV+PR de R$ 2,2084/m³ (usada na estimativa de biometano P05) e tarifa final com tributos ('tarifa bruta' na tabela SCGÁS) do segmento TG6 Frotista de R$ 3,1165/m³ (R$ 2,2084 PV+PR + R$ 0,2804 margem bruta + R$ 0,6277 de ICMS 12% e PIS/COFINS 9,25%; arredondada para R$ 3,12/m³ no cenário de garagem, sem energia nem CAPEX de compressão interna).",
+      "accessed_at": "2026-12-14"
     },
     {
       "id": "P11",
