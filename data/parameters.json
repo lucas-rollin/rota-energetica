@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-03T22:28:21-03:00",
+  "generated_at": "2026-12-15T06:14:34-03:00",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -92,7 +92,7 @@
         "unit": "R$/L",
         "source_id": "P01",
         "badge": "Adaptada",
-        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
+        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W39 a 2026-W50) para SC",
         "min": 4.0,
         "max": 9.0,
         "step": 0.05
@@ -165,7 +165,7 @@
         "unit": "R$/m³",
         "source_id": "P01",
         "badge": "Adaptada",
-        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W37 a 2026-W48) para SC",
+        "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W39 a 2026-W50) para SC",
         "min": 3.0,
         "max": 7.5,
         "step": 0.05
