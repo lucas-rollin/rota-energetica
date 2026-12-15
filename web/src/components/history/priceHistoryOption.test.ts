@@ -167,7 +167,11 @@ describe('buildPriceHistoryChartOption', () => {
       series.find((s) => s.name === '__baseline_highlight__')?.markLine?.data
     ).toHaveLength(1);
 
-    const tooltip = option.tooltip as { formatter: (p: unknown) => string };
+    const tooltip = option.tooltip as {
+      confine?: boolean;
+      formatter: (p: unknown) => string;
+    };
+    expect(tooltip.confine).toBe(true);
     const html = tooltip.formatter([
       {
         axisValue: '2026-W11',

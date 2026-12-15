@@ -110,13 +110,21 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
   activePresetId,
 }) => {
   return (
-    <div className="bg-base-100 border-base-300/70 flex flex-col gap-2.5 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
-          Cenário
-        </span>
+    <div className="bg-base-100 border-base-300/70 flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-base-content/75 text-xs font-bold tracking-wider uppercase">
+            Cenário
+          </span>
+          {activePresetId === 'custom' && (
+            <span className="badge badge-outline badge-warning badge-sm gap-1 text-xs font-medium sm:hidden">
+              <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>Personalizado</span>
+            </span>
+          )}
+        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
           {PRESETS.map((preset) => {
             const isActive = activePresetId === preset.id;
             return (
@@ -125,7 +133,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
                 type="button"
                 title={preset.description}
                 onClick={() => onApplyPreset(preset.apply(defaults), preset.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                className={`inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors sm:w-auto sm:justify-start sm:gap-1.5 sm:py-1 ${
                   isActive
                     ? 'border-primary bg-primary text-primary-content'
                     : 'border-base-300/80 bg-base-100 text-base-content/85 hover:bg-base-200/70'
@@ -147,7 +155,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
       </div>
 
       {activePresetId === 'custom' && (
-        <span className="badge badge-outline badge-warning badge-sm gap-1 self-start text-xs font-medium sm:self-auto">
+        <span className="badge badge-outline badge-warning badge-sm hidden shrink-0 gap-1 text-xs font-medium sm:inline-flex">
           <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
           <span>Personalizado</span>
         </span>

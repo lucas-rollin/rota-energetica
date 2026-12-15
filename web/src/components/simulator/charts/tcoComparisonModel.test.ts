@@ -57,13 +57,20 @@ describe('tcoComparisonModel.ts', () => {
       'Manutenção & Pneus',
       'ARLA 32',
     ]);
+    for (const s of series) {
+      expect(s.emphasis).toBeUndefined();
+    }
 
     const yAxis = option.yAxis as { axisLabel: { formatter: (v: number) => string } };
     expect(yAxis.axisLabel.formatter(2_500_000)).toBe('R$ 2,5M');
     expect(yAxis.axisLabel.formatter(45_000)).toBe('R$ 45k');
     expect(yAxis.axisLabel.formatter(500)).toBe('R$ 500');
 
-    const totalTooltip = option.tooltip as { formatter: (p: unknown) => string };
+    const totalTooltip = option.tooltip as {
+      confine?: boolean;
+      formatter: (p: unknown) => string;
+    };
+    expect(totalTooltip.confine).toBe(true);
     expect(totalTooltip.formatter([])).toBe('');
     const totalHtml = totalTooltip.formatter([
       {

@@ -94,6 +94,17 @@ export const TORNADO_COLORS = {
   highInput: '#c27828',
 } as const;
 
+export function getBaseTooltipOptions(theme: ChartTheme) {
+  return {
+    confine: true,
+    backgroundColor: theme.tooltipBg,
+    borderColor: theme.tooltipBorder,
+    textStyle: { color: theme.tooltipText },
+    extraCssText:
+      'max-width: calc(100% - 16px); white-space: normal; box-sizing: border-box;',
+  };
+}
+
 export const BASE_CHART_GRID = {
   left: '2%',
   right: '3%',

@@ -4,6 +4,7 @@ import type { FuelSeries, PricePoint } from '../../lib/types/prices';
 import {
   BASE_CHART_GRID,
   BASE_CHART_LEGEND,
+  getBaseTooltipOptions,
   getChartTheme,
   getNarrowChartMedia,
 } from '../../lib/theme/chartTheme';
@@ -96,7 +97,7 @@ export function buildPriceHistoryChartOption({
       : [];
 
   const chartTheme = getChartTheme(isDark);
-  const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } = chartTheme;
+  const { tooltipBorder, axisBorder, gridLine } = chartTheme;
   const dieselColor = getFuelHex('diesel', isDark);
   const gnvColor = getFuelHex('gnv', isDark);
   const eletricoColor = getFuelHex('eletrico', isDark);
@@ -205,10 +206,8 @@ export function buildPriceHistoryChartOption({
   return {
     aria: { enabled: true },
     tooltip: {
+      ...getBaseTooltipOptions(chartTheme),
       trigger: 'axis',
-      backgroundColor: tooltipBg,
-      borderColor: tooltipBorder,
-      textStyle: { color: tooltipText },
       formatter: (params: unknown) => {
         const items = params as {
           axisValue: string;
@@ -225,14 +224,14 @@ export function buildPriceHistoryChartOption({
         const refDate = dPt?.date ?? gPt?.date ?? ePt?.date ?? bPt?.date ?? '';
         const hasFallback = Boolean(dPt?.is_fallback || gPt?.is_fallback);
 
-        let html = `<div style="font-family: inherit; font-size: 12px; min-width: 195px;">`;
+        let html = `<div style="font-family: inherit; font-size: 12px; min-width: min(195px, 100%);">`;
         html += `<div style="font-weight: bold; margin-bottom: 4px; border-bottom: 1px solid ${tooltipBorder}; padding-bottom: 4px;">${escapeHtml(week)}${refDate ? ` (${escapeHtml(refDate)})` : ''}</div>`;
         for (const item of items) {
           if (item.value === null || item.value === undefined) continue;
           const dec = unitMode === 'energy' ? 4 : 2;
-          html += `<div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:2px;">
-            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
-            <span style="font-family:monospace; font-weight:600;">${escapeHtml(formatNumber(item.value, dec))}</span>
+          html += `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; margin-bottom:2px;">
+            <span style="min-width:0;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background-color:${escapeHtml(item.color)};margin-right:6px;"></span>${escapeHtml(item.seriesName)}</span>
+            <span style="font-family:monospace; font-weight:600; white-space:nowrap; flex-shrink:0;">${escapeHtml(formatNumber(item.value, dec))}</span>
           </div>`;
         }
         if (hasFallback) {

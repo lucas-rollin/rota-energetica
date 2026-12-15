@@ -471,10 +471,72 @@ test.describe('Rota Energética E2E smoke suite', () => {
       `Overflow offenders: ${overflowInfo.offenders.join(', ')}`
     ).toBeLessThanOrEqual(overflowInfo.cw);
 
+    const presetsSection = page.locator(
+      'section[aria-label="Cenários Rápidos de Operação"]'
+    );
+    const presetBoxes = await presetsSection.locator('button').evaluateAll((buttons) =>
+      buttons.map((b) => {
+        const r = b.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width };
+      })
+    );
+    expect(presetBoxes.length).toBeGreaterThan(1);
+    for (let i = 1; i < presetBoxes.length; i++) {
+      expect(presetBoxes[i].left).toBeCloseTo(presetBoxes[0].left, 1);
+      expect(presetBoxes[i].width).toBeCloseTo(presetBoxes[0].width, 1);
+      expect(presetBoxes[i].top).toBeGreaterThan(presetBoxes[i - 1].top);
+    }
+
     const regionalPreset = page.getByRole('button', { name: /Regional/ });
     await regionalPreset.scrollIntoViewIfNeeded();
     await regionalPreset.click();
     await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
+
+    const assertChartTooltipContained = async (
+      region: import('@playwright/test').Locator,
+      xFrac: number,
+      yFrac: number
+    ) => {
+      const chartBoxEl = region.locator('[role="img"]');
+      await chartBoxEl.scrollIntoViewIfNeeded();
+      const box = await chartBoxEl.boundingBox();
+      expect(box).not.toBeNull();
+      await page.mouse.move(box!.x + box!.width * xFrac, box!.y + box!.height * yFrac);
+
+      const tooltipBox = await chartBoxEl.evaluate((el) => {
+        const tip = Array.from(el.querySelectorAll('div')).find(
+          (d) =>
+            d.style.position === 'absolute' &&
+            d.style.display !== 'none' &&
+            d.textContent &&
+            d.textContent.trim().length > 0
+        );
+        if (!tip) return null;
+        const r = tip.getBoundingClientRect();
+        const cr = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, chartLeft: cr.left, chartRight: cr.right };
+      });
+      expect(tooltipBox).not.toBeNull();
+      expect(tooltipBox!.left).toBeGreaterThanOrEqual(tooltipBox!.chartLeft - 1);
+      expect(tooltipBox!.right).toBeLessThanOrEqual(tooltipBox!.chartRight + 1);
+    };
+
+    const tcoRegion = page.getByRole('region', {
+      name: /(Composição|Sensibilidade) do TCO/,
+    });
+    await tcoRegion.getByRole('button', { name: 'Sensibilidade' }).click();
+    await assertChartTooltipContained(tcoRegion, 0.65, 0.45);
+    await tcoRegion.getByRole('button', { name: 'Valor Total (R$)' }).click();
+
+    const historicoSection = page.locator('#historico');
+    await historicoSection.scrollIntoViewIfNeeded();
+    const historyRegion = historicoSection.getByRole('region', {
+      name: /Histórico Semanal/,
+    });
+    await expect(
+      historyRegion.getByText('Carregando série histórica de preços...')
+    ).toBeHidden({ timeout: 15_000 });
+    await assertChartTooltipContained(historyRegion, 0.65, 0.5);
 
     const openAdvancedBtn = page.getByRole('button', {
       name: /Todos os parâmetros e fontes/,

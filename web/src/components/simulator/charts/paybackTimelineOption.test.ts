@@ -92,7 +92,11 @@ describe('paybackTimelineOption.ts', () => {
     expect(yAxis.axisLabel.formatter(500)).toBe('R$ 500');
 
     // Tooltip handles empty, Ano 0, intermediate years, and Revenda
-    const tooltip = option.tooltip as { formatter: (p: unknown) => string };
+    const tooltip = option.tooltip as {
+      confine?: boolean;
+      formatter: (p: unknown) => string;
+    };
+    expect(tooltip.confine).toBe(true);
     expect(tooltip.formatter([])).toBe('');
     expect(
       tooltip.formatter([
