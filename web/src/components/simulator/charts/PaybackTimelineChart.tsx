@@ -86,9 +86,9 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
             ? `${outcome.name}: sem sobrepreço inicial`
             : `${outcome.name}: ~${formatNumber(outcome.years, 1)} anos`
       );
-      return `Ponto de equilíbrio (payback) frente ao Diesel — ${parts.join(' · ')}.`;
+      return `Ponto de equilíbrio (payback) frente ao Diesel: ${parts.join(' · ')}.`;
     }
-    return `Ponto de equilíbrio (payback) frente ao Diesel — Nenhum supera o Diesel no horizonte de ${resaleYearLabel}.`;
+    return `Ponto de equilíbrio (payback) frente ao Diesel: nenhum supera o Diesel no horizonte de ${resaleYearLabel}.`;
   }, [yearlyData, horizonYears, alternatives]);
 
   // Table Data for accessibility
