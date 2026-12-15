@@ -40,14 +40,18 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     return () => window.removeEventListener('hashchange', openOnHash);
   }, []);
 
+  const gnvUsesTg6 = vehicles.gnv.energy_price.source_id === 'P09';
+
   const sources: ChapterMethodologySource[] = [
     {
       id: vehicles.diesel.energy_price.source_id,
-      context: 'Preços públicos ANP (Diesel e GNV)',
+      context: gnvUsesTg6
+        ? 'Preços públicos ANP (Diesel)'
+        : 'Preços públicos ANP (Diesel e GNV em bomba)',
     },
     {
       id: vehicles.eletrico.energy_price.source_id,
-      context: 'Tarifa homologada ANEEL A4 Verde (CELESC)',
+      context: 'Tarifa homologada ANEEL A4 Verde em base própria (CELESC)',
     },
     {
       id: vehicles.biometano.energy_price.source_id,
@@ -55,7 +59,9 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
     {
       id: 'P09',
-      context: 'Parcela PV+PR de gás natural SCGÁS / ARESC (base de P05)',
+      context: gnvUsesTg6
+        ? 'Tarifa regulada TG6 Frotista na garagem e base PV+PR de P05 (SCGÁS / ARESC)'
+        : 'Tarifas reguladas SCGÁS / ARESC (cenário garagem TG6 e base PV+PR de P05)',
     },
     {
       id: vehicles.diesel.maintenance_cost_per_km.source_id,
@@ -104,15 +110,25 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         horizonte.
       </p>
       <p>
-        <strong>Parcelas operacionais e premissas:</strong> inclui energia (considerando a
-        eficiência de recarga na tomada para elétricos e tarifa A4 Verde amortizada em 40
-        MWh-mês / ~3 caminhões para carregador de 400 kW; para 1 caminhão dedicado ~13,9
-        MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh), manutenção/pneus e ARLA 32
-        (apenas no Diesel). O consumo padrão de 0,80 km/kWh equivale a ~376 km em 80% de
-        SoC útil de um pack de 588 kWh (V08; autonomia declarada de ~350 km carregado ≈
-        0,74 km/kWh com margem). Resultado ilustrativo sensível à tarifa elétrica,
-        eficiência e valor residual; assume compra à vista e preços constantes em termos
-        reais durante o horizonte.
+        <strong>Parcelas operacionais e premissas:</strong> inclui energia (com eficiência
+        de recarga na tomada para elétricos), manutenção/pneus e ARLA 32 (apenas no
+        Diesel). O consumo padrão elétrico de 0,80 km/kWh equivale a ~376 km em 80% de SoC
+        útil de um pack de 588 kWh (V08; autonomia declarada de ~350 km carregado ≈ 0,74
+        km/kWh com margem). Resultado ilustrativo sensível à tarifa energética, eficiência
+        e valor residual; assume compra à vista e preços constantes em termos reais
+        durante o horizonte.
+      </p>
+      <p>
+        <strong>Tarifas de garagem (A4 Verde e TG6):</strong> o elétrico usa tarifa
+        regulada ANEEL A4 Verde em base própria (demanda de 400 kW amortizada em 40
+        MWh-mês / ~3 caminhões; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva
+        sobe para ~R$ 1,40/kWh) e já inclui perdas elétricas de recarga via eficiência η.
+        No cenário rápido Garagem SC (TG6), apenas o GNV migra para a tarifa regulada
+        frotista com tributos na entrada da garagem (P09, Res. ARESC nº 410/2026: R$
+        3,12/m³), sem incluir a energia elétrica de compressão até 200-220 bar (Diesel e
+        Biometano permanecem nas referências de bomba, salvo edição manual). Ambas as
+        tarifas de garagem excluem CAPEX e manutenção de carregadores ou compressores
+        próprios.
       </p>
       <p>
         <strong>Valor residual, payback e exclusões:</strong> o TCO deduz o valor residual

@@ -23,7 +23,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Dimensão | Decisão no modelo | Justificativa e limitação |
 | --- | --- | --- |
 | Alternativas | Diesel B, GNV, biometano e elétrico a bateria | Tecnologias relevantes para descarbonização de frotas pesadas |
-| Canal de abastecimento | Preços públicos de referência | Evita modelar contratos e infraestrutura próprios de cada frota |
+| Canal de abastecimento | Referências públicas e reguladas (bomba ANP no padrão para líquidos/gases; base própria via ANEEL A4 Verde no elétrico e cenário opcional SCGÁS TG6 no GNV) | O elétrico pesado depende estruturalmente de recarga em base própria; para GNV há ambos os canais (posto e garagem TG6). Exclui contratos privados e infraestrutura própria no TCO |
 | Veículos | Modelos nominais comercializados no Brasil | Ancoram o cálculo em referências concretas, sem isolar o efeito da tecnologia |
 | Geografia | Preços padrão em SC (com fallback nacional) e análise de corredores nacionais | Base regional rastreável com leitura espacial complementar |
 | Preços | Valores nominais em reais na data de referência (com janela histórica) | Não projeta preços futuros |
@@ -67,11 +67,14 @@ O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração resi
 | Energia | Fonte principal | Indicador de referência | Tratamento |
 | --- | --- | --- | --- |
 | Diesel S10 | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/L | Série semanal por estado e referência nacional |
-| GNV | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/m³ | Série semanal por estado e referência nacional |
+| GNV (bomba) | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/m³ | Série semanal por estado e referência nacional |
+| GNV (garagem SC — cenário TG6) | ARESC / SCGÁS — Resoluções tarifárias (P09) | Tarifa final com tributos TG6 Frotista em R$/m³ | Tarifa regulada na entrada da garagem (exclui energia e CAPEX de compressão interna) |
 | Biometano | Referência adaptada SC (H2A/Campos Novos + ARESC/SCGÁS + ANP, P05) | Preço de referência em R$/m³ (20 °C / 1 atm) | Estimativa dinâmica adaptada somando o prêmio tributado da molécula em SC ao GNV ANP (sem série oficial em bomba) |
-| Eletricidade | ANEEL — tarifas homologadas das distribuidoras (P06) | Referência em R$/kWh | Tarifa e tributos aplicáveis conforme as hipóteses documentadas |
+| Eletricidade | ANEEL — tarifas homologadas das distribuidoras (P06) | Referência em R$/kWh | Tarifa regulada A4 Verde em base própria e tributos aplicáveis conforme as hipóteses documentadas |
 
-Preços públicos de referência não equivalem a contratos negociados por frotas. Revenda de combustíveis e fornecimento de eletricidade ocupam etapas distintas da cadeia e não são diretamente comparáveis sem ajuste. Na eletricidade, a soma de TE, TUSD e tributos só vale como preço final estimado quando calculada de forma consistente (tarifa isolada não é o valor final da conta, nem equivale ao preço médio de recarga pública). No biometano, referências de produtor ou fornecimento não equivalem ao preço médio de revenda.
+Preços de revenda em bomba (`P01`, `P05`) e tarifas reguladas na entrada da garagem (`P06` A4 Verde e `P09` TG6 Frotista) cobrem elos distintos da cadeia energética. Nos preços de bomba, margem de posto e compressão já estão embutidas; nas tarifas reguladas de garagem, a soma de parcela energética, demanda/margem e tributos representa o custo regulado até o ponto de entrega da concessionária, excluindo CAPEX e manutenção de carregadores ou compressores próprios (e não equivale ao preço de recarga pública rodoviária). Há ainda uma diferença importante entre as duas tarifas de garagem: no elétrico, as perdas elétricas do carregador já entram no custo/km via eficiência de recarga (`η = 90%`), enquanto no cenário `Garagem SC (TG6)` a energia elétrica consumida para comprimir o gás até 200–220 bar não está incluída na tarifa (e apenas o GNV muda para tarifa de garagem — Diesel e Biometano permanecem nas suas referências padrão, salvo edição manual).
+
+Além disso, essas referências públicas e reguladas podem divergir de condições comerciais negociadas quando aplicáveis, como compras a granel de diesel (TRR), energia elétrica no mercado livre (ACL), contratos diretos de biometano e créditos tributários de frotistas; já no gás natural canalizado em SC, frotas típicas permanecem em regra no segmento cativo regulado (`TG6`). No biometano, referências de produtor ou fornecimento não equivalem ao preço médio de revenda em bomba.
 
 ### 3.2 Regras de arredondamento e preço padrão
 
@@ -86,15 +89,16 @@ Todos os arredondamentos monetários e de séries derivadas usam **arredondament
 
 #### Preço padrão de referência
 
-1. **Diesel S10 e GNV (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais pela regra *half-up*.
+1. **Diesel S10 e GNV em bomba (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais pela regra *half-up*.
 2. **Biometano (`P05`):** estimativa dinâmica adaptada em `R$/m³` (20 °C / 1 atm), sem série semanal, obtida somando à mediana ANP de 12 semanas do GNV em SC (`P01`) o prêmio da molécula local em Campos Novos-SC (`R$ 3,00/m³`, H2A/Copercampos contratada pela SCGÁS) frente à parcela `PV+PR` de gás natural da SCGÁS (`R$ 2,2084/m³`, Res. ARESC nº 410/2026, `P09`), com tributação por dentro em SC (`ICMS 12% + PIS/COFINS 9,25%` sobre base sem ICMS; fator `0,7986`). É sincronizada automaticamente por `pipeline defaults --apply` quando `source_id == "P05"` e `badge == "Adaptada"` (ou sobrescrita por `--biomethane-price`), preservando contratos customizados com outro selo.
 3. **Eletricidade (`P06`):** usa o **período tarifário homologado mais recente da CELESC em ordem cronológica de início de vigência** e a regra tarifária/tributária da Seção 3.3, não uma mediana de 12 semanas.
+4. **GNV na garagem (`P09`, cenário opcional *Garagem SC (TG6)*):** não integra os valores padrão gerados em `data/parameters.json` (que mantêm a série semanal `P01` de bomba); trata-se de uma referência curada na interface que aplica a tarifa final com tributos do segmento TG6 Frotista da SCGÁS vigente na Resolução ARESC nº 410/2026 (`R$ 3,1165/m³`, arredondada para `R$ 3,12/m³` pela regra *half-up*, sem energia nem CAPEX de compressão interna).
 
 Cada preço padrão deve registrar unidade, data ou janela de referência, origem, transformação e classificação de confiabilidade.
 
 ### 3.3 Histórico de preços e derivação semanal
 
-1. **Diesel S10 e GNV (`P01`):**
+1. **Diesel S10 e GNV em bomba (`P01`):**
    - Filtrar registros com data válida e preço de venda positivo.
    - Atribuir a semana ISO (`AAAA-Wss`) pela data da coleta; a data âncora da semana (`d_semana`) é a menor data de coleta na semana.
    - Calcular a mediana por par `(UF, município)` para não fundir municípios homônimos.
@@ -112,7 +116,7 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
    - Cada ponto semanal cobre `[d_semana, min(d_semana + 6 dias, d_próxima_semana − 1 dia)]`.
    - Uma janela `[data_início, data_fim]` seleciona todas as semanas que intersectam o intervalo.
    - Sem interseção, escolhe-se a semana cujo ponto médio fica mais próximo do ponto médio da janela solicitada.
-   - O preço da janela é a mediana exata das observações selecionadas, arredondada a 2 casas decimais pela regra *half-up*, mantida constante em termos reais no horizonte.
+   - O preço da janela é a mediana exata das observações selecionadas, arredondada a 2 casas decimais pela regra *half-up*, mantida constante em termos reais no horizonte. Como a série semanal de GNV cobre apenas preços de revenda em bomba (`P01`), aplicar uma janela histórica substitui eventual tarifa de garagem `TG6` ativa no simulador.
 
 ## 4. Modelo econômico
 
@@ -345,7 +349,7 @@ Poluentes locais e ruído (`NOx`, `MP2,5`, escorregamento de `CH₄` e dB) são 
 
 Limitações ambientais: sem simulação dinâmica por topografia/velocidade, sem sensibilidade com GWP20 para metano e sem Avaliação de Ciclo de Vida (ACV) completa de veículos e baterias.
 
-## 6. Autonomia, corredores rodoviários e comparativo internacional
+## 6. Autonomia e corredores rodoviários
 
 ### 6.1 Autonomia de referência, abastecimento e carga útil
 
@@ -405,10 +409,10 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 
 | Tema | Modelo atual | Versões futuras |
 | --- | --- | --- |
-| Preço de energia | Referências públicas (ANP, ANEEL A4 Verde) e premissas ilustrativas editáveis | Contratos de frota e abastecimento próprio |
-| Eletricidade | Tarifa homologada média tensão (A4 Verde + demanda amortizada + tributos efetivos) | Alta tensão dedicada, mercado livre e recarga pública em rodovia |
-| GNV e biometano | Preço de referência, sem infraestrutura própria | Tarifas/contratos para frotas, compressão e transporte |
-| Diesel | Preço médio de revenda (ANP) | Compras a granel e contratos corporativos |
+| Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenário `SCGÁS TG6`) | Compras a granel de diesel (TRR), ACL elétrico, biometano direto e infraestrutura própria no TCO |
+| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos) | Alta tensão dedicada, mercado livre, recarga pública em rodovia e CAPEX de carregadores |
+| GNV e biometano | Bomba `ANP` (`P01`) e referência adaptada de biometano em bomba (`P05`) no padrão, ou tarifa regulada de garagem `TG6` (`P09`) para GNV no cenário dedicado (sem energia nem CAPEX de compressão) | Contratos negociados/garagem de biometano, energia e CAPEX de compressão interna e série histórica `TG6` |
+| Diesel | Preço médio de revenda em bomba (`ANP`) | Compras a granel (TRR/garagem) e contratos corporativos |
 | Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
 | Sensibilidade | Edição de parâmetros, janelas históricas, tornado OAT da diferença de TCO vs. Diesel e pontos de empate univariados | Sensibilidade global/probabilística (Monte Carlo) e equilíbrios multivariáveis |
@@ -417,14 +421,14 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências PROCONVE P8 (`NOx`/`MP2,5`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
 | Geografia | Preços padrão em SC (fallback BR) e corredores | Preços padrão por UF/corredor |
 
-Preços públicos de referência não refletem contratos ou infraestrutura própria de frotas, nem os investimentos e ganhos de escala associados.
+Preços públicos de bomba e tarifas reguladas na entrada da garagem (`A4 Verde` e `TG6`) não refletem compras a granel de diesel (TRR), contratos no mercado livre (eletricidade ACL ou biometano direto) nem créditos tributários de frotistas, e o TCO exclui CAPEX/OPEX de infraestrutura própria (incluindo energia elétrica de compressão no cenário `TG6`).
 
 ## 10. Transparência dos resultados
 
 Toda apresentação de resultados deve deixar explícito que:
 
 1. Os resultados são estimativas educacionais, não previsões nem recomendações de investimento.
-2. Os preços representam referências públicas, não necessariamente o custo efetivo de uma transportadora.
+2. Os preços representam referências públicas de bomba ou tarifas reguladas na entrada da garagem, podendo divergir de compras a granel (diesel TRR), mercado livre (eletricidade ACL ou biometano), créditos tributários e condições específicas de uma transportadora.
 3. Os valores ilustrativos são hipóteses editáveis, não dados observados.
 4. Veículos diferentes não constituem um experimento que isola o efeito da tecnologia.
 5. O TCO exclui custos não modelados, especialmente infraestrutura e financiamento.

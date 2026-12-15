@@ -49,7 +49,7 @@ pipeline/
 │   ├── register.py        # Registro e verificação SHA-256 de brutos em `data/manifest.json`
 │   ├── stations.py        # GeoJSON do IBGE e validação de postos em corredores
 │   ├── aggregator/        # Ingestão ANP/EIA/ANEEL, encoding e gates (seção 8.2)
-│   └── models/            # Schemas Pydantic e exportação dos 9 JSON Schemas
+│   └── models/            # Schemas Pydantic e exportação dos 8 JSON Schemas
 └── tests/                 # Suíte `pytest` (unitários, schemas, ANEEL e E2E)
 ```
 
@@ -80,7 +80,7 @@ uv run pipeline build --skip-gates
 
 ### 3.2 `pipeline defaults`
 
-Calcula a mediana móvel de 12 semanas na ANP e extrai a tarifa comercial de referência da ANEEL com tributos.
+Calcula a mediana móvel de 12 semanas na ANP e extrai a tarifa homologada de referência da ANEEL (Grupo A4 Verde) com tributos.
 
 ```bash
 cd pipeline

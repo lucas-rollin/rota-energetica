@@ -20,7 +20,7 @@ Compara Diesel B15, GNV/GNC, Biometano e Elétrico (BEV) em custo por km, Custo 
 ## Premissas-chave do cenário padrão
 
 - **Operação:** `120.000 km/ano` (`10.000 km/mês`), horizonte de `5 anos`, taxa de desconto real de `10% a.a.` e mandato **Diesel B15** (`15%` biodiesel v/v, `E06`).
-- **Energia e tarifas (SC):** Diesel B (`R$ 7,26/L`) e GNV (`R$ 4,93/m³`) pela mediana ANP das últimas 12 semanas (`P01`); Biometano (`R$ 5,92/m³`, referência adaptada SC `P05`); Eletricidade (`R$ 0,91/kWh`, tarifa ANEEL A4 Verde CELESC amortizada em pátio multi-frota `~40 MWh/mês`, `P06`).
+- **Energia e tarifas (SC):** Diesel B (`R$ 7,26/L`) e GNV em bomba (`R$ 4,93/m³`) pela mediana ANP das últimas 12 semanas (`P01`); Biometano (`R$ 5,92/m³`, referência adaptada em bomba SC `P05`); Eletricidade (`R$ 0,91/kWh`, tarifa regulada ANEEL A4 Verde CELESC em base própria multi-frota `~40 MWh/mês`, `P06`). O simulador inclui ainda o cenário rápido **Garagem SC (TG6)** com a tarifa regulada de gás canalizado para frotistas (`R$ 3,12/m³`, `P09`).
 - **Veículos e eficiência:** Diesel `R$ 850 mil` (`2,5 km/L`, ARLA 32 `5%`, residual `50%`), GNV/Biometano `R$ 1,02 mi` (`2,3 km/m³` GNV e escalonamento energético no Biometano, residual `45%`) e BEV `R$ 1,80 mi` (`0,8 km/kWh` com `η = 90%`, residual `35%`, penalidade de carga útil `-2.400 kg`).
 - **Intensidade de carbono (WtW):** Fatores regulatórios CNPE nº 4/2026 (`E01`) e Programa MOVER/EPE (`E09`): Diesel B15 `~78,3 gCO₂eq/MJ`, GNV `76,85 gCO₂eq/MJ`, Biometano `8,55 gCO₂eq/MJ` e SIN `20,85 gCO₂eq/MJ`.
 
@@ -28,7 +28,7 @@ Compara Diesel B15, GNV/GNC, Biometano e Elétrico (BEV) em custo por km, Custo 
 
 Para caminhões pesados de longa distância, a eletrificação envolve desafios de autonomia, potência de recarga e disponibilidade de infraestrutura ao longo das rotas. GNV e biometano oferecem outra rota tecnológica, especialmente em operações com acesso à infraestrutura de abastecimento e disponibilidade de combustível. O simulador permite explorar como essas condições alteram o resultado econômico e ambiental.
 
-O simulador não parte da conclusão de que uma tecnologia é superior: ele mostra **como a atratividade de cada alternativa muda conforme o cenário**. Em rota fixa, com base de recarga própria e energia barata, o elétrico pode ser a melhor opção.
+O simulador não parte da conclusão de que uma tecnologia é superior: ele mostra **como a atratividade de cada alternativa muda conforme o cenário**. Em rota fixa com base de recarga própria e energia barata, o elétrico pode ser a melhor opção; já em frotas com gás canalizado na garagem (tarifa frotista) ou biometano local, a competitividade do gás muda de patamar frente ao preço de bomba.
 
 ## O que faz
 
@@ -36,7 +36,7 @@ O simulador não parte da conclusão de que uma tecnologia é superior: ele most
 | --- | --- |
 | Alternativas | Diesel B, GNV/GNC, Biometano, Elétrico |
 | Veículo | Cavalo mecânico de longa distância (modelos nominais de referência) |
-| Entradas | Km/ano, preço de cada energia (com seleção por janela histórica), consumo, eficiência de recarga, preço de aquisição, valor residual (cenários conservador/base/otimista), manutenção, horizonte, taxa de desconto, ARLA 32 e teor de biodiesel |
+| Entradas | Km/ano, cenários rápidos (incluindo garagem TG6 em SC e biometano de usina), preço de cada energia (com seleção por janela histórica), consumo, eficiência de recarga, preço de aquisição, valor residual (cenários conservador/base/otimista), manutenção, horizonte, taxa de desconto, ARLA 32 e teor de biodiesel |
 | Saídas | Custo operacional e nivelado por km, TCO (com valor residual), emissões estimadas (Poço à Roda e Escopos 1/2/3), impacto na carga útil e diferença relativa entre alternativas |
 | Contexto | Série histórica semanal de diesel, GNV, eletricidade (ANEEL A4 Verde) e Brent, análise de corredores rodoviários e poluentes locais (PROCONVE P8) |
 | Acessibilidade | Gráficos do simulador com visualização em tabela acessível e resumo textual |
@@ -96,7 +96,7 @@ Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para diretrizes de desenvolvimento
 
 ## Limitações
 
-Resultados dependem das premissas informadas; padrões ilustrativos não representam nenhuma empresa. Preços de bomba (ANP) e tarifas homologadas (ANEEL) não refletem contratos de grandes frotas, e o TCO não inclui infraestrutura própria de abastecimento/recarga, reforço de rede elétrica, financiamento, seguros ou impostos sobre propriedade.
+Resultados dependem das premissas informadas; padrões ilustrativos não representam nenhuma empresa. Preços públicos de bomba (ANP) e tarifas reguladas na entrada da garagem (ANEEL A4 Verde e, no cenário dedicado, ARESC/SCGÁS TG6) podem diferir de compras negociadas — como diesel a granel (TRR), mercado livre (eletricidade ACL ou biometano direto) — e de créditos tributários de frotistas. O TCO não inclui infraestrutura própria de abastecimento/recarga (tanques, compressores e energia elétrica de compressão no GNV, carregadores), reforço de rede elétrica, financiamento, seguros ou impostos sobre propriedade.
 
 ## Licenças e atribuição
 
