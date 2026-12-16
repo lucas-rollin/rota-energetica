@@ -1,8 +1,8 @@
 import React from 'react';
-import { Fuel, Leaf, Zap, Flame } from 'lucide-react';
+import { Calculator, Fuel, Leaf, Zap, Flame } from 'lucide-react';
 import type { AlternativeId } from '../../lib/types/parameters';
 import type { MetricComparison, SimulationResults } from '../../lib/types/scenario';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
 import {
   formatCurrency,
   formatNumber,
@@ -21,9 +21,8 @@ interface ResultCardsProps {
     { value: number; unit: string; effectiveGridValue?: number }
   >;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
+  onInspectCalculation?: (alt: AlternativeId) => void;
 }
-
-const ALTERNATIVES_ORDER: AlternativeId[] = ['diesel', 'biometano', 'eletrico', 'gnv'];
 
 interface DeltaBadgeProps {
   delta?: MetricComparison;
@@ -58,13 +57,13 @@ const POWERTRAIN_ICONS: Record<AlternativeId, React.ReactNode> = {
   diesel: (
     <Fuel className={`h-4 w-4 ${FUEL_THEME.diesel.iconClass}`} aria-hidden="true" />
   ),
+  gnv: <Flame className={`h-4 w-4 ${FUEL_THEME.gnv.iconClass}`} aria-hidden="true" />,
   biometano: (
     <Leaf className={`h-4 w-4 ${FUEL_THEME.biometano.iconClass}`} aria-hidden="true" />
   ),
   eletrico: (
     <Zap className={`h-4 w-4 ${FUEL_THEME.eletrico.iconClass}`} aria-hidden="true" />
   ),
-  gnv: <Flame className={`h-4 w-4 ${FUEL_THEME.gnv.iconClass}`} aria-hidden="true" />,
 };
 
 export const ResultCards: React.FC<ResultCardsProps> = ({
@@ -75,14 +74,15 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
   energyPrices,
   consumptions,
   residualBand,
+  onInspectCalculation,
 }) => {
   const minTco = Math.min(
-    ...ALTERNATIVES_ORDER.map((id) => results[id]?.tco ?? Number.POSITIVE_INFINITY)
+    ...FUEL_ORDER.map((id) => results[id]?.tco ?? Number.POSITIVE_INFINITY)
   );
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {ALTERNATIVES_ORDER.map((alt) => {
+      {FUEL_ORDER.map((alt) => {
         const res = results[alt];
         if (!res) return null;
 
@@ -231,6 +231,32 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
                 </div>
               </div>
+
+              {onInspectCalculation && (
+                <button
+                  type="button"
+                  onClick={() => onInspectCalculation(alt)}
+                  aria-haspopup="dialog"
+                  className="text-base-content/75 hover:text-primary border-base-300/60 mt-auto inline-flex w-full cursor-pointer items-center justify-between gap-2 border-t pt-2 text-xs font-medium transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      Ver cálculo
+                      <span className="sr-only">
+                        {' '}
+                        — {isDiesel && dieselLabel ? dieselLabel : res.label}
+                      </span>
+                    </span>
+                  </span>
+                  <span
+                    className="font-mono text-[11px]"
+                    title="Custo nivelado do TCO por km descontado"
+                  >
+                    {formatCurrency(res.levelizedCostPerKm, 2)}/km niv.
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         );

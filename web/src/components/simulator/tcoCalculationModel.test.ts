@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { simulate } from '../../lib/calc';
+import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
+import { FUEL_ORDER } from '../../lib/theme/fuels';
+import { buildTcoCalculationBreakdown } from './tcoCalculationModel';
+
+describe('buildTcoCalculationBreakdown', () => {
+  it('reconciles year-by-year PV ledger totals exactly with ScenarioResult.tco for every fuel', () => {
+    const results = simulate(DEFAULT_PARAMETERS, 1);
+
+    for (const alt of FUEL_ORDER) {
+      const breakdown = buildTcoCalculationBreakdown(
+        DEFAULT_PARAMETERS,
+        results[alt],
+        alt,
+        1
+      );
+
+      expect(breakdown.ledgerRows).toHaveLength(breakdown.horizonYears + 2);
+      expect(breakdown.ledgerTotals.presentValue).toBeCloseTo(results[alt].tco, 4);
+      expect(
+        breakdown.ledgerRows[breakdown.ledgerRows.length - 1].cumulativePv
+      ).toBeCloseTo(results[alt].tco, 4);
+      expect(breakdown.netInvestment + breakdown.pvOperational).toBeCloseTo(
+        results[alt].tco,
+        4
+      );
+      expect(breakdown.tcoPerVehicle / breakdown.levelizedKm).toBeCloseTo(
+        results[alt].levelizedCostPerKm,
+        6
+      );
+    }
+  });
+
+  it('surfaces fuel-specific derivations (ARLA for diesel, LHV ratio for biometano, charging efficiency for eletrico)', () => {
+    const results = simulate(DEFAULT_PARAMETERS, 1);
+
+    const diesel = buildTcoCalculationBreakdown(
+      DEFAULT_PARAMETERS,
+      results.diesel,
+      'diesel',
+      1
+    );
+    expect(diesel.arla).toBeDefined();
+    expect(diesel.arla?.costPerKm).toBeGreaterThan(0);
+    expect(diesel.biomethaneDerivation).toBeUndefined();
+    expect(diesel.chargingEfficiency).toBeUndefined();
+
+    const bio = buildTcoCalculationBreakdown(
+      DEFAULT_PARAMETERS,
+      results.biometano,
+      'biometano',
+      1
+    );
+    expect(bio.biomethaneDerivation).toBeDefined();
+    expect(bio.rawConsumption).toBeCloseTo(
+      bio.biomethaneDerivation!.gnvConsumption *
+        (bio.biomethaneDerivation!.bioLhv / bio.biomethaneDerivation!.gnvLhv),
+      6
+    );
+    expect(bio.arla).toBeUndefined();
+
+    const bev = buildTcoCalculationBreakdown(
+      DEFAULT_PARAMETERS,
+      results.eletrico,
+      'eletrico',
+      1
+    );
+    expect(bev.chargingEfficiency).toBeCloseTo(0.9, 6);
+    expect(bev.effectiveConsumption).toBeCloseTo(
+      bev.rawConsumption * bev.chargingEfficiency!,
+      6
+    );
+  });
+
+  it('handles zero discount rate and fleet infrastructure allocation cleanly', () => {
+    const params = structuredClone(DEFAULT_PARAMETERS);
+    params.general.discount_rate.value = 0;
+    params.general.horizon_years.value = 6;
+    params.vehicles.gnv.infrastructure_capex_base = {
+      value: 1_200_000,
+      unit: 'R$',
+      source_id: 'I18',
+      badge: 'Ilustrativa',
+      notes: 'Compressor de garagem',
+    };
+
+    const fleetSize = 20;
+    const results = simulate(params, fleetSize);
+    const gnv = buildTcoCalculationBreakdown(params, results.gnv, 'gnv', fleetSize);
+
+    expect(gnv.pvifa).toBe(6);
+    expect(gnv.residualDiscountFactor).toBe(1);
+    expect(gnv.infrastructureCapexPerVehicle).toBe(60_000);
+    expect(gnv.ledgerRows[0].label).toContain('Infra/un');
+    expect(gnv.ledgerRows[0].nominalFlow).toBe(
+      gnv.vehiclePurchasePrice + gnv.infrastructureCapexPerVehicle
+    );
+    expect(gnv.ledgerTotals.presentValue).toBeCloseTo(results.gnv.tco, 4);
+    expect(gnv.ledgerTotals.nominalFlow).toBeCloseTo(results.gnv.tco, 4);
+    expect(gnv.tcoFleet).toBeCloseTo(results.gnv.tco * fleetSize, 4);
+  });
+});
