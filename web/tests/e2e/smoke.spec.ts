@@ -254,7 +254,33 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(longHaulPreset).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#tuner-mileage')).toHaveValue('140000');
     await expect(cardsRegion).toContainText('Menor TCO');
+    await expect(cardsRegion).toContainText('Consumo');
     await expect(cardsRegion).not.toContainText('Menor Emissão WtW');
+
+    // TG6 garage preset applies 20-vehicle fleet dilution and shows diluted infrastructure CAPEX
+    const tg6Preset = page.getByRole('button', { name: /Garagem SC \(TG6\)/ });
+    await tg6Preset.click();
+    await expect(tg6Preset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('20');
+    await expect(cardsRegion).toContainText('Infra. base/un');
+
+    // Horizon >= 7 years displays BEV battery replacement caveat
+    await page.getByRole('button', { name: '7a', exact: true }).click();
+    await expect(page.locator('#simulador')).toContainText('Ressalva para baterias');
+
+    // Guided fleet setup wizard opens, edits fleet size, steps through, and applies to simulator
+    await page.getByRole('button', { name: /Configurar minha frota/ }).click();
+    const wizardDialog = page.getByRole('dialog', { name: 'Configurar minha frota' });
+    await expect(wizardDialog).toBeVisible();
+    const wizardFleetInput = wizardDialog.locator('#wizard-fleet-size');
+    await wizardFleetInput.fill('12');
+    await wizardFleetInput.blur();
+    await wizardDialog.getByRole('button', { name: 'Próximo' }).click();
+    await wizardDialog.getByRole('button', { name: 'Próximo' }).click();
+    await wizardDialog.getByRole('button', { name: 'Próximo' }).click();
+    await wizardDialog.getByRole('button', { name: 'Aplicar no Simulador' }).click();
+    await expect(wizardDialog).toBeHidden();
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('12');
 
     expect(pageErrors).toEqual([]);
   });
@@ -270,11 +296,27 @@ test.describe('Rota Energética E2E smoke suite', () => {
 
     const fleetInput = page.locator('#tuner-fleet-size');
     await fleetInput.fill('-5');
+    await fleetInput.blur();
     await expect(fleetInput).toHaveValue('1');
     await fleetInput.fill('500');
     await fleetInput.blur();
     await expect(fleetInput).toHaveValue('300');
     await fleetInput.fill('1');
+    await fleetInput.blur();
+
+    // Verify comma formatting and stepper wiring on a data-independent decimal input
+    const dieselConsumptionSidebar = page.getByRole('spinbutton', {
+      name: /Consumo \(km\/L\) — Diesel/,
+    });
+    await expect(dieselConsumptionSidebar).toHaveValue('2,5');
+    await page
+      .getByRole('button', { name: /Aumentar \(Consumo \(km\/L\) — Diesel/ })
+      .click();
+    await expect(dieselConsumptionSidebar).toHaveValue('2,6');
+    await page
+      .getByRole('button', { name: /Diminuir \(Consumo \(km\/L\) — Diesel/ })
+      .click();
+    await expect(dieselConsumptionSidebar).toHaveValue('2,5');
 
     const cardsRegion = page.locator(
       'section[aria-label="Métricas Comparativas por Trem de Força"]'
@@ -351,6 +393,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(region.getByText('Carregando série histórica de preços...')).toBeHidden({
       timeout: 15_000,
     });
+    await expect(region).toContainText('Base em R$/km (apenas energia)');
 
     const brentBtn = region.getByRole('button', { name: 'Brent 1987+' });
     await brentBtn.click();
@@ -396,10 +439,14 @@ test.describe('Rota Energética E2E smoke suite', () => {
 
     const select = page.locator('#map-corridor-select');
     await expect(select).toBeVisible();
-    const secondValue = await select.locator('option').nth(1).getAttribute('value');
-    expect(secondValue).toBeTruthy();
-    await select.selectOption(secondValue!);
-    await expect(select).toHaveValue(secondValue!);
+    const safeRadiusBtn = corredoresSection.getByRole('button', {
+      name: /Margem segura \(150 km\)/,
+    });
+    await expect(safeRadiusBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await select.selectOption('br116-sul');
+    await expect(select).toHaveValue('br116-sul');
+    await expect(corredoresSection).toContainText('BR-116');
 
     const hpcToggle = corredoresSection.getByRole('checkbox', {
       name: /Eletropostos HPC/,
