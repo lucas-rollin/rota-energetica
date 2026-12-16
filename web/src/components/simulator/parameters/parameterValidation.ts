@@ -1,4 +1,9 @@
 import type { ParameterItem } from '../../../lib/types/parameters';
+import {
+  formatNumber,
+  getDecimalPlaces,
+  parseDecimalDraft,
+} from '../../../lib/utils/format';
 
 export interface ParameterValidationContext {
   min: number;
@@ -34,7 +39,7 @@ export function isAcceptableParameterValue(
 }
 
 export function parseParameterDraft(raw: string): number {
-  return parseFloat(raw.replace(',', '.'));
+  return parseDecimalDraft(raw);
 }
 
 export function getParameterOutOfBounds(item: ParameterItem): 'below' | 'above' | null {
@@ -44,12 +49,14 @@ export function getParameterOutOfBounds(item: ParameterItem): 'below' | 'above' 
 }
 
 export function getInvalidDraftMessage(ctx: ParameterValidationContext): string {
+  const minLabel = formatNumber(ctx.min, getDecimalPlaces(ctx.min));
+  const maxLabel = formatNumber(ctx.max, getDecimalPlaces(ctx.max));
   if (ctx.isFraction) {
     const rangeHint = ctx.mustBePositive ? 'maior que 0 até 1' : 'entre 0 e 1';
-    return `Informe uma fração ${rangeHint}, ex.: 0,15 para 15% (faixa recomendada: ${ctx.min} a ${ctx.max}).`;
+    return `Informe uma fração ${rangeHint}, ex.: 0,15 para 15% (faixa recomendada: ${minLabel} a ${maxLabel}).`;
   }
   if (ctx.mustBePositive) {
-    return `Valor deve ser maior que zero (faixa recomendada: ${ctx.min} a ${ctx.max}).`;
+    return `Valor deve ser maior que zero (faixa recomendada: ${minLabel} a ${maxLabel}).`;
   }
-  return `Valor não pode ser negativo (faixa recomendada: ${ctx.min} a ${ctx.max}).`;
+  return `Valor não pode ser negativo (faixa recomendada: ${minLabel} a ${maxLabel}).`;
 }
