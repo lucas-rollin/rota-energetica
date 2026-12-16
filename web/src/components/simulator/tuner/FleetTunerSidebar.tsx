@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import type { ResidualScenarioId } from '../../../lib/calc/simulator';
 import type {
   ActivePriceWindow,
@@ -12,10 +12,9 @@ import type {
   VehicleParameters,
 } from '../../../lib/types/parameters';
 import { DecimalInput } from '../../common/DecimalInput';
-import { ConsumptionSection } from './ConsumptionSection';
-import { EnergyPricesSection } from './EnergyPricesSection';
-import { VehicleQuickEditor } from './VehicleQuickEditor';
 import { RangeInput } from '../../common/RangeSlider';
+import { FuelParametersSection } from './FuelParametersSection';
+import { VehicleQuickEditor } from './VehicleQuickEditor';
 
 interface FleetTunerSidebarProps {
   params: SimulationParameters;
@@ -34,7 +33,6 @@ interface FleetTunerSidebarProps {
   onResetAll: () => void;
   alteredCount: number;
   onOpenAdvanced: () => void;
-  onOpenWizard?: () => void;
 }
 
 export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
@@ -50,7 +48,6 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   onResetAll,
   alteredCount,
   onOpenAdvanced,
-  onOpenWizard,
 }) => {
   const horizonYears = Math.round(params.general.horizon_years.value);
   const annualDistance = params.general.annual_distance_km.value;
@@ -63,7 +60,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
       aria-label="Painel de controle e ajuste de parâmetros da frota"
       className="card bg-base-100 border-base-300/70 overflow-hidden rounded-xl border"
     >
-      <div className="border-base-300/60 bg-base-200/35 flex items-center justify-between border-b px-3.5 py-2.5">
+      <div className="border-base-300/60 bg-base-200/35 flex items-center justify-between border-b px-3.5 py-2">
         <div className="flex items-center gap-2">
           <SlidersHorizontal
             className="text-primary h-4 w-4 shrink-0"
@@ -88,179 +85,162 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
         </button>
       </div>
 
-      <div className="space-y-3 p-3.5 text-xs">
-        {onOpenWizard && (
-          <button
-            type="button"
-            onClick={onOpenWizard}
-            aria-haspopup="dialog"
-            className="btn btn-outline btn-primary btn-sm w-full justify-between gap-2 font-semibold"
-          >
-            <span className="flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Configurar minha frota</span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </button>
-        )}
-
-        <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
-          <div className="mb-1.5 flex items-center justify-between">
-            <label
-              htmlFor="tuner-fleet-size"
-              className="text-base-content text-xs font-semibold"
-            >
-              Tamanho da Frota
-            </label>
-            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
-              <DecimalInput
-                id="tuner-fleet-size"
-                integer
-                step={1}
-                min={1}
-                max={300}
-                value={fleetSize}
-                onChange={onFleetSizeChange}
-                aria-label="Tamanho da Frota (veículos)"
-                className="text-base-content w-14 bg-transparent text-right font-mono font-bold focus:outline-none"
-              />
-              <span className="text-base-content/75 text-xs">un</span>
+      <div className="space-y-2.5 p-3 text-xs">
+        <div className="bg-base-200/40 border-base-300/60 space-y-2.5 rounded-lg border p-2.5">
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label
+                htmlFor="tuner-fleet-size"
+                className="text-base-content text-xs font-semibold"
+              >
+                Tamanho da Frota
+              </label>
+              <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
+                <DecimalInput
+                  id="tuner-fleet-size"
+                  integer
+                  step={1}
+                  min={1}
+                  max={300}
+                  value={fleetSize}
+                  onChange={onFleetSizeChange}
+                  aria-label="Tamanho da Frota (veículos)"
+                  className="text-base-content w-14 bg-transparent text-right font-mono font-bold focus:outline-none"
+                />
+                <span className="text-base-content/75 text-xs">un</span>
+              </div>
             </div>
+            <RangeInput
+              min={1}
+              max={100}
+              value={fleetSize}
+              onChange={onFleetSizeChange}
+              aria-label="Tamanho da frota em número de cavalos mecânicos"
+            />
           </div>
-          <RangeInput
-            min={1}
-            max={100}
-            value={fleetSize}
-            onChange={onFleetSizeChange}
-            aria-label="Tamanho da frota em número de cavalos mecânicos"
-          />
-        </div>
 
-        <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
-          <div className="mb-1.5 flex items-center justify-between gap-1">
-            <label
-              htmlFor="tuner-mileage"
-              className="text-base-content text-xs font-semibold"
-            >
-              Distância Anual
-            </label>
-            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
-              <DecimalInput
-                id="tuner-mileage"
-                integer
-                min={mileageMin}
-                max={mileageMax}
-                step={5000}
-                value={annualDistance}
-                onChange={(val) => onGeneralChange('annual_distance_km', val)}
-                aria-label="Distância Anual (km)"
-                className="text-base-content w-22 bg-transparent text-right font-mono font-bold focus:outline-none"
-              />
-              <span className="text-base-content/75 text-xs">km</span>
+          <div className="border-base-300/50 border-t pt-2">
+            <div className="mb-1 flex items-center justify-between gap-1">
+              <label
+                htmlFor="tuner-mileage"
+                className="text-base-content text-xs font-semibold"
+              >
+                Distância Anual
+              </label>
+              <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
+                <DecimalInput
+                  id="tuner-mileage"
+                  integer
+                  min={mileageMin}
+                  max={mileageMax}
+                  step={5000}
+                  value={annualDistance}
+                  onChange={(val) => onGeneralChange('annual_distance_km', val)}
+                  aria-label="Distância Anual (km)"
+                  className="text-base-content w-22 bg-transparent text-right font-mono font-bold focus:outline-none"
+                />
+                <span className="text-base-content/75 text-xs">km</span>
+              </div>
             </div>
+            <RangeInput
+              min={mileageMin}
+              max={mileageMax}
+              step={5000}
+              value={Math.min(mileageMax, Math.max(mileageMin, annualDistance))}
+              onChange={(km) => onGeneralChange('annual_distance_km', km)}
+              aria-label="Quilometragem média anual por caminhão"
+            />
           </div>
-          <RangeInput
-            min={mileageMin}
-            max={mileageMax}
-            step={5000}
-            value={Math.min(mileageMax, Math.max(mileageMin, annualDistance))}
-            onChange={(km) => onGeneralChange('annual_distance_km', km)}
-            aria-label="Quilometragem média anual por caminhão"
-          />
-        </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
-            <div className="mb-1.5 flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-xs font-semibold">
+          <div className="border-base-300/50 grid grid-cols-2 gap-2 border-t pt-2">
+            <div>
+              <span className="text-base-content/75 mb-1 block text-xs font-semibold">
                 Horizonte
               </span>
+              <div className="flex gap-1" role="group" aria-label="Horizonte de análise">
+                {[5, 7, 10].map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    aria-pressed={horizonYears === h}
+                    onClick={() => onGeneralChange('horizon_years', h)}
+                    className={`flex-1 cursor-pointer rounded py-1 font-mono text-xs font-bold transition-colors ${
+                      horizonYears === h
+                        ? 'bg-primary text-primary-content'
+                        : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+                    }`}
+                  >
+                    {h}a
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex gap-1" role="group" aria-label="Horizonte de análise">
-              {[5, 7, 10].map((h) => (
+
+            <div className="flex flex-col justify-between">
+              <span className="text-base-content/75 mb-1 block text-xs font-semibold">
+                Desconto
+              </span>
+              <div className="bg-base-100 border-base-300 flex items-center justify-end gap-1 rounded border px-1.5 py-0.5">
+                <DecimalInput
+                  step={0.5}
+                  min={0}
+                  max={Number(
+                    ((params.general.discount_rate.max ?? 0.3) * 100).toFixed(4)
+                  )}
+                  value={Number((discountRate * 100).toFixed(4))}
+                  onChange={(pct) => {
+                    const maxFrac = params.general.discount_rate.max ?? 0.3;
+                    const clamped = Math.min(maxFrac, Math.max(0, pct / 100));
+                    onGeneralChange('discount_rate', clamped);
+                  }}
+                  className="text-base-content min-w-0 flex-1 bg-transparent text-right font-mono font-bold focus:outline-none"
+                  aria-label="Taxa de desconto anual real (% a.a.)"
+                />
+                <span className="text-base-content/75 shrink-0 text-xs">% a.a.</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-base-300/50 border-t pt-2">
+            <span className="text-base-content/80 mb-1 block text-xs font-semibold">
+              Cenário Residual
+            </span>
+            <div
+              className="grid grid-cols-3 gap-1"
+              role="group"
+              aria-label="Cenário de valor residual"
+            >
+              {(
+                [
+                  { id: 'low', label: 'Baixo (-15pp)' },
+                  { id: 'base', label: 'Base' },
+                  { id: 'high', label: 'Alto (+15pp)' },
+                ] as const
+              ).map((opt) => (
                 <button
-                  key={h}
+                  key={opt.id}
                   type="button"
-                  aria-pressed={horizonYears === h}
-                  onClick={() => onGeneralChange('horizon_years', h)}
-                  className={`flex-1 cursor-pointer rounded py-1 font-mono text-xs font-bold transition-colors ${
-                    horizonYears === h
+                  onClick={() => onResidualScenarioChange(opt.id)}
+                  aria-pressed={residualScenario === opt.id}
+                  className={`cursor-pointer rounded py-1 text-xs font-bold transition-colors ${
+                    residualScenario === opt.id
                       ? 'bg-primary text-primary-content'
                       : 'bg-base-100 text-base-content/75 hover:bg-base-200'
                   }`}
                 >
-                  {h}a
+                  {opt.label}
                 </button>
               ))}
             </div>
           </div>
-
-          <div className="bg-base-200/45 border-base-300/60 flex flex-col justify-between rounded-lg border p-2.5">
-            <div className="mb-1 flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-xs font-semibold">Desconto</span>
-            </div>
-            <div className="bg-base-100 border-base-300 flex items-center justify-end gap-1 rounded border px-2 py-1">
-              <DecimalInput
-                step={0.5}
-                min={0}
-                max={Number(((params.general.discount_rate.max ?? 0.3) * 100).toFixed(4))}
-                value={Number((discountRate * 100).toFixed(4))}
-                onChange={(pct) => {
-                  const maxFrac = params.general.discount_rate.max ?? 0.3;
-                  const clamped = Math.min(maxFrac, Math.max(0, pct / 100));
-                  onGeneralChange('discount_rate', clamped);
-                }}
-                className="text-base-content min-w-0 flex-1 bg-transparent text-right font-mono font-bold focus:outline-none"
-                aria-label="Taxa de desconto anual real (% a.a.)"
-              />
-              <span className="text-base-content/75 shrink-0 text-xs">% a.a.</span>
-            </div>
-          </div>
         </div>
 
-        <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
-          <div className="mb-1.5 flex items-center justify-between gap-1">
-            <span className="text-base-content/80 text-xs font-semibold">
-              Cenário Residual
-            </span>
-          </div>
-          <div
-            className="grid grid-cols-3 gap-1"
-            role="group"
-            aria-label="Cenário de valor residual"
-          >
-            {(
-              [
-                { id: 'low', label: 'Baixo (-15pp)' },
-                { id: 'base', label: 'Base' },
-                { id: 'high', label: 'Alto (+15pp)' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onResidualScenarioChange(opt.id)}
-                aria-pressed={residualScenario === opt.id}
-                className={`cursor-pointer rounded py-1 text-xs font-bold transition-colors ${
-                  residualScenario === opt.id
-                    ? 'bg-primary text-primary-content'
-                    : 'bg-base-100 text-base-content/75 hover:bg-base-200'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <EnergyPricesSection
+        <FuelParametersSection
           params={params}
           onVehicleChange={onVehicleChange}
           activePriceWindow={activePriceWindow}
           onApplyHistoricalPrices={onApplyHistoricalPrices}
         />
-
-        <ConsumptionSection params={params} onVehicleChange={onVehicleChange} />
 
         <VehicleQuickEditor
           params={params}
