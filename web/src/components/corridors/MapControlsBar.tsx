@@ -3,11 +3,26 @@ import { Fuel, Zap } from 'lucide-react';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 import { RangeInput } from '../common/RangeSlider';
-import type { CoverageRadiusMode } from '../../lib/utils/geo';
+import {
+  DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM,
+  DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
+  NOMINAL_BIO_GNC_AUTONOMY_KM,
+  type CoverageRadiusMode,
+} from '../../lib/utils/geo';
 
 const AUTONOMY_PRESETS = [
-  { id: 'bev', label: 'Elétrico BEV', km: 350 },
-  { id: 'bio-gnc', label: 'Biometano Bio-GNC', km: 650 },
+  {
+    id: 'bev',
+    label: 'Elétrico BEV',
+    km: DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM,
+    title: 'Autonomia de referência Sany SE 588 carregado (V08)',
+  },
+  {
+    id: 'bio-gnc',
+    label: 'Biometano Bio-GNC',
+    km: DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
+    title: `Autonomia operacional com reserva (~8% abaixo dos ${NOMINAL_BIO_GNC_AUTONOMY_KM} km nominais de catálogo do Scania G 460 — V07)`,
+  },
 ] as const;
 
 interface MapControlsBarProps {
@@ -109,7 +124,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
               htmlFor="autonomy-slider"
               className="text-base-content/75 text-xs font-bold tracking-wider uppercase"
             >
-              Autonomia
+              Autonomia Útil
             </label>
             <span className="text-primary font-mono font-bold">
               {formatNumber(autonomyKm, 0)} km
@@ -123,25 +138,25 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           >
             <button
               type="button"
-              onClick={() => onRadiusModeChange('half')}
-              aria-pressed={radiusMode === 'half'}
+              onClick={() => onRadiusModeChange('safe')}
+              aria-pressed={radiusMode === 'safe'}
               className={`join-item btn btn-xs ${
-                radiusMode === 'half' ? 'btn-primary' : 'btn-outline border-base-300'
+                radiusMode === 'safe' ? 'btn-primary' : 'btn-outline border-base-300'
               }`}
-              title="Raio = Autonomia / 2 (margem segura / ida e volta)"
+              title={`Raio = ¼ da autonomia (${formatNumber(autonomyKm / 4, 0)} km em linha reta; distância máx. entre hubs: ${formatNumber(autonomyKm / 2, 0)} km — considera reserva e sinuosidade rodoviária)`}
             >
-              Raio ½ ({formatNumber(autonomyKm / 2, 0)} km)
+              Margem segura ({formatNumber(autonomyKm / 4, 0)} km)
             </button>
             <button
               type="button"
-              onClick={() => onRadiusModeChange('full')}
-              aria-pressed={radiusMode === 'full'}
+              onClick={() => onRadiusModeChange('jump')}
+              aria-pressed={radiusMode === 'jump'}
               className={`join-item btn btn-xs ${
-                radiusMode === 'full' ? 'btn-primary' : 'btn-outline border-base-300'
+                radiusMode === 'jump' ? 'btn-primary' : 'btn-outline border-base-300'
               }`}
-              title="Raio = 1× Autonomia (salto contínuo entre postos)"
+              title={`Raio = ½ da autonomia (${formatNumber(autonomyKm / 2, 0)} km em linha reta; distância máx. entre hubs: ${formatNumber(autonomyKm, 0)} km — limite contínuo sem folga ou ida e volta de um único hub)`}
             >
-              1× ({formatNumber(autonomyKm, 0)} km)
+              Salto limite ({formatNumber(autonomyKm / 2, 0)} km)
             </button>
           </div>
         </div>
@@ -149,7 +164,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
         <RangeInput
           id="autonomy-slider"
           min={200}
-          max={1500}
+          max={1000}
           step={50}
           value={autonomyKm}
           onChange={onAutonomyKmChange}
@@ -164,6 +179,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
             <button
               key={preset.id}
               type="button"
+              title={preset.title}
               aria-pressed={autonomyKm === preset.km}
               onClick={() => onAutonomyKmChange(preset.km)}
               className={`btn btn-xs ${

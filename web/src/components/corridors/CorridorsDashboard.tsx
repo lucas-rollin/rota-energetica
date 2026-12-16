@@ -29,7 +29,7 @@ interface CorridorsDashboardProps {
 const POWERTRAIN_ORDER = ['biometano', 'eletrico', 'diesel'] as const;
 
 const REFERENCE_METRICS_NOTE =
-  'Classificação baseada nos parâmetros padrão de referência (Bio-GNC 650 km · BEV 350 km), podendo divergir da cobertura personalizada exibida no mapa.';
+  'Referência: Bio-GNC 600 km úteis (650 km nominais, V07) · BEV 350 km (V08); pode divergir da cobertura personalizada no mapa.';
 
 const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   corridorsData = CORRIDORS_DATA,
@@ -285,10 +285,14 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         <p>
           <strong>Cobertura espacial e desertos operacionais:</strong> considera apenas
           pontos operacionais dentro de um buffer lateral máximo de{' '}
-          {DEFAULT_CORRIDOR_DETOUR_KM} km perpendicular ao traçado da rota. A
-          classificação depende exclusivamente do percentual coberto para o raio
-          selecionado (autonomia plena ou ida e volta) e da posição dos trechos sem
-          alcance: 100% indica cobertura contínua; entre{' '}
+          {DEFAULT_CORRIDOR_DETOUR_KM} km perpendicular ao traçado da rota. Como dois
+          anéis contíguos se tocam a uma distância geodésica de <code>2×R</code>, o modo{' '}
+          <em>Margem segura</em> usa <code>R = Autonomia / 4</code> (espaçamento máximo de{' '}
+          <code>Autonomia / 2</code> em linha reta, acomodando reserva operacional e
+          sinuosidade rodoviária de ~20–30%) e o modo <em>Salto limite</em> usa{' '}
+          <code>R = Autonomia / 2</code> (limite contínuo sem folga entre hubs ou ida e
+          volta de um único ponto). A classificação depende do percentual coberto e da
+          posição dos trechos sem alcance: 100% indica cobertura contínua; entre{' '}
           {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}% e &lt;100%, distingue lacuna nas
           extremidades (apenas pontas descobertas) de descontinuidade no traçado
           (interrupção intermediária); abaixo de {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}%
@@ -302,10 +306,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           operacionais não contam na cobertura. Hubs GNV baseados apenas no cadastro ANP (
           <code>I07</code>) recebem selo <em>Ilustrativa</em> para prontidão de alta vazão
           pesada, pois o cadastro oficial não discrimina bicos para caminhões (diferente
-          dos levantamentos de distribuidoras como <code>I09</code>, <code>I15</code> e{' '}
-          <code>I16</code>). Cerca de 80% dos hubs mapeados ficam no Sudeste e Sul; não há
-          carregadores HPC cadastrados no Centro-Oeste e a Região Norte ainda não conta
-          com eixos ou estações mapeadas nesta versão.
+          dos levantamentos de distribuidoras como <code>I09</code>, <code>I15</code>,{' '}
+          <code>I16</code> e <code>I17</code>). Cerca de 80% dos hubs mapeados ficam no
+          Sudeste e Sul; não há carregadores HPC cadastrados no Centro-Oeste e a Região
+          Norte ainda não conta com eixos ou estações mapeadas nesta versão.
         </p>
         <p>
           <strong>Proxies HPC e gargalos de rede elétrica:</strong> todos os pontos{' '}
@@ -317,7 +321,8 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         </p>
         <p>
           <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa
-          usa autonomias padrão (Bio-GNC 650 km · BEV 350 km), penalidades de carga útil
+          usa autonomias padrão (Bio-GNC 650 km nominais de catálogo V07 / 600 km
+          operacionais com reserva no mapa · BEV 350 km V08), penalidades de carga útil
           sob a Lei da Balança (CONTRAN 882/2021) e reduções de CO₂eq sincronizadas às
           premissas do simulador TCO, podendo divergir da cobertura personalizada exibida
           no mapa.

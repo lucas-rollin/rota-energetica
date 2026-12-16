@@ -155,6 +155,8 @@ describe('corridorMapOption.ts', () => {
     expect(bioTooltip).toContain('Posto Bio &amp; GNV');
     expect(bioTooltip).toContain('km 210');
     expect(bioTooltip).toContain('Rede Verde');
+    expect(bioTooltip).toContain('raio 150 km');
+    expect(bioTooltip).toContain('salto máx. 300 km');
 
     const fallbackTooltip = tooltip.formatter({ name: '<Corredor>' });
     expect(fallbackTooltip).toBe('&lt;Corredor&gt;');

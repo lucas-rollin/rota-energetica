@@ -58,9 +58,51 @@ describe('geo utilities', () => {
     expect(dist).toBeLessThan(370);
   });
 
-  it('computes effective radius for full vs half mode', () => {
-    expect(getEffectiveRadiusKm(900, 'full')).toBe(900);
-    expect(getEffectiveRadiusKm(900, 'half')).toBe(450);
+  it('computes effective radius for safe vs jump mode (never exceeding half autonomy)', () => {
+    expect(getEffectiveRadiusKm(600, 'safe')).toBe(150);
+    expect(getEffectiveRadiusKm(600, 'jump')).toBe(300);
+    expect(getEffectiveRadiusKm(900, 'safe')).toBe(225);
+    expect(getEffectiveRadiusKm(900, 'jump')).toBe(450);
+  });
+
+  it('never marks a 1,000 km station gap as covered for a 600 km truck', () => {
+    const longCorridor: FreightCorridor = {
+      ...MOCK_CORRIDOR,
+      id: 'long-gap',
+      distance_km: 1000,
+      route_waypoints: [
+        [-49.0, -25.0],
+        [-49.0, -34.0], // ~1,000 km south along meridian
+      ],
+    };
+    const northStation: FuelStation = {
+      ...MOCK_STATION_SP,
+      id: 'st-north',
+      latitude: -25.0,
+      longitude: -49.0,
+    };
+    const southStation: FuelStation = {
+      ...MOCK_STATION_SP,
+      id: 'st-south',
+      latitude: -34.0,
+      longitude: -49.0,
+    };
+
+    const jumpStats = computeCorridorCoverageStats(
+      longCorridor,
+      [northStation, southStation],
+      getEffectiveRadiusKm(600, 'jump')
+    );
+    expect(jumpStats.coveredPercent).toBeLessThan(70);
+    expect(jumpStats.maxUncoveredSpanKm).toBeGreaterThan(350);
+
+    const safeStats = computeCorridorCoverageStats(
+      longCorridor,
+      [northStation, southStation],
+      getEffectiveRadiusKm(600, 'safe')
+    );
+    expect(safeStats.hasOperationalDesert).toBe(true);
+    expect(safeStats.coveredPercent).toBeLessThan(40);
   });
 
   it('builds a closed geodesic ring matching the requested radius', () => {

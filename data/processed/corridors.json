@@ -510,7 +510,7 @@
       ],
       "refueling_points": {
         "diesel": "45+ postos estruturados ao longo da BR-470 e BR-282",
-        "biomethane_cng": "2 hubs operacionais de alta vazão concentrados no Vale do Itajaí e litoral (Blumenau e Itajaí — SCGÁS); sem postos públicos de GNV no Planalto/Oeste até Chapecó",
+        "biomethane_cng": "3 hubs operacionais de alta vazão entre o litoral e o Alto Vale (Itajaí, Blumenau e Rio do Sul/Pouso Redondo — SCGÁS); sem postos públicos de GNV do Meio-Oeste até Chapecó",
         "electric_hpc": "1 proxy HPC >150 kW no litoral (Itajaí, I01); deserto completo de HPC pesado da Serra/Planalto ao Oeste catarinense"
       },
       "powertrain_evaluations": {
@@ -538,6 +538,7 @@
       },
       "source_ids": [
         "I12",
+        "I17",
         "P09",
         "V01",
         "V10",
@@ -945,7 +946,7 @@
       ],
       "refueling_points": {
         "diesel": "85+ postos estruturados",
-        "biomethane_cng": "7 hubs operacionais contínuos (Canoas, Osório, Criciúma, Palhoça, Itajaí, Joinville e São José dos Pinhais) cobrindo RS, SC e PR",
+        "biomethane_cng": "9 hubs operacionais contínuos (Canoas, Osório, Sombrio/Passo de Torres, Criciúma, Tubarão/Jaguaruna, Palhoça, Itajaí, Joinville e São José dos Pinhais) cobrindo RS, SC e PR",
         "electric_hpc": "2 proxies HPC pesados (Itajaí 240 kW e Curitiba 250 kW) + 3 pontos leves de 180–200 kW (POA, Florianópolis e Joinville, I01); cobertura pesada incompleta no RS"
       },
       "powertrain_evaluations": {
@@ -974,6 +975,128 @@
       "source_ids": [
         "I12",
         "I09",
+        "I17",
+        "P09",
+        "I01"
+      ]
+    },
+    {
+      "id": "br116-sul",
+      "name": "Eixo Planalto Sul — BR-116 (PR–SC–RS)",
+      "origin": "Curitiba (PR)",
+      "destination": "Porto Alegre (RS) via Lages (SC)",
+      "distance_km": 710.0,
+      "cargo_profile": "Madeira, papel e celulose, hortifrúti serrano, autopeças e rota interior alternativa entre PR, SC e RS",
+      "typical_pbtc": "45t a 57t (Cavalo mecânico 6x2 / Bitrem)",
+      "highways": [
+        "BR-116"
+      ],
+      "route_waypoints": [
+        [
+          -49.273,
+          -25.428
+        ],
+        [
+          -49.203,
+          -25.531
+        ],
+        [
+          -49.307,
+          -25.658
+        ],
+        [
+          -49.498,
+          -25.873
+        ],
+        [
+          -49.805,
+          -26.111
+        ],
+        [
+          -50.145,
+          -26.37
+        ],
+        [
+          -50.231,
+          -26.462
+        ],
+        [
+          -50.427,
+          -26.961
+        ],
+        [
+          -50.362,
+          -27.585
+        ],
+        [
+          -50.326,
+          -27.816
+        ],
+        [
+          -50.512,
+          -27.935
+        ],
+        [
+          -50.934,
+          -28.512
+        ],
+        [
+          -51.068,
+          -28.971
+        ],
+        [
+          -51.179,
+          -29.168
+        ],
+        [
+          -51.112,
+          -29.376
+        ],
+        [
+          -51.131,
+          -29.687
+        ],
+        [
+          -51.184,
+          -29.918
+        ],
+        [
+          -51.218,
+          -30.035
+        ]
+      ],
+      "refueling_points": {
+        "diesel": "70+ postos rodoviários ao longo da BR-116 (Planalto Norte, Serra Catarinense e Campos de Cima da Serra)",
+        "biomethane_cng": "3 hubs operacionais de alta vazão (São José dos Pinhais/PR, Lages/SC e Canoas/RS); vãos intermediários no Planalto Norte e Serra Gaúcha",
+        "electric_hpc": "1 proxy HPC pesado na ponta de Curitiba (250 kW, I01) e 1 ponto urbano de 200 kW em Porto Alegre (não adequado a pesados); deserto completo de HPC no trecho catarinense e gaúcho da BR-116"
+      },
+      "powertrain_evaluations": {
+        "biometano": {
+          "feasibility_label": "Viável com Apoio em Lages",
+          "stops_description": "1 parada estratégica em Lages (SC) entre Curitiba e Porto Alegre",
+          "refuel_time_minutes": 20,
+          "payload_penalty_kg": -280.0,
+          "emission_reduction_percent": 87.6
+        },
+        "diesel": {
+          "feasibility_label": "Operacional Padrão",
+          "stops_description": "1 parada regular",
+          "refuel_time_minutes": 15,
+          "payload_penalty_kg": 0.0,
+          "emission_reduction_percent": 0.0
+        },
+        "eletrico": {
+          "feasibility_label": "Inviável no Curto Prazo (Apenas Ponta PR)",
+          "stops_description": "2 a 3 recargas rápidas com deserto na Serra Catarinense e Gaúcha",
+          "refuel_time_minutes": 150,
+          "payload_penalty_kg": -2400.0,
+          "emission_reduction_percent": 90.5
+        }
+      },
+      "source_ids": [
+        "I12",
+        "I09",
+        "I17",
         "P09",
         "I01"
       ]

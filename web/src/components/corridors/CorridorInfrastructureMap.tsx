@@ -8,6 +8,7 @@ import {
   buildCorridorCoverageSegments,
   computeCorridorCoverageStats,
   createGeodesicCircleCoords,
+  DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
   filterOperationalStations,
   getCorridorViewport,
   getEffectiveRadiusKm,
@@ -66,8 +67,10 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
   const [onlyHighFlowTruckReady, setOnlyHighFlowTruckReady] = useState<boolean>(true);
   const [onlySelectedCorridorStations, setOnlySelectedCorridorStations] =
     useState<boolean>(false);
-  const [autonomyKm, setAutonomyKm] = useState<number>(650);
-  const [radiusMode, setRadiusMode] = useState<CoverageRadiusMode>('half');
+  const [autonomyKm, setAutonomyKm] = useState<number>(
+    DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM
+  );
+  const [radiusMode, setRadiusMode] = useState<CoverageRadiusMode>('safe');
   const [showUnifiedCoverage, setShowUnifiedCoverage] = useState<boolean>(false);
   const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const [tableUfFilter, setTableUfFilter] = useState<string>('TODOS');
@@ -209,7 +212,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
     const coverageModeLabel = showUnifiedCoverage
       ? ' Área combinada de cobertura visível para todos os pontos filtrados.'
       : '';
-    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia de ${formatNumber(autonomyKm, 0)} km (raio de cobertura de ${formatNumber(effectiveRadiusKm, 0)} km). Cobertura estimada do eixo: ${coveredPctLabel}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.${coverageModeLabel}`;
+    return `Mapa de cobertura para ${selectedCorridor.name} (${formatNumber(selectedCorridor.distance_km, 0)} km) considerando ${netLabel}, autonomia útil de ${formatNumber(autonomyKm, 0)} km (raio geodésico de ${formatNumber(effectiveRadiusKm, 0)} km; espaçamento máximo entre hubs de ${formatNumber(effectiveRadiusKm * 2, 0)} km). Cobertura estimada do eixo: ${coveredPctLabel}%, com maior trecho sem cobertura de ${formatNumber(coverageStats.maxUncoveredSpanKm, 0)} km.${coverageModeLabel}`;
   }, [
     selectedCorridor,
     showBiomethaneCng,
