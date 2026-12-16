@@ -26,7 +26,7 @@ export const METHODOLOGY_LIMITATIONS = [
   {
     id: TCO_BOUNDARY_LIMITATION_ID,
     title: '5. Fronteira do TCO',
-    body: 'No cenário padrão em bomba, exclui CAPEX de infraestrutura própria (disponível como parâmetro opcional diluído na frota N, pré-preenchido em Garagem SC TG6), energia elétrica de compressão no GNV, substituição intermediária de baterias (relevante em horizontes ≥ 7 anos), financiamento, seguros e impostos sobre propriedade.',
+    body: 'No cenário padrão em bomba, exclui CAPEX de infraestrutura própria (disponível como parâmetro opcional diluído na frota N, pré-preenchido em Garagem SC TG6), energia elétrica de compressão no GNV, substituição intermediária de baterias (limitação de fronteira similar ao NREL V13; risco crescente em horizontes ≥ 7 anos ou ≥ 800 mil km acumulados, conforme química LFP/NMC e garantia), financiamento, seguros e impostos sobre propriedade.',
   },
   {
     id: 6,

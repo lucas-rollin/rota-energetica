@@ -72,16 +72,24 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       context: 'Valor residual de referência (FIPE)',
     },
     {
+      id: vehicles.diesel.vehicle_purchase_price.source_id,
+      context: 'Especificações Scania R 460 Super (Diesel Euro 6)',
+    },
+    {
       id: 'V07',
-      context: 'Especificações Scania R/G 460 (Diesel e Gás)',
+      context: 'Especificações Scania G 460 (Gás / Biometano)',
     },
     {
       id: vehicles.eletrico.vehicle_purchase_price.source_id,
       context: 'Especificações Sany SE 588 (Elétrico)',
     },
     {
-      id: vehicles.diesel.consumption?.source_id ?? 'V02',
-      context: 'Consumo ilustrativo de veículos pesados',
+      id: vehicles.diesel.consumption?.source_id ?? 'V11',
+      context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
+    },
+    {
+      id: vehicles.eletrico.consumption?.source_id ?? 'V12',
+      context: 'Consumo e eficiência de recarga BEV (ICCT)',
     },
     {
       id: 'V03',
@@ -90,6 +98,10 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     {
       id: vehicles.gnv.vehicle_purchase_price.source_id,
       context: 'Referência de aquisição de veículos a gás',
+    },
+    {
+      id: 'V13',
+      context: 'Penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
     },
     {
       id: 'I18',
@@ -138,9 +150,11 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         valor residual do veículo em três cenários (−15 p.p., Base, +15 p.p.). A curva de{' '}
         <em>payback</em> acompanha o desembolso descontado acumulado (aquisição + eventual
         infraestrutura + operação) e aplica a revenda ao final do horizonte. Exclui
-        substituição intermediária de baterias no BEV (relevante em horizontes ≥ 7 anos),
-        energia elétrica de compressão do GNV em garagem, reforço de rede, financiamento,
-        seguros, IPVA e perda de receita por carga útil.
+        substituição intermediária de baterias no BEV (limitação de fronteira similar ao
+        NREL V13 §2.3.2/§6; atenção especial em horizontes ≥ 7 anos ou ≥ 800 mil km
+        acumulados, conforme química LFP/NMC, garantia e recarga rápida), energia elétrica
+        de compressão do GNV em garagem, reforço de rede, financiamento, seguros, IPVA e
+        perda de receita por carga útil.
       </p>
       <p>
         <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa

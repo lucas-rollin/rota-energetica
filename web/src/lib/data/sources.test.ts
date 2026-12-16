@@ -60,9 +60,9 @@ describe('sources integrity', () => {
       expect(s.name).toBeDefined();
       expect(s.publisher).toBeDefined();
       expect(s.description).toBeDefined();
-      if (s.url) {
-        expect(s.url).toMatch(/^https?:\/\//);
-      }
+      expect(s.url, `Source '${s.id}' must include a direct reference URL`).toMatch(
+        /^https?:\/\//
+      );
       expect(['Primária', 'Adaptada', 'Ilustrativa']).toContain(s.badge);
       expect(s.category).toBeDefined();
       expect(s.terms).toBeDefined();

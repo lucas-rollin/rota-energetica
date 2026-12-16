@@ -165,7 +165,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
             {item.badge}
           </span>
 
-          <SourceRef id={item.source_id} context={label} />
+          <SourceRef id={item.source_id} context={label} note={item.notes} />
         </div>
       </div>
 

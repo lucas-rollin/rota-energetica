@@ -47,8 +47,12 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       context: 'Fator de geração direta SIN — MCTI/SIRENE',
     },
     {
-      id: parameters.vehicles.diesel.consumption?.source_id ?? 'V02',
-      context: 'Consumo ilustrativo de veículos pesados',
+      id: parameters.vehicles.diesel.consumption?.source_id ?? 'V11',
+      context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
+    },
+    {
+      id: parameters.vehicles.eletrico.consumption?.source_id ?? 'V12',
+      context: 'Consumo e eficiência de recarga BEV (ICCT)',
     },
     {
       id: pollutantsSourceId,

@@ -100,9 +100,9 @@
       "consumption": {
         "value": 2.5,
         "unit": "km/L",
-        "source_id": "V02",
+        "source_id": "V11",
         "badge": "Ilustrativa",
-        "notes": "Consumo médio típico de cavalo mecânico 6x2/6x4 carregado (referência de classe: Scania R 460 A6x2NA Super)",
+        "notes": "Consumo médio ilustrativo de cavalo mecânico 6x2/6x4 carregado (classe Scania R 460 Super V02; ordem de grandeza alinhada a ciclos rodoviários de conjuntos 40 t no JEC/Concawe v5 V11; editável conforme PBTC e rota)",
         "min": 1.5,
         "max": 4.0,
         "step": 0.1
@@ -152,7 +152,7 @@
         "unit": "kg",
         "source_id": "V10",
         "badge": "Primária",
-        "notes": "Linha de base de referência de capacidade de carga líquida útil (PBTC 45t a 74t)",
+        "notes": "Linha de base de referência de capacidade de carga líquida útil sob a Lei da Balança (PBTC 45 t a 74 t)",
         "min": 0.0,
         "max": 0.0,
         "step": 50.0
@@ -183,9 +183,9 @@
       "consumption": {
         "value": 2.3,
         "unit": "km/m³",
-        "source_id": "V02",
+        "source_id": "V11",
         "badge": "Ilustrativa",
-        "notes": "Consumo rodoviário de cavalo mecânico a gás ciclo Otto Euro VI (classe Scania G 460 A6x2NA; ~13,9% de penalidade energética frente ao diesel 2,5 km/L, alinhado a estudos ICCT/Concawe)",
+        "notes": "Consumo rodoviário ilustrativo de cavalo mecânico a gás ciclo Otto Euro VI (classe Scania G 460 A6x2NA V07; ~13,9% de penalidade energética frente ao diesel 2,5 km/L, coerente com a penalidade de motores a gás ciclo Otto no JEC/Concawe v5 V11)",
         "min": 1.2,
         "max": 3.5,
         "step": 0.1
@@ -243,10 +243,10 @@
       "payload_penalty_kg": {
         "value": -350.0,
         "unit": "kg",
-        "source_id": "V10",
-        "badge": "Adaptada",
-        "notes": "Peso adicional dos cilindros de aço/compósito de GNV comprimido",
-        "min": -800.0,
+        "source_id": "V13",
+        "badge": "Ilustrativa",
+        "notes": "Estimativa ilustrativa da penalidade líquida de carga útil frente ao diesel (cilindros de GNC + suportes menos tanques de diesel/ARLA, sob tetos de PBTC da Lei da Balança V10 e estrutura de penalidade de tara em NREL V13). Varia de ~300 kg (8 cilindros / compósitos) até ~800–1.000 kg em configurações de aço de maior autonomia; a ficha Scania G 460 (V07) não informa tara.",
+        "min": -1200.0,
         "max": 0.0,
         "step": 50.0
       },
@@ -324,12 +324,12 @@
         "step": 0.05
       },
       "payload_penalty_kg": {
-        "value": -280.0,
+        "value": -350.0,
         "unit": "kg",
-        "source_id": "V10",
-        "badge": "Adaptada",
-        "notes": "Peso adicional do conjunto de cilindros de alta pressão (tipo 4 fibra de carbono)",
-        "min": -800.0,
+        "source_id": "V13",
+        "badge": "Ilustrativa",
+        "notes": "Mesmo cavalo mecânico a gás do cenário GNV (mesmos cilindros e tara; abastecer biometano em vez de GNV não altera o peso do veículo). Estimativa ilustrativa editável sob a Lei da Balança (V10) e referência NREL (V13), variando conforme quantidade e material dos cilindros.",
+        "min": -1200.0,
         "max": 0.0,
         "step": 50.0
       },
@@ -359,9 +359,9 @@
       "consumption": {
         "value": 0.8,
         "unit": "km/kWh",
-        "source_id": "V02",
+        "source_id": "V12",
         "badge": "Ilustrativa",
-        "notes": "Equivalente a 1,25 kWh/km em cavalo mecânico rodoviário. Em pack nominal de 588 kWh (V08) com janela operacional de 80% (~470 kWh úteis), corresponde a ~376 km; a autonomia declarada de ~350 km carregado inclui margem topográfica/reserva (~0,74 km/kWh líquidos).",
+        "notes": "Equivalente a 1,25 kWh/km em cavalo mecânico rodoviário (dentro da faixa ~1,1–1,4 kWh/km do estudo ICCT V12). Em pack nominal de 588 kWh (V08) com janela operacional de 80% (~470 kWh úteis), corresponde a ~376 km; a autonomia declarada de ~350 km carregado inclui margem topográfica/reserva (~0,74 km/kWh líquidos).",
         "min": 0.4,
         "max": 1.5,
         "step": 0.05
@@ -419,9 +419,9 @@
       "charging_efficiency": {
         "value": 0.9,
         "unit": "fração",
-        "source_id": "V02",
+        "source_id": "V12",
         "badge": "Ilustrativa",
-        "notes": "Eficiência combinada do carregador à bateria (perdas térmicas e de conversão AC/DC em recarga pesada)",
+        "notes": "Eficiência combinada do carregador à bateria (perdas térmicas e de conversão AC/DC em recarga pesada; faixa de 85%–90% em estudos ICCT V12)",
         "min": 0.75,
         "max": 0.98,
         "step": 0.01
@@ -429,9 +429,9 @@
       "payload_penalty_kg": {
         "value": -2400.0,
         "unit": "kg",
-        "source_id": "V10",
-        "badge": "Adaptada",
-        "notes": "Penalidade líquida de carga útil devido ao peso das baterias (pack de 540-588 kWh) sob a Lei da Balança sem tolerância especial de PBTC",
+        "source_id": "V13",
+        "badge": "Ilustrativa",
+        "notes": "Estimativa ilustrativa da penalidade líquida de carga útil pela tara do pack de baterias (ex.: Sany SE 588 declara 12,9 t em ordem de marcha em V08, ~2,4 t acima de um cavalo mecânico diesel 6x4 típico) sob a Lei da Balança (V10) sem tolerância especial de PBTC para elétricos (metodologia de penalidade de tara em NREL V13).",
         "min": -4000.0,
         "max": -1000.0,
         "step": 100.0
