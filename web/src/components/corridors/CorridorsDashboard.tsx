@@ -26,7 +26,7 @@ interface CorridorsDashboardProps {
   parameters?: SimulationParameters;
 }
 
-const POWERTRAIN_ORDER = ['biometano', 'eletrico', 'diesel'] as const;
+const POWERTRAIN_ORDER = ['diesel', 'biometano', 'eletrico'] as const;
 
 const REFERENCE_METRICS_NOTE =
   'Referência: Bio-GNC 600 km úteis (650 km nominais, V07) · BEV 350 km (V08); pode divergir da cobertura personalizada no mapa.';
@@ -65,7 +65,7 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       metrics: {
         biometano: {
           payloadPenaltyKg:
-            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? -280,
+            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? -350,
           emissionReductionPercent: toReductionPct(sim.biometano.emissionsGPerKm),
         },
         eletrico: {
@@ -322,10 +322,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         <p>
           <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa
           usa autonomias padrão (Bio-GNC 650 km nominais de catálogo V07 / 600 km
-          operacionais com reserva no mapa · BEV 350 km V08), penalidades de carga útil
-          sob a Lei da Balança (CONTRAN 882/2021) e reduções de CO₂eq sincronizadas às
-          premissas do simulador TCO, podendo divergir da cobertura personalizada exibida
-          no mapa.
+          operacionais com reserva no mapa · BEV 350 km V08), penalidades ilustrativas de
+          carga útil sob a Lei da Balança (CONTRAN 882/2021, V10/V13; mesmo veículo e tara
+          para GNV e biometano) e reduções de CO₂eq sincronizadas às premissas do
+          simulador TCO, podendo divergir da cobertura personalizada exibida no mapa.
         </p>
       </ChapterMethodology>
     </div>

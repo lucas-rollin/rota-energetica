@@ -17,7 +17,7 @@ import {
 } from '../../../lib/calc/sensitivity';
 import type { AlternativeId, SimulationParameters } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
-import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { ChartContainer } from '../../common/ChartContainer';
 import { useEChartsInstance } from '../../common/useEChartsInstance';
@@ -59,12 +59,17 @@ interface TcoComparisonChartProps {
 
 type TcoMetricMode = TcoBreakdownMode | 'sensitivity';
 
-const ALTERNATIVES: { id: AlternativeId; name: string }[] = [
-  { id: 'diesel', name: FUEL_THEME.diesel.label },
-  { id: 'gnv', name: 'GNV' },
-  { id: 'biometano', name: 'Biometano' },
-  { id: 'eletrico', name: 'Elétrico' },
-];
+const SHORT_ALT_LABELS: Record<AlternativeId, string> = {
+  diesel: FUEL_THEME.diesel.label,
+  gnv: 'GNV',
+  biometano: 'Biometano',
+  eletrico: 'Elétrico',
+};
+
+const ALTERNATIVES: { id: AlternativeId; name: string }[] = FUEL_ORDER.map((id) => ({
+  id,
+  name: SHORT_ALT_LABELS[id],
+}));
 
 const ALT_NAMES: Record<ComparableAlternativeId, string> = {
   gnv: 'GNV',

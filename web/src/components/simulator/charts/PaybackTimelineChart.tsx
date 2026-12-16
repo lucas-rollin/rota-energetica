@@ -16,7 +16,12 @@ import {
   calculateYearlyCumulativeCosts,
   getDieselPaybackOutcomes,
 } from '../../../lib/calc/payback';
-import { FUEL_THEME, getDieselLabel, getFuelHex } from '../../../lib/theme/fuels';
+import {
+  FUEL_ORDER,
+  FUEL_THEME,
+  getDieselLabel,
+  getFuelHex,
+} from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import { formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { ChartContainer, type ChartTableData } from '../../common/ChartContainer';
@@ -40,12 +45,17 @@ interface PaybackTimelineChartProps {
   fleetSize?: number;
 }
 
-const ALTERNATIVE_IDS: { id: AlternativeId; name: string }[] = [
-  { id: 'diesel', name: FUEL_THEME.diesel.label },
-  { id: 'gnv', name: 'GNV' },
-  { id: 'biometano', name: 'Biometano' },
-  { id: 'eletrico', name: 'Elétrico' },
-];
+const SHORT_ALT_LABELS: Record<AlternativeId, string> = {
+  diesel: FUEL_THEME.diesel.label,
+  gnv: 'GNV',
+  biometano: 'Biometano',
+  eletrico: 'Elétrico',
+};
+
+const ALTERNATIVE_IDS: { id: AlternativeId; name: string }[] = FUEL_ORDER.map((id) => ({
+  id,
+  name: SHORT_ALT_LABELS[id],
+}));
 
 export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   results,

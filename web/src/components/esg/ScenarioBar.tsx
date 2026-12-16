@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { ALTERNATIVE_FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 import { RangeSlider } from '../common/RangeSlider';
 
@@ -19,11 +19,12 @@ interface ScenarioBarProps {
   onSyncWithSimulator?: () => void;
 }
 
-const FUEL_OPTIONS: { id: EsgTargetFuel; label: string }[] = [
-  { id: 'biometano', label: 'Biometano' },
-  { id: 'eletrico', label: 'Elétrico (BEV)' },
-  { id: 'gnv', label: 'GNV' },
-];
+const FUEL_OPTIONS: { id: EsgTargetFuel; label: string }[] = ALTERNATIVE_FUEL_ORDER.map(
+  (id) => ({
+    id,
+    label: FUEL_THEME[id].label,
+  })
+);
 
 export const ScenarioBar: React.FC<ScenarioBarProps> = ({
   targetFuel,
