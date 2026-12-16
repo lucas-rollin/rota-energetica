@@ -44,7 +44,12 @@ vi.mock('react', async () => {
   };
 });
 
-import { GARAGE_TG6_GNV_PRICE, PRESETS } from './ScenarioPresets';
+import {
+  GARAGE_TG6_FLEET_SIZE,
+  GARAGE_TG6_GNV_PRICE,
+  GARAGE_TG6_INFRA_CAPEX,
+  PRESETS,
+} from './ScenarioPresets';
 import { useSimulationState } from './useSimulationState';
 
 describe('useSimulationState', () => {
@@ -170,21 +175,41 @@ describe('useSimulationState', () => {
     expect(state.alteredCount).toBe(0);
   });
 
-  it('applies Garagem SC (TG6) preset with P09 source and restores P01 on reset or historical window', () => {
+  it('applies Garagem SC (TG6) preset with P09 source, diluted compressor CAPEX, and restores P01 on reset or historical window', () => {
     const tg6Preset = PRESETS.find((preset) => preset.id === 'gnv-garage-tg6');
     expect(tg6Preset).toBeDefined();
 
     let state = useTestSimState();
     const tg6Params = tg6Preset!.apply(defaultParams);
-    expect(tg6Preset!.getBadge(defaultParams)).toBe('GNV R$ 3,12/m³');
+    expect(tg6Preset!.getBadge(defaultParams)).toBe('GNV R$ 3,12/m³ · 20 un');
+    expect(tg6Preset!.recommendedFleetSize).toBe(GARAGE_TG6_FLEET_SIZE);
 
-    state.handleApplyPreset(tg6Params, 'gnv-garage-tg6');
+    state.handleApplyPreset(tg6Params, 'gnv-garage-tg6', tg6Preset!.recommendedFleetSize);
     state = useTestSimState();
     expect(state.activePresetId).toBe('gnv-garage-tg6');
+    expect(state.fleetSize).toBe(GARAGE_TG6_FLEET_SIZE);
     expect(state.params.vehicles.gnv.energy_price.value).toBe(GARAGE_TG6_GNV_PRICE);
     expect(state.params.vehicles.gnv.energy_price.source_id).toBe('P09');
     expect(state.params.vehicles.gnv.energy_price.badge).toBe('Primária');
+    expect(state.params.vehicles.gnv.infrastructure_capex_base?.value).toBe(
+      GARAGE_TG6_INFRA_CAPEX
+    );
+    expect(state.results?.gnv.tcoBreakdown.infrastructureCapex).toBeCloseTo(
+      GARAGE_TG6_INFRA_CAPEX / GARAGE_TG6_FLEET_SIZE,
+      2
+    );
+    expect(state.hasInfrastructureCapex).toBe(true);
     expect(state.simulationError).toBeNull();
+
+    // Changing fleet size on TG6 updates diluted CAPEX and marks scenario custom
+    state.handleFleetSizeChange(10);
+    state = useTestSimState();
+    expect(state.fleetSize).toBe(10);
+    expect(state.activePresetId).toBe('custom');
+    expect(state.results?.gnv.tcoBreakdown.infrastructureCapex).toBeCloseTo(
+      GARAGE_TG6_INFRA_CAPEX / 10,
+      2
+    );
 
     // Resetting GNV price restores value and P01 metadata from defaults
     state.handleVehicleReset('gnv', 'energy_price');
@@ -224,5 +249,14 @@ describe('useSimulationState', () => {
     expect(state.params.vehicles.gnv.energy_price.badge).toBe(
       defaultParams.vehicles.gnv.energy_price.badge
     );
+
+    // Custom wizard scenario updates both params and fleet size
+    const customParams = structuredClone(defaultParams);
+    customParams.vehicles.diesel.energy_price.value = 6.9;
+    state.handleApplyCustomScenario(customParams, 15);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('custom');
+    expect(state.fleetSize).toBe(15);
+    expect(state.params.vehicles.diesel.energy_price.value).toBe(6.9);
   });
 });

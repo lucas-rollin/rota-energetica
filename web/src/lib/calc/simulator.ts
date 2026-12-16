@@ -182,6 +182,15 @@ export function getParameterWarnings(params: SimulationParameters): string[] {
       v.residual_value_ratio.max,
       v.residual_value_ratio.unit
     );
+    if (v.infrastructure_capex_base) {
+      check(
+        `CAPEX de infraestrutura na base (${vName})`,
+        v.infrastructure_capex_base.value,
+        v.infrastructure_capex_base.min,
+        v.infrastructure_capex_base.max,
+        v.infrastructure_capex_base.unit
+      );
+    }
   }
 
   return warnings;
@@ -379,6 +388,19 @@ export function validateSimulationParameters(
         strict
       );
     }
+    if (v.infrastructure_capex_base) {
+      validateBounds(
+        `${alt}.infrastructure_capex_base`,
+        v.infrastructure_capex_base.value,
+        v.infrastructure_capex_base.min,
+        v.infrastructure_capex_base.max,
+        strict
+      );
+      validateNonNegative(
+        `${alt}.infrastructure_capex_base`,
+        v.infrastructure_capex_base.value
+      );
+    }
   }
 }
 
@@ -428,20 +450,23 @@ export function applyResidualScenario(
  * Simulates Low / Base / High residual value scenarios (Methodology §4.4).
  */
 export function simulateResidualSensitivity(
-  params: SimulationParameters
+  params: SimulationParameters,
+  fleetSize = 1
 ): Record<ResidualScenarioId, SimulationResults> {
   return {
-    low: simulate(applyResidualScenario(params, 'low')),
-    base: simulate(applyResidualScenario(params, 'base')),
-    high: simulate(applyResidualScenario(params, 'high')),
+    low: simulate(applyResidualScenario(params, 'low'), fleetSize),
+    base: simulate(applyResidualScenario(params, 'base'), fleetSize),
+    high: simulate(applyResidualScenario(params, 'high'), fleetSize),
   };
 }
 
 /**
  * Simulates all energy powertrain scenarios for a given set of parameters.
+ * Optional `fleetSize` (N ≥ 1) dilutes `infrastructure_capex_base` across the fleet (`Infra_base / N`).
  */
-export function simulate(params: SimulationParameters): SimulationResults {
+export function simulate(params: SimulationParameters, fleetSize = 1): SimulationResults {
   validateSimulationParameters(params);
+  const safeFleetSize = Number.isFinite(fleetSize) && fleetSize >= 1 ? fleetSize : 1;
 
   const g = params.general;
   const annualDistanceKm = g.annual_distance_km.value;
@@ -476,8 +501,11 @@ export function simulate(params: SimulationParameters): SimulationResults {
     });
 
     // 2. TCO and Present Value breakdown
+    const infrastructureCapexPerVehicle =
+      (v.infrastructure_capex_base?.value ?? 0) / safeFleetSize;
     const tcoResult = calculateTco({
       vehiclePurchasePrice: v.vehicle_purchase_price.value,
+      infrastructureCapexPerVehicle,
       residualValueRatio: v.residual_value_ratio.value,
       annualDistanceKm,
       horizonYears,

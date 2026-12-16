@@ -91,6 +91,11 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       id: vehicles.gnv.vehicle_purchase_price.source_id,
       context: 'Referência de aquisição de veículos a gás',
     },
+    {
+      id: 'I18',
+      context:
+        'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
+    },
   ];
 
   const horizonYears = Math.max(1, Math.round(general.horizon_years.value));
@@ -119,25 +124,23 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         durante o horizonte.
       </p>
       <p>
-        <strong>Tarifas de garagem (A4 Verde e TG6):</strong> o elétrico usa tarifa
-        regulada ANEEL A4 Verde em base própria (demanda de 400 kW amortizada em 40
-        MWh-mês / ~3 caminhões; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva
-        sobe para ~R$ 1,40/kWh) e já inclui perdas elétricas de recarga via eficiência η.
-        No cenário rápido Garagem SC (TG6), apenas o GNV migra para a tarifa regulada
-        frotista com tributos na entrada da garagem (P09, Res. ARESC nº 410/2026: R$
-        3,12/m³), sem incluir a energia elétrica de compressão até 200-220 bar (Diesel e
-        Biometano permanecem nas referências de bomba, salvo edição manual). Ambas as
-        tarifas de garagem excluem CAPEX e manutenção de carregadores ou compressores
-        próprios.
+        <strong>Tarifas de garagem (A4 Verde e TG6) e infraestrutura na base:</strong> o
+        elétrico usa tarifa ANEEL A4 Verde em base própria (demanda de 400 kW amortizada
+        em 40 MWh-mês / ~3 caminhões; para 1 caminhão dedicado ~13,9 MWh-mês, sobe para
+        ~R$ 1,40/kWh), já incluindo perdas de recarga via η. Em <em>Garagem SC (TG6)</em>,
+        o GNV adota a tarifa frotista com tributos (P09, Res. ARESC nº 410/2026: R$
+        3,12/m³) e pré-preenche CAPEX ilustrativo de compressor de R$ 1,2 mi (I18) diluído
+        em 20 veículos (R$ 60 mil/un, sem residual). O campo de infraestrutura na base é
+        editável para qualquer alternativa (padrão R$ 0 em bomba ANP).
       </p>
       <p>
-        <strong>Valor residual, payback e exclusões:</strong> o TCO deduz o valor residual
-        em três cenários (Baixo -15 p.p., Base e Alto +15 p.p.). A curva de{' '}
-        <em>payback</em> acompanha o fluxo acumulado descontado de aquisição e operação
-        até o fim do horizonte e aplica a dedução do valor residual na etapa final de
-        revenda (TCO). O modelo não inclui infraestrutura própria de abastecimento ou
-        recarga, reforço de rede, financiamento, seguros, IPVA ou impacto de carga útil na
-        receita.
+        <strong>Valor residual, baterias, payback e exclusões:</strong> o TCO deduz o
+        valor residual do veículo em três cenários (−15 p.p., Base, +15 p.p.). A curva de{' '}
+        <em>payback</em> acompanha o desembolso descontado acumulado (aquisição + eventual
+        infraestrutura + operação) e aplica a revenda ao final do horizonte. Exclui
+        substituição intermediária de baterias no BEV (relevante em horizontes ≥ 7 anos),
+        energia elétrica de compressão do GNV em garagem, reforço de rede, financiamento,
+        seguros, IPVA e perda de receita por carga útil.
       </p>
       <p>
         <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa

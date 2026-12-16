@@ -36,6 +36,7 @@ export interface VehicleParameters {
   charging_efficiency?: ParameterItem;
   arla_consumption_ratio?: ParameterItem;
   payload_penalty_kg?: ParameterItem;
+  infrastructure_capex_base?: ParameterItem;
 }
 
 export interface SimulationParameters {

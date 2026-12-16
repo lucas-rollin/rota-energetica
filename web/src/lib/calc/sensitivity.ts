@@ -166,6 +166,7 @@ export interface TcoTornadoResult {
 function computeGap(
   params: SimulationParameters,
   alt: ComparableAlternativeId,
+  fleetSize: number,
   driver?: DriverDefinition,
   value?: number
 ): number {
@@ -174,7 +175,7 @@ function computeGap(
     target = structuredClone(params);
     driver.write(target, alt, value);
   }
-  const results = simulate(target);
+  const results = simulate(target, fleetSize);
   return results[alt].tco - results.diesel.tco;
 }
 
@@ -198,7 +199,7 @@ function solveBreakEven(
   const slope =
     inputSpan > 0
       ? (gapAtHighInput - gapAtLowInput) / scale / inputSpan
-      : computeGap(params, alt, driver, baseInput + 1) - rawBaseGap;
+      : computeGap(params, alt, scale, driver, baseInput + 1) - rawBaseGap;
 
   if (!Number.isFinite(slope) || Math.abs(slope) < 1e-9) {
     return {
@@ -241,7 +242,7 @@ export function calculateTcoTornado(
   fleetSize = 1
 ): TcoTornadoResult {
   const scale = Number.isFinite(fleetSize) && fleetSize > 0 ? fleetSize : 1;
-  const baseResults = simulate(params);
+  const baseResults = simulate(params, scale);
   const rawBaseGap = baseResults[alternativeId].tco - baseResults.diesel.tco;
   const baseGap = rawBaseGap * scale;
   const baseSign = sign(baseGap);
@@ -249,8 +250,10 @@ export function calculateTcoTornado(
   const evaluated = DRIVERS.map((driver) => {
     const baseInput = driver.read(params, alternativeId);
     const [lowInput, highInput] = driver.range(baseInput);
-    const gapAtLowInput = computeGap(params, alternativeId, driver, lowInput) * scale;
-    const gapAtHighInput = computeGap(params, alternativeId, driver, highInput) * scale;
+    const gapAtLowInput =
+      computeGap(params, alternativeId, scale, driver, lowInput) * scale;
+    const gapAtHighInput =
+      computeGap(params, alternativeId, scale, driver, highInput) * scale;
     const result: TornadoDriverResult = {
       id: driver.id,
       baseInput,

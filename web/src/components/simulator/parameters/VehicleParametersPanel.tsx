@@ -270,6 +270,18 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
             onReset={() => onReset('payload_penalty_kg')}
           />
         )}
+
+        {parameters.infrastructure_capex_base &&
+          defaultParameters.infrastructure_capex_base && (
+            <ParameterControl
+              id={`${alternativeId}-infrastructure-capex`}
+              label="CAPEX de infraestrutura na base (diluído na frota N)"
+              item={parameters.infrastructure_capex_base}
+              defaultItem={defaultParameters.infrastructure_capex_base}
+              onChange={(val) => onChange('infrastructure_capex_base', val)}
+              onReset={() => onReset('infrastructure_capex_base')}
+            />
+          )}
       </div>
     </div>
   );

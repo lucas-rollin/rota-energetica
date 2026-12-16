@@ -3,6 +3,8 @@ import type { AlternativeId } from './parameters';
 export interface TcoBreakdown {
   /** Initial acquisition cost of the truck tractor (V₀, BRL) */
   vehiclePurchasePrice: number;
+  /** Optional base/garage infrastructure CAPEX allocated per vehicle (Infra_base / N, BRL) */
+  infrastructureCapex: number;
   /** Present Value of all operational costs (energy + DEF/ARLA + maintenance) */
   pvOperational: number;
   /** Present Value of fuel or electricity expenditures */
