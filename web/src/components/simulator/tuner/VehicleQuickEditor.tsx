@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME, getDieselLabel } from '../../../lib/theme/fuels';
 import { formatCurrency } from '../../../lib/utils/format';
 import type {
   AlternativeId,
@@ -57,31 +57,29 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
       {showVehicleDetails && (
         <div className="bg-base-200/35 border-base-300/60 mt-2 space-y-2 rounded-lg border p-2.5">
           <div className="grid grid-cols-4 gap-1">
-            {(['diesel', 'biometano', 'eletrico', 'gnv'] as AlternativeId[]).map(
-              (alt) => (
-                <button
-                  key={alt}
-                  type="button"
-                  onClick={() => setSelectedAltTab(alt)}
-                  aria-pressed={selectedAltTab === alt}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded py-1 text-xs font-bold uppercase transition-colors ${
-                    selectedAltTab === alt
-                      ? FUEL_THEME[alt].activeButtonClass
-                      : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+            {FUEL_ORDER.map((alt) => (
+              <button
+                key={alt}
+                type="button"
+                onClick={() => setSelectedAltTab(alt)}
+                aria-pressed={selectedAltTab === alt}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded py-1 text-xs font-bold uppercase transition-colors ${
+                  selectedAltTab === alt
+                    ? FUEL_THEME[alt].activeButtonClass
+                    : 'bg-base-100 text-base-content/75 hover:bg-base-200'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    selectedAltTab === alt ? 'bg-white' : FUEL_THEME[alt].dotClass
                   }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      selectedAltTab === alt ? 'bg-white' : FUEL_THEME[alt].dotClass
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {alt === 'eletrico' ? 'Elétr.' : alt === 'biometano' ? 'Bio' : alt}
-                  </span>
-                </button>
-              )
-            )}
+                  aria-hidden="true"
+                />
+                <span>
+                  {alt === 'eletrico' ? 'Elétr.' : alt === 'biometano' ? 'Bio' : alt}
+                </span>
+              </button>
+            ))}
           </div>
 
           <div className="flex items-center justify-between gap-1">

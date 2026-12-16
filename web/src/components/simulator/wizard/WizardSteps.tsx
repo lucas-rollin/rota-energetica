@@ -1,5 +1,5 @@
 import React from 'react';
-import { FUEL_THEME } from '../../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import type { SimulationParameters } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../../lib/utils/format';
@@ -358,7 +358,7 @@ export const ConsumptionPreviewStep: React.FC<
             Prévia — Custo Operacional e TCO ({draft.horizonYears} anos · {safeFleet} un)
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(['diesel', 'gnv', 'biometano', 'eletrico'] as const).map((alt) => {
+            {FUEL_ORDER.map((alt) => {
               const r = preview.results[alt];
               return (
                 <div

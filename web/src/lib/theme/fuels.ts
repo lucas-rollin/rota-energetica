@@ -23,11 +23,29 @@ export interface FuelThemeConfig {
 }
 
 /**
+ * Canonical display order for fuels/powertrains across the site:
+ * liquid fossil baseline, gaseous fossil, renewable drop-in, battery electric.
+ */
+export const FUEL_ORDER: readonly AlternativeId[] = [
+  'diesel',
+  'gnv',
+  'biometano',
+  'eletrico',
+] as const;
+
+/** Canonical display order for non-diesel alternatives (selectors, sensitivity, ESG). */
+export const ALTERNATIVE_FUEL_ORDER: readonly Exclude<AlternativeId, 'diesel'>[] = [
+  'gnv',
+  'biometano',
+  'eletrico',
+] as const;
+
+/**
  * Single source of truth for the 4 fuel/powertrain colors across the entire site:
  * - diesel: Warm Graphite (#57534e)
+ * - gnv: Deep Indigo (#4f46e5) — gas-flame tone, freeing amber strictly for warnings
  * - biometano: Forest Green (#15803d)
  * - eletrico: Sky Blue (#0284c7)
- * - gnv: Deep Indigo (#4f46e5) — gas-flame tone, freeing amber strictly for warnings
  */
 /** Diesel label for the active biodiesel blend (e.g. 0.15 → "Diesel B15"); `FUEL_THEME.diesel.label` is the default. */
 export function getDieselLabel(biodieselBlend: number): string {
@@ -64,6 +82,33 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     chipClass: 'border-stone-500/30 bg-stone-500/10 text-stone-700 dark:text-stone-300',
     surfaceCardClass:
       'border-stone-500/25 bg-stone-500/6 dark:border-stone-400/25 dark:bg-stone-400/8',
+  },
+  gnv: {
+    id: 'gnv',
+    label: 'GNV',
+    hex: '#4f46e5',
+    hexDark: '#818cf8',
+    fillRgba: 'rgba(79, 70, 229, 0.15)',
+    strokeRgba: 'rgba(79, 70, 229, 0.54)',
+    dotClass: 'bg-indigo-600 dark:bg-indigo-400',
+    iconClass: 'text-indigo-600 dark:text-indigo-400',
+    textClass: 'text-indigo-700 dark:text-indigo-400',
+    borderAccent: 'border-l-4 border-l-indigo-600 dark:border-l-indigo-400',
+    pillClass:
+      'bg-indigo-600/10 text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-300 font-semibold',
+    barClass: 'bg-indigo-700 dark:bg-indigo-600',
+    barSecondaryClass: 'bg-indigo-800',
+    barTextClass: 'text-white',
+    activeButtonClass:
+      'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800 dark:bg-indigo-600 dark:border-indigo-600 dark:hover:bg-indigo-500',
+    bannerClass:
+      'border-indigo-600/30 bg-indigo-600/8 dark:border-indigo-400/30 dark:bg-indigo-400/10',
+    badgeClass:
+      'border border-indigo-600/25 bg-indigo-600/12 text-indigo-800 dark:text-indigo-300',
+    chipClass:
+      'border-indigo-600/30 bg-indigo-600/10 text-indigo-800 dark:text-indigo-300',
+    surfaceCardClass:
+      'border-indigo-600/25 bg-indigo-600/6 dark:border-indigo-400/25 dark:bg-indigo-400/8',
   },
   biometano: {
     id: 'biometano',
@@ -115,32 +160,5 @@ export const FUEL_THEME: Record<AlternativeId, FuelThemeConfig> = {
     chipClass: 'border-sky-600/30 bg-sky-600/10 text-sky-800 dark:text-sky-300',
     surfaceCardClass:
       'border-sky-600/25 bg-sky-600/6 dark:border-sky-400/25 dark:bg-sky-400/8',
-  },
-  gnv: {
-    id: 'gnv',
-    label: 'GNV',
-    hex: '#4f46e5',
-    hexDark: '#818cf8',
-    fillRgba: 'rgba(79, 70, 229, 0.15)',
-    strokeRgba: 'rgba(79, 70, 229, 0.54)',
-    dotClass: 'bg-indigo-600 dark:bg-indigo-400',
-    iconClass: 'text-indigo-600 dark:text-indigo-400',
-    textClass: 'text-indigo-700 dark:text-indigo-400',
-    borderAccent: 'border-l-4 border-l-indigo-600 dark:border-l-indigo-400',
-    pillClass:
-      'bg-indigo-600/10 text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-300 font-semibold',
-    barClass: 'bg-indigo-700 dark:bg-indigo-600',
-    barSecondaryClass: 'bg-indigo-800',
-    barTextClass: 'text-white',
-    activeButtonClass:
-      'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800 dark:bg-indigo-600 dark:border-indigo-600 dark:hover:bg-indigo-500',
-    bannerClass:
-      'border-indigo-600/30 bg-indigo-600/8 dark:border-indigo-400/30 dark:bg-indigo-400/10',
-    badgeClass:
-      'border border-indigo-600/25 bg-indigo-600/12 text-indigo-800 dark:text-indigo-300',
-    chipClass:
-      'border-indigo-600/30 bg-indigo-600/10 text-indigo-800 dark:text-indigo-300',
-    surfaceCardClass:
-      'border-indigo-600/25 bg-indigo-600/6 dark:border-indigo-400/25 dark:bg-indigo-400/8',
   },
 };

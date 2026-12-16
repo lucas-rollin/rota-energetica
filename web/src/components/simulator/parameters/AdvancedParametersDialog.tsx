@@ -85,9 +85,9 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
       id: 'diesel',
       label: `Diesel B${Math.round(params.general.biodiesel_blend.value * 100)}`,
     },
+    { id: 'gnv', label: 'GNV' },
     { id: 'biometano', label: 'Biometano' },
     { id: 'eletrico', label: 'Elétrico (BEV)' },
-    { id: 'gnv', label: 'GNV' },
   ] as const;
 
   return (

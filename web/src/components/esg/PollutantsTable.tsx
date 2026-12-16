@@ -1,8 +1,7 @@
 import React from 'react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
-import type { AlternativeId } from '../../lib/types/parameters';
-import { FUEL_THEME } from '../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 import { SourceRef } from '../common/SourceRef';
 
@@ -38,20 +37,18 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
   const ch4SlipLimitGKwh = pollutantsData.legal_limits_whtc.ch4_slip_g_kwh || 0.5;
   const dieselNoiseDb = pollutantsData.powertrains.diesel?.noise_db ?? 78.5;
 
-  const rows = (['diesel', 'biometano', 'eletrico', 'gnv'] as AlternativeId[])
-    .map((id) => ({
-      id,
-      shortLabel:
-        id === 'diesel'
-          ? `${dieselBlendLabel} (Base)`
+  const rows = FUEL_ORDER.map((id) => ({
+    id,
+    shortLabel:
+      id === 'diesel'
+        ? `${dieselBlendLabel} (Base)`
+        : id === 'gnv'
+          ? 'GNV'
           : id === 'biometano'
             ? 'Biometano'
-            : id === 'eletrico'
-              ? 'Elétrico (BEV)'
-              : 'GNV',
-      data: pollutantsData.powertrains[id],
-    }))
-    .filter((r) => Boolean(r.data));
+            : 'Elétrico (BEV)',
+    data: pollutantsData.powertrains[id],
+  })).filter((r) => Boolean(r.data));
 
   return (
     <div className="bg-base-100 border-base-300/70 min-w-0 rounded-xl border p-4">

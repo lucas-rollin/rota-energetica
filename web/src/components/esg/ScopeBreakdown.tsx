@@ -2,7 +2,7 @@ import React from 'react';
 import { Info, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
 import type { AlternativeId } from '../../lib/types/parameters';
-import { FUEL_THEME, type FuelThemeConfig } from '../../lib/theme/fuels';
+import { FUEL_ORDER, FUEL_THEME, type FuelThemeConfig } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
 
 interface ScopeBreakdownProps {
@@ -34,13 +34,11 @@ const SCOPES: Record<Scope, { label: string; legend: string; theme: FuelThemeCon
 const OVERVIEW_TIP =
   'Classificação no GHG Protocol (base WtW): separa emissões fósseis diretas da frota (Escopo 1) das indiretas na rede elétrica (Escopo 2) ou produção do combustível (Escopo 3).';
 
-const FUELS: AlternativeId[] = ['diesel', 'biometano', 'eletrico', 'gnv'];
-
 const FUEL_SCOPE: Record<AlternativeId, Scope> = {
   diesel: 1,
+  gnv: 1,
   biometano: 3,
   eletrico: 2,
-  gnv: 1,
 };
 
 const TAKEAWAY: Record<EsgTargetFuel, { title: string; body: string; tag: string }> = {
@@ -120,7 +118,7 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           role="list"
           className="divide-base-300/40 border-base-300/60 min-w-0 divide-y overflow-hidden rounded-lg border lg:col-span-5"
         >
-          {FUELS.map((id) => {
+          {FUEL_ORDER.map((id) => {
             const theme = FUEL_THEME[id];
             const isSelected = id === targetFuel;
             return (

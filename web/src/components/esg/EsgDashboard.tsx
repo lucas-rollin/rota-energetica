@@ -98,6 +98,14 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       isBase: true,
     },
     {
+      id: 'gnv',
+      label: 'GNV (Gás Natural Fóssil)',
+      emissionsGPerKm: simResults.gnv.emissionsGPerKm,
+      carbonIntensityGPerMj: simResults.gnv.effectiveCarbonIntensity,
+      energyMjPerKm: simResults.gnv.energyMjPerKm,
+      minWidthPct: 0,
+    },
+    {
       id: 'biometano',
       label: 'Biometano (CNPE 4/2026)',
       emissionsGPerKm: simResults.biometano.emissionsGPerKm,
@@ -113,28 +121,20 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       energyMjPerKm: simResults.eletrico.energyMjPerKm,
       minWidthPct: 0,
     },
-    {
-      id: 'gnv',
-      label: 'GNV (Gás Natural Fóssil)',
-      emissionsGPerKm: simResults.gnv.emissionsGPerKm,
-      carbonIntensityGPerMj: simResults.gnv.effectiveCarbonIntensity,
-      energyMjPerKm: simResults.gnv.energyMjPerKm,
-      minWidthPct: 0,
-    },
   ];
 
   const energyMjPerKm: Record<AlternativeId, number> = {
     diesel: simResults.diesel.energyMjPerKm,
+    gnv: simResults.gnv.energyMjPerKm,
     biometano: simResults.biometano.energyMjPerKm,
     eletrico: simResults.eletrico.energyMjPerKm,
-    gnv: simResults.gnv.energyMjPerKm,
   };
 
   const carbonIntensityGPerMj: Record<AlternativeId, number> = {
     diesel: simResults.diesel.effectiveCarbonIntensity,
+    gnv: simResults.gnv.effectiveCarbonIntensity,
     biometano: simResults.biometano.effectiveCarbonIntensity,
     eletrico: simResults.eletrico.effectiveCarbonIntensity,
-    gnv: simResults.gnv.effectiveCarbonIntensity,
   };
 
   return (
