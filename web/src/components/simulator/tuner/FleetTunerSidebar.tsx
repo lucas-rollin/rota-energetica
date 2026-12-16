@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ChevronRight, SlidersHorizontal } from 'lucide-react';
+import React from 'react';
+import { ChevronRight, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { ResidualScenarioId } from '../../../lib/calc/simulator';
 import type {
   ActivePriceWindow,
@@ -12,6 +12,7 @@ import type {
   VehicleParameters,
 } from '../../../lib/types/parameters';
 import { DecimalInput } from '../../common/DecimalInput';
+import { ConsumptionSection } from './ConsumptionSection';
 import { EnergyPricesSection } from './EnergyPricesSection';
 import { VehicleQuickEditor } from './VehicleQuickEditor';
 import { RangeInput } from '../../common/RangeSlider';
@@ -33,6 +34,7 @@ interface FleetTunerSidebarProps {
   onResetAll: () => void;
   alteredCount: number;
   onOpenAdvanced: () => void;
+  onOpenWizard?: () => void;
 }
 
 export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
@@ -48,26 +50,13 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   onResetAll,
   alteredCount,
   onOpenAdvanced,
+  onOpenWizard,
 }) => {
   const horizonYears = Math.round(params.general.horizon_years.value);
   const annualDistance = params.general.annual_distance_km.value;
   const discountRate = params.general.discount_rate.value;
   const mileageMin = params.general.annual_distance_km.min ?? 20000;
   const mileageMax = params.general.annual_distance_km.max ?? 250000;
-
-  const [fleetSizeInput, setFleetSizeInput] = useState(() => String(fleetSize));
-  const [prevFleetSize, setPrevFleetSize] = useState(fleetSize);
-  if (fleetSize !== prevFleetSize) {
-    setPrevFleetSize(fleetSize);
-    setFleetSizeInput(String(fleetSize));
-  }
-
-  const [mileageInput, setMileageInput] = useState(() => String(annualDistance));
-  const [prevAnnualDistance, setPrevAnnualDistance] = useState(annualDistance);
-  if (annualDistance !== prevAnnualDistance) {
-    setPrevAnnualDistance(annualDistance);
-    setMileageInput(String(annualDistance));
-  }
 
   return (
     <aside
@@ -100,6 +89,21 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
       </div>
 
       <div className="space-y-3 p-3.5 text-xs">
+        {onOpenWizard && (
+          <button
+            type="button"
+            onClick={onOpenWizard}
+            aria-haspopup="dialog"
+            className="btn btn-outline btn-primary btn-sm w-full justify-between gap-2 font-semibold"
+          >
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Configurar minha frota</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
+        )}
+
         <div className="bg-base-200/45 border-base-300/60 rounded-lg border p-2.5">
           <div className="mb-1.5 flex items-center justify-between">
             <label
@@ -108,41 +112,17 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             >
               Tamanho da Frota
             </label>
-            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-2 py-0.5">
-              <input
+            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
+              <DecimalInput
                 id="tuner-fleet-size"
-                type="number"
-                min="1"
-                max="300"
-                value={fleetSizeInput}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  if (raw === '') {
-                    setFleetSizeInput('');
-                    return;
-                  }
-                  const val = parseInt(raw, 10);
-                  if (isNaN(val) || val < 1) {
-                    setPrevFleetSize(1);
-                    setFleetSizeInput('1');
-                    onFleetSizeChange(1);
-                    return;
-                  }
-                  const clamped = Math.min(300, val);
-                  setPrevFleetSize(clamped);
-                  setFleetSizeInput(String(clamped));
-                  onFleetSizeChange(clamped);
-                }}
-                onBlur={() => {
-                  const parsed = parseInt(fleetSizeInput, 10);
-                  const clamped = isNaN(parsed) ? 1 : Math.min(300, Math.max(1, parsed));
-                  setFleetSizeInput(String(clamped));
-                  setPrevFleetSize(clamped);
-                  if (clamped !== fleetSize) {
-                    onFleetSizeChange(clamped);
-                  }
-                }}
-                className="text-base-content w-10 bg-transparent text-right font-mono font-bold focus:outline-none"
+                integer
+                step={1}
+                min={1}
+                max={300}
+                value={fleetSize}
+                onChange={onFleetSizeChange}
+                aria-label="Tamanho da Frota (veículos)"
+                className="text-base-content w-14 bg-transparent text-right font-mono font-bold focus:outline-none"
               />
               <span className="text-base-content/75 text-xs">un</span>
             </div>
@@ -164,35 +144,17 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             >
               Distância Anual
             </label>
-            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-2 py-0.5">
-              <input
+            <div className="bg-base-100 border-base-300 flex items-center gap-1 rounded border px-1.5 py-0.5">
+              <DecimalInput
                 id="tuner-mileage"
-                type="number"
+                integer
                 min={mileageMin}
                 max={mileageMax}
-                step="5000"
-                value={mileageInput}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setMileageInput(raw);
-                  const val = parseFloat(raw);
-                  if (!isNaN(val) && val >= mileageMin && val <= mileageMax) {
-                    setPrevAnnualDistance(val);
-                    onGeneralChange('annual_distance_km', val);
-                  }
-                }}
-                onBlur={() => {
-                  const parsed = parseFloat(mileageInput);
-                  const clamped = isNaN(parsed)
-                    ? annualDistance
-                    : Math.min(mileageMax, Math.max(mileageMin, parsed));
-                  setMileageInput(String(clamped));
-                  setPrevAnnualDistance(clamped);
-                  if (clamped !== annualDistance) {
-                    onGeneralChange('annual_distance_km', clamped);
-                  }
-                }}
-                className="text-base-content w-16 bg-transparent text-right font-mono font-bold focus:outline-none"
+                step={5000}
+                value={annualDistance}
+                onChange={(val) => onGeneralChange('annual_distance_km', val)}
+                aria-label="Distância Anual (km)"
+                className="text-base-content w-22 bg-transparent text-right font-mono font-bold focus:outline-none"
               />
               <span className="text-base-content/75 text-xs">km</span>
             </div>
@@ -240,10 +202,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             <div className="bg-base-100 border-base-300 flex items-center justify-end gap-1 rounded border px-2 py-1">
               <DecimalInput
                 step={0.5}
-                decimals={1}
                 min={0}
-                max={(params.general.discount_rate.max ?? 0.3) * 100}
-                value={discountRate * 100}
+                max={Number(((params.general.discount_rate.max ?? 0.3) * 100).toFixed(4))}
+                value={Number((discountRate * 100).toFixed(4))}
                 onChange={(pct) => {
                   const maxFrac = params.general.discount_rate.max ?? 0.3;
                   const clamped = Math.min(maxFrac, Math.max(0, pct / 100));
@@ -299,8 +260,11 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
           onApplyHistoricalPrices={onApplyHistoricalPrices}
         />
 
+        <ConsumptionSection params={params} onVehicleChange={onVehicleChange} />
+
         <VehicleQuickEditor
           params={params}
+          fleetSize={fleetSize}
           onGeneralChange={onGeneralChange}
           onVehicleChange={onVehicleChange}
         />

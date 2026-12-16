@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import * as echarts from 'echarts/core';
 import { LineChart } from 'echarts/charts';
+import { ArrowUp } from 'lucide-react';
 import {
   AriaComponent,
   GridComponent,
@@ -307,6 +308,36 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         tableData={tableData}
         controls={controls}
       >
+        {unitMode === 'per_km' && (
+          <div className="bg-base-200/50 border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
+            <span className="text-base-content/85">
+              <strong>Base em R$/km (apenas energia):</strong> Diesel{' '}
+              <span className="font-mono font-semibold">
+                {formatNumber(dieselConsumption, 1)} km/L
+              </span>{' '}
+              · GNV{' '}
+              <span className="font-mono font-semibold">
+                {formatNumber(gnvConsumption, 1)} km/m³
+              </span>{' '}
+              · Elétrico{' '}
+              <span className="font-mono font-semibold">
+                {formatNumber(eletricoBaseConsumption, 2)} km/kWh
+              </span>{' '}
+              <span className="text-base-content/70">
+                (×{Math.round(eletricoChargeEfficiency * 100)}% ={' '}
+                {formatNumber(eletricoEffectiveConsumption, 2)} na rede)
+              </span>
+            </span>
+            <a
+              href="#simulador"
+              className="link link-primary flex shrink-0 items-center gap-0.5 font-semibold"
+            >
+              Ajustar rendimentos
+              <ArrowUp className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+
         <div className="relative">
           <div
             ref={chartRef}

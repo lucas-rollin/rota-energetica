@@ -18,6 +18,7 @@ export default defineConfig({
         'src/components/simulator/charts/tcoComparisonModel.ts',
         'src/components/simulator/charts/tcoSensitivityModel.ts',
         'src/components/simulator/charts/paybackTimelineOption.ts',
+        'src/components/simulator/wizard/wizardModel.ts',
       ],
       exclude: ['src/**/*.test.*', 'src/lib/types/**', 'src/lib/**/index.ts'],
       thresholds: {

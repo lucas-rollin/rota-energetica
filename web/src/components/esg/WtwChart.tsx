@@ -132,11 +132,25 @@ export const WtwChart: React.FC<WtwChartProps> = ({
         })}
       </div>
 
-      <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
-        {unit === 'km'
-          ? 'Combina intensidade do energético (gCO₂eq/MJ) com demanda do veículo (MJ/km). Por isso o GNV supera o Diesel B por km mesmo tendo intensidade por MJ ligeiramente menor.'
-          : `Compara apenas a intensidade do combustível (sem eficiência do motor): BEVs consomem ~${formatNumber(bevEfficiencyMultiple, 1)}× menos MJ/km que diesel (${formatNumber(bevEnergyMjPerKm, 1)} vs. ${formatNumber(dieselEnergyMjPerKm, 1)}), e o ciclo Otto a gás consome ${gnvEnergyPenaltyPct >= 0 ? '+' : ''}${formatNumber(gnvEnergyPenaltyPct, 0)}% mais MJ/km (${formatNumber(gnvEnergyMjPerKm, 1)}).`}
-      </p>
+      {unit === 'km' ? (
+        <p className="text-base-content/75 mt-4 text-xs leading-relaxed">
+          <strong className="text-base-content">GNV fóssil vs. Diesel B (WtW):</strong> o
+          biodiesel no Diesel B, o <em>upstream</em> do gás e o ciclo Otto (
+          {gnvEnergyPenaltyPct >= 0 ? '+' : ''}
+          {formatNumber(gnvEnergyPenaltyPct, 0)}% em MJ/km) anulam o ganho de CO₂ do GNV
+          fóssil, o ganho imediato está nos poluentes locais ao lado, e a descarbonização
+          climática ocorre ao abastecer com Biometano.
+        </p>
+      ) : (
+        <p className="text-base-content/75 mt-4 text-xs leading-relaxed">
+          Compara apenas a intensidade do combustível (sem eficiência do motor): BEVs
+          consomem ~{formatNumber(bevEfficiencyMultiple, 1)}× menos MJ/km que diesel (
+          {formatNumber(bevEnergyMjPerKm, 1)} vs. {formatNumber(dieselEnergyMjPerKm, 1)}),
+          e o ciclo Otto a gás consome {gnvEnergyPenaltyPct >= 0 ? '+' : ''}
+          {formatNumber(gnvEnergyPenaltyPct, 0)}% mais MJ/km (
+          {formatNumber(gnvEnergyMjPerKm, 1)}).
+        </p>
+      )}
     </div>
   );
 };

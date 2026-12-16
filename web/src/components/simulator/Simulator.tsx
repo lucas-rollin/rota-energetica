@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Info, TriangleAlert } from 'lucide-react';
+import { BatteryWarning, Info, TriangleAlert } from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { withErrorBoundary } from '../common/ErrorBoundary';
 import { FleetImpactBanner } from './FleetImpactBanner';
+import { FleetSetupWizardModal } from './wizard/FleetSetupWizardModal';
 import { ResultCards } from './ResultCards';
 import { ScenarioPresets } from './ScenarioPresets';
 import { TCO_METHODOLOGY_ID, TcoMethodologyNotes } from './TcoMethodologyNotes';
@@ -39,13 +40,14 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
   defaults = DEFAULT_PARAMETERS,
 }) => {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
   const {
     params,
     effectiveParams,
     activePresetId,
     activePriceWindow,
     fleetSize,
-    setFleetSize,
+    handleFleetSizeChange,
     residualScenario,
     setResidualScenario,
     alteredCount,
@@ -55,7 +57,10 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     simulationError,
     vehiclePurchasePrices,
     energyPrices,
+    consumptions,
+    hasInfrastructureCapex,
     handleApplyPreset,
+    handleApplyCustomScenario,
     handleApplyHistoricalPrices,
     handleGeneralChange,
     handleGeneralReset,
@@ -63,6 +68,11 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     handleVehicleReset,
     handleResetAll,
   } = useSimulationState(defaults);
+
+  const horizonYears = Math.max(
+    1,
+    Math.round(effectiveParams.general.horizon_years.value)
+  );
 
   const debouncedWarnings = useDebouncedValue(simulationWarnings, 600);
   const liveWarningsText =
@@ -118,16 +128,36 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             dieselLabel={getDieselLabel(effectiveParams.general.biodiesel_blend.value)}
             vehiclePurchasePrices={vehiclePurchasePrices}
             energyPrices={energyPrices}
+            consumptions={consumptions}
             residualBand={residualBand}
           />
         </section>
       )}
 
+      {horizonYears >= 7 && (
+        <div
+          role="note"
+          className="border-info/35 bg-info/10 flex items-start gap-2.5 rounded-xl border p-3 text-xs"
+        >
+          <BatteryWarning
+            className="text-info mt-0.5 h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
+          <p className="text-base-content/85 leading-relaxed">
+            <strong>Ressalva para baterias ({horizonYears} anos):</strong> horizontes ≥ 7
+            anos podem exigir troca ou recondicionamento do pack elétrico (não modelado).
+            Teste o impacto ajustando o valor residual ou a manutenção do Elétrico (BEV).
+          </p>
+        </div>
+      )}
+
       <p className="text-base-content/75 -mt-2 flex items-start gap-1.5 text-xs leading-relaxed">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>
-          Estimativas educacionais e ilustrativas, não recomendação de investimento.
-          Excluem infraestrutura própria, reforço de rede e financiamento.{' '}
+          Estimativas educacionais e ilustrativas, não recomendação de investimento.{' '}
+          {hasInfrastructureCapex
+            ? 'Inclui o CAPEX de infraestrutura na base informado (diluído na frota); exclui energia elétrica de compressão no GNV, reforço de rede e financiamento.'
+            : 'Excluem infraestrutura própria (disponível como campo opcional), reforço de rede e financiamento.'}{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}
@@ -143,7 +173,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           <FleetTunerSidebar
             params={params}
             fleetSize={fleetSize}
-            onFleetSizeChange={setFleetSize}
+            onFleetSizeChange={handleFleetSizeChange}
             onGeneralChange={handleGeneralChange}
             onVehicleChange={handleVehicleChange}
             activePriceWindow={activePriceWindow}
@@ -153,6 +183,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
             onOpenAdvanced={() => setAdvancedOpen(true)}
+            onOpenWizard={() => setWizardOpen(true)}
           />
         </div>
 
@@ -189,6 +220,15 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       </div>
 
       <TcoMethodologyNotes parameters={effectiveParams} />
+
+      <FleetSetupWizardModal
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        currentParams={params}
+        defaults={defaults}
+        currentFleetSize={fleetSize}
+        onApply={handleApplyCustomScenario}
+      />
 
       <AdvancedParametersDialog
         open={advancedOpen}

@@ -72,6 +72,12 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
         {formatNumber(energyMjPerKm.eletrico, 1)}×
         {formatNumber(carbonIntensityGPerMj.eletrico, 1)} · GNV{' '}
         {formatNumber(energyMjPerKm.gnv, 1)}×{formatNumber(carbonIntensityGPerMj.gnv, 1)}.
+        Comparações comerciais que reportam redução de CO₂ para GNV fóssil normalmente
+        usam apenas emissões de escapamento (TtW) contra diesel fóssil puro (B0) ou
+        rendimento volumétrico idêntico; na base regulatória brasileira WtW com{' '}
+        {dieselBlendLabel}, o ganho climático estrutural do caminhão a gás se concretiza
+        na migração para o biometano (mesmo veículo), somado à redução imediata de
+        poluentes locais (NOx e MP2,5).
       </p>
 
       <div>
