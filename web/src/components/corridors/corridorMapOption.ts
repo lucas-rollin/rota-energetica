@@ -91,7 +91,7 @@ function buildStationTooltipHtml(
         <div><strong>Local:</strong> ${escapeHtml(st.city)} / ${escapeHtml(st.state)}</div>
         <div><strong>Capacidade:</strong> ${escapeHtml(st.capacity_spec)}</div>
         ${st.operator_network ? `<div><strong>Rede:</strong> ${escapeHtml(st.operator_network)}</div>` : ''}
-        <div style="margin-top:4px;font-size:11px;opacity:0.8;">Anel exibido no mapa: ${escapeHtml(formatNumber(effectiveRadiusKm, 0))} km • Fonte: ${escapeHtml(st.source_id)} (${escapeHtml(st.badge)})</div>
+        <div style="margin-top:4px;font-size:11px;opacity:0.8;">Anel no mapa: raio ${escapeHtml(formatNumber(effectiveRadiusKm, 0))} km (linha reta · salto máx. ${escapeHtml(formatNumber(effectiveRadiusKm * 2, 0))} km) • Fonte: ${escapeHtml(st.source_id)} (${escapeHtml(st.badge)})</div>
       </div>
     </div>
   `;

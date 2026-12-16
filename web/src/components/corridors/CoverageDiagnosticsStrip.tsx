@@ -93,9 +93,14 @@ export const CoverageDiagnosticsStrip: React.FC<CoverageDiagnosticsStripProps> =
             </span>
           </span>
         </div>
-        <span className="text-base-content/75 font-mono text-xs">
-          R: {formatNumber(effectiveRadiusKm, 0)} km
-        </span>
+        <div className="text-right font-mono text-xs">
+          <span className="text-base-content/75 block">
+            R: {formatNumber(effectiveRadiusKm, 0)} km
+          </span>
+          <span className="text-base-content/75 block">
+            Salto ≤ {formatNumber(effectiveRadiusKm * 2, 0)} km
+          </span>
+        </div>
       </div>
 
       <div className="bg-base-200/45 border-base-300/60 flex items-center justify-between rounded-lg border p-3">

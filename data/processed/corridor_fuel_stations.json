@@ -605,7 +605,8 @@
       "corridor_ids": [
         "curitiba-paranagua",
         "sul-mercosul",
-        "sp-curitiba"
+        "sp-curitiba",
+        "br116-sul"
       ],
       "highway": "BR-277 / BR-376",
       "km_marker": 78.0,
@@ -677,8 +678,8 @@
       "high_flow_truck_ready": true,
       "operator_network": "SCGÁS",
       "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
+      "badge": "Adaptada",
+      "source_id": "I17"
     },
     {
       "id": "gnv-sc-itajai-101",
@@ -698,8 +699,8 @@
       "high_flow_truck_ready": true,
       "operator_network": "SCGÁS",
       "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
+      "badge": "Adaptada",
+      "source_id": "I17"
     },
     {
       "id": "gnv-sc-blumenau-470",
@@ -718,8 +719,28 @@
       "high_flow_truck_ready": true,
       "operator_network": "SCGÁS",
       "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
+      "badge": "Adaptada",
+      "source_id": "I17"
+    },
+    {
+      "id": "gnv-sc-rio-do-sul-470",
+      "name": "Hub Alto Vale — Rio do Sul / Pouso Redondo (BR-470)",
+      "technology": "biomethane_cng",
+      "corridor_ids": [
+        "chapeco-itajai"
+      ],
+      "highway": "BR-470",
+      "km_marker": 141.0,
+      "city": "Rio do Sul",
+      "state": "SC",
+      "latitude": -27.214,
+      "longitude": -49.643,
+      "capacity_spec": "GNV Frotista Corredores Azuis (SCGÁS)",
+      "high_flow_truck_ready": true,
+      "operator_network": "SCGÁS",
+      "status": "Operacional",
+      "badge": "Adaptada",
+      "source_id": "I17"
     },
     {
       "id": "gnv-sc-palhoca-101",
@@ -738,8 +759,28 @@
       "high_flow_truck_ready": true,
       "operator_network": "SCGÁS",
       "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
+      "badge": "Adaptada",
+      "source_id": "I17"
+    },
+    {
+      "id": "gnv-sc-tubarao-101",
+      "name": "Hub Sul Catarinense — Tubarão / Jaguaruna (BR-101)",
+      "technology": "biomethane_cng",
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
+      "highway": "BR-101",
+      "km_marker": 334.0,
+      "city": "Tubarão",
+      "state": "SC",
+      "latitude": -28.481,
+      "longitude": -49.007,
+      "capacity_spec": "GNV Alta Vazão Corredores Azuis (SCGÁS)",
+      "high_flow_truck_ready": true,
+      "operator_network": "SCGÁS",
+      "status": "Operacional",
+      "badge": "Adaptada",
+      "source_id": "I17"
     },
     {
       "id": "gnv-sc-criciuma-101",
@@ -758,8 +799,48 @@
       "high_flow_truck_ready": true,
       "operator_network": "SCGÁS",
       "status": "Operacional",
-      "badge": "Ilustrativa",
-      "source_id": "I07"
+      "badge": "Adaptada",
+      "source_id": "I17"
+    },
+    {
+      "id": "gnv-sc-sombrio-101",
+      "name": "Hub Extremo Sul — Sombrio / Passo de Torres (BR-101)",
+      "technology": "biomethane_cng",
+      "corridor_ids": [
+        "sul-mercosul"
+      ],
+      "highway": "BR-101",
+      "km_marker": 438.0,
+      "city": "Sombrio",
+      "state": "SC",
+      "latitude": -29.11,
+      "longitude": -49.628,
+      "capacity_spec": "GNV Alta Vazão Corredores Azuis (SCGÁS)",
+      "high_flow_truck_ready": true,
+      "operator_network": "SCGÁS",
+      "status": "Operacional",
+      "badge": "Adaptada",
+      "source_id": "I17"
+    },
+    {
+      "id": "gnv-sc-lages-116",
+      "name": "Hub Planalto Serrano — Lages (BR-116/282)",
+      "technology": "biomethane_cng",
+      "corridor_ids": [
+        "br116-sul"
+      ],
+      "highway": "BR-116 / BR-282",
+      "km_marker": 244.0,
+      "city": "Lages",
+      "state": "SC",
+      "latitude": -27.816,
+      "longitude": -50.326,
+      "capacity_spec": "GNV / GNC Corredores Azuis (SCGÁS)",
+      "high_flow_truck_ready": true,
+      "operator_network": "SCGÁS",
+      "status": "Operacional",
+      "badge": "Adaptada",
+      "source_id": "I17"
     },
     {
       "id": "gnv-rs-osorio-290",
@@ -786,7 +867,8 @@
       "name": "Hub Metropolitano POA — Canoas / Gravataí (BR-116/290)",
       "technology": "biomethane_cng",
       "corridor_ids": [
-        "sul-mercosul"
+        "sul-mercosul",
+        "br116-sul"
       ],
       "highway": "BR-116 / BR-290",
       "km_marker": 265.0,
@@ -1123,7 +1205,8 @@
       "corridor_ids": [
         "curitiba-paranagua",
         "sul-mercosul",
-        "sp-curitiba"
+        "sp-curitiba",
+        "br116-sul"
       ],
       "highway": "BR-277 / BR-376",
       "km_marker": 95.0,
@@ -1208,7 +1291,8 @@
       "name": "Hub HPC Freeway — Porto Alegre / Cachoeirinha (BR-290)",
       "technology": "electric_hpc",
       "corridor_ids": [
-        "sul-mercosul"
+        "sul-mercosul",
+        "br116-sul"
       ],
       "highway": "BR-290",
       "km_marker": 84.0,

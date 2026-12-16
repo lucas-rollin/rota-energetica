@@ -22,7 +22,18 @@ export function unprojectWebMercator([x, y]: [number, number]): [number, number]
   return [lon, lat];
 }
 
-export type CoverageRadiusMode = 'full' | 'half';
+/**
+ * Operational coverage radius mode along a corridor polyline:
+ * - `'safe'`: `R = autonomy / 4` (touching disks sit `autonomy / 2` apart in geodesic line,
+ *   accounting for road circuity and safety reserve).
+ * - `'jump'`: `R = autonomy / 2` (touching disks sit `1× autonomy` apart in geodesic line,
+ *   representing the theoretical zero-reserve continuous jump limit or a single-hub round-trip).
+ */
+export type CoverageRadiusMode = 'safe' | 'jump';
+
+export const NOMINAL_BIO_GNC_AUTONOMY_KM = 650;
+export const DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM = 600;
+export const DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM = 350;
 
 export interface CorridorCoverageSegment {
   covered: boolean;
@@ -94,14 +105,17 @@ export function haversineDistanceKm(
 }
 
 /**
- * Effective coverage radius in km given vehicle autonomy and operational mode.
+ * Effective geodesic coverage radius in km given operational vehicle autonomy and mode.
+ * Because two adjacent stations' disks touch at distance `2 × R`, `'jump'` caps the radius
+ * at `autonomy / 2` (never `1× autonomy`, which would span `2× autonomy` between stations),
+ * while `'safe'` halves it again (`autonomy / 4`) for reserve and highway circuity.
  */
 export function getEffectiveRadiusKm(
   autonomyKm: number,
   mode: CoverageRadiusMode
 ): number {
   const safeAutonomy = Math.max(0, autonomyKm);
-  return mode === 'half' ? safeAutonomy / 2 : safeAutonomy;
+  return mode === 'safe' ? safeAutonomy / 4 : safeAutonomy / 2;
 }
 
 /**
