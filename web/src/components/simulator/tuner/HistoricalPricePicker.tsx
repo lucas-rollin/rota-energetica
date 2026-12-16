@@ -70,7 +70,7 @@ export const HistoricalPricePicker: React.FC<HistoricalPricePickerProps> = ({
     <>
       <div className="flex items-center justify-between gap-2">
         <span className="text-base-content/75 block text-xs font-bold tracking-wider uppercase">
-          Preços de Energia
+          Energia &amp; Rendimento
         </span>
 
         {onApplyHistoricalPrices && (
