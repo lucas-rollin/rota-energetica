@@ -1,5 +1,12 @@
 import React, { useId, useState } from 'react';
 import type { ParameterItem } from '../../../lib/types/parameters';
+import {
+  formatEditableDecimal,
+  formatNumber,
+  resolveStepDecimals,
+  stepDecimalValue,
+} from '../../../lib/utils/format';
+import { NumberSteppers } from '../../common/DecimalInput';
 import { RangeInput } from '../../common/RangeSlider';
 import { SourceRef } from '../../common/SourceRef';
 import {
@@ -39,7 +46,11 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
 
   const validationCtx = getParameterValidationContext(item, mustBePositive);
   const { min, max, hasHardLimit } = validationCtx;
-  const step = item.step ?? 1;
+  const step = item.step && item.step > 0 ? item.step : 1;
+  const stepDecimals = resolveStepDecimals(step);
+  const displayDecimals = resolveStepDecimals(step, item.value);
+  const formattedValue = formatEditableDecimal(item.value, displayDecimals);
+  const isEditable = min < max;
   const isAcceptable = (val: number) => isAcceptableParameterValue(val, validationCtx);
 
   const isModified = Math.abs(item.value - defaultItem.value) > 1e-6;
@@ -56,7 +67,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   };
 
   const handleNumberFocus = () => {
-    setDraft(String(item.value));
+    setDraft(formattedValue);
     setIsFocused(true);
   };
 
@@ -72,10 +83,35 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
   const handleNumberBlur = () => {
     // Invalid or unchanged drafts revert to the current value instead of being committed.
     const val = parseParameterDraft(draft);
-    if (isAcceptable(val) && val !== item.value) {
-      onChange(val);
+    if (draft !== formattedValue && isAcceptable(val) && val !== item.value) {
+      onChange(Number(val.toFixed(Math.max(displayDecimals, 4))));
     }
     setIsFocused(false);
+  };
+
+  const handleStep = (direction: 1 | -1) => {
+    if (!isEditable) return;
+    const draftVal = isFocused ? parseParameterDraft(draft) : Number.NaN;
+    const base =
+      Number.isFinite(draftVal) && isAcceptable(draftVal) ? draftVal : item.value;
+    const next = stepDecimalValue(base, direction * step, displayDecimals, min, max);
+    if (isAcceptable(next)) {
+      onChange(next);
+      if (isFocused) {
+        setDraft(formatEditableDecimal(next, resolveStepDecimals(step, next)));
+      }
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isEditable) return;
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      handleStep(1);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      handleStep(-1);
+    }
   };
 
   const badgeColorClass =
@@ -138,14 +174,14 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
       )}
 
       <div className="flex items-center gap-3">
-        {min < max ? (
+        {isEditable ? (
           <div className="flex-1">
             <RangeInput
               id={sliderId}
               size="sm"
               min={min}
               max={max}
-              step={step > 0 ? step : 'any'}
+              step={step}
               value={item.value}
               onChange={handleSliderChange}
               aria-label={`Controle deslizante de ${label}`}
@@ -154,33 +190,46 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
               aria-valuenow={item.value}
             />
             <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-xs">
-              <span>{min}</span>
-              <span>{max}</span>
+              <span>{formatNumber(min, stepDecimals)}</span>
+              <span>{formatNumber(max, stepDecimals)}</span>
             </div>
           </div>
         ) : (
           <div className="text-base-content/75 flex-1 text-xs">
-            Constante física / referência fixa ({min} {item.unit})
+            Constante física / referência fixa ({formatNumber(min, displayDecimals)}{' '}
+            {item.unit})
           </div>
         )}
 
-        <div className="w-24 shrink-0 sm:w-28">
+        <div className="relative w-26 shrink-0 sm:w-30">
           <input
             id={numberId}
-            type="number"
-            min={min}
-            max={max}
-            step={step > 0 ? step : 'any'}
-            value={isFocused ? draft : item.value}
-            readOnly={min >= max}
+            type="text"
+            inputMode="decimal"
+            role={isEditable ? 'spinbutton' : undefined}
+            aria-valuenow={
+              isEditable && Number.isFinite(item.value) ? item.value : undefined
+            }
+            aria-valuemin={isEditable ? min : undefined}
+            aria-valuemax={isEditable ? max : undefined}
+            value={isFocused ? draft : formattedValue}
+            readOnly={!isEditable}
             onFocus={handleNumberFocus}
             onChange={handleNumberChange}
             onBlur={handleNumberBlur}
+            onKeyDown={handleKeyDown}
             aria-label={`Valor numérico de ${label}`}
             className={`input input-bordered input-sm focus:input-primary w-full text-right font-mono text-xs ${
-              isOutOfBounds || isDraftInvalid ? 'input-error text-error font-bold' : ''
-            }`}
+              isEditable ? 'pr-6' : ''
+            } ${isOutOfBounds || isDraftInvalid ? 'input-error text-error font-bold' : ''}`}
           />
+          {isEditable && (
+            <NumberSteppers
+              onStepUp={() => handleStep(1)}
+              onStepDown={() => handleStep(-1)}
+              label={label}
+            />
+          )}
         </div>
       </div>
 
@@ -191,7 +240,8 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
       ) : (
         isOutOfBounds && (
           <p className="text-error mt-1 text-xs font-medium" role="alert">
-            Valor fora dos limites permitidos ({min} a {max}).
+            Valor fora dos limites permitidos ({formatNumber(min, stepDecimals)} a{' '}
+            {formatNumber(max, stepDecimals)}).
           </p>
         )
       )}

@@ -9,6 +9,7 @@ import type {
   SimulationParameters,
   VehicleParameters,
 } from '../../../lib/types/parameters';
+import { formatNumber, resolveStepDecimals } from '../../../lib/utils/format';
 import { DecimalInput } from '../../common/DecimalInput';
 import { SourceRef } from '../../common/SourceRef';
 import { HistoricalPricePicker } from './HistoricalPricePicker';
@@ -88,6 +89,8 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
             (minVal !== undefined && currentVal < minVal) ||
             (maxVal !== undefined && currentVal > maxVal);
 
+          const stepDecimals = resolveStepDecimals(fuel.step);
+
           return (
             <div
               key={fuel.alt}
@@ -110,7 +113,6 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                   <span className="text-base-content/75 font-mono text-xs">R$</span>
                   <DecimalInput
                     step={fuel.step}
-                    decimals={2}
                     min={0.01}
                     value={currentVal}
                     onChange={(val) => {
@@ -118,7 +120,7 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                         onVehicleChange(fuel.alt, 'energy_price', val);
                       }
                     }}
-                    className="text-base-content w-12 bg-transparent text-right font-mono text-xs font-bold focus:outline-none"
+                    className="text-base-content w-16 bg-transparent text-right font-mono text-xs font-bold focus:outline-none"
                     aria-label={`Preço do ${label}`}
                   />
                   <span className="text-base-content/75 font-mono text-xs">
@@ -131,7 +133,8 @@ export const EnergyPricesSection: React.FC<EnergyPricesSectionProps> = ({
                 <div className="border-warning/30 text-warning flex items-center justify-between border-t pt-0.5 font-mono text-xs">
                   <span>Fora da ref. ANP/ANEEL</span>
                   <span>
-                    [{minVal} – {maxVal}]
+                    [{minVal !== undefined ? formatNumber(minVal, stepDecimals) : '—'} –{' '}
+                    {maxVal !== undefined ? formatNumber(maxVal, stepDecimals) : '—'}]
                   </span>
                 </div>
               )}
