@@ -6,6 +6,7 @@ import { openSourceModal } from './SourceModal';
 interface SourceRefProps {
   id: string;
   context?: string;
+  note?: string;
   size?: 'xs' | 'sm';
   prefix?: string;
   className?: string;
@@ -17,6 +18,7 @@ interface SourceRefProps {
 export const SourceRef: React.FC<SourceRefProps> = ({
   id,
   context,
+  note,
   size = 'xs',
   prefix = '',
   className = '',
@@ -41,7 +43,7 @@ export const SourceRef: React.FC<SourceRefProps> = ({
   return (
     <button
       type="button"
-      onClick={() => openSourceModal(id, context)}
+      onClick={() => openSourceModal(id, context, note)}
       title={`${id} — ${source.name} (${source.publisher}). Clique para ver detalhes da fonte.`}
       aria-label={`Ver detalhes da fonte ${id}: ${source.name}`}
       className={`border-base-300 bg-base-200/75 text-base-content/85 hover:border-primary/60 hover:bg-primary/10 hover:text-primary focus-visible:outline-primary inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border font-mono font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 ${sizeClasses} ${className}`}

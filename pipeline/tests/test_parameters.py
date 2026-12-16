@@ -184,8 +184,13 @@ def test_load_and_validate_new_processed_datasets():
     bio_v = params_catalog.vehicles["biometano"]
     bev_v = params_catalog.vehicles["eletrico"]
     assert diesel_v.consumption is not None and diesel_v.payload_penalty_kg is not None
-    assert gnv_v.consumption is not None and gnv_v.energy_density is not None
+    assert (
+        gnv_v.consumption is not None
+        and gnv_v.energy_density is not None
+        and gnv_v.payload_penalty_kg is not None
+    )
     assert bio_v.carbon_intensity is not None and bio_v.payload_penalty_kg is not None
+    assert bio_v.payload_penalty_kg.value == gnv_v.payload_penalty_kg.value
     assert (
         bev_v.consumption is not None
         and bev_v.charging_efficiency is not None

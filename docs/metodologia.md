@@ -46,12 +46,12 @@ Cada alternativa usa um modelo nominal como referência para comparar cenários 
 
 | Alternativa | Modelo | Configuração | Fonte |
 | --- | --- | --- | --- |
-| Diesel B | [Scania R 460 A6x2NA (Super)](https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf) | 6x2 | V02, V06, V07 |
-| GNV (GNC) | [Scania G 460 A6x2NA](https://www.solucoesscania.com.br/wp-content/uploads/2026/04/especificacoes-tecnicas-g460-6x2-gas-cng.pdf) | 6x2 | V04, V06, V07 |
-| Biometano | Mesmo veículo de referência do GNV | 6x2 | V04, V06, V07 |
-| Elétrico | [Sany SE 588 Standard](https://mail.sanydobrasil.com/wp-content/uploads/2026/04/7-SE588-Standard.pdf) | 6x4 | V08 |
+| Diesel B | [Scania R 460 A6x2NA (Super)](https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf) | 6x2 | V02, V06, V11 |
+| GNV (GNC) | [Scania G 460 A6x2NA](https://www.solucoesscania.com.br/wp-content/uploads/2026/04/especificacoes-tecnicas-g460-6x2-gas-cng.pdf) | 6x2 | V04, V06, V07, V11, V13 |
+| Biometano | Mesmo veículo de referência do GNV | 6x2 | V04, V06, V07, V11, V13 |
+| Elétrico | [Sany SE 588 Standard](https://mail.sanydobrasil.com/wp-content/uploads/2026/04/7-SE588-Standard.pdf) | 6x4 | V08, V12, V13 |
 
-O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). O biometano usa a plataforma do GNV com massa específica de cilindros (`-280 kg` em compósito tipo 4 contra `-350 kg` no GNV). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
+O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). GNV e biometano utilizam o **mesmo cavalo mecânico a gás**, compartilhando preço, manutenção, residual e penalidade ilustrativa de carga útil (`-350 kg` editáveis frente ao diesel, sob a Lei da Balança `V10` e metodologia de tara `V13`; a ficha Scania G 460 `V07` não informa peso em ordem de marcha, podendo a penalidade variar de ~300 kg em cilindros compósitos até ~800–1.000 kg em configurações de aço de maior autonomia). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
 
 ### Limitações apresentadas junto dos resultados
 
@@ -205,7 +205,7 @@ Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` 
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
-No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (relevante sobretudo em horizontes `≥ 7` anos, podendo ser sensibilizada via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
+No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (limitação de fronteira similar ao estudo NREL `V13`, §2.3.2 e §6; atenção especial em horizontes `≥ 7` anos ou `≥ 800 mil km` acumulados conforme química LFP/NMC, garantia de fábrica e regime de recarga rápida, podendo ser sensibilizada via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
 
 Créditos de Descarbonização (**CBIOs** / RenovaBio) não são descontados do TCO do transportador, pois na regulamentação brasileira são emitidos aos produtores de biocombustíveis certificados (e aposentados por distribuidoras), não ao frotista; na leitura ambiental, a equivalência em CBIOs do biometano aparece apenas como indicador educativo de abatimento de emissões.
 

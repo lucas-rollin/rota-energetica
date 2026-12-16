@@ -9,13 +9,18 @@ export const OPEN_SOURCE_MODAL_EVENT = 'rota:open-source';
 export interface OpenSourceModalDetail {
   sourceId: string;
   contextLabel?: string;
+  parameterNote?: string;
   triggerElement?: HTMLElement | null;
 }
 
 /**
  * Dispatches a global browser event to open the source metadata modal for a catalog ID.
  */
-export function openSourceModal(sourceId: string, contextLabel?: string): boolean {
+export function openSourceModal(
+  sourceId: string,
+  contextLabel?: string,
+  parameterNote?: string
+): boolean {
   const source = getSource(sourceId);
   if (!source) return false;
 
@@ -27,7 +32,7 @@ export function openSourceModal(sourceId: string, contextLabel?: string): boolea
 
     window.dispatchEvent(
       new CustomEvent<OpenSourceModalDetail>(OPEN_SOURCE_MODAL_EVENT, {
-        detail: { sourceId, contextLabel, triggerElement },
+        detail: { sourceId, contextLabel, parameterNote, triggerElement },
       })
     );
   }
@@ -37,6 +42,7 @@ export function openSourceModal(sourceId: string, contextLabel?: string): boolea
 interface SourceModalProps {
   source: SourceItem | null;
   contextLabel?: string;
+  parameterNote?: string;
   triggerElement?: HTMLElement | null;
   onClose: () => void;
 }
@@ -48,6 +54,7 @@ interface SourceModalProps {
 export const SourceModal: React.FC<SourceModalProps> = ({
   source,
   contextLabel,
+  parameterNote,
   triggerElement,
   onClose,
 }) => {
@@ -116,6 +123,7 @@ export const SourceModal: React.FC<SourceModalProps> = ({
               source={source}
               variant="modal"
               contextLabel={contextLabel}
+              parameterNote={parameterNote}
               onClose={handleRequestClose}
             />
 
@@ -147,6 +155,7 @@ const GlobalSourceModalContent: React.FC = () => {
   const [modalState, setModalState] = useState<{
     source: SourceItem;
     contextLabel?: string;
+    parameterNote?: string;
     triggerElement?: HTMLElement | null;
   } | null>(null);
 
@@ -161,6 +170,7 @@ const GlobalSourceModalContent: React.FC = () => {
         setModalState({
           source,
           contextLabel: detail.contextLabel,
+          parameterNote: detail.parameterNote,
           triggerElement: detail.triggerElement,
         });
       }
@@ -176,6 +186,7 @@ const GlobalSourceModalContent: React.FC = () => {
     <SourceModal
       source={modalState?.source ?? null}
       contextLabel={modalState?.contextLabel}
+      parameterNote={modalState?.parameterNote}
       triggerElement={modalState?.triggerElement}
       onClose={() => setModalState(null)}
     />

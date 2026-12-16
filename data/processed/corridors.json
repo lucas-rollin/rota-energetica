@@ -122,7 +122,7 @@
           "feasibility_label": "Concentrado em SP (Requer Base Própria em MT–GO)",
           "stops_description": "2 a 3 paradas de abastecimento (~15 min cada)",
           "refuel_time_minutes": 35,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -207,7 +207,7 @@
           "feasibility_label": "Excelente Viabilidade",
           "stops_description": "Abastecimento na base (bate-e-volta sem paradas no percurso)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -323,7 +323,7 @@
           "feasibility_label": "Alta Viabilidade",
           "stops_description": "1 parada curta (15 min)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -415,7 +415,7 @@
           "feasibility_label": "Viável com Abastecimento nas Pontas",
           "stops_description": "Viagem direta de 408 km (apoio em Taboão da Serra e Campina Grande do Sul)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -518,7 +518,7 @@
           "feasibility_label": "Forte no Litoral; Requer Base no Oeste",
           "stops_description": "1 abastecimento na rota (base litorânea SCGÁS e base Oeste)",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -639,7 +639,7 @@
           "feasibility_label": "Viável pelo Triângulo e SP",
           "stops_description": "1 a 2 paradas (Uberlândia / Ribeirão Preto)",
           "refuel_time_minutes": 25,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -742,7 +742,7 @@
           "feasibility_label": "Viável nas Extremidades (Sem Apoio no Sul de MG)",
           "stops_description": "Trecho direto com Bio-GNC (650+ km) entre Betim e Guarulhos; sem posto intermediário no Sul de MG",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -841,7 +841,7 @@
           "feasibility_label": "Viável com Abastecimento em JF/RJ",
           "stops_description": "1 parada curta em Juiz de Fora ou viagem direta",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -954,7 +954,7 @@
           "feasibility_label": "Corredor Altamente Consolidado",
           "stops_description": "1 parada estratégica (Criciúma, Itajaí ou Joinville)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -1075,7 +1075,7 @@
           "feasibility_label": "Viável com Apoio em Lages",
           "stops_description": "1 parada estratégica em Lages (SC) entre Curitiba e Porto Alegre",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -1214,7 +1214,7 @@
           "feasibility_label": "Viável com Paradas nas Capitais",
           "stops_description": "2 a 3 paradas nas RMs litorâneas",
           "refuel_time_minutes": 40,
-          "payload_penalty_kg": -280.0,
+          "payload_penalty_kg": -350.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {

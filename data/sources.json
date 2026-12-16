@@ -205,15 +205,16 @@
     },
     {
       "id": "V02",
-      "name": "Fichas técnicas e especificações de montadoras",
-      "publisher": "Montadoras diversas (Scania, Iveco, Volvo, VW, Sany, etc.)",
-      "description": "Consumo (km/L, km/m³, kWh/km) e preço de caminhões",
+      "name": "Ficha Técnica Scania R 460 A6x2NA Super (Diesel Euro 6 / PROCONVE P8)",
+      "publisher": "Scania Brasil",
+      "description": "Especificações do cavalo mecânico diesel Euro 6 (PROCONVE P8) de referência, sistema SCR (ARLA 32) e ordem de grandeza de aquisição",
+      "url": "https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf",
       "badge": "Ilustrativa",
       "category": "D",
       "terms": "Ficha técnica / divulgação comercial",
-      "attribution": "Fonte: Montadoras (fichas técnicas e especificações oficiais).",
-      "notes": "Referência ilustrativa consolidada a partir de fichas técnicas e divulgações comerciais de cavalos mecânicos pesados (6x2/6x4), utilizada para faixas típicas de consumo, preço de aquisição e consumo de ARLA 32 na ausência de série estatística pública.",
-      "accessed_at": "2026-12-13"
+      "attribution": "Fonte: Scania Brasil (ficha técnica da linha Super R 460 Euro 6 / PROCONVE P8).",
+      "notes": "Especificação de referência do cavalo mecânico diesel 6x2 Euro 6 / PROCONVE P8 (classe 460 cv), utilizada em conjunto com FIPE (V06) para ordem de grandeza de aquisição e operação com pós-tratamento SCR (consumo típico de ARLA 32 de ~5% sobre o volume de diesel).",
+      "accessed_at": "2026-12-16"
     },
     {
       "id": "V03",
@@ -303,8 +304,48 @@
       "category": "A",
       "terms": "Ato regulatório oficial federal",
       "attribution": "Fonte: CONTRAN / Ministério dos Transportes.",
-      "notes": "Base legal para o cálculo do impacto da tara das baterias na carga líquida útil (penalidade de balança).",
-      "accessed_at": "2026-12-13"
+      "notes": "Base legal (tetos de PBTC e eixos) sob a qual a tara adicional de cilindros de gás ou packs de bateria reduz a carga líquida útil (penalidade de balança). A norma não informa massas de veículos ou componentes; as estimativas em kg no simulador são referências ilustrativas editáveis.",
+      "accessed_at": "2026-12-16"
+    },
+    {
+      "id": "V11",
+      "name": "JEC Tank-to-Wheels Report v5: Heavy Duty Vehicles (EUR 30271 EN)",
+      "publisher": "Comissão Europeia (JRC) / EUCAR / Concawe",
+      "description": "Consumo energético tanque-à-roda (VECTO/PHEM) para cavalos mecânicos 40 t a diesel (CI) e gás natural ciclo Otto (PI)",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC117564",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Publicação científica aberta da Comissão Europeia (DOI: 10.2760/541016, CC BY 4.0)",
+      "terms_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Fonte: Röck, Martin & Hausberger (2020), JEC Tank-to-Wheels Report v5: Heavy Duty Vehicles, Comissão Europeia JRC / EUCAR / Concawe (EUR 30271 EN).",
+      "notes": "Modela conjuntos articulados pesados de 40 t (Grupo 5, VECTO/PHEM) em ciclos rodoviários e documenta a penalidade térmica de motores a gás natural por ignição por centelha (ciclo Otto / PI) frente ao diesel por compressão (CI). Os valores padrão no simulador (2,5 km/L diesel; 2,3 km/m³ GNV, penalidade energética de ~13,9%) permanecem ilustrativos e editáveis conforme PBTC e topografia da rota.",
+      "accessed_at": "2026-12-16"
+    },
+    {
+      "id": "V12",
+      "name": "Total Cost of Ownership for Tractor-Trailers in Europe: Battery Electric vs. Diesel",
+      "publisher": "ICCT (International Council on Clean Transportation)",
+      "description": "Consumo energético rodoviário (kWh/km) e eficiência de recarga rede-bateria para cavalos mecânicos elétricos pesados (BEV)",
+      "url": "https://theicct.org/publication/total-cost-of-ownership-for-tractor-trailers-in-europe-battery-electric-versus-diesel/",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Estudo técnico público de acesso aberto (ICCT)",
+      "attribution": "Fonte: Basma, Saboori & Rodríguez (2021), ICCT — Total cost of ownership for tractor-trailers in Europe: Battery electric versus diesel.",
+      "notes": "Estima consumo de cavalos mecânicos elétricos pesados na faixa de ~1,1 a 1,4 kWh/km (0,71 a 0,91 km/kWh) e eficiência de recarga rede-bateria de 85% a 90%. No simulador, embasa os padrões ilustrativos editáveis de 0,80 km/kWh (1,25 kWh/km, coerente com o pack de 588 kWh do Sany SE 588 em V08) e eficiência de recarga de 90%.",
+      "accessed_at": "2026-12-16"
+    },
+    {
+      "id": "V13",
+      "name": "Spatial and Temporal Analysis of the Total Cost of Ownership for Class 8 Tractors and Class 4 Parcel Delivery Trucks (NREL/TP-5400-71796)",
+      "publisher": "NREL (National Renewable Energy Laboratory / U.S. DOE)",
+      "description": "Estudo técnico-econômico de TCO de cavalos mecânicos pesados (Diesel, CNG e BEV): penalidade de tara/carga útil, janela de SoC, manutenção relativa e fronteira de degradação de baterias",
+      "url": "https://www.osti.gov/biblio/1821615",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Relatório técnico público do governo dos EUA (NREL/DOE, DOI: 10.2172/1821615)",
+      "attribution": "Fonte: Hunter et al. (2021), NREL — Spatial and Temporal Analysis of the Total Cost of Ownership for Class 8 Tractors and Class 4 Parcel Delivery Trucks (NREL/TP-5400-71796).",
+      "notes": "Modela cavalos mecânicos pesados (Class 8) a diesel, gás natural comprimido (CNG) e bateria elétrica (BEV), documentando: (i) a penalidade de tara dos sistemas de armazenamento (cilindros CNG e packs BEV) sob tetos legais de peso (§2.3.3 e §3.1.1); (ii) janela operacional de SoC de 75%–78% para durabilidade da bateria (Tabela 3) e O&M relativo do BEV ~35% menor que o diesel com CNG próximo ao diesel (Tabela 5); e (iii) a exclusão de troca intermediária de baterias no cenário base (§2.3.2), apontando degradação e eventual substituição acima do O&M como limitação explícita de fronteira (§6, p. 72). No simulador, embasa a ordem de grandeza ilustrativa da perda de carga útil (combinada à Lei da Balança V10 e à ficha Sany SE 588 V08) e a nota de fronteira sobre baterias em horizontes longos.",
+      "accessed_at": "2026-12-16"
     },
     {
       "id": "I01",

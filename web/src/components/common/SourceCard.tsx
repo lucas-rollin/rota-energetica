@@ -13,6 +13,7 @@ interface SourceCardProps {
   source: SourceItem;
   variant?: 'card' | 'modal';
   contextLabel?: string;
+  parameterNote?: string;
   onClose?: () => void;
 }
 
@@ -24,6 +25,7 @@ export const SourceCard: React.FC<SourceCardProps> = ({
   source,
   variant = 'card',
   contextLabel,
+  parameterNote,
   onClose,
 }) => {
   const isModal = variant === 'modal';
@@ -88,6 +90,15 @@ export const SourceCard: React.FC<SourceCardProps> = ({
         </header>
 
         <div className={isModal ? 'space-y-3.5 py-4 text-sm' : 'space-y-2.5 text-xs'}>
+          {isModal && parameterNote && (
+            <div className="bg-base-200/55 border-base-300/70 rounded-lg border px-3 py-2.5 text-xs">
+              <span className="text-base-content/75 mb-0.5 block font-semibold">
+                Premissa neste campo
+              </span>
+              <p className="text-base-content/90 leading-relaxed">{parameterNote}</p>
+            </div>
+          )}
+
           <p className="text-base-content/85 leading-relaxed">{source.description}</p>
 
           {(source.attribution || source.notes) && (

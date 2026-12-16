@@ -246,11 +246,12 @@ describe('Calculator Engine Unit Tests', () => {
       );
     });
 
-    it('records payload penalties relative to Diesel B baseline', () => {
+    it('records payload penalties relative to Diesel B baseline with identical gas-truck tare for GNV and Biometano', () => {
       const defaultRes = simulate(defaultParams);
 
       expect(defaultRes.diesel.payloadPenaltyKg).toBe(0);
-      expect(defaultRes.biometano.payloadPenaltyKg).toBe(-280);
+      expect(defaultRes.gnv.payloadPenaltyKg).toBe(-350);
+      expect(defaultRes.biometano.payloadPenaltyKg).toBe(defaultRes.gnv.payloadPenaltyKg);
       expect(defaultRes.eletrico.payloadPenaltyKg).toBe(-2400);
     });
 
