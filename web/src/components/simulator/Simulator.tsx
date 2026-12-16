@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { BatteryWarning, Info, TriangleAlert } from 'lucide-react';
+import { BatteryWarning, Calculator, Info, Sparkles, TriangleAlert } from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
-import type { SimulationParameters } from '../../lib/types/parameters';
+import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
+import { formatNumber } from '../../lib/utils/format';
 import { withErrorBoundary } from '../common/ErrorBoundary';
+import { SourceRef } from '../common/SourceRef';
 import { FleetImpactBanner } from './FleetImpactBanner';
 import { FleetSetupWizardModal } from './wizard/FleetSetupWizardModal';
 import { ResultCards } from './ResultCards';
 import { ScenarioPresets } from './ScenarioPresets';
+import { TcoCalculationModal } from './TcoCalculationModal';
 import { TCO_METHODOLOGY_ID, TcoMethodologyNotes } from './TcoMethodologyNotes';
 import { PaybackTimelineChart } from './charts/PaybackTimelineChart';
 import { TcoComparisonChart } from './charts/TcoComparisonChart';
@@ -41,6 +44,13 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
 }) => {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [calcModalOpen, setCalcModalOpen] = useState(false);
+  const [calcModalAlt, setCalcModalAlt] = useState<AlternativeId>('diesel');
+
+  const openCalculationModal = (alt: AlternativeId = 'diesel') => {
+    setCalcModalAlt(alt);
+    setCalcModalOpen(true);
+  };
   const {
     params,
     effectiveParams,
@@ -73,6 +83,10 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     1,
     Math.round(effectiveParams.general.horizon_years.value)
   );
+  const totalDistanceKm = Math.round(
+    effectiveParams.general.annual_distance_km.value * horizonYears
+  );
+  const showBatteryCaveat = horizonYears >= 7 || totalDistanceKm >= 800_000;
 
   const debouncedWarnings = useDebouncedValue(simulationWarnings, 600);
   const liveWarningsText =
@@ -81,7 +95,45 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       : '';
 
   return (
-    <div className="mt-4 space-y-5">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="text-primary text-xs font-bold tracking-wider uppercase">
+            02 · Simulador TCO
+          </span>
+          <h2
+            id="simulador-heading"
+            className="text-base-content text-xl font-extrabold tracking-tight sm:text-2xl"
+          >
+            Custos, Payback e Premissas de Frota
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {results && (
+            <button
+              type="button"
+              onClick={() => openCalculationModal('diesel')}
+              aria-haspopup="dialog"
+              className="btn btn-outline border-base-300 btn-sm gap-1.5 font-semibold"
+            >
+              <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Como calculamos</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            aria-haspopup="dialog"
+            className="btn btn-primary btn-sm gap-2 font-semibold"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Configurar minha frota</span>
+          </button>
+        </div>
+      </div>
+
       <section aria-label="Cenários Rápidos de Operação">
         <ScenarioPresets
           defaults={defaults}
@@ -130,11 +182,12 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             energyPrices={energyPrices}
             consumptions={consumptions}
             residualBand={residualBand}
+            onInspectCalculation={openCalculationModal}
           />
         </section>
       )}
 
-      {horizonYears >= 7 && (
+      {showBatteryCaveat && (
         <div
           role="note"
           className="border-info/35 bg-info/10 flex items-start gap-2.5 rounded-xl border p-3 text-xs"
@@ -144,9 +197,20 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             aria-hidden="true"
           />
           <p className="text-base-content/85 leading-relaxed">
-            <strong>Ressalva para baterias ({horizonYears} anos):</strong> horizontes ≥ 7
-            anos podem exigir troca ou recondicionamento do pack elétrico (não modelado).
-            Teste o impacto ajustando o valor residual ou a manutenção do Elétrico (BEV).
+            <strong>
+              Ressalva para baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}{' '}
+              · {formatNumber(totalDistanceKm, 0)} km acumulados):
+            </strong>{' '}
+            em horizontes longos (≥ 7 anos) ou alta quilometragem (≥ 800 mil km), o
+            desgaste do pack elétrico pode superar garantias típicas de fábrica e exigir
+            recondicionamento ou troca (não modelado), dependendo da química (LFP vs. NMC)
+            e do regime de recarga rápida. Teste o impacto ajustando o valor residual ou a
+            manutenção do Elétrico (BEV).{' '}
+            <SourceRef
+              id="V13"
+              context="Limitação de fronteira de degradação/troca de baterias em TCO de pesados (NREL/TP-5400-71796, §2.3.2 e §6)"
+              className="ml-0.5 align-middle"
+            />
           </p>
         </div>
       )}
@@ -183,7 +247,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
             onOpenAdvanced={() => setAdvancedOpen(true)}
-            onOpenWizard={() => setWizardOpen(true)}
           />
         </div>
 
@@ -220,6 +283,17 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       </div>
 
       <TcoMethodologyNotes parameters={effectiveParams} />
+
+      {results && (
+        <TcoCalculationModal
+          open={calcModalOpen}
+          initialAlt={calcModalAlt}
+          onClose={() => setCalcModalOpen(false)}
+          params={effectiveParams}
+          results={results}
+          fleetSize={fleetSize}
+        />
+      )}
 
       <FleetSetupWizardModal
         open={wizardOpen}

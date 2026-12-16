@@ -264,11 +264,40 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(page.locator('#tuner-fleet-size')).toHaveValue('20');
     await expect(cardsRegion).toContainText('Infra. base/un');
 
-    // Horizon >= 7 years displays BEV battery replacement caveat
+    // Horizon >= 7 years displays BEV battery caveat with cumulative km and V13 source
     await page.getByRole('button', { name: '7a', exact: true }).click();
     await expect(page.locator('#simulador')).toContainText('Ressalva para baterias');
+    await expect(page.locator('#simulador')).toContainText('km acumulados');
+    await expect(page.locator('#simulador')).toContainText('V13');
 
-    // Guided fleet setup wizard opens, edits fleet size, steps through, and applies to simulator
+    // Guided fleet setup wizard lives in the Simulator header (outside the sidebar) and applies cleanly
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const presetsSection = page.locator(
+      'section[aria-label="Cenários Rápidos de Operação"]'
+    );
+    const desktopPresetTops = await presetsSection
+      .locator('button')
+      .evaluateAll((buttons) =>
+        buttons.map((b) => Math.round(b.getBoundingClientRect().top))
+      );
+    expect(desktopPresetTops.length).toBeGreaterThan(1);
+    for (const top of desktopPresetTops) {
+      expect(Math.abs(top - desktopPresetTops[0])).toBeLessThanOrEqual(2);
+    }
+
+    const sidebarAside = page.locator(
+      'aside[aria-label="Painel de controle e ajuste de parâmetros da frota"]'
+    );
+    await expect(
+      sidebarAside.getByRole('button', { name: /Configurar minha frota/ })
+    ).toHaveCount(0);
+    const sidebarFitsViewport = await sidebarAside.evaluate((el) => {
+      const wrapper = el.parentElement;
+      if (!wrapper) return false;
+      return wrapper.scrollHeight <= wrapper.clientHeight + 1;
+    });
+    expect(sidebarFitsViewport).toBe(true);
+
     await page.getByRole('button', { name: /Configurar minha frota/ }).click();
     const wizardDialog = page.getByRole('dialog', { name: 'Configurar minha frota' });
     await expect(wizardDialog).toBeVisible();
@@ -356,6 +385,8 @@ test.describe('Rota Energética E2E smoke suite', () => {
       has: page.locator('#source-dialog-title'),
     });
     await expect(sourceDialog).toBeVisible();
+    await expect(sourceDialog).toContainText('Premissa neste campo');
+    await expect(sourceDialog.getByRole('link', { name: /Visitar fonte/ })).toBeVisible();
     await sourceDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
     await expect(sourceDialog).toBeHidden();
     await expect(drawerSection).toBeVisible();
@@ -367,6 +398,41 @@ test.describe('Rota Energética E2E smoke suite', () => {
     const methodology = page.locator('#simulador-metodologia');
     await expect(methodology).toHaveAttribute('open', '');
     await expect(methodology).toContainText('Finalidade Educacional');
+
+    // Open TCO calculation modal from header button (starts in compact mode)
+    await page.getByRole('button', { name: 'Como calculamos' }).click();
+    const calcDialog = page.locator('dialog[open]', {
+      has: page.locator('#tco-calculation-modal-title'),
+    });
+    await expect(calcDialog).toBeVisible();
+    await expect(
+      calcDialog.getByRole('button', { name: 'Resumo', exact: true })
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      calcDialog.getByText('Fluxo de caixa descontado ano a ano (por veículo)')
+    ).toBeHidden();
+
+    // Toggle to detailed mode and verify year-by-year PV ledger
+    await calcDialog.getByRole('button', { name: 'Detalhado', exact: true }).click();
+    await expect(
+      calcDialog.getByText('Fluxo de caixa descontado ano a ano (por veículo)')
+    ).toBeVisible();
+    await expect(calcDialog.getByRole('table')).toContainText('Total TCO (por veículo)');
+    await calcDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(calcDialog).toBeHidden();
+
+    // Open TCO calculation modal from Elétrico card shortcut (pre-selects Elétrico, resets to compact)
+    await cardsRegion.getByRole('button', { name: /Ver cálculo — Elétrico/ }).click();
+    await expect(calcDialog).toBeVisible();
+    await expect(
+      calcDialog.getByRole('button', { name: 'Elétrico (BEV)', exact: true })
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      calcDialog.getByRole('button', { name: 'Resumo', exact: true })
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(calcDialog).toContainText('Ajuste de perdas na recarga');
+    await page.keyboard.press('Escape');
+    await expect(calcDialog).toBeHidden();
 
     expect(pageErrors).toEqual([]);
   });
