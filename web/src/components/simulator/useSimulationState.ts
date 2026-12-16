@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   applyResidualScenario,
   getParameterWarnings,
+  resolveBiomethaneConsumption,
   simulate,
   simulateResidualSensitivity,
   type ResidualScenarioId,
@@ -97,8 +98,8 @@ export function useSimulationState(defaults: SimulationParameters) {
   const { results, residualBand, simulationWarnings, simulationError } = useMemo(() => {
     try {
       const warnings = getParameterWarnings(effectiveParams);
-      const res = simulate(effectiveParams);
-      const sensitivity = simulateResidualSensitivity(params);
+      const res = simulate(effectiveParams, fleetSize);
+      const sensitivity = simulateResidualSensitivity(params, fleetSize);
       const band = {
         diesel: {
           lowTco: sensitivity.low.diesel.tco,
@@ -132,7 +133,7 @@ export function useSimulationState(defaults: SimulationParameters) {
         simulationError: message,
       };
     }
-  }, [params, effectiveParams]);
+  }, [params, effectiveParams, fleetSize]);
 
   useEffect(() => {
     if (results !== null && !simulationError) {
@@ -140,9 +141,42 @@ export function useSimulationState(defaults: SimulationParameters) {
     }
   }, [params, results, simulationError]);
 
-  const handleApplyPreset = (newParams: SimulationParameters, presetId: string) => {
+  const hasInfrastructureCapex = ALTS.some(
+    (alt) => (effectiveParams.vehicles[alt].infrastructure_capex_base?.value ?? 0) > 0
+  );
+
+  const handleFleetSizeChange = (nextFleetSize: number) => {
+    const clamped = Math.min(300, Math.max(1, Math.round(nextFleetSize)));
+    if (clamped === fleetSize) return;
+    setFleetSize(clamped);
+    // Changing fleet size alters diluted unit infrastructure CAPEX and diverges from fleet-pinned presets (e.g. TG6 20 un).
+    if (activePresetId === 'gnv-garage-tg6' || hasInfrastructureCapex) {
+      setActivePresetId('custom');
+    }
+  };
+
+  const handleApplyPreset = (
+    newParams: SimulationParameters,
+    presetId: string,
+    recommendedFleetSize?: number
+  ) => {
     setParams(newParams);
     setActivePresetId(presetId);
+    setActivePriceWindow(null);
+    if (recommendedFleetSize !== undefined) {
+      setFleetSize(Math.min(300, Math.max(1, Math.round(recommendedFleetSize))));
+    } else if (presetId === 'default') {
+      setFleetSize(1);
+    }
+  };
+
+  const handleApplyCustomScenario = (
+    newParams: SimulationParameters,
+    nextFleetSize: number
+  ) => {
+    setParams(newParams);
+    setFleetSize(Math.min(300, Math.max(1, Math.round(nextFleetSize))));
+    setActivePresetId('custom');
     setActivePriceWindow(null);
   };
 
@@ -318,6 +352,41 @@ export function useSimulationState(defaults: SimulationParameters) {
     },
   };
 
+  let biomethaneConsumptionVal = 0;
+  try {
+    biomethaneConsumptionVal = resolveBiomethaneConsumption(effectiveParams);
+  } catch {
+    biomethaneConsumptionVal = 0;
+  }
+
+  const eletricoBaseConsumption =
+    effectiveParams.vehicles.eletrico.consumption?.value ?? 0;
+  const eletricoChargeEff =
+    effectiveParams.vehicles.eletrico.charging_efficiency?.value ?? 1;
+
+  const consumptions: Record<
+    AlternativeId,
+    { value: number; unit: string; effectiveGridValue?: number }
+  > = {
+    diesel: {
+      value: effectiveParams.vehicles.diesel.consumption?.value ?? 0,
+      unit: effectiveParams.vehicles.diesel.consumption?.unit ?? 'km/L',
+    },
+    biometano: {
+      value: biomethaneConsumptionVal,
+      unit: 'km/m³',
+    },
+    eletrico: {
+      value: eletricoBaseConsumption,
+      unit: effectiveParams.vehicles.eletrico.consumption?.unit ?? 'km/kWh',
+      effectiveGridValue: eletricoBaseConsumption * eletricoChargeEff,
+    },
+    gnv: {
+      value: effectiveParams.vehicles.gnv.consumption?.value ?? 0,
+      unit: effectiveParams.vehicles.gnv.consumption?.unit ?? 'km/m³',
+    },
+  };
+
   return {
     params,
     effectiveParams,
@@ -325,6 +394,7 @@ export function useSimulationState(defaults: SimulationParameters) {
     activePriceWindow,
     fleetSize,
     setFleetSize,
+    handleFleetSizeChange,
     residualScenario,
     setResidualScenario,
     alteredCount,
@@ -334,7 +404,10 @@ export function useSimulationState(defaults: SimulationParameters) {
     simulationError,
     vehiclePurchasePrices,
     energyPrices,
+    consumptions,
+    hasInfrastructureCapex,
     handleApplyPreset,
+    handleApplyCustomScenario,
     handleApplyHistoricalPrices,
     handleGeneralChange,
     handleGeneralReset,

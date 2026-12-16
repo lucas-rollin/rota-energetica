@@ -340,4 +340,22 @@ describe('payback.ts', () => {
       years: 3,
     });
   });
+
+  it('preserves Fluxo_acum(h) = N * (TCO + VP_residual) when base infrastructure CAPEX is set', () => {
+    const params = cloneParams();
+    params.vehicles.gnv.infrastructure_capex_base!.value = 1_200_000;
+    const fleetSize = 20;
+    const results = simulate(params, fleetSize);
+    const yearly = calculateYearlyCumulativeCosts(results, params, fleetSize);
+    const horizon = Math.round(params.general.horizon_years.value);
+
+    expect(yearly.seriesData.gnv[0]).toBeCloseTo(
+      params.vehicles.gnv.vehicle_purchase_price.value * fleetSize + 1_200_000,
+      2
+    );
+    expect(yearly.seriesData.gnv[horizon]).toBeCloseTo(
+      fleetSize * (results.gnv.tco + results.gnv.tcoBreakdown.pvResidual),
+      2
+    );
+  });
 });

@@ -82,7 +82,10 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
           </div>
 
           <p className="text-base-content/75 mt-1 text-xs">
-            Valor presente líquido · exclui infraestrutura de garagem e financiamento.
+            {(params.vehicles[bestAlt.id]?.infrastructure_capex_base?.value ?? 0) > 0 ||
+            (params.vehicles.diesel?.infrastructure_capex_base?.value ?? 0) > 0
+              ? `Valor presente líquido · inclui CAPEX de infraestrutura na base diluído em ${fleetSize} ${fleetSize === 1 ? 'veículo' : 'veículos'}; exclui financiamento.`
+              : 'Valor presente líquido · exclui infraestrutura de garagem e financiamento.'}
           </p>
         </div>
 

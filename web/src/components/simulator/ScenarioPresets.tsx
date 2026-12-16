@@ -8,6 +8,10 @@ export const REGIONAL_ANNUAL_KM = 50_000;
 export const AGRO_ANNUAL_KM = 110_000;
 export const AGRO_BIOMETHANE_PRICE = 3.2;
 export const GARAGE_TG6_GNV_PRICE = 3.12;
+export const GARAGE_TG6_INFRA_CAPEX = 1_200_000;
+export const GARAGE_TG6_FLEET_SIZE = 20;
+export const GARAGE_TG6_GNV_NOTES =
+  'Tarifa final com tributos (TG6 Frotista SCGÁS) na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui energia elétrica de compressão interna).';
 
 function formatDistanceBadge(annualKm: number): string {
   if (!Number.isFinite(annualKm)) return '-';
@@ -31,12 +35,17 @@ export interface ScenarioPreset {
   label: string;
   getBadge: (defaults: SimulationParameters) => string;
   description: string;
+  recommendedFleetSize?: number;
   apply: (defaults: SimulationParameters) => SimulationParameters;
 }
 
 interface ScenarioPresetsProps {
   defaults: SimulationParameters;
-  onApplyPreset: (newParams: SimulationParameters, presetId: string) => void;
+  onApplyPreset: (
+    newParams: SimulationParameters,
+    presetId: string,
+    recommendedFleetSize?: number
+  ) => void;
   activePresetId: string | null;
 }
 
@@ -89,16 +98,20 @@ export const PRESETS: ScenarioPreset[] = [
   {
     id: 'gnv-garage-tg6',
     label: 'Garagem SC (TG6)',
-    getBadge: () => formatGnvPriceBadge(GARAGE_TG6_GNV_PRICE),
+    getBadge: () =>
+      `${formatGnvPriceBadge(GARAGE_TG6_GNV_PRICE)} · ${GARAGE_TG6_FLEET_SIZE} un`,
     description:
-      'Abastecimento de GNV na garagem pela tarifa regulada TG6 da SCGÁS (Res. ARESC nº 410/2026; exclui energia e CAPEX de compressão interna; Diesel e Biometano mantêm referências de bomba).',
+      'GNV na garagem via tarifa TG6 SCGÁS (R$ 3,12/m³) + compressor ilustrativo de R$ 1,2 mi (I18) diluído em 20 veículos (sem energia de compressão).',
+    recommendedFleetSize: GARAGE_TG6_FLEET_SIZE,
     apply: (def) => {
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
       p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
       p.vehicles.gnv.energy_price.source_id = 'P09';
       p.vehicles.gnv.energy_price.badge = 'Primária';
-      p.vehicles.gnv.energy_price.notes =
-        'Tarifa final com tributos (TG6 Frotista SCGÁS) na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui CAPEX e energia elétrica de compressão interna).';
+      p.vehicles.gnv.energy_price.notes = GARAGE_TG6_GNV_NOTES;
+      if (p.vehicles.gnv.infrastructure_capex_base) {
+        p.vehicles.gnv.infrastructure_capex_base.value = GARAGE_TG6_INFRA_CAPEX;
+      }
       return p;
     },
   },
@@ -132,7 +145,13 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
                 key={preset.id}
                 type="button"
                 title={preset.description}
-                onClick={() => onApplyPreset(preset.apply(defaults), preset.id)}
+                onClick={() =>
+                  onApplyPreset(
+                    preset.apply(defaults),
+                    preset.id,
+                    preset.recommendedFleetSize
+                  )
+                }
                 className={`inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors sm:w-auto sm:justify-start sm:gap-1.5 sm:py-1 ${
                   isActive
                     ? 'border-primary bg-primary text-primary-content'

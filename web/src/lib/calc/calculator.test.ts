@@ -510,5 +510,28 @@ describe('Calculator Engine Unit Tests', () => {
       zeroLhv.vehicles.gnv.energy_density!.value = 0;
       expect(() => simulate(zeroLhv)).toThrow(/must be positive/);
     });
+
+    it('dilutes optional base infrastructure CAPEX across fleet size N without adding vehicle residual', () => {
+      const base = simulate(defaultParams, 1);
+      const withInfra = structuredClone(defaultParams);
+      withInfra.vehicles.gnv.infrastructure_capex_base!.value = 1_200_000;
+
+      const oneTruck = simulate(withInfra, 1);
+      const twentyTrucks = simulate(withInfra, 20);
+
+      expect(oneTruck.gnv.tcoBreakdown.infrastructureCapex).toBeCloseTo(1_200_000, 2);
+      expect(twentyTrucks.gnv.tcoBreakdown.infrastructureCapex).toBeCloseTo(60_000, 2);
+      expect(oneTruck.gnv.tco - base.gnv.tco).toBeCloseTo(1_200_000, 2);
+      expect(twentyTrucks.gnv.tco - base.gnv.tco).toBeCloseTo(60_000, 2);
+      // Vehicle residual value must not be inflated by infrastructure CAPEX
+      expect(oneTruck.gnv.tcoBreakdown.pvResidual).toBeCloseTo(
+        base.gnv.tcoBreakdown.pvResidual,
+        6
+      );
+      expect(twentyTrucks.gnv.tcoBreakdown.pvResidual).toBeCloseTo(
+        base.gnv.tcoBreakdown.pvResidual,
+        6
+      );
+    });
   });
 });

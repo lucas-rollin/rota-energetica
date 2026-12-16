@@ -201,6 +201,21 @@ export function buildTcoComparisonOption({
           </div>`;
         }
 
+        const altItem = alternatives.find((a) => a.name === title);
+        const altRes = altItem ? results[altItem.id] : undefined;
+        const infraVal =
+          altRes && altRes.tcoBreakdown.infrastructureCapex > 0
+            ? isTotal
+              ? altRes.tcoBreakdown.infrastructureCapex * multiplier
+              : altRes.tcoBreakdown.infrastructureCapex / (altRes.levelizedKm || 1)
+            : 0;
+        if (infraVal > 0) {
+          const infraStr = isTotal
+            ? formatCurrency(infraVal, 0)
+            : `R$ ${formatNumber(infraVal, 2)}/km`;
+          html += `<div style="font-size: 11px; color: ${tooltipMuted}; margin-top: 2px; margin-bottom: 2px;">Infra. base (no Invest. Líq.): <strong style="font-family: monospace; color: ${tooltipText};">${escapeHtml(infraStr)}</strong></div>`;
+        }
+
         const sumStr = isTotal ? formatCurrency(sum, 0) : `R$ ${formatNumber(sum, 2)}/km`;
         const totalLabel = isTotal ? 'TCO Total' : 'Custo Nivelado';
         html += `<div style="border-top: 1px solid ${tooltipBorder}; margin-top: 6px; padding-top: 4px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-weight: bold;">

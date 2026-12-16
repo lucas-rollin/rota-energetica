@@ -195,6 +195,11 @@ class VehicleParameters(BaseModel):
         description="Impacto da tara do trem de força na capacidade de carga líquida útil (kg em relação ao diesel).",
         title="Payload Penalty (kg)",
     )
+    infrastructure_capex_base: ParameterItem | None = Field(
+        default=None,
+        description="CAPEX opcional de infraestrutura dedicada na base/garagem (compressor, carregador ou subestação) em R$, diluído pelo tamanho da frota N.",
+        title="Infrastructure CAPEX Base (BRL)",
+    )
 
 
 class SimulationParameters(JsonCatalogModel):

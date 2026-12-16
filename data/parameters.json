@@ -156,6 +156,16 @@
         "min": 0.0,
         "max": 0.0,
         "step": 50.0
+      },
+      "infrastructure_capex_base": {
+        "value": 0.0,
+        "unit": "R$",
+        "source_id": "V05",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de ponto de abastecimento próprio na base (R$ 0 no padrão em bomba ANP; diluído pelo tamanho da frota N sem valor residual)",
+        "min": 0.0,
+        "max": 5000000.0,
+        "step": 50000.0
       }
     },
     "gnv": {
@@ -239,6 +249,16 @@
         "min": -800.0,
         "max": 0.0,
         "step": 50.0
+      },
+      "infrastructure_capex_base": {
+        "value": 0.0,
+        "unit": "R$",
+        "source_id": "I18",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de estação de compressão 250 bar + cascata + dispenser na garagem (ordem BR/NREL VICE: R$ 800 mil–R$ 1,5 mi+; R$ 0 em bomba ANP e R$ 1,2 mi diluído em 20 veículos no cenário Garagem SC TG6)",
+        "min": 0.0,
+        "max": 5000000.0,
+        "step": 50000.0
       }
     },
     "biometano": {
@@ -312,6 +332,16 @@
         "min": -800.0,
         "max": 0.0,
         "step": 50.0
+      },
+      "infrastructure_capex_base": {
+        "value": 0.0,
+        "unit": "R$",
+        "source_id": "I18",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de estação de compressão / ponto de abastecimento dedicado na base (ordem similar ao GNV, diluído por N veículos; R$ 0 no padrão em bomba)",
+        "min": 0.0,
+        "max": 5000000.0,
+        "step": 50000.0
       }
     },
     "eletrico": {
@@ -405,6 +435,16 @@
         "min": -4000.0,
         "max": -1000.0,
         "step": 100.0
+      },
+      "infrastructure_capex_base": {
+        "value": 0.0,
+        "unit": "R$",
+        "source_id": "I02",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de carregadores rápidos, obras civis e reforço/subestação na base (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N veículos sem valor residual)",
+        "min": 0.0,
+        "max": 5000000.0,
+        "step": 50000.0
       }
     }
   }

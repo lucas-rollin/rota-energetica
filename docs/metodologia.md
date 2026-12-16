@@ -92,7 +92,7 @@ Todos os arredondamentos monetários e de séries derivadas usam **arredondament
 1. **Diesel S10 e GNV em bomba (`P01`):** mediana exata das **últimas 12 semanas válidas** da série semanal (Seção 3.3), arredondada a 2 casas decimais pela regra *half-up*.
 2. **Biometano (`P05`):** estimativa dinâmica adaptada em `R$/m³` (20 °C / 1 atm), sem série semanal, obtida somando à mediana ANP de 12 semanas do GNV em SC (`P01`) o prêmio da molécula local em Campos Novos-SC (`R$ 3,00/m³`, H2A/Copercampos contratada pela SCGÁS) frente à parcela `PV+PR` de gás natural da SCGÁS (`R$ 2,2084/m³`, Res. ARESC nº 410/2026, `P09`), com tributação por dentro em SC (`ICMS 12% + PIS/COFINS 9,25%` sobre base sem ICMS; fator `0,7986`). É sincronizada automaticamente por `pipeline defaults --apply` quando `source_id == "P05"` e `badge == "Adaptada"` (ou sobrescrita por `--biomethane-price`), preservando contratos customizados com outro selo.
 3. **Eletricidade (`P06`):** usa o **período tarifário homologado mais recente da CELESC em ordem cronológica de início de vigência** e a regra tarifária/tributária da Seção 3.3, não uma mediana de 12 semanas.
-4. **GNV na garagem (`P09`, cenário opcional *Garagem SC (TG6)*):** não integra os valores padrão gerados em `data/parameters.json` (que mantêm a série semanal `P01` de bomba); trata-se de uma referência curada na interface que aplica a tarifa final com tributos do segmento TG6 Frotista da SCGÁS vigente na Resolução ARESC nº 410/2026 (`R$ 3,1165/m³`, arredondada para `R$ 3,12/m³` pela regra *half-up*, sem energia nem CAPEX de compressão interna).
+4. **GNV na garagem (`P09`, cenário opcional *Garagem SC (TG6)*):** não integra os valores padrão gerados em `data/parameters.json` (que mantêm a série semanal `P01` de bomba); trata-se de uma referência curada na interface que aplica a tarifa final com tributos do segmento TG6 Frotista da SCGÁS vigente na Resolução ARESC nº 410/2026 (`R$ 3,1165/m³`, arredondada para `R$ 3,12/m³` pela regra *half-up*, sem energia elétrica de compressão interna) acompanhada do CAPEX ilustrativo de estação de compressão (`I18`, `R$ 1.200.000` diluído em `N = 20` veículos, editável via `infrastructure_capex_base`).
 
 Cada preço padrão deve registrar unidade, data ou janela de referência, origem, transformação e classificação de confiabilidade.
 
@@ -143,6 +143,7 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
 | I_biodiesel | Intensidade WtW do biodiesel (B100) | gCO₂eq/MJ | `general.biodiesel_carbon_intensity` |
 | P_cbio | Preço de referência do CBIO (leitura educativa no painel ESG) | R$/CBIO | `general.cbio_price` |
 | Δm | Impacto na carga útil frente ao Diesel B | kg | `vehicles.<alt>.payload_penalty_kg` |
+| `I_base` | CAPEX opcional de infraestrutura na base/garagem (diluído por `N`) | R$ | `vehicles.<alt>.infrastructure_capex_base` *(padrão 0)* |
 | N | Tamanho da frota (número de veículos) | veículos | *parâmetro de cenário (padrão 1)* |
 
 Os parâmetros editáveis devem ter valores padrão válidos, unidades explícitas e limites de entrada definidos. Quando um valor for ilustrativo, essa condição será apresentada ao usuário.
@@ -192,7 +193,7 @@ VP operacional =
 
 VP residual = fr × V₀ / (1+r)^h
 
-TCO = V₀ + VP operacional − VP residual
+TCO = V₀ + (I_base / N) + VP operacional − VP residual
 
 km nivelados =
     Σ(t=1..h) D / (1+r)^t
@@ -200,11 +201,11 @@ km nivelados =
 custo nivelado/km = TCO / km nivelados
 ```
 
-Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial ocorre no ano zero.
+Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` mais eventual `I_base / N`, sem valor residual sobre a infraestrutura) ocorre no ano zero.
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
-O modelo de TCO não inclui financiamento, seguros, impostos sobre propriedade, custos de infraestrutura energética, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
+No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (relevante sobretudo em horizontes `≥ 7` anos, podendo ser sensibilizada via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
 
 Créditos de Descarbonização (**CBIOs** / RenovaBio) não são descontados do TCO do transportador, pois na regulamentação brasileira são emitidos aos produtores de biocombustíveis certificados (e aposentados por distribuidoras), não ao frotista; na leitura ambiental, a equivalência em CBIOs do biometano aparece apenas como indicador educativo de abatimento de emissões.
 
@@ -246,9 +247,9 @@ PVIFA(r, t) =
     t,                       se |r| < 10⁻¹²
     (1 − (1 + r)^(−t)) / r,  caso contrário
 
-Fluxo_acum(0) = N × V₀
+Fluxo_acum(0) = N × V₀ + I_base
 
-Fluxo_acum(t) = N × (V₀ + custo anual × PVIFA(r, t)),    para t = 1, ..., h
+Fluxo_acum(t) = N × V₀ + I_base + N × custo anual × PVIFA(r, t),    para t = 1, ..., h
 ```
 
 `Fluxo_acum(t)` mede o desembolso descontado acumulado antes da liquidação do ativo, valendo `Fluxo_acum(h) = N × (TCO + VP residual)`.
@@ -353,7 +354,7 @@ Limitações ambientais: sem simulação dinâmica por topografia/velocidade, se
 
 ### 6.1 Autonomia de referência, abastecimento e carga útil
 
-Autonomias nominais de referência (`350 km` no elétrico em `V08`; `650 km` no gás/biometano em `V07`) não são reestimadas por capacidade de tanque/bateria e não entram no TCO. Volume geométrico de cilindros de GNC não equivale a `m³` nas condições de referência. O impacto na carga útil (`Δm`, em `kg` frente ao Diesel B) é informativo e não monetiza perda de frete no TCO.
+Autonomias nominais de referência (`350 km` no elétrico em `V08`; `650 km` no gás/biometano em `V07`) não são reestimadas por capacidade de tanque/bateria e não entram no TCO. No mapa de corredores, o padrão inicial do Bio-GNC aplica `600 km` de autonomia útil operacional (~8% de reserva abaixo dos `650 km` nominais de catálogo `V07`, editável via controle deslizante). Volume geométrico de cilindros de GNC não equivale a `m³` nas condições de referência. O impacto na carga útil (`Δm`, em `kg` frente ao Diesel B) é informativo e não monetiza perda de frete no TCO.
 
 ### 6.2 Cobertura em corredores rodoviários
 
@@ -363,7 +364,7 @@ Sobre uma polilinha de vértices `(lon, lat)`:
 2. **Distância geodésica:** fórmula de Haversine com raio `R = 6.371 km`.
 3. **Buffer de 15 km:** projeta-se a estação em cada segmento `AB` em coordenadas equiretangulares locais centradas na latitude média (`cos(φ_média)`), com parâmetro restrito a `[0, 1]`, e mede-se a distância geodésica de Haversine ao ponto projetado. Consideram-se apenas estações a distância menor ou igual a `15 km`.
 4. **Amostragem (~10 km):** cada segmento de comprimento `L_seg` divide-se em `max(1, ⌈L_seg / 10⌉)` partes iguais, gerando `N_pontos` pontos amostrais ao longo da rota e extensão total `L_total = Σ L_seg`.
-5. **Cobertura e vãos:** dado o raio operacional `R_op` (`autonomia` ou `autonomia / 2`), um ponto é coberto se há estação elegível no buffer a distância menor ou igual a `R_op`:
+5. **Cobertura e vãos:** como dois anéis contíguos se tocam a uma distância geodésica de `2 × R_op`, o raio operacional `R_op` é limitado a `autonomia / 4` (modo padrão *Margem segura*, espaçamento máximo `autonomia / 2` em linha reta para acomodar reserva e sinuosidade rodoviária) ou `autonomia / 2` (modo *Salto limite*, espaçamento máximo `1× autonomia` sem folga ou ida e volta de um único ponto). Um ponto é coberto se há estação elegível no buffer a distância menor ou igual a `R_op`:
    - `cobertura (%) = (N_cobertos / N_pontos) × 100`
    - `Δs_médio = L_total / (N_pontos − 1)`
    - `maior_vão (km) = arred_half_up(k_máx × Δs_médio, 0)`, onde `k_máx` é o maior número consecutivo de pontos não cobertos (indicador informativo do maior trecho descoberto; `arred_half_up(L_total, 0)` na ausência de estações elegíveis no buffer).

@@ -3,7 +3,12 @@ import { Fuel, Leaf, Zap, Flame } from 'lucide-react';
 import type { AlternativeId } from '../../lib/types/parameters';
 import type { MetricComparison, SimulationResults } from '../../lib/types/scenario';
 import { FUEL_THEME } from '../../lib/theme/fuels';
-import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/format';
+import {
+  formatCurrency,
+  formatNumber,
+  formatPercent,
+  resolveStepDecimals,
+} from '../../lib/utils/format';
 
 interface ResultCardsProps {
   results: SimulationResults;
@@ -11,6 +16,10 @@ interface ResultCardsProps {
   dieselLabel?: string;
   vehiclePurchasePrices: Record<AlternativeId, number>;
   energyPrices?: Record<AlternativeId, { value: number; unit: string }>;
+  consumptions?: Record<
+    AlternativeId,
+    { value: number; unit: string; effectiveGridValue?: number }
+  >;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
 }
 
@@ -64,6 +73,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
   dieselLabel,
   vehiclePurchasePrices,
   energyPrices,
+  consumptions,
   residualBand,
 }) => {
   const minTco = Math.min(
@@ -81,6 +91,8 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
         const sobreprecoDiff = purchasePrice - dieselPurchasePrice;
         const fuelTheme = FUEL_THEME[alt];
         const energyPrice = energyPrices?.[alt];
+        const consumption = consumptions?.[alt];
+        const infraCapexPerVehicle = res.tcoBreakdown.infrastructureCapex;
         const isLowestTco = Math.abs(res.tco - minTco) < 1e-2;
 
         return (
@@ -150,6 +162,40 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                       <span className="text-base-content/85 font-mono">
                         R$ {formatNumber(energyPrice.value, 2)}
                         {energyPrice.unit.replace('R$', '')}
+                      </span>
+                    </div>
+                  )}
+
+                  {consumption && consumption.value > 0 && (
+                    <div className="flex items-center justify-between gap-1 text-xs">
+                      <span className="text-base-content/75">Consumo</span>
+                      <span
+                        className="text-base-content/85 font-mono"
+                        title={
+                          consumption.effectiveGridValue !== undefined
+                            ? `Na tomada com eficiência de recarga: ${formatNumber(consumption.effectiveGridValue, 2)} ${consumption.unit}`
+                            : undefined
+                        }
+                      >
+                        {formatNumber(
+                          consumption.value,
+                          alt === 'biometano'
+                            ? 2
+                            : resolveStepDecimals(
+                                alt === 'eletrico' ? 0.05 : 0.1,
+                                consumption.value
+                              )
+                        )}{' '}
+                        {consumption.unit}
+                      </span>
+                    </div>
+                  )}
+
+                  {infraCapexPerVehicle > 0 && (
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-base-content/75">Infra. base/un</span>
+                      <span className="text-warning font-mono font-medium">
+                        +{formatCurrency(infraCapexPerVehicle, 0)}
                       </span>
                     </div>
                   )}
