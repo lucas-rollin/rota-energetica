@@ -189,11 +189,11 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
               Ressalva para baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}{' '}
               · {formatNumber(totalDistanceKm, 0)} km acumulados):
             </strong>{' '}
-            em horizontes longos (≥ 7 anos) ou alta quilometragem (≥ 800 mil km), o
-            desgaste do pack elétrico pode superar garantias típicas de fábrica e exigir
-            recondicionamento ou troca (não modelado), dependendo da química (LFP vs. NMC)
-            e do regime de recarga rápida. Teste o impacto ajustando o valor residual ou a
-            manutenção do Elétrico (BEV).{' '}
+            o TCO base não modela recondicionamento nem troca intermediária do pack
+            elétrico. Em horizontes longos ou alta rodagem acumulada, a degradação pode
+            superar a garantia de fábrica conforme química da célula e regime de recarga
+            rápida. Teste esse risco ajustando o valor residual ou a manutenção do
+            Elétrico.{' '}
             <SourceRef
               id="V13"
               context="Limitação de fronteira de degradação/troca de baterias em TCO de pesados (NREL/TP-5400-71796, §2.3.2 e §6)"

@@ -10,6 +10,8 @@ export const AGRO_BIOMETHANE_PRICE = 3.2;
 export const GARAGE_TG6_GNV_PRICE = 3.12;
 export const GARAGE_TG6_INFRA_CAPEX = 1_200_000;
 export const GARAGE_TG6_FLEET_SIZE = 20;
+export const AGRO_BIOMETHANE_NOTES =
+  'Premissa ilustrativa de biometano próprio ou contrato direto em usina agroindustrial (R$ 3,20/m³, editável), sem série oficial ANP em bomba.';
 export const GARAGE_TG6_GNV_NOTES =
   'Tarifa final com tributos (TG6 Frotista SCGÁS) na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui energia elétrica de compressão interna).';
 
@@ -92,6 +94,8 @@ export const PRESETS: ScenarioPreset[] = [
       const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
       p.general.annual_distance_km.value = AGRO_ANNUAL_KM;
       p.vehicles.biometano.energy_price.value = AGRO_BIOMETHANE_PRICE;
+      p.vehicles.biometano.energy_price.badge = 'Ilustrativa';
+      p.vehicles.biometano.energy_price.notes = AGRO_BIOMETHANE_NOTES;
       return p;
     },
   },

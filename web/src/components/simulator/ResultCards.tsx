@@ -17,10 +17,31 @@ interface DeltaBadgeProps {
 }
 
 const DeltaBadge: React.FC<DeltaBadgeProps> = ({ delta, lowerIsBetter = true }) => {
-  if (!delta || Math.abs(delta.diff) < 1e-6) {
+  if (!delta) {
     return (
       <span className="text-base-content/75 bg-base-200 rounded px-1.5 py-0.5 text-xs font-medium">
         Ref.
+      </span>
+    );
+  }
+
+  const diffDecimals = Math.abs(delta.diff) < 0.01 ? 3 : 2;
+  const formattedDiff =
+    Math.abs(delta.diff) < 1e-6
+      ? '0,00'
+      : `${delta.diff > 0 ? '+' : ''}${formatNumber(delta.diff, diffDecimals)}`;
+
+  if (Math.abs(delta.pct) < 0.05) {
+    const pctText =
+      Math.abs(delta.pct) < 1e-6
+        ? '0%'
+        : `${delta.pct > 0 ? '+' : ''}${formatNumber(delta.pct, 2)}%`;
+    return (
+      <span
+        className="text-base-content/75 bg-base-200/80 border-base-300/70 rounded border px-1.5 py-0.5 font-mono text-xs font-semibold"
+        title={`Praticamente empatado com o Diesel: ${formattedDiff} R$/km (${pctText})`}
+      >
+        ≈ 0%
       </span>
     );
   }
@@ -33,7 +54,7 @@ const DeltaBadge: React.FC<DeltaBadgeProps> = ({ delta, lowerIsBetter = true }) 
   return (
     <span
       className={`rounded px-1.5 py-0.5 font-mono text-xs font-bold ${colorClass}`}
-      title={`Diferença absoluta: ${delta.diff > 0 ? '+' : ''}${formatNumber(delta.diff, 2)}`}
+      title={`Diferença absoluta: ${formattedDiff} R$/km`}
     >
       {formatPercent(delta.pct, 1)}
     </span>
@@ -173,7 +194,12 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
 
                   {res.payloadPenaltyKg !== undefined && res.payloadPenaltyKg !== 0 && (
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-base-content/75">Carga útil</span>
+                      <span
+                        className="text-base-content/75 cursor-help underline decoration-dotted underline-offset-2"
+                        title="Perda líquida estimada após o acréscimo legal de +1 t no PBT/PBTC e eixo dianteiro de 7 t da Res. CONTRAN nº 1.015/2024 (tara bruta menos +1 t)."
+                      >
+                        Carga útil (líq.)
+                      </span>
                       <span
                         className={`font-mono font-medium ${
                           res.payloadPenaltyKg < 0

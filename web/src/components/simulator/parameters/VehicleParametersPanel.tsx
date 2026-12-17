@@ -97,12 +97,12 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                   Consumo operacional específico (derivado do GNV)
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="badge badge-sm badge-info badge-outline">
-                    Adaptada
+                  <span className="badge badge-sm badge-warning badge-outline">
+                    Ilustrativa
                   </span>
                   <SourceRef
-                    id={parameters.energy_density?.source_id ?? 'E08'}
-                    context="Escalonamento volumétrico Biometano / GNV (BEN/EPE)"
+                    id="V11"
+                    context="Consumo derivado do motor ciclo Otto a GNV (JEC/Concawe v5) escalonado pelo PCI BEN/EPE (E08)"
                   />
                 </div>
               </div>
