@@ -50,12 +50,18 @@ export const WtwChart: React.FC<WtwChartProps> = ({
 
   return (
     <div className="bg-base-100 border-base-300/70 h-full rounded-xl border p-4">
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base-content text-sm font-bold">
-          {unit === 'km'
-            ? 'Emissões WtW por Quilômetro (gCO₂eq/km)'
-            : 'Intensidade WtW por Energia (gCO₂eq/MJ)'}
-        </h3>
+      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base-content text-sm font-bold">
+            {unit === 'km'
+              ? 'Emissões WtW por Quilômetro (gCO₂eq/km)'
+              : 'Intensidade WtW por Energia (gCO₂eq/MJ)'}
+          </h3>
+          <p className="text-base-content/75 mt-0.5 text-xs">
+            Poço à Roda (<em>Well-to-Wheel</em>): produção e distribuição da energia (WtT)
+            + uso no veículo (TtW).
+          </p>
+        </div>
 
         <div
           className="join"

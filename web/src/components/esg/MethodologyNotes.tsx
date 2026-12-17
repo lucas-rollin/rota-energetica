@@ -67,6 +67,16 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
   return (
     <ChapterMethodology title="Metodologia, escopos e fontes" sources={sources}>
       <p>
+        <strong>O que significa WtW (Poço à Roda):</strong> sigla de{' '}
+        <em>Well-to-Wheel</em>, soma as emissões da produção, refino/geração e transporte
+        do combustível ou eletricidade (<strong>WtT</strong>, <em>Well-to-Tank</em> / poço
+        ao tanque) com as emissões no uso/combustão do caminhão (<strong>TtW</strong>,{' '}
+        <em>Tank-to-Wheel</em> / tanque à roda). Diferencia-se de números apenas de
+        escapamento (TtW) e não inclui fabricação ou descarte do veículo e das baterias
+        (ACV completa).
+      </p>
+
+      <p>
         <strong>Cálculo WtW por quilômetro:</strong> multiplica demanda energética (MJ/km)
         pela intensidade de carbono (gCO₂eq/MJ) poço à roda: Diesel{' '}
         {formatNumber(energyMjPerKm.diesel, 1)}×
