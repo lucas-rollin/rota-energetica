@@ -46,11 +46,11 @@ def test_aneel_b3_fallback_and_error_paths(tmp_path: Path):
     )
     b3_csv.write_text(ANEEL_HEADER + b3_row, encoding="utf-8")
 
-    # (300 + 400)/1000 = 0.70 base / (1 - 0.225) = 0.9032 -> 0.90
+    # (300 + 400)/1000 = 0.70 base / 0.78435 = 0.8925 -> 0.89
     price, reh, vigencia = parse_aneel_csv(b3_csv, cfg)
     assert reh == "REH 3.500/2025"
     assert vigencia == "2025-08-22"
-    assert price == pytest.approx(0.90, abs=1e-2)
+    assert price == pytest.approx(0.89, abs=1e-2)
 
     refs = [
         PricePoint(week="2024-W01", date="2024-01-01", price_nominal=6.0),
@@ -58,7 +58,7 @@ def test_aneel_b3_fallback_and_error_paths(tmp_path: Path):
     ]
     pts = aggregate_aneel_series(b3_csv, refs, cfg, eletrico_lhv=3.6)
     assert [p.week for p in pts] == ["2025-W35"]
-    assert pts[0].price_nominal == pytest.approx(0.90, abs=1e-2)
+    assert pts[0].price_nominal == pytest.approx(0.89, abs=1e-2)
 
     empty_csv = tmp_path / "aneel_other_dist.csv"
     empty_csv.write_text(
@@ -77,7 +77,7 @@ def test_aneel_celesc_fixture_and_class_filtering():
     price, reh, vigencia = parse_aneel_csv(fixture_csv, cfg)
     assert reh == "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026"
     assert vigencia == "2026-08-22"
-    assert price == pytest.approx(0.91, abs=1e-2)
+    assert price == pytest.approx(0.90, abs=1e-2)
 
     refs = [
         PricePoint(week="2026-W20", date="2026-05-11", price_nominal=7.0),
@@ -85,9 +85,9 @@ def test_aneel_celesc_fixture_and_class_filtering():
     ]
     pts = aggregate_aneel_series(fixture_csv, refs, cfg, eletrico_lhv=3.6)
     assert [p.week for p in pts] == ["2026-W20", "2026-W35"]
-    # REH 3.511/2025: (144.35+301.23)/1000 + (18.09*400)/40000 = 0.62648; / 0.775 = 0.808 -> 0.81
-    assert pts[0].price_nominal == pytest.approx(0.81, abs=1e-2)
-    assert pts[1].price_nominal == pytest.approx(0.91, abs=1e-2)
+    # REH 3.511/2025: (144.35+301.23)/1000 + (18.09*400)/40000 = 0.62648; / 0.78435 = 0.7987 -> 0.80
+    assert pts[0].price_nominal == pytest.approx(0.80, abs=1e-2)
+    assert pts[1].price_nominal == pytest.approx(0.90, abs=1e-2)
 
 
 def test_aneel_a4_open_ended_period_and_missing_demand_row(tmp_path: Path):
@@ -110,7 +110,7 @@ def test_aneel_a4_open_ended_period_and_missing_demand_row(tmp_path: Path):
     price, reh, vigencia = parse_aneel_csv(open_ended, cfg)
     assert reh == "RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026"
     assert vigencia == "2026-08-22"
-    assert price == pytest.approx(0.91, abs=1e-2)
+    assert price == pytest.approx(0.90, abs=1e-2)
 
     missing_demand = tmp_path / "aneel_missing_demand.csv"
     missing_demand.write_text(
@@ -308,5 +308,5 @@ def test_aneel_pre_lc194_vigencia_notes_and_dynamic_single_truck():
         aneel_data=(0.95, "REH 2.900/2021", "2021-08-22", 1.52),
     )
     notes = catalog.defaults["eletrico"].notes
-    assert "30,5%: ICMS 25%" in notes
+    assert "29,1%: ICMS 25%" in notes
     assert "~R$ 1,52/kWh" in notes

@@ -6,7 +6,7 @@
       "id": "P01",
       "name": "Série Histórica de Preços de Combustíveis",
       "publisher": "ANP",
-      "description": "Preço semanal de diesel B (S-10 e S-500) e de GNV nos postos",
+      "description": "Preço semanal de diesel B (S-10) e de GNV nos postos",
       "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis",
       "badge": "Primária",
       "category": "B",
@@ -160,7 +160,7 @@
       "category": "A",
       "terms": "Ato regulatório oficial federal",
       "attribution": "Fonte: CONAMA / IBAMA.",
-      "notes": "Vigência plena desde 2023. Fixa limites WHTC de 0,40 g/kWh de NOx, 0,010 g/kWh de MP e 0,50 g/kWh de CH₄ para veículos comerciais pesados. Valores específicos por trem de força exibidos no painel ESG são referências indicativas de homologação/literatura comparadas a esses tetos legais.",
+      "notes": "Vigência plena desde 2023. Fixa limites no ciclo transitório WHTC de 0,46 g/kWh de NOx (0,40 g/kWh no ciclo estacionário WHSC), 0,010 g/kWh de MP, 4,0 g/kWh de CO e 0,50 g/kWh de CH₄ para veículos comerciais pesados. Valores por trem de força exibidos no painel ESG são referências ilustrativas comparadas a esses tetos legais; ruído veicular (dB) é regulado fora da CONAMA 490/2018 (CONAMA 272/2000 e 418/2009).",
       "accessed_at": "2026-12-13"
     },
     {
@@ -174,7 +174,7 @@
       "terms": "Dados abertos governamentais EPE (Decreto nº 8.777/2016)",
       "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
       "attribution": "Fonte: EPE, Balanço Energético Nacional (BEN).",
-      "notes": "Anexo de fatores de conversão de energia (20 °C / 1 atm): Diesel A 35,50 MJ/L (10.100 kcal/kg × 0,84 kg/L), Biodiesel B100 33,14 MJ/L (9.000 kcal/kg × 0,88 kg/L), Diesel B15 ponderado 35,15 MJ/L, Gás Natural Seco 36,82 MJ/m³ (8.800 kcal/m³), Biometano ≥96% CH₄ ~34,8 MJ/m³ e equivalência exata 1 kWh = 3,6 MJ.",
+      "notes": "Anexo de fatores de conversão de energia (20 °C / 1 atm): Diesel A 35,50 MJ/L (10.100 kcal/kg × 0,84 kg/L), Biodiesel B100 33,14 MJ/L (9.000 kcal/kg × 0,88 kg/L), Diesel B15 ponderado 35,15 MJ/L, Gás Natural Seco 36,82 MJ/m³ (8.800 kcal/m³), Biometano purificado (~97% CH₄ a 20 °C / 1 atm) ~32,4 MJ/m³ e equivalência exata 1 kWh = 3,6 MJ.",
       "accessed_at": "2026-12-13"
     },
     {
@@ -304,7 +304,7 @@
       "category": "A",
       "terms": "Ato regulatório oficial federal",
       "attribution": "Fonte: CONTRAN / Ministério dos Transportes.",
-      "notes": "Base legal (tetos de PBT/PBTC e eixos) sob a qual a tara adicional de cilindros de gás ou packs de bateria incide sobre a carga líquida útil. A Resolução CONTRAN nº 1.015/2024 inseriu os §§ 3º e 4º no art. 6º da Res. 882/2021, autorizando limite de 7 t no eixo isolado dianteiro e acréscimo de +1 t no PBT/PBTC para veículos movidos a GNV/GNL/biometano, elétricos, híbridos e a hidrogênio (observados os limites técnicos do fabricante, art. 8º). A norma não informa massas de veículos; as estimativas em kg no simulador são referências ilustrativas editáveis de sobrecarga bruta de tara.",
+      "notes": "Base legal (tetos de PBT/PBTC e eixos) sob a qual a tara adicional de cilindros de gás ou packs de bateria incide sobre a carga líquida útil. A Resolução CONTRAN nº 1.015/2024 inseriu os §§ 3º e 4º no art. 6º da Res. 882/2021, autorizando limite de 7 t no eixo isolado dianteiro e acréscimo de +1 t no PBT/PBTC para veículos movidos a GNV/GNL/biometano, elétricos, híbridos e a hidrogênio (observados os limites técnicos do fabricante, art. 8º). A norma não informa massas de veículos; os padrões editáveis em kg no simulador representam a perda líquida ilustrativa após o adicional de +1 t (0 kg no gás e -1.400 kg no elétrico).",
       "accessed_at": "2026-12-16"
     },
     {

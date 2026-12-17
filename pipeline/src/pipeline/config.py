@@ -69,18 +69,29 @@ class PipelineConfig:
     max_staleness_days: int = 45
 
     @property
-    def electricity_effective_tax_rate(self) -> float:
-        """Combined 'por dentro' current tax incidence on electricity (ICMS + effective PIS/COFINS)."""
-        return self.electricity_icms_rate + self.electricity_pis_cofins_effective_rate
+    def electricity_tax_factor(self) -> float:
+        """Net-to-gross denominator for current electricity taxes (ICMS + PIS/COFINS excl. ICMS)."""
+        return (1.0 - self.electricity_icms_rate) * (
+            1.0 - self.electricity_pis_cofins_effective_rate
+        )
 
-    def electricity_effective_tax_rate_on(self, iso_date: str) -> float:
-        """Return historical 'por dentro' tax incidence on electricity for an ISO YYYY-MM-DD date."""
+    def electricity_tax_factor_on(self, iso_date: str) -> float:
+        """Return historical net-to-gross denominator for electricity taxes (STF Tema 69)."""
         icms = (
             self.electricity_icms_rate_pre_lc194
             if iso_date < self.electricity_lc194_effective_date
             else self.electricity_icms_rate
         )
-        return icms + self.electricity_pis_cofins_effective_rate
+        return (1.0 - icms) * (1.0 - self.electricity_pis_cofins_effective_rate)
+
+    @property
+    def electricity_effective_tax_rate(self) -> float:
+        """Combined 'por dentro' current tax incidence on electricity (1 - tax_factor)."""
+        return 1.0 - self.electricity_tax_factor
+
+    def electricity_effective_tax_rate_on(self, iso_date: str) -> float:
+        """Return historical 'por dentro' tax incidence on electricity for an ISO YYYY-MM-DD date."""
+        return 1.0 - self.electricity_tax_factor_on(iso_date)
 
     @property
     def biomethane_tax_factor(self) -> float:

@@ -181,7 +181,7 @@ def compute_default_prices(
                 f"{config.depot_monthly_kwh_reference / 1000:.0f} MWh-mês, ~3 caminhões por carregador"
                 f"{single_truck_note}) "
                 f"para base própria ({config.aneel_distributor}, {reh}, vigência {vigencia}) "
-                f"com tributos por dentro ({tax_pct_str}%: ICMS {icms_pct_str}% + PIS/COFINS efetivo {pis_pct_str}%; sem bandeiras)"
+                f"com tributos por dentro ({tax_pct_str}%: ICMS {icms_pct_str}% + PIS/COFINS efetivo {pis_pct_str}% sem ICMS na base; sem bandeiras)"
             ),
             weeks_window=None,
             reference_uf=config.reference_uf,

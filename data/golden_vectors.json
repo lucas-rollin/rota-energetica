@@ -18,7 +18,7 @@
         "arla_consumption_ratio": 0.05
       },
       "eletrico": {
-        "energy_price": 0.91,
+        "energy_price": 0.9,
         "consumption": 0.8,
         "charging_efficiency": 0.9,
         "energy_density": 3.6,
@@ -57,23 +57,23 @@
       },
       "eletrico": {
         "effective_consumption": 0.7200000000000001,
-        "energy_cost_per_km": 1.2638888888888888,
-        "operational_cost_per_km": 1.7638888888888888,
-        "annual_operational_cost": 211666.66666666666,
-        "pv_operational": 802383.199524788,
+        "energy_cost_per_km": 1.25,
+        "operational_cost_per_km": 1.75,
+        "annual_operational_cost": 210000.0,
+        "pv_operational": 796065.2215757745,
         "pv_residual": 391180.4335272676,
-        "tco": 2211202.7659975206,
-        "levelized_cost_per_km": 4.8609143266376575,
+        "tco": 2204884.7880485067,
+        "levelized_cost_per_km": 4.847025437748766,
         "energy_mj_per_km": 5.0,
         "emissions_g_per_km": 104.25,
         "annual_emissions_ton": 12.51,
         "cumulative_cash_outflow": [
           1800000.0,
-          1992424.2424242424,
-          2167355.371900826,
-          2326383.671424994,
-          2470954.8528106003,
-          2602383.199524788
+          1990909.0909090908,
+          2164462.8099173554,
+          2322238.918106687,
+          2465671.7437333516,
+          2596065.2215757743
         ],
         "payback_years_vs_diesel": null
       }
@@ -83,8 +83,8 @@
     "horizon_years": 6,
     "expected": {
       "diesel_year6_cumulative": 2848542.0297692255,
-      "eletrico_year6_cumulative": 2721863.505931625,
-      "eletrico_payback_years_vs_diesel": 5.092206258562107
+      "eletrico_year6_cumulative": 2714604.7468870673,
+      "eletrico_payback_years_vs_diesel": 5.046616575056258
     }
   }
 }

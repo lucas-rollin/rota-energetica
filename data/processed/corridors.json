@@ -8,12 +8,13 @@
       "name": "Corredor Agro Centro-Oeste — BR-163 / BR-364 / SP-330",
       "origin": "Rondonópolis (MT)",
       "destination": "Porto de Santos (SP)",
-      "distance_km": 1680.0,
+      "distance_km": 1430.0,
       "cargo_profile": "Escoamento de safra de grãos (soja e milho) e retorno com fertilizantes",
       "typical_pbtc": "74t (Rodotrem 9 eixos)",
       "highways": [
         "BR-163",
         "BR-364",
+        "BR-153",
         "SP-310",
         "SP-330",
         "SP-150"
@@ -115,14 +116,14 @@
       "refueling_points": {
         "diesel": "210+ postos rodoviários ao longo da rota",
         "biomethane_cng": "Concentração exclusiva em SP (SP-310/SP-330/SP-150: Araraquara, São Carlos sem alta vazão, Limeira, Campinas, Jundiaí, Guarulhos e Cubatão); deserto operacional sem hubs públicos no trecho MT–GO–MG",
-        "electric_hpc": "2 proxies HPC pesados >150 kW em SP (Campinas e São Paulo, sem carregadores MCS >=400 kW); vazio integral em MT, GO, MG e interior paulista"
+        "electric_hpc": "2 proxies HPC >150 kW (orientados a passeio) em SP (Campinas e São Paulo, sem carregadores MCS >=400 kW); vazio integral em MT, GO, MG e interior paulista"
       },
       "powertrain_evaluations": {
         "biometano": {
           "feasibility_label": "Concentrado em SP (Requer Base Própria em MT–GO)",
           "stops_description": "2 a 3 paradas de abastecimento (~15 min cada)",
           "refuel_time_minutes": 35,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -136,7 +137,7 @@
           "feasibility_label": "Inviável no Curto Prazo (Apenas Ponta SP)",
           "stops_description": "5 a 7 horas de recarga acumulada",
           "refuel_time_minutes": 360,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -144,7 +145,10 @@
         "I12",
         "V01",
         "V10",
-        "I05"
+        "I05",
+        "I01",
+        "I07",
+        "I15"
       ]
     },
     {
@@ -207,7 +211,7 @@
           "feasibility_label": "Excelente Viabilidade",
           "stops_description": "Abastecimento na base (bate-e-volta sem paradas no percurso)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -219,9 +223,9 @@
         },
         "eletrico": {
           "feasibility_label": "Depende de Recarga na Origem (Curitiba)",
-          "stops_description": "Recarga nos pátios de triagem portuária",
+          "stops_description": "Recarga na base em Curitiba (sem carregador pesado dedicado no porto)",
           "refuel_time_minutes": 45,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -229,7 +233,8 @@
         "I12",
         "I09",
         "V10",
-        "E05"
+        "E05",
+        "I01"
       ]
     },
     {
@@ -323,7 +328,7 @@
           "feasibility_label": "Alta Viabilidade",
           "stops_description": "1 parada curta (15 min)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -335,9 +340,9 @@
         },
         "eletrico": {
           "feasibility_label": "Maior Cobertura Ilustrativa HPC (Sem MCS ≥400 kW)",
-          "stops_description": "1 recarga rápida intermediária (~45-50 min em hub 150kW-350kW)",
-          "refuel_time_minutes": 50,
-          "payload_penalty_kg": -2400.0,
+          "stops_description": "1 recarga intermediária (~55 min em 400 kW; 75–150 min em carregadores 150–350 kW)",
+          "refuel_time_minutes": 75,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -345,7 +350,8 @@
         "I12",
         "I01",
         "V10",
-        "E05"
+        "E05",
+        "I07"
       ]
     },
     {
@@ -415,7 +421,7 @@
           "feasibility_label": "Viável com Abastecimento nas Pontas",
           "stops_description": "Viagem direta de 408 km (apoio em Taboão da Serra e Campina Grande do Sul)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -429,7 +435,7 @@
           "feasibility_label": "Viável nas Pontas (Sem Apoio no Vale do Ribeira)",
           "stops_description": "1 recarga intermediária recomendada para margem em aclives de serra",
           "refuel_time_minutes": 60,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -518,7 +524,7 @@
           "feasibility_label": "Forte no Litoral; Requer Base no Oeste",
           "stops_description": "1 abastecimento na rota (base litorânea SCGÁS e base Oeste)",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -532,7 +538,7 @@
           "feasibility_label": "Restrito ao Litoral (Deserto no Oeste/Serra)",
           "stops_description": "1 a 2 recargas intermediárias no planalto serrano",
           "refuel_time_minutes": 90,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -542,7 +548,8 @@
         "P09",
         "V01",
         "V10",
-        "E05"
+        "E05",
+        "I01"
       ]
     },
     {
@@ -639,7 +646,7 @@
           "feasibility_label": "Viável pelo Triângulo e SP",
           "stops_description": "1 a 2 paradas (Uberlândia / Ribeirão Preto)",
           "refuel_time_minutes": 25,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -653,14 +660,16 @@
           "feasibility_label": "Restrito a Trechos Curtos em SP",
           "stops_description": "3 a 4 recargas necessárias",
           "refuel_time_minutes": 220,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
       "source_ids": [
         "I12",
         "I07",
-        "V10"
+        "V10",
+        "I01",
+        "I15"
       ]
     },
     {
@@ -735,14 +744,14 @@
       "refueling_points": {
         "diesel": "70+ postos estruturados",
         "biomethane_cng": "2 hubs operacionais nas extremidades metropolitanas (Betim/RMBH e Guarulhos/RMSP); ausência de postos intermediários no Sul de MG",
-        "electric_hpc": "1 proxy HPC para pesados na ponta de São Paulo (350 kW) e 1 ponto urbano de 240 kW em Contagem (não adequado a pesados); vazio na Serra da Mantiqueira"
+        "electric_hpc": "1 proxy HPC de 350 kW na ponta de São Paulo (orientado a passeio, sem MCS >=400 kW) e 1 ponto urbano de 240 kW em Contagem (não adequado a pesados); vazio na Serra da Mantiqueira"
       },
       "powertrain_evaluations": {
         "biometano": {
           "feasibility_label": "Viável nas Extremidades (Sem Apoio no Sul de MG)",
-          "stops_description": "Trecho direto com Bio-GNC (650+ km) entre Betim e Guarulhos; sem posto intermediário no Sul de MG",
+          "stops_description": "Trecho direto no limite da autonomia Bio-GNC (até 650 km nominal / 600 km operacional) entre Betim e Guarulhos; sem posto intermediário no Sul de MG",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -756,7 +765,7 @@
           "feasibility_label": "Insuficiente (Apenas Ponta SP)",
           "stops_description": "1 a 2 recargas em rota serrana",
           "refuel_time_minutes": 110,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -841,7 +850,7 @@
           "feasibility_label": "Viável com Abastecimento em JF/RJ",
           "stops_description": "1 parada curta em Juiz de Fora ou viagem direta",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -855,7 +864,7 @@
           "feasibility_label": "Insuficiente (Apenas Ponta RJ)",
           "stops_description": "1 recarga rápida intermediária recomendada",
           "refuel_time_minutes": 95,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -954,7 +963,7 @@
           "feasibility_label": "Corredor Altamente Consolidado",
           "stops_description": "1 parada estratégica (Criciúma, Itajaí ou Joinville)",
           "refuel_time_minutes": 15,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -968,7 +977,7 @@
           "feasibility_label": "Restrito a Subtrechos PR–SC (Sem HPC Pesado no RS)",
           "stops_description": "2 recargas rápidas intermediárias",
           "refuel_time_minutes": 100,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -1075,7 +1084,7 @@
           "feasibility_label": "Viável com Apoio em Lages",
           "stops_description": "1 parada estratégica em Lages (SC) entre Curitiba e Porto Alegre",
           "refuel_time_minutes": 20,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -1089,7 +1098,7 @@
           "feasibility_label": "Inviável no Curto Prazo (Apenas Ponta PR)",
           "stops_description": "2 a 3 recargas rápidas com deserto na Serra Catarinense e Gaúcha",
           "refuel_time_minutes": 150,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },
@@ -1214,7 +1223,7 @@
           "feasibility_label": "Viável com Paradas nas Capitais",
           "stops_description": "2 a 3 paradas nas RMs litorâneas",
           "refuel_time_minutes": 40,
-          "payload_penalty_kg": -350.0,
+          "payload_penalty_kg": 0.0,
           "emission_reduction_percent": 87.6
         },
         "diesel": {
@@ -1228,7 +1237,7 @@
           "feasibility_label": "Infraestrutura HPC Pesada Inexistente (0%)",
           "stops_description": "5+ recargas com trechos descobertos",
           "refuel_time_minutes": 300,
-          "payload_penalty_kg": -2400.0,
+          "payload_penalty_kg": -1400.0,
           "emission_reduction_percent": 90.5
         }
       },

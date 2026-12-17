@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-15T06:14:34-03:00",
+  "generated_at": "2026-12-17T08:23:19-03:00",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -241,11 +241,11 @@
         "step": 0.05
       },
       "payload_penalty_kg": {
-        "value": -350.0,
+        "value": 0.0,
         "unit": "kg",
-        "source_id": "V13",
+        "source_id": "V10",
         "badge": "Ilustrativa",
-        "notes": "Estimativa ilustrativa do acréscimo bruto de tara frente ao diesel (cilindros de GNC + suportes menos tanques de diesel/ARLA, estrutura de tara em NREL V13; varia de ~300 kg em compósitos até ~800–1.000 kg em configurações de aço de maior autonomia; a ficha Scania G 460 V07 não informa tara). A Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021, V10, art. 6º §§ 3º–4º) permite eixo dianteiro de 7 t e acréscimo de +1 t no PBT/PBTC para veículos a gás/biometano (respeitados limites técnicos do fabricante), podendo absorver integralmente essa sobrecarga em combinações enquadradas (editável até 0 kg).",
+        "notes": "Perda líquida de carga útil sob a Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021, V10, art. 6º §§ 3º–4º), que autoriza eixo dianteiro de 7 t e +1 t no PBT/PBTC para veículos a gás/biometano (respeitados limites técnicos do fabricante). O acréscimo bruto estimado de tara dos cilindros (~350 kg frente ao diesel; estrutura NREL V13) é absorvido integralmente pelo adicional legal de +1 t; editável até -1.200 kg caso o veículo não se enquadre.",
         "min": -1200.0,
         "max": 0.0,
         "step": 50.0
@@ -274,11 +274,11 @@
         "step": 0.05
       },
       "energy_density": {
-        "value": 34.8,
+        "value": 32.4,
         "unit": "MJ/m³",
         "source_id": "E08",
         "badge": "Adaptada",
-        "notes": "Poder calorífico inferior do biometano purificado (≥96% CH₄) nas condições de faturamento (20 °C / 1 atm, consistente com BEN/EPE)",
+        "notes": "Poder calorífico inferior do biometano purificado (~97% CH₄, sem hidrocarbonetos C2+) nas condições padrão de faturamento no Brasil (20 °C / 1 atm, consistente com BEN/EPE; 100% CH₄ = 33,41 MJ/m³ a 20 °C vs. 34,8 MJ/Nm³ a 0 °C)",
         "min": 30.0,
         "max": 42.0,
         "step": 0.5
@@ -324,11 +324,11 @@
         "step": 0.05
       },
       "payload_penalty_kg": {
-        "value": -350.0,
+        "value": 0.0,
         "unit": "kg",
-        "source_id": "V13",
+        "source_id": "V10",
         "badge": "Ilustrativa",
-        "notes": "Mesmo cavalo mecânico a gás do cenário GNV (mesmos cilindros e tara; abastecer biometano em vez de GNV não altera o peso do veículo). Reflete acréscimo bruto ilustrativo de tara (NREL V13); sob a Res. CONTRAN nº 1.015/2024 (V10, +1 t no PBT/PBTC e eixo dianteiro de 7 t para gás/biometano), a perda líquida pode ser zerada em combinações enquadradas (editável até 0 kg).",
+        "notes": "Mesmo cavalo mecânico a gás do cenário GNV (abastecer biometano não altera a tara). Sob a Res. CONTRAN nº 1.015/2024 (V10, +1 t no PBT/PBTC e eixo dianteiro de 7 t), o acréscimo bruto estimado de ~350 kg (NREL V13) é absorvido integralmente, resultando em 0 kg de perda líquida de carga útil (editável até -1.200 kg).",
         "min": -1200.0,
         "max": 0.0,
         "step": 50.0
@@ -347,11 +347,11 @@
     "eletrico": {
       "label": "Elétrico (BEV)",
       "energy_price": {
-        "value": 0.91,
+        "value": 0.9,
         "unit": "R$/kWh",
         "source_id": "P06",
         "badge": "Adaptada",
-        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
+        "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,38/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (21,6%: ICMS 17% + PIS/COFINS efetivo 5,5% sem ICMS na base; sem bandeiras)",
         "min": 0.3,
         "max": 3.5,
         "step": 0.02
@@ -391,7 +391,7 @@
         "unit": "R$",
         "source_id": "V08",
         "badge": "Ilustrativa",
-        "notes": "Estimativa para cavalo mecânico elétrico 6x4 (Sany SE 588 / estudos de mercado, faixa R$ 1,5–2,1 mi)",
+        "notes": "Estimativa para cavalo mecânico elétrico 6x4 (Sany SE 588: R$ 1,5–1,8 mi em V08; consultoria Mirow & Co estima 2×–3× o valor do diesel em V03)",
         "min": 1200000.0,
         "max": 2600000.0,
         "step": 50000.0
@@ -427,13 +427,13 @@
         "step": 0.01
       },
       "payload_penalty_kg": {
-        "value": -2400.0,
+        "value": -1400.0,
         "unit": "kg",
         "source_id": "V13",
         "badge": "Ilustrativa",
-        "notes": "Estimativa ilustrativa da sobrecarga bruta de tara do pack de baterias frente ao diesel (ex.: Sany SE 588 declara 12,9 t em ordem de marcha em V08, ~2,4 t acima de um cavalo mecânico diesel 6x4 típico; estrutura de tara em NREL V13). A Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021, V10, art. 6º §§ 3º–4º) passou a permitir eixo dianteiro de 7 t e acréscimo de +1 t no PBT/PBTC para elétricos e a gás (respeitados limites técnicos do fabricante), o que reduz a perda líquida efetiva para ~1,4 t em combinações enquadradas (valor editável no simulador).",
+        "notes": "Perda líquida estimada de carga útil sob a Res. CONTRAN nº 1.015/2024 (V10, art. 6º §§ 3º–4º: eixo dianteiro de 7 t e +1 t no PBT/PBTC para elétricos, respeitados limites técnicos do fabricante). Parte de ~2.400 kg de sobrecarga bruta de tara do pack de baterias frente ao diesel (Sany SE 588 declara 12,9 t em ordem de marcha em V08; estrutura NREL V13) descontado o adicional legal de +1.000 kg (editável conforme combinação e PBTC).",
         "min": -4000.0,
-        "max": -1000.0,
+        "max": 0.0,
         "step": 100.0
       },
       "infrastructure_capex_base": {
