@@ -6,6 +6,7 @@ import { RangeInput } from '../common/RangeSlider';
 import {
   DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM,
   DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
+  NOMINAL_BEV_AUTONOMY_KM,
   NOMINAL_BIO_GNC_AUTONOMY_KM,
   type CoverageRadiusMode,
 } from '../../lib/utils/geo';
@@ -15,13 +16,13 @@ const AUTONOMY_PRESETS = [
     id: 'bev',
     label: 'Elétrico BEV',
     km: DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM,
-    title: 'Autonomia de referência Sany SE 588 carregado (V08)',
+    title: `Autonomia operacional com reserva (~7% abaixo dos ${NOMINAL_BEV_AUTONOMY_KM} km nominais de catálogo do Sany SE 588 carregado — V08)`,
   },
   {
     id: 'bio-gnc',
-    label: 'Biometano Bio-GNC',
+    label: 'GNV / Biometano',
     km: DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
-    title: `Autonomia operacional com reserva (~8% abaixo dos ${NOMINAL_BIO_GNC_AUTONOMY_KM} km nominais de catálogo do Scania G 460 — V07)`,
+    title: `Autonomia operacional com reserva (~8% abaixo dos ${NOMINAL_BIO_GNC_AUTONOMY_KM} km nominais de catálogo do Scania G 460 GNC — V07)`,
   },
 ] as const;
 
@@ -165,7 +166,7 @@ export const MapControlsBar: React.FC<MapControlsBarProps> = ({
           id="autonomy-slider"
           min={200}
           max={1000}
-          step={50}
+          step={25}
           value={autonomyKm}
           onChange={onAutonomyKmChange}
         />

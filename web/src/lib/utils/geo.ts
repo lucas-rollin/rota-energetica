@@ -33,7 +33,8 @@ export type CoverageRadiusMode = 'safe' | 'jump';
 
 export const NOMINAL_BIO_GNC_AUTONOMY_KM = 650;
 export const DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM = 600;
-export const DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM = 350;
+export const NOMINAL_BEV_AUTONOMY_KM = 350;
+export const DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM = 325;
 
 export interface CorridorCoverageSegment {
   covered: boolean;
