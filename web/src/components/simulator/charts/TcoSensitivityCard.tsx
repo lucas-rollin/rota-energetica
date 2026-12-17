@@ -177,10 +177,7 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
           {energyBadgeLabel}
         </span>
       </div>
-      <ul
-        className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-3"
-        aria-label="Pontos de empate"
-      >
+      <ul className="space-y-1" aria-label="Pontos de empate">
         {secondaryBreakEvens.map((b) => (
           <li
             key={b.id}
