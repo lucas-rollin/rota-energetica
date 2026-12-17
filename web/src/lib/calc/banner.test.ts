@@ -120,14 +120,6 @@ describe('calculateFleetImpactSummary and simulator banners', () => {
     const html = renderToStaticMarkup(
       React.createElement(ResultCards, {
         results,
-        dieselPurchasePrice:
-          elecWinsBothParams.vehicles.diesel.vehicle_purchase_price.value,
-        vehiclePurchasePrices: {
-          diesel: elecWinsBothParams.vehicles.diesel.vehicle_purchase_price.value,
-          gnv: elecWinsBothParams.vehicles.gnv.vehicle_purchase_price.value,
-          biometano: elecWinsBothParams.vehicles.biometano.vehicle_purchase_price.value,
-          eletrico: elecWinsBothParams.vehicles.eletrico.vehicle_purchase_price.value,
-        },
       })
     );
 

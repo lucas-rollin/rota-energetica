@@ -201,37 +201,40 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await baseResidualBtn.click();
     await expect(baseResidualBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // Switch back to chart view so tornado SVG and break-even caption are visible in the a11y tree
+    // Switch back to chart view on TCO comparison; Sensitivity now lives in its own standalone card
     await tcoRegion.getByRole('button', { name: 'Ver como gráfico interativo' }).click();
+    await expect(tcoRegion.getByRole('button', { name: 'Sensibilidade' })).toHaveCount(0);
 
-    // Switch TCO chart to Sensibilidade mode and verify tornado + break-evens + accessible table
-    const sensitivityBtn = tcoRegion.getByRole('button', { name: 'Sensibilidade' });
-    await sensitivityBtn.click();
-    await expect(sensitivityBtn).toHaveAttribute('aria-pressed', 'true');
-    await expect(tcoRegion).toContainText('Sensibilidade do TCO');
-    await expect(tcoRegion).toContainText('Elétrico mais barato');
-    const tornadoSvg = tcoRegion.locator('[role="img"] svg');
+    // Standalone Sensitivity card is immediately visible with Tornado SVG, inline energy break-even, and accessible table
+    const sensitivityRegion = page.getByRole('region', {
+      name: /Sensibilidade e Pontos de Empate/,
+    });
+    await expect(sensitivityRegion).toBeVisible();
+    await expect(sensitivityRegion).toContainText('Elétrico mais barato');
+    await expect(sensitivityRegion).toContainText('Pontos de empate de Elétrico');
+    await expect(sensitivityRegion).toContainText('Eletricidade abaixo de');
+    const tornadoSvg = sensitivityRegion.locator('[role="img"] svg');
     await expect(tornadoSvg).toContainText('Empate com Diesel');
     await expect(tornadoSvg).toContainText('Preço de aquisição');
-    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
-      'Preço do diesel'
-    );
+    await expect(
+      sensitivityRegion.getByRole('list', { name: 'Pontos de empate' })
+    ).toContainText('Preço do diesel');
 
-    await tcoRegion.getByRole('button', { name: 'GNV', exact: true }).click();
-    await expect(tcoRegion).toContainText('GNV mais barato');
-    await expect(tcoRegion.getByRole('list', { name: 'Pontos de empate' })).toContainText(
-      'Preço do GNV'
-    );
+    await sensitivityRegion.getByRole('button', { name: 'GNV', exact: true }).click();
+    await expect(sensitivityRegion).toContainText('GNV mais barato');
+    await expect(sensitivityRegion).toContainText('Pontos de empate de GNV');
+    await expect(sensitivityRegion).toContainText('GNV abaixo de');
 
-    await tcoRegion
+    await sensitivityRegion
       .getByRole('button', { name: 'Ver dados em tabela acessível' })
       .click();
-    await expect(tcoTable).toBeVisible();
-    await expect(tcoTable).toContainText('Faixa testada');
-    await expect(tcoTable).toContainText('Inverte a vantagem?');
-    await expect(tcoTable).toContainText('Ponto de empate');
+    const sensitivityTable = sensitivityRegion.getByRole('table');
+    await expect(sensitivityTable).toBeVisible();
+    await expect(sensitivityTable).toContainText('Faixa testada');
+    await expect(sensitivityTable).toContainText('Inverte a vantagem?');
+    await expect(sensitivityTable).toContainText('Ponto de empate');
     for (const driver of ['Preço do diesel', 'Distância anual', 'Taxa de desconto']) {
-      await expect(tcoTable.locator('tbody')).toContainText(driver);
+      await expect(sensitivityTable.locator('tbody')).toContainText(driver);
     }
 
     // Switch operational presets and confirm comparative powertrain cards recalculate
@@ -254,7 +257,9 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(longHaulPreset).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#tuner-mileage')).toHaveValue('140000');
     await expect(cardsRegion).toContainText('Menor TCO');
-    await expect(cardsRegion).toContainText('Consumo');
+    await expect(cardsRegion).not.toContainText('Consumo');
+    await expect(cardsRegion).not.toContainText('Sobrepreço');
+    await expect(cardsRegion).not.toContainText('Teto energia');
     await expect(cardsRegion).not.toContainText('Menor Emissão WtW');
 
     // TG6 garage preset applies 20-vehicle fleet dilution and shows diluted infrastructure CAPEX
@@ -634,12 +639,10 @@ test.describe('Rota Energética E2E smoke suite', () => {
       expect(tooltipBox!.right).toBeLessThanOrEqual(tooltipBox!.chartRight + 1);
     };
 
-    const tcoRegion = page.getByRole('region', {
-      name: /(Composição|Sensibilidade) do TCO/,
+    const sensitivityRegion = page.getByRole('region', {
+      name: /Sensibilidade e Pontos de Empate/,
     });
-    await tcoRegion.getByRole('button', { name: 'Sensibilidade' }).click();
-    await assertChartTooltipContained(tcoRegion, 0.65, 0.45);
-    await tcoRegion.getByRole('button', { name: 'Valor Total (R$)' }).click();
+    await assertChartTooltipContained(sensitivityRegion, 0.65, 0.45);
 
     const historicoSection = page.locator('#historico');
     await historicoSection.scrollIntoViewIfNeeded();

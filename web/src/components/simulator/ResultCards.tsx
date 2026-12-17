@@ -3,23 +3,11 @@ import { Calculator, Fuel, Leaf, Zap, Flame } from 'lucide-react';
 import type { AlternativeId } from '../../lib/types/parameters';
 import type { MetricComparison, SimulationResults } from '../../lib/types/scenario';
 import { FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
-import {
-  formatCurrency,
-  formatNumber,
-  formatPercent,
-  resolveStepDecimals,
-} from '../../lib/utils/format';
+import { formatCurrency, formatNumber, formatPercent } from '../../lib/utils/format';
 
 interface ResultCardsProps {
   results: SimulationResults;
-  dieselPurchasePrice: number;
   dieselLabel?: string;
-  vehiclePurchasePrices: Record<AlternativeId, number>;
-  energyPrices?: Record<AlternativeId, { value: number; unit: string }>;
-  consumptions?: Record<
-    AlternativeId,
-    { value: number; unit: string; effectiveGridValue?: number }
-  >;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
   onInspectCalculation?: (alt: AlternativeId) => void;
 }
@@ -68,11 +56,7 @@ const POWERTRAIN_ICONS: Record<AlternativeId, React.ReactNode> = {
 
 export const ResultCards: React.FC<ResultCardsProps> = ({
   results,
-  dieselPurchasePrice,
   dieselLabel,
-  vehiclePurchasePrices,
-  energyPrices,
-  consumptions,
   residualBand,
   onInspectCalculation,
 }) => {
@@ -87,11 +71,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
         if (!res) return null;
 
         const isDiesel = alt === 'diesel';
-        const purchasePrice = vehiclePurchasePrices[alt] ?? 0;
-        const sobreprecoDiff = purchasePrice - dieselPurchasePrice;
         const fuelTheme = FUEL_THEME[alt];
-        const energyPrice = energyPrices?.[alt];
-        const consumption = consumptions?.[alt];
         const infraCapexPerVehicle = res.tcoBreakdown.infrastructureCapex;
         const isLowestTco = Math.abs(res.tco - minTco) < 1e-2;
 
@@ -156,60 +136,11 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                     </span>
                   </div>
 
-                  {energyPrice && (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-base-content/75">Energia</span>
-                      <span className="text-base-content/85 font-mono">
-                        R$ {formatNumber(energyPrice.value, 2)}
-                        {energyPrice.unit.replace('R$', '')}
-                      </span>
-                    </div>
-                  )}
-
-                  {consumption && consumption.value > 0 && (
-                    <div className="flex items-center justify-between gap-1 text-xs">
-                      <span className="text-base-content/75">Consumo</span>
-                      <span
-                        className="text-base-content/85 font-mono"
-                        title={
-                          consumption.effectiveGridValue !== undefined
-                            ? `Na tomada com eficiência de recarga: ${formatNumber(consumption.effectiveGridValue, 2)} ${consumption.unit}`
-                            : undefined
-                        }
-                      >
-                        {formatNumber(
-                          consumption.value,
-                          alt === 'biometano'
-                            ? 2
-                            : resolveStepDecimals(
-                                alt === 'eletrico' ? 0.05 : 0.1,
-                                consumption.value
-                              )
-                        )}{' '}
-                        {consumption.unit}
-                      </span>
-                    </div>
-                  )}
-
                   {infraCapexPerVehicle > 0 && (
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-base-content/75">Infra. base/un</span>
                       <span className="text-warning font-mono font-medium">
                         +{formatCurrency(infraCapexPerVehicle, 0)}
-                      </span>
-                    </div>
-                  )}
-
-                  {!isDiesel && (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-base-content/75">Sobrepreço</span>
-                      <span
-                        className={`font-mono font-medium ${
-                          sobreprecoDiff > 0 ? 'text-warning' : 'text-success'
-                        }`}
-                      >
-                        {sobreprecoDiff > 0 ? '+' : ''}
-                        {formatCurrency(sobreprecoDiff, 0)}
                       </span>
                     </div>
                   )}
