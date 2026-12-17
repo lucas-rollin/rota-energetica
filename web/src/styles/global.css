@@ -166,3 +166,8 @@
     scroll-behavior: auto;
   }
 }
+
+/* Lock background page scroll whenever any native <dialog> modal is open */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
