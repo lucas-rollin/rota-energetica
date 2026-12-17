@@ -162,7 +162,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         diferença de TCO frente ao Diesel, e informa os pontos de empate para as premissas
         lineares.
       </p>
-      <div>
+      <div className='bg-base-200/40 border-base-300/60 rounded-lg border p-2.5'>
         <strong>Limitações:</strong>
         <ul className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
           {TCO_LIMITATIONS.map((item) => (
