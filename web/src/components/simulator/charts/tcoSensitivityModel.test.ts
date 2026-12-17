@@ -49,7 +49,7 @@ describe('tcoSensitivityModel.ts', () => {
       getDriverLabel(tornado.drivers[0].id, 'eletrico')
     );
     const withBreakEven = tableData.rows.filter((r) => r[6] !== '—');
-    expect(withBreakEven).toHaveLength(4);
+    expect(withBreakEven).toHaveLength(7);
     expect(summaryText).toContain('um fator por vez');
     expect(summaryText).toContain('frota de 2 caminhões');
     expect(summaryText).toContain('Maior influência');
@@ -73,6 +73,32 @@ describe('tcoSensitivityModel.ts', () => {
         'eletrico'
       )
     ).toContain('sem ponto de empate');
+    expect(
+      describeBreakEven(
+        {
+          id: 'altResidual',
+          baseInput: 0.35,
+          breakEvenInput: null,
+          relativeChange: null,
+          alternativeWinsWhen: null,
+        },
+        defaultParams,
+        'eletrico'
+      )
+    ).toContain('0% e 100%');
+    expect(
+      describeBreakEven(
+        {
+          id: 'discountRate',
+          baseInput: 0.1,
+          breakEvenInput: 0.145,
+          relativeChange: 0.45,
+          alternativeWinsWhen: 'below',
+        },
+        defaultParams,
+        'eletrico'
+      )
+    ).toContain('p.p.');
   });
 
   it('builds a horizontal tornado option with parity and current-scenario lines', () => {
@@ -138,6 +164,10 @@ describe('tcoSensitivityModel.ts', () => {
     expect(html).toContain('Atual:');
     expect(html).toContain('Baixo:');
     expect(html).toContain('Alto:');
+    expect(html).toContain('Empate:');
     expect(html).toMatch(/inverte a vantagem/i);
+    for (let i = 0; i < tornado.drivers.length; i++) {
+      expect(tooltip.formatter([{ dataIndex: i }])).toContain('Empate:');
+    }
   });
 });
