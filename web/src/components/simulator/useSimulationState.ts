@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   applyResidualScenario,
   getParameterWarnings,
-  resolveBiomethaneConsumption,
   simulate,
   simulateResidualSensitivity,
   type ResidualScenarioId,
@@ -326,67 +325,6 @@ export function useSimulationState(defaults: SimulationParameters) {
     setResidualScenario('base');
   };
 
-  const vehiclePurchasePrices: Record<AlternativeId, number> = {
-    diesel: effectiveParams.vehicles.diesel.vehicle_purchase_price.value,
-    gnv: effectiveParams.vehicles.gnv.vehicle_purchase_price.value,
-    biometano: effectiveParams.vehicles.biometano.vehicle_purchase_price.value,
-    eletrico: effectiveParams.vehicles.eletrico.vehicle_purchase_price.value,
-  };
-
-  const energyPrices: Record<AlternativeId, { value: number; unit: string }> = {
-    diesel: {
-      value: effectiveParams.vehicles.diesel.energy_price.value,
-      unit: effectiveParams.vehicles.diesel.energy_price.unit,
-    },
-    biometano: {
-      value: effectiveParams.vehicles.biometano.energy_price.value,
-      unit: effectiveParams.vehicles.biometano.energy_price.unit,
-    },
-    eletrico: {
-      value: effectiveParams.vehicles.eletrico.energy_price.value,
-      unit: effectiveParams.vehicles.eletrico.energy_price.unit,
-    },
-    gnv: {
-      value: effectiveParams.vehicles.gnv.energy_price.value,
-      unit: effectiveParams.vehicles.gnv.energy_price.unit,
-    },
-  };
-
-  let biomethaneConsumptionVal = 0;
-  try {
-    biomethaneConsumptionVal = resolveBiomethaneConsumption(effectiveParams);
-  } catch {
-    biomethaneConsumptionVal = 0;
-  }
-
-  const eletricoBaseConsumption =
-    effectiveParams.vehicles.eletrico.consumption?.value ?? 0;
-  const eletricoChargeEff =
-    effectiveParams.vehicles.eletrico.charging_efficiency?.value ?? 1;
-
-  const consumptions: Record<
-    AlternativeId,
-    { value: number; unit: string; effectiveGridValue?: number }
-  > = {
-    diesel: {
-      value: effectiveParams.vehicles.diesel.consumption?.value ?? 0,
-      unit: effectiveParams.vehicles.diesel.consumption?.unit ?? 'km/L',
-    },
-    biometano: {
-      value: biomethaneConsumptionVal,
-      unit: 'km/m³',
-    },
-    eletrico: {
-      value: eletricoBaseConsumption,
-      unit: effectiveParams.vehicles.eletrico.consumption?.unit ?? 'km/kWh',
-      effectiveGridValue: eletricoBaseConsumption * eletricoChargeEff,
-    },
-    gnv: {
-      value: effectiveParams.vehicles.gnv.consumption?.value ?? 0,
-      unit: effectiveParams.vehicles.gnv.consumption?.unit ?? 'km/m³',
-    },
-  };
-
   return {
     params,
     effectiveParams,
@@ -402,9 +340,6 @@ export function useSimulationState(defaults: SimulationParameters) {
     residualBand,
     simulationWarnings,
     simulationError,
-    vehiclePurchasePrices,
-    energyPrices,
-    consumptions,
     hasInfrastructureCapex,
     handleApplyPreset,
     handleApplyCustomScenario,

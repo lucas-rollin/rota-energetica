@@ -15,6 +15,7 @@ import { TcoCalculationModal } from './TcoCalculationModal';
 import { TCO_METHODOLOGY_ID, TcoMethodologyNotes } from './TcoMethodologyNotes';
 import { PaybackTimelineChart } from './charts/PaybackTimelineChart';
 import { TcoComparisonChart } from './charts/TcoComparisonChart';
+import { TcoSensitivityCard } from './charts/TcoSensitivityCard';
 import { AdvancedParametersDialog } from './parameters/AdvancedParametersDialog';
 import { FleetTunerSidebar } from './tuner/FleetTunerSidebar';
 import { useSimulationState } from './useSimulationState';
@@ -65,9 +66,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     residualBand,
     simulationWarnings,
     simulationError,
-    vehiclePurchasePrices,
-    energyPrices,
-    consumptions,
     hasInfrastructureCapex,
     handleApplyPreset,
     handleApplyCustomScenario,
@@ -87,6 +85,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     effectiveParams.general.annual_distance_km.value * horizonYears
   );
   const showBatteryCaveat = horizonYears >= 7 || totalDistanceKm >= 800_000;
+  const dieselLabel = getDieselLabel(effectiveParams.general.biodiesel_blend.value);
 
   const debouncedWarnings = useDebouncedValue(simulationWarnings, 600);
   const liveWarningsText =
@@ -176,11 +175,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         <section aria-label="Métricas Comparativas por Trem de Força">
           <ResultCards
             results={results}
-            dieselPurchasePrice={vehiclePurchasePrices.diesel}
-            dieselLabel={getDieselLabel(effectiveParams.general.biodiesel_blend.value)}
-            vehiclePurchasePrices={vehiclePurchasePrices}
-            energyPrices={energyPrices}
-            consumptions={consumptions}
+            dieselLabel={dieselLabel}
             residualBand={residualBand}
             onInspectCalculation={openCalculationModal}
           />
@@ -261,21 +256,22 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
 
               <TcoComparisonChart
                 results={results}
-                params={effectiveParams}
-                horizonYears={Math.max(
-                  1,
-                  Math.round(effectiveParams.general.horizon_years.value)
-                )}
+                horizonYears={horizonYears}
                 fleetSize={fleetSize}
-                dieselLabel={getDieselLabel(
-                  effectiveParams.general.biodiesel_blend.value
-                )}
+                dieselLabel={dieselLabel}
               />
 
               <PaybackTimelineChart
                 results={results}
                 params={effectiveParams}
                 fleetSize={fleetSize}
+              />
+
+              <TcoSensitivityCard
+                params={effectiveParams}
+                horizonYears={horizonYears}
+                fleetSize={fleetSize}
+                dieselLabel={dieselLabel}
               />
             </>
           )}
