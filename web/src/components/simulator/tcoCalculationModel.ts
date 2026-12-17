@@ -4,9 +4,10 @@ import {
 } from '../../lib/calc';
 import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
-import type { ScenarioResult } from '../../lib/types/scenario';
+import type { PayloadCapacityImpact, ScenarioResult } from '../../lib/types/scenario';
+import { formatNumber } from '../../lib/utils/format';
 
-export type TcoLedgerRowKind = 'capex' | 'opex' | 'residual';
+export type TcoLedgerRowKind = 'capex' | 'opex' | 'residual' | 'payload';
 
 export interface TcoLedgerRow {
   id: string;
@@ -68,6 +69,8 @@ export interface TcoCalculationBreakdown {
   netInvestment: number;
 
   // Step 4 — TCO & Levelized Cost
+  directTcoPerVehicle: number;
+  payloadCapacity?: PayloadCapacityImpact;
   tcoPerVehicle: number;
   tcoFleet: number;
   nominalTotalKm: number;
@@ -199,6 +202,27 @@ export function buildTcoCalculationBreakdown(
     cumulativePv,
   });
 
+  const directNominalTotal = ledgerRows.reduce((acc, row) => acc + row.nominalFlow, 0);
+  const directTcoPerVehicle =
+    result.tcoBreakdown.netInvestment + result.tcoBreakdown.pvOperational;
+  const payloadCapacityCostPv = result.tcoBreakdown.pvPayloadCapacity ?? 0;
+
+  if (payloadCapacityCostPv > 1e-6 && result.payloadCapacity) {
+    const mult = result.payloadCapacity.multiplier;
+    const nominalPayloadAdj = directNominalTotal * (mult - 1);
+    cumulativePv += payloadCapacityCostPv;
+    ledgerRows.push({
+      id: 'payload-capacity',
+      year: horizonYears,
+      label: `Custo de carga útil (NREL V13: +${formatNumber(result.payloadCapacity.extraCostPct, 1)}%)`,
+      kind: 'payload',
+      nominalFlow: nominalPayloadAdj,
+      discountFactor: 1,
+      presentValue: payloadCapacityCostPv,
+      cumulativePv,
+    });
+  }
+
   const ledgerTotals = ledgerRows.reduce(
     (acc, row) => ({
       nominalFlow: acc.nominalFlow + row.nominalFlow,
@@ -240,6 +264,8 @@ export function buildTcoCalculationBreakdown(
     nominalResidualValue,
     pvResidual: result.tcoBreakdown.pvResidual,
     netInvestment: result.tcoBreakdown.netInvestment,
+    directTcoPerVehicle,
+    payloadCapacity: result.payloadCapacity,
     tcoPerVehicle: result.tco,
     tcoFleet: result.tco * safeFleet,
     nominalTotalKm: annualDistanceKm * horizonYears,

@@ -11,7 +11,10 @@ import {
   calculateEmissions,
   calculateOperationalCost,
   calculateTco,
+  calculateTcoTornado,
   calculateYearlyCumulativeCosts,
+  computeEnergyBreakEvenPrice,
+  DEFAULT_DIESEL_PAYLOAD_KG,
   getParameterWarnings,
   simulate,
   simulateResidualSensitivity,
@@ -533,6 +536,57 @@ describe('Calculator Engine Unit Tests', () => {
         base.gnv.tcoBreakdown.pvResidual,
         6
       );
+    });
+
+    it('applies optional NREL V13 Buy-method payload capacity multiplier consistently across TCO, payback, and break-even', () => {
+      const base = simulate(defaultParams, 1);
+      const disabled = simulate(defaultParams, 1, {
+        enabled: false,
+        dieselPayloadKg: DEFAULT_DIESEL_PAYLOAD_KG,
+      });
+      expect(disabled.eletrico.tco).toBe(base.eletrico.tco);
+      expect(disabled.eletrico.tcoBreakdown.pvPayloadCapacity).toBe(0);
+
+      const payloadOpts = { enabled: true, dieselPayloadKg: 30_000 };
+      const weighted = simulate(defaultParams, 1, payloadOpts);
+
+      // Diesel, GNV, and Biometano have 0 kg net loss under CONTRAN 1.015/2024
+      expect(weighted.diesel.tco).toBe(base.diesel.tco);
+      expect(weighted.gnv.tco).toBe(base.gnv.tco);
+      expect(weighted.biometano.tco).toBe(base.biometano.tco);
+
+      // BEV (-1,400 kg on 30,000 kg) scales by 30,000 / 28,600
+      const expectedMult = 30_000 / 28_600;
+      expect(weighted.eletrico.payloadCapacity?.multiplier).toBeCloseTo(expectedMult, 8);
+      expect(weighted.eletrico.tco).toBeCloseTo(base.eletrico.tco * expectedMult, 4);
+      expect(weighted.eletrico.tcoBreakdown.pvPayloadCapacity).toBeCloseTo(
+        base.eletrico.tco * (expectedMult - 1),
+        4
+      );
+      expect(
+        weighted.eletrico.tcoBreakdown.netInvestment +
+          weighted.eletrico.tcoBreakdown.pvOperational +
+          weighted.eletrico.tcoBreakdown.pvPayloadCapacity
+      ).toBeCloseTo(weighted.eletrico.tco, 4);
+
+      // Payback cumulative identity: Fluxo_acum(h) - M * PV_res === postResaleTco
+      const yearly = calculateYearlyCumulativeCosts(weighted, defaultParams, 1);
+      const h = defaultParams.general.horizon_years.value;
+      expect(
+        yearly.seriesData.eletrico[h] -
+          weighted.eletrico.tcoBreakdown.pvResidual * expectedMult
+      ).toBeCloseTo(yearly.postResaleTco.eletrico, 4);
+
+      // Energy break-even & tornado reconcile with payload options enabled
+      const tornado = calculateTcoTornado(defaultParams, 'eletrico', 1, payloadOpts);
+      expect(tornado.baseAlternativeTco).toBeCloseTo(weighted.eletrico.tco, 4);
+
+      const be = computeEnergyBreakEvenPrice(defaultParams, 'eletrico', 1, payloadOpts);
+      expect(be.breakEvenPrice).not.toBeNull();
+      const atBreakEven = structuredClone(defaultParams);
+      atBreakEven.vehicles.eletrico.energy_price.value = be.breakEvenPrice!;
+      const tied = simulate(atBreakEven, 1, payloadOpts);
+      expect(Math.abs(tied.eletrico.tco - tied.diesel.tco)).toBeLessThan(1);
     });
   });
 });

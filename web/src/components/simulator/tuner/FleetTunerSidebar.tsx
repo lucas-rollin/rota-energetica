@@ -11,6 +11,7 @@ import type {
   SimulationParameters,
   VehicleParameters,
 } from '../../../lib/types/parameters';
+import type { PayloadCapacityOptions } from '../../../lib/types/scenario';
 import { DecimalInput } from '../../common/DecimalInput';
 import { RangeInput } from '../../common/RangeSlider';
 import { FuelParametersSection } from './FuelParametersSection';
@@ -30,6 +31,9 @@ interface FleetTunerSidebarProps {
   onApplyHistoricalPrices?: (resolution: HistoricalFuelPricesResolution) => void;
   residualScenario: ResidualScenarioId;
   onResidualScenarioChange: (scenario: ResidualScenarioId) => void;
+  payloadOptions?: PayloadCapacityOptions;
+  onPayloadEnabledChange?: (enabled: boolean) => void;
+  onDieselPayloadKgChange?: (kg: number) => void;
   onResetAll: () => void;
   alteredCount: number;
   onOpenAdvanced: () => void;
@@ -45,6 +49,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   onApplyHistoricalPrices,
   residualScenario,
   onResidualScenarioChange,
+  payloadOptions,
+  onPayloadEnabledChange,
+  onDieselPayloadKgChange,
   onResetAll,
   alteredCount,
   onOpenAdvanced,
@@ -247,6 +254,9 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
           fleetSize={fleetSize}
           onGeneralChange={onGeneralChange}
           onVehicleChange={onVehicleChange}
+          payloadOptions={payloadOptions}
+          onPayloadEnabledChange={onPayloadEnabledChange}
+          onDieselPayloadKgChange={onDieselPayloadKgChange}
         />
 
         <button

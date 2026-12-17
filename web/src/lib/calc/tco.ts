@@ -110,6 +110,7 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
     pvMaintenance,
     pvResidual,
     netInvestment,
+    pvPayloadCapacity: 0,
   };
 
   return {

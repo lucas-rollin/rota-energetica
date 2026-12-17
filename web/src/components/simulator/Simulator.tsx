@@ -55,6 +55,9 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     handleFleetSizeChange,
     residualScenario,
     setResidualScenario,
+    payloadOptions,
+    handlePayloadEnabledChange,
+    handleDieselPayloadKgChange,
     alteredCount,
     results,
     residualBand,
@@ -208,8 +211,12 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         <span>
           Estimativas educacionais e ilustrativas, não recomendação de investimento.{' '}
           {hasInfrastructureCapex
-            ? 'Inclui o CAPEX de infraestrutura na base informado (diluído na frota); exclui energia elétrica de compressão no GNV, reforço de rede e financiamento.'
-            : 'Excluem infraestrutura própria (disponível como campo opcional), reforço de rede e financiamento.'}{' '}
+            ? 'Inclui o CAPEX de infraestrutura na base informado (diluído na frota); '
+            : 'Excluem infraestrutura própria (disponível como campo opcional), '}
+          {payloadOptions.enabled
+            ? 'inclui penalidade de carga útil no TCO (método Buy, NREL V13); '
+            : ''}
+          exclui energia elétrica de compressão no GNV, reforço de rede e financiamento.{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}
@@ -232,6 +239,9 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             onApplyHistoricalPrices={handleApplyHistoricalPrices}
             residualScenario={residualScenario}
             onResidualScenarioChange={setResidualScenario}
+            payloadOptions={payloadOptions}
+            onPayloadEnabledChange={handlePayloadEnabledChange}
+            onDieselPayloadKgChange={handleDieselPayloadKgChange}
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
             onOpenAdvanced={() => setAdvancedOpen(true)}
@@ -265,6 +275,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 horizonYears={horizonYears}
                 fleetSize={fleetSize}
                 dieselLabel={dieselLabel}
+                payloadOptions={payloadOptions}
               />
             </>
           )}

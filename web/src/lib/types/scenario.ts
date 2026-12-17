@@ -1,5 +1,24 @@
 import type { AlternativeId } from './parameters';
 
+export interface PayloadCapacityOptions {
+  /** When true, monetizes net payload loss via NREL V13 §2.3.3 ("Buy" method). */
+  enabled: boolean;
+  /** Nominal Diesel baseline payload (kg), e.g. 30,000 kg for 6×2 3-axle carreta (V10). */
+  dieselPayloadKg: number;
+}
+
+export interface PayloadCapacityImpact {
+  enabled: boolean;
+  dieselPayloadKg: number;
+  effectivePayloadKg: number;
+  /** Equivalent fleet multiplier M = P_diesel / (P_diesel + Δm) (1.0 when inactive or Δm >= 0). */
+  multiplier: number;
+  /** Percentage TCO uplift ((M - 1) × 100). */
+  extraCostPct: number;
+  /** Present Value of capacity cost added to TCO (= directTco × (M - 1)). */
+  capacityCostPv: number;
+}
+
 export interface TcoBreakdown {
   /** Initial acquisition cost of the truck tractor (V₀, BRL) */
   vehiclePurchasePrice: number;
@@ -15,8 +34,10 @@ export interface TcoBreakdown {
   pvMaintenance: number;
   /** Present Value of the residual vehicle value at horizon year h */
   pvResidual: number;
-  /** Discounted net investment cost (V₀ - PV residual) */
+  /** Discounted net investment cost (V₀ + Infra_base/N - PV residual) */
   netInvestment: number;
+  /** Optional Present Value capacity cost for weight-limited payload loss (NREL V13 §2.3.3, 0 when off) */
+  pvPayloadCapacity: number;
 }
 
 export interface MetricComparison {
@@ -43,7 +64,7 @@ export interface ScenarioResult {
 
   /** Detailed breakdown of TCO components in Present Value */
   tcoBreakdown: TcoBreakdown;
-  /** Discounted Total Cost of Ownership (TCO = V₀ + PV operational - PV residual) */
+  /** Discounted Total Cost of Ownership (direct TCO + optional payload capacity cost) */
   tco: number;
 
   /** Discounted levelized kilometers over the financial horizon */
@@ -62,6 +83,8 @@ export interface ScenarioResult {
 
   /** Tare / payload penalty under Lei da Balança (kg vs diesel baseline) */
   payloadPenaltyKg?: number;
+  /** Optional weight-limited payload capacity impact (NREL V13 §2.3.3) */
+  payloadCapacity?: PayloadCapacityImpact;
 
   /** Metric comparisons (absolute and percentage) against Diesel B baseline */
   deltas?: {

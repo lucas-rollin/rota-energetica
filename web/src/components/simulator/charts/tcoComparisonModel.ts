@@ -51,6 +51,9 @@ export function buildTcoComparisonTableAndSummary({
 }: Omit<BuildTcoComparisonInput, 'isDark'>): TcoComparisonTableSummary {
   const isTotal = metricMode === 'total';
   const multiplier = isTotal ? fleetSize : 1;
+  const hasPayloadCapacity = alternatives.some(
+    (alt) => (results[alt.id]?.tcoBreakdown.pvPayloadCapacity ?? 0) > 1e-6
+  );
 
   const headers = [
     'Alternativa',
@@ -58,6 +61,7 @@ export function buildTcoComparisonTableAndSummary({
     isTotal ? 'Energia (R$)' : 'Energia (R$/km)',
     isTotal ? 'Manutenção (R$)' : 'Manutenção (R$/km)',
     isTotal ? 'ARLA 32 (R$)' : 'ARLA 32 (R$/km)',
+    ...(hasPayloadCapacity ? [isTotal ? 'Carga Útil (R$)' : 'Carga Útil (R$/km)'] : []),
     isTotal ? 'TCO Total (R$)' : 'Custo Nivelado (R$/km)',
   ];
 
@@ -71,7 +75,11 @@ export function buildTcoComparisonTableAndSummary({
 
   const rows = alternatives.map((alt) => {
     const res = results[alt.id];
-    if (!res) return [alt.name, '-', '-', '-', '-', '-'];
+    if (!res) {
+      return hasPayloadCapacity
+        ? [alt.name, '-', '-', '-', '-', '-', '-']
+        : [alt.name, '-', '-', '-', '-', '-'];
+    }
 
     const levelizedKm = res.levelizedKm > 0 ? res.levelizedKm : 1;
     const netInv = isTotal
@@ -86,6 +94,9 @@ export function buildTcoComparisonTableAndSummary({
     const arla = isTotal
       ? res.tcoBreakdown.pvArla * multiplier
       : res.tcoBreakdown.pvArla / levelizedKm;
+    const payloadCap = isTotal
+      ? (res.tcoBreakdown.pvPayloadCapacity ?? 0) * multiplier
+      : (res.tcoBreakdown.pvPayloadCapacity ?? 0) / levelizedKm;
     const totalVal = isTotal ? res.tco * multiplier : res.levelizedCostPerKm;
 
     return [
@@ -98,6 +109,15 @@ export function buildTcoComparisonTableAndSummary({
           ? formatCurrency(arla, 0)
           : `R$ ${formatNumber(arla, 2)}`
         : '—',
+      ...(hasPayloadCapacity
+        ? [
+            payloadCap > 0
+              ? isTotal
+                ? formatCurrency(payloadCap, 0)
+                : `R$ ${formatNumber(payloadCap, 2)}`
+              : '—',
+          ]
+        : []),
       isTotal ? formatCurrency(totalVal, 0) : `R$ ${formatNumber(totalVal, 2)}`,
     ];
   });
@@ -128,6 +148,9 @@ export function buildTcoComparisonOption({
 
   const isTotal = metricMode === 'total';
   const multiplier = isTotal ? fleetSize : 1;
+  const hasPayloadCapacity = alternatives.some(
+    (a) => (results[a.id]?.tcoBreakdown.pvPayloadCapacity ?? 0) > 1e-6
+  );
 
   const netInvestmentData = alternatives.map((a) => {
     const res = results[a.id];
@@ -159,6 +182,13 @@ export function buildTcoComparisonOption({
     return isTotal
       ? res.tcoBreakdown.pvArla * multiplier
       : res.tcoBreakdown.pvArla / (res.levelizedKm || 1);
+  });
+
+  const payloadCapacityData = alternatives.map((a) => {
+    const res = results[a.id];
+    if (!res) return 0;
+    const val = res.tcoBreakdown.pvPayloadCapacity ?? 0;
+    return isTotal ? val * multiplier : val / (res.levelizedKm || 1);
   });
 
   return {
@@ -233,6 +263,7 @@ export function buildTcoComparisonOption({
         'Combustível / Energia',
         'Manutenção & Pneus',
         'ARLA 32',
+        ...(hasPayloadCapacity ? ['Carga útil'] : []),
       ],
     },
     grid: BASE_CHART_GRID,
@@ -291,7 +322,18 @@ export function buildTcoComparisonOption({
         data: arlaData,
         color: breakdownColors.arla,
       },
+      ...(hasPayloadCapacity
+        ? [
+            {
+              name: 'Carga útil',
+              type: 'bar',
+              stack: 'total',
+              data: payloadCapacityData,
+              color: breakdownColors.payloadCapacity,
+            },
+          ]
+        : []),
     ],
-    media: getNarrowChartMedia(10.5, 12),
+    media: getNarrowChartMedia(10.5, 12, hasPayloadCapacity ? 64 : 45),
   };
 }

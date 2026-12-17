@@ -193,15 +193,20 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
 
                   {res.payloadPenaltyKg !== undefined && res.payloadPenaltyKg !== 0 && (
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span
                         className="text-base-content/75 cursor-help underline decoration-dotted underline-offset-2"
-                        title="Perda líquida estimada após o acréscimo legal de +1 t no PBT/PBTC e eixo dianteiro de 7 t da Res. CONTRAN nº 1.015/2024 (tara bruta menos +1 t)."
+                        title={
+                          res.payloadCapacity?.enabled &&
+                          res.payloadCapacity.extraCostPct > 0
+                            ? `Penalidade ativa no TCO (método Buy, NREL V13 §2.3.3): fator ${formatNumber(res.payloadCapacity.multiplier, 3)}× (+${formatNumber(res.payloadCapacity.extraCostPct, 1)}% = +${formatCurrency(res.payloadCapacity.capacityCostPv, 0)}/un sobre carga base de ${formatNumber(res.payloadCapacity.dieselPayloadKg, 0)} kg).`
+                            : 'Perda líquida estimada após o acréscimo legal de +1 t no PBT/PBTC e eixo dianteiro de 7 t da Res. CONTRAN nº 1.015/2024 (tara bruta menos +1 t).'
+                        }
                       >
                         Carga útil (líq.)
                       </span>
                       <span
-                        className={`font-mono font-medium ${
+                        className={`font-mono font-medium whitespace-nowrap ${
                           res.payloadPenaltyKg < 0
                             ? 'text-warning'
                             : 'text-base-content/85'
@@ -209,6 +214,12 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                       >
                         {res.payloadPenaltyKg > 0 ? '+' : ''}
                         {formatNumber(res.payloadPenaltyKg, 0)} kg
+                        {res.payloadCapacity?.enabled &&
+                          res.payloadCapacity.extraCostPct > 0 && (
+                            <span className="text-base-content/75 ml-1 font-normal">
+                              (+{formatNumber(res.payloadCapacity.extraCostPct, 1)}%)
+                            </span>
+                          )}
                       </span>
                     </div>
                   )}

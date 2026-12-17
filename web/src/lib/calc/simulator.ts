@@ -3,7 +3,12 @@ import type {
   SimulationParameters,
   VehicleParameters,
 } from '../types/parameters';
-import type { MetricComparison, SimulationResults } from '../types/scenario';
+import type {
+  MetricComparison,
+  PayloadCapacityImpact,
+  PayloadCapacityOptions,
+  SimulationResults,
+} from '../types/scenario';
 import {
   calculateOperationalCost,
   resolveVehicleConsumption,
@@ -446,27 +451,50 @@ export function applyResidualScenario(
   return cloned;
 }
 
+/** Nominal Diesel baseline payload for a 6×2 3-axle semitrailer under CONTRAN 882/2021 (V10). */
+export const DEFAULT_DIESEL_PAYLOAD_KG = 30_000;
+export const MIN_DIESEL_PAYLOAD_KG = 5_000;
+export const MAX_DIESEL_PAYLOAD_KG = 60_000;
+
+export const DEFAULT_PAYLOAD_CAPACITY_OPTIONS: PayloadCapacityOptions = {
+  enabled: false,
+  dieselPayloadKg: DEFAULT_DIESEL_PAYLOAD_KG,
+};
+
 /**
  * Simulates Low / Base / High residual value scenarios (Methodology §4.4).
  */
 export function simulateResidualSensitivity(
   params: SimulationParameters,
-  fleetSize = 1
+  fleetSize = 1,
+  payloadOptions?: PayloadCapacityOptions
 ): Record<ResidualScenarioId, SimulationResults> {
   return {
-    low: simulate(applyResidualScenario(params, 'low'), fleetSize),
-    base: simulate(applyResidualScenario(params, 'base'), fleetSize),
-    high: simulate(applyResidualScenario(params, 'high'), fleetSize),
+    low: simulate(applyResidualScenario(params, 'low'), fleetSize, payloadOptions),
+    base: simulate(applyResidualScenario(params, 'base'), fleetSize, payloadOptions),
+    high: simulate(applyResidualScenario(params, 'high'), fleetSize, payloadOptions),
   };
 }
 
 /**
  * Simulates all energy powertrain scenarios for a given set of parameters.
  * Optional `fleetSize` (N ≥ 1) dilutes `infrastructure_capex_base` across the fleet (`Infra_base / N`).
+ * Optional `payloadOptions` monetizes net payload loss via NREL V13 §2.3.3 ("Buy" method).
  */
-export function simulate(params: SimulationParameters, fleetSize = 1): SimulationResults {
+export function simulate(
+  params: SimulationParameters,
+  fleetSize = 1,
+  payloadOptions?: PayloadCapacityOptions
+): SimulationResults {
   validateSimulationParameters(params);
   const safeFleetSize = Number.isFinite(fleetSize) && fleetSize >= 1 ? fleetSize : 1;
+  const payloadEnabled = Boolean(payloadOptions?.enabled);
+  const dieselPayloadKg = payloadOptions?.dieselPayloadKg ?? DEFAULT_DIESEL_PAYLOAD_KG;
+  if (payloadEnabled && (!Number.isFinite(dieselPayloadKg) || dieselPayloadKg <= 0)) {
+    throw new Error(
+      `Payload capacity 'dieselPayloadKg' must be positive (received: ${dieselPayloadKg})`
+    );
+  }
 
   const g = params.general;
   const annualDistanceKm = g.annual_distance_km.value;
@@ -500,7 +528,7 @@ export function simulate(params: SimulationParameters, fleetSize = 1): Simulatio
       isDiesel,
     });
 
-    // 2. TCO and Present Value breakdown
+    // 2. TCO and Present Value breakdown (plus optional NREL V13 §2.3.3 payload capacity cost)
     const infrastructureCapexPerVehicle =
       (v.infrastructure_capex_base?.value ?? 0) / safeFleetSize;
     const tcoResult = calculateTco({
@@ -514,6 +542,30 @@ export function simulate(params: SimulationParameters, fleetSize = 1): Simulatio
       arlaCostPerKm: cost.arlaCostPerKm,
       maintenanceCostPerKm: cost.maintenanceCostPerKm,
     });
+
+    const payloadPenaltyKg = v.payload_penalty_kg?.value ?? 0;
+    const effectivePayloadKg = dieselPayloadKg + payloadPenaltyKg;
+    if (
+      payloadEnabled &&
+      (!Number.isFinite(effectivePayloadKg) || effectivePayloadKg <= 0)
+    ) {
+      throw new Error(
+        `Effective payload for '${alt}' must be positive (dieselPayloadKg=${dieselPayloadKg}, payloadPenaltyKg=${payloadPenaltyKg})`
+      );
+    }
+    const payloadMultiplier =
+      payloadEnabled && payloadPenaltyKg < 0 ? dieselPayloadKg / effectivePayloadKg : 1;
+    const capacityCostPv = tcoResult.tco * (payloadMultiplier - 1);
+    const totalTco = tcoResult.tco + capacityCostPv;
+    const totalLevelizedCostPerKm = totalTco / tcoResult.levelizedKm;
+    const payloadCapacity: PayloadCapacityImpact = {
+      enabled: payloadEnabled,
+      dieselPayloadKg,
+      effectivePayloadKg,
+      multiplier: payloadMultiplier,
+      extraCostPct: (payloadMultiplier - 1) * 100,
+      capacityCostPv,
+    };
 
     // 3. Emissions and Energy
     const emissionsResult = calculateEmissions({
@@ -535,14 +587,19 @@ export function simulate(params: SimulationParameters, fleetSize = 1): Simulatio
       maintenanceCostPerKm: cost.maintenanceCostPerKm,
       operationalCostPerKm: cost.operationalCostPerKm,
       annualOperationalCost: cost.annualOperationalCost,
-      tcoBreakdown: tcoResult.tcoBreakdown,
-      tco: tcoResult.tco,
+      tcoBreakdown: {
+        ...tcoResult.tcoBreakdown,
+        pvPayloadCapacity: capacityCostPv,
+      },
+      tco: totalTco,
       levelizedKm: tcoResult.levelizedKm,
-      levelizedCostPerKm: tcoResult.levelizedCostPerKm,
+      levelizedCostPerKm: totalLevelizedCostPerKm,
       effectiveCarbonIntensity: emissionsResult.effectiveCarbonIntensity,
       energyMjPerKm: emissionsResult.energyMjPerKm,
       emissionsGPerKm: emissionsResult.emissionsGPerKm,
       annualEmissionsTon: emissionsResult.annualEmissionsTon,
+      payloadPenaltyKg,
+      payloadCapacity,
     };
   }
 

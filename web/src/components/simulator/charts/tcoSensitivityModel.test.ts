@@ -114,10 +114,27 @@ describe('tcoSensitivityModel.ts', () => {
     expect(yAxis.inverse).toBe(true);
     expect(yAxis.data).toHaveLength(7);
 
-    const xAxis = option.xAxis as { axisLabel: { formatter: (v: number) => string } };
+    const xAxis = option.xAxis as {
+      axisLabel: { hideOverlap?: boolean; formatter: (v: number) => string };
+    };
+    expect(xAxis.axisLabel.hideOverlap).toBe(true);
     expect(xAxis.axisLabel.formatter(-250_000)).toBe('−R$ 250k');
     expect(xAxis.axisLabel.formatter(1_500_000)).toBe('+R$ 1,5M');
     expect(xAxis.axisLabel.formatter(0)).toBe('R$ 0');
+
+    const media = option.media as Array<{
+      option: {
+        xAxis?: {
+          splitNumber?: number;
+          axisLabel?: { hideOverlap?: boolean; formatter: (v: number) => string };
+        };
+      };
+    }>;
+    expect(media[0].option.xAxis?.splitNumber).toBe(3);
+    expect(media[0].option.xAxis?.axisLabel?.hideOverlap).toBe(true);
+    expect(media[0].option.xAxis?.axisLabel?.formatter(-250_000)).toBe('−250k');
+    expect(media[0].option.xAxis?.axisLabel?.formatter(1_500_000)).toBe('+1,5M');
+    expect(media[0].option.xAxis?.axisLabel?.formatter(0)).toBe('0');
 
     const series = option.series as Array<Record<string, unknown>>;
     expect(series.map((s) => s.name)).toEqual([TORNADO_LOW_SERIES, TORNADO_HIGH_SERIES]);

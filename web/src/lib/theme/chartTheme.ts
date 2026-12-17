@@ -72,6 +72,7 @@ export const TCO_BREAKDOWN_COLORS = {
   energy: '#c27828', // Warm ochre
   maintenance: '#5c7c70', // Muted sage-teal
   arla: '#8e5d7a', // Muted mauve
+  payloadCapacity: '#b84a39', // Terracotta (optional weight-limited payload cost)
 } as const;
 
 export const TCO_BREAKDOWN_COLORS_DARK = {
@@ -79,6 +80,7 @@ export const TCO_BREAKDOWN_COLORS_DARK = {
   energy: '#e09645', // Warm ochre light
   maintenance: '#7fa899', // Sage-teal light
   arla: '#c084a8', // Mauve light
+  payloadCapacity: '#e07060', // Terracotta light
 } as const;
 
 export function getTcoBreakdownColors(isDark: boolean) {
@@ -133,13 +135,14 @@ type ChartMediaList = NonNullable<echarts.EChartsCoreOption['media']>;
  */
 export function getNarrowChartMedia(
   narrowXAxisFontSize = 10.5,
-  wideXAxisFontSize = 12
+  wideXAxisFontSize = 12,
+  narrowBottom = 45
 ): ChartMediaList {
   return [
     {
       query: { maxWidth: 540 },
       option: {
-        grid: { left: 6, right: 10, bottom: 45 },
+        grid: { left: 6, right: 10, bottom: narrowBottom },
         legend: {
           itemGap: 8,
           itemWidth: 14,

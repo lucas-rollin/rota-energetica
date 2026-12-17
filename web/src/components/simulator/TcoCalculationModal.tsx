@@ -112,7 +112,7 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
       onClick={(e) => {
         if (e.target === dialogRef.current) requestClose();
       }}
-      className="bg-base-100 text-base-content border-base-300 m-auto max-h-[90dvh] w-[min(95vw,46rem)] max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
+      className="bg-base-100 text-base-content border-base-300 m-auto max-h-[90dvh] w-[min(95vw,46rem)] max-w-none overflow-hidden overscroll-contain rounded-2xl border p-0 shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex max-h-[90dvh] flex-col">
         {/* Header */}
@@ -214,7 +214,7 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4 text-xs">
+        <div className="flex-1 space-y-3.5 overflow-y-auto overscroll-contain px-5 py-4 text-xs">
           {breakdown ? (
             <>
               {/* Step 1: Operational Cost per km */}
@@ -434,13 +434,45 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                 <div className="bg-base-100/90 border-base-300/60 space-y-1.5 rounded-lg border px-3 py-2 font-mono text-xs">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-base-content/80">
-                      TCO = {formatCurrency(breakdown.netInvestment, 0)} +{' '}
-                      {formatCurrency(breakdown.pvOperational, 0)}
+                      {breakdown.payloadCapacity &&
+                      breakdown.payloadCapacity.capacityCostPv > 1e-6
+                        ? `TCO direto = ${formatCurrency(breakdown.netInvestment, 0)} + ${formatCurrency(breakdown.pvOperational, 0)}`
+                        : `TCO = ${formatCurrency(breakdown.netInvestment, 0)} + ${formatCurrency(breakdown.pvOperational, 0)}`}
                     </span>
                     <span className="text-base-content font-bold">
-                      {formatCurrency(breakdown.tcoPerVehicle, 0)}/un
+                      {formatCurrency(breakdown.directTcoPerVehicle, 0)}/un
                     </span>
                   </div>
+
+                  {breakdown.payloadCapacity &&
+                    breakdown.payloadCapacity.capacityCostPv > 1e-6 && (
+                      <>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="text-base-content/80">
+                            Carga útil (
+                            {formatNumber(breakdown.payloadCapacity.dieselPayloadKg, 0)} ÷{' '}
+                            {formatNumber(
+                              breakdown.payloadCapacity.effectivePayloadKg,
+                              0
+                            )}{' '}
+                            kg = {formatNumber(breakdown.payloadCapacity.multiplier, 3)}×
+                            · +{formatNumber(breakdown.payloadCapacity.extraCostPct, 1)}%)
+                          </span>
+                          <span className="text-warning font-semibold">
+                            +{' '}
+                            {formatCurrency(breakdown.payloadCapacity.capacityCostPv, 0)}
+                          </span>
+                        </div>
+                        <div className="border-base-300/50 flex flex-wrap items-baseline justify-between gap-2 border-t pt-1.5">
+                          <span className="text-base-content/80">
+                            TCO equivalente (mesma carga líquida)
+                          </span>
+                          <span className="text-base-content font-bold">
+                            {formatCurrency(breakdown.tcoPerVehicle, 0)}/un
+                          </span>
+                        </div>
+                      </>
+                    )}
 
                   {breakdown.fleetSize > 1 && (
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -525,11 +557,15 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                             <tr
                               key={row.id}
                               className={
-                                row.kind === 'residual' ? 'bg-success/5' : undefined
+                                row.kind === 'residual'
+                                  ? 'bg-success/5'
+                                  : row.kind === 'payload'
+                                    ? 'bg-warning/10'
+                                    : undefined
                               }
                             >
                               <td className="font-semibold whitespace-nowrap">
-                                t = {row.year}
+                                {row.kind === 'payload' ? '—' : `t = ${row.year}`}
                               </td>
                               <td className="font-sans text-xs">{row.label}</td>
                               <td
@@ -541,7 +577,9 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                                 {formatCurrency(Math.abs(row.nominalFlow), 0)}
                               </td>
                               <td className="text-base-content/75 text-right whitespace-nowrap">
-                                {formatNumber(row.discountFactor, 4)}
+                                {row.kind === 'payload'
+                                  ? '—'
+                                  : formatNumber(row.discountFactor, 4)}
                               </td>
                               <td
                                 className={`text-right font-semibold whitespace-nowrap ${
