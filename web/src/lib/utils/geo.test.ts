@@ -5,10 +5,14 @@ import {
   classifyCoverageTier,
   computeCorridorCoverageStats,
   createGeodesicCircleCoords,
+  DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM,
+  DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM,
   distanceStationToCorridorKm,
   getCorridorViewport,
   getEffectiveRadiusKm,
   haversineDistanceKm,
+  NOMINAL_BEV_AUTONOMY_KM,
+  NOMINAL_BIO_GNC_AUTONOMY_KM,
   projectWebMercator,
   unprojectWebMercator,
 } from './geo';
@@ -59,6 +63,12 @@ describe('geo utilities', () => {
   });
 
   it('computes effective radius for safe vs jump mode (never exceeding half autonomy)', () => {
+    expect(DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM).toBeLessThan(
+      NOMINAL_BIO_GNC_AUTONOMY_KM
+    );
+    expect(DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM).toBeLessThan(NOMINAL_BEV_AUTONOMY_KM);
+    expect(DEFAULT_BEV_OPERATIONAL_AUTONOMY_KM % 25).toBe(0);
+    expect(DEFAULT_BIO_GNC_OPERATIONAL_AUTONOMY_KM % 25).toBe(0);
     expect(getEffectiveRadiusKm(600, 'safe')).toBe(150);
     expect(getEffectiveRadiusKm(600, 'jump')).toBe(300);
     expect(getEffectiveRadiusKm(900, 'safe')).toBe(225);

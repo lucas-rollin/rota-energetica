@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
 import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
@@ -29,7 +29,10 @@ interface CorridorsDashboardProps {
 const POWERTRAIN_ORDER = ['diesel', 'biometano', 'eletrico'] as const;
 
 const REFERENCE_METRICS_NOTE =
-  'Referência: Bio-GNC 600 km úteis (650 km nominais, V07) · BEV 350 km (V08); pode divergir da cobertura personalizada no mapa.';
+  'Referência: GNV / Biometano 600 km úteis (650 km nominais, V07) · BEV 325 km úteis (350 km nominais, V08); pode divergir da cobertura personalizada no mapa.';
+
+const PAYLOAD_METRICS_NOTE =
+  'Perda líquida estimada após o acréscimo de +1 t no PBT/PBTC da Res. CONTRAN nº 1.015/2024 (0 kg no gás; -1.400 kg no elétrico).';
 
 const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   corridorsData = CORRIDORS_DATA,
@@ -37,7 +40,6 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   parameters = DEFAULT_PARAMETERS,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
-  const [showRefMetricsNote, setShowRefMetricsNote] = useState(false);
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
 
@@ -90,7 +92,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           'Lei da Balança e acréscimo de +1 t no PBT/PBTC (CONTRAN 882/2021 e 1.015/2024)',
       },
       { id: 'V01', context: 'Piso Mínimo de Frete Rodoviário (ANTT)' },
-      { id: 'V07', context: 'Autonomia de referência Bio-GNC (Scania G 460)' },
+      {
+        id: 'V07',
+        context: 'Autonomia de referência GNV / Biometano GNC (Scania G 460)',
+      },
       { id: 'V08', context: 'Autonomia de referência BEV (Sany SE 588)' },
       {
         id: 'I02',
@@ -177,25 +182,36 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                     <th scope="col">
                       <span className="inline-flex items-center gap-1">
                         <span>Viabilidade (Ref.)</span>
-                        <button
-                          type="button"
-                          onClick={() => setShowRefMetricsNote((prev) => !prev)}
-                          aria-expanded={showRefMetricsNote}
-                          aria-controls="corridor-ref-metrics-note"
-                          aria-label="Explicação dos parâmetros de referência"
-                          className="text-base-content/75 hover:text-primary focus-visible:text-primary focus-visible:ring-primary/50 inline-flex cursor-pointer items-center rounded focus-visible:ring-2 focus-visible:outline-none"
+                        <span
+                          className="tooltip tooltip-bottom inline-flex items-center before:z-20 before:max-w-72 before:text-left before:leading-snug before:font-normal before:normal-case focus-within:z-20 hover:z-20"
+                          data-tip={REFERENCE_METRICS_NOTE}
                         >
-                          <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                          <button
+                            type="button"
+                            aria-label={REFERENCE_METRICS_NOTE}
+                            className="text-base-content/75 hover:text-primary focus-visible:text-primary focus-visible:ring-primary/50 inline-flex cursor-help items-center rounded focus-visible:ring-2 focus-visible:outline-none"
+                          >
+                            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </span>
                       </span>
                     </th>
                     <th scope="col">Abastecimento</th>
                     <th scope="col" className="text-right">
-                      <span
-                        className="cursor-help underline decoration-dotted underline-offset-2"
-                        title="Perda líquida estimada após o acréscimo de +1 t no PBT/PBTC da Res. CONTRAN nº 1.015/2024 (0 kg no gás; -1.400 kg no elétrico)."
-                      >
-                        Carga Útil
+                      <span className="inline-flex items-center justify-end gap-1">
+                        <span>Carga Útil</span>
+                        <span
+                          className="tooltip tooltip-bottom tooltip-end inline-flex items-center before:z-20 before:max-w-72 before:text-left before:leading-snug before:font-normal before:normal-case focus-within:z-20 hover:z-20"
+                          data-tip={PAYLOAD_METRICS_NOTE}
+                        >
+                          <button
+                            type="button"
+                            aria-label={PAYLOAD_METRICS_NOTE}
+                            className="text-base-content/75 hover:text-primary focus-visible:text-primary focus-visible:ring-primary/50 inline-flex cursor-help items-center rounded focus-visible:ring-2 focus-visible:outline-none"
+                          >
+                            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </span>
                       </span>
                     </th>
                     <th scope="col" className="text-right">
@@ -277,14 +293,6 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                 </tbody>
               </table>
             </div>
-            {showRefMetricsNote && (
-              <p
-                id="corridor-ref-metrics-note"
-                className="border-base-300/60 bg-base-200/35 text-base-content/80 border-t px-3 py-2 text-xs leading-relaxed"
-              >
-                {REFERENCE_METRICS_NOTE}
-              </p>
-            )}
           </div>
         </div>
       </div>
@@ -316,11 +324,12 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           Reforços de rede em média e alta tensão levam em geral de 6 a 24 meses.
         </p>
         <p>
-          <strong>Tabela comparativa e carga útil:</strong> usa autonomias padrão de
-          catálogo, 650 km no Bio-GNC com 600 km úteis no mapa e 350 km no elétrico, mais
-          reduções de CO₂ sincronizadas ao simulador. A carga útil já considera o
-          acréscimo legal de +1 t no PBT/PBTC da Res. CONTRAN 1.015/2024, resultando em 0
-          kg de perda líquida no gás e -1.400 kg no elétrico.
+          <strong>Tabela comparativa e carga útil:</strong> usa autonomias operacionais
+          com reserva (~7–8% abaixo do catálogo: 600 km úteis / 650 km nominais no GNV /
+          Biometano GNC e 325 km úteis / 350 km nominais no elétrico), mais reduções de
+          CO₂ sincronizadas ao simulador. A carga útil já considera o acréscimo legal de
+          +1 t no PBT/PBTC da Res. CONTRAN 1.015/2024, resultando em 0 kg de perda líquida
+          no gás e -1.400 kg no elétrico.
         </p>
       </ChapterMethodology>
     </div>
