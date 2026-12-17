@@ -322,14 +322,22 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
             aria-hidden="true"
           />
           <p>
-            <strong>Ressalva para eletropostos HPC (proxies ilustrativos):</strong> os
-            pontos exibidos provêm majoritariamente de mapeamento orientado a carros de
-            passeio (fonte <code>I01</code>, máx. 350 kW, redes genéricas) e{' '}
-            <strong>não há carregadores pesados MCS (≥400 kW)</strong> na base. O
-            Centro-Oeste não possui pontos HPC cadastrados e a Região Norte ainda não
-            possui corredores nem estações mapeadas.
+            <strong>Ressalva para eletropostos HPC (proxies ilustrativos):</strong> não há
+            carregadores públicos pesados MCS (≥400 kW) na base. Os 16 pontos HPC
+            cadastrados vêm de mapeamento orientado a carros de passeio (fonte{' '}
+            <code>I01</code>, máx. 350 kW) e aparecem apenas ao desmarcar{' '}
+            <em>Apenas alta vazão / pesados</em>. O Centro-Oeste não possui pontos HPC
+            cadastrados e a Região Norte ainda não está mapeada.
           </p>
         </div>
+      )}
+
+      {showBiomethaneCng && (
+        <p className="text-base-content/75 px-0.5 text-xs leading-relaxed">
+          Hubs GNV com selo <strong>Ilustrativa</strong> (fonte <code>I07</code>, cadastro
+          ANP) representam entroncamentos de referência ainda sem confirmação de bico de
+          alta vazão pela distribuidora estadual.
+        </p>
       )}
 
       <div className="sr-only" aria-live="polite">

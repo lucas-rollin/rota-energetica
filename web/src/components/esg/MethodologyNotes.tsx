@@ -106,9 +106,11 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       </div>
 
       <p>
-        <strong>Poluentes locais e CH₄:</strong> valores indicativos frente aos limites
-        WHTC do PROCONVE P8. O escorregamento de CH₄ no gás fica separado do cálculo de
-        CO₂e, e no elétrico o material particulado vem apenas de pneus e freios.
+        <strong>Poluentes locais e CH₄:</strong> valores por propulsão são referências
+        ilustrativas comparadas aos limites WHTC do PROCONVE P8, com ruído regulado fora
+        da CONAMA 490/2018. O escorregamento de CH₄ em g/km na tabela ao lado não é somado
+        ao inventário WtW, e no elétrico o material particulado vem apenas de pneus e
+        freios.
       </p>
     </ChapterMethodology>
   );

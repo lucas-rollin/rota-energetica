@@ -107,7 +107,7 @@ export const ResultStrip: React.FC<ResultStripProps> = ({
                 </span>
               </div>
               <div className="text-base-content/75 mt-0.5 text-xs">
-                ~{formatCurrency(cbioEquivalentValue, 0)}/ano (a{' '}
+                Equiv. indicativa (~{formatCurrency(cbioEquivalentValue, 0)}/ano a{' '}
                 {formatCurrency(cbioPrice, 0)}/CBIO) · ao produtor
               </div>
             </>

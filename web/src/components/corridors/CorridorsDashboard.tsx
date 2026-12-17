@@ -65,12 +65,12 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       metrics: {
         biometano: {
           payloadPenaltyKg:
-            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? -350,
+            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? 0,
           emissionReductionPercent: toReductionPct(sim.biometano.emissionsGPerKm),
         },
         eletrico: {
           payloadPenaltyKg:
-            liveParameters.vehicles.eletrico.payload_penalty_kg?.value ?? -2400,
+            liveParameters.vehicles.eletrico.payload_penalty_kg?.value ?? -1400,
           emissionReductionPercent: toReductionPct(sim.eletrico.emissionsGPerKm),
         },
         diesel: {
@@ -191,7 +191,12 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                     </th>
                     <th scope="col">Abastecimento</th>
                     <th scope="col" className="text-right">
-                      Carga Útil
+                      <span
+                        className="cursor-help underline decoration-dotted underline-offset-2"
+                        title="Perda líquida estimada após o acréscimo de +1 t no PBT/PBTC da Res. CONTRAN nº 1.015/2024 (0 kg no gás; -1.400 kg no elétrico)."
+                      >
+                        Carga Útil
+                      </span>
                     </th>
                     <th scope="col" className="text-right">
                       CO₂ vs. Diesel
@@ -252,7 +257,9 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
                             <span className={`font-mono font-bold ${theme.textClass}`}>
                               {emissionReductionPercent > 0
                                 ? `-${formatNumber(emissionReductionPercent, 1)}%`
-                                : '0%'}
+                                : emissionReductionPercent < 0
+                                  ? `+${formatNumber(Math.abs(emissionReductionPercent), 1)}%`
+                                  : '0%'}
                             </span>
                             <div className="bg-base-300/80 h-1.5 w-16 overflow-hidden rounded-full">
                               <div
@@ -298,20 +305,22 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           <strong>Hubs e abrangência:</strong> os pontos consolidam entroncamentos de
           redes públicas e distribuidoras, sem listar todos os postos individuais. Hubs
           GNV vindos só do cadastro ANP recebem selo <em>Ilustrativa</em> por não
-          diferenciarem bicos pesados. Cerca de 80% dos pontos ficam no Sul e Sudeste, sem
+          diferenciarem bicos pesados. Mais de 80% dos pontos ficam no Sul e Sudeste, sem
           HPC no Centro-Oeste nem eixos mapeados no Norte.
         </p>
         <p>
           <strong>Carregadores HPC e rede elétrica:</strong> os pontos elétricos são
           referências ilustrativas derivadas de redes para carros de passeio até 350 kW,
-          sem carregadores pesados MCS acima de 400 kW. Reforços de rede em média e alta
-          tensão levam em geral de 6 a 24 meses.
+          sem carregadores pesados MCS a partir de 400 kW. Com o filtro de pesados ativo,
+          o mapa reflete essa ausência; desmarque-o para inspecionar os proxies HPC.
+          Reforços de rede em média e alta tensão levam em geral de 6 a 24 meses.
         </p>
         <p>
           <strong>Tabela comparativa e carga útil:</strong> usa autonomias padrão de
           catálogo, 650 km no Bio-GNC com 600 km úteis no mapa e 350 km no elétrico, mais
-          reduções de CO₂ sincronizadas ao simulador. A carga útil mostra tara bruta
-          ilustrativa, sem descontar o acréscimo de +1 t da Res. CONTRAN 1.015/2024.
+          reduções de CO₂ sincronizadas ao simulador. A carga útil já considera o
+          acréscimo legal de +1 t no PBT/PBTC da Res. CONTRAN 1.015/2024, resultando em 0
+          kg de perda líquida no gás e -1.400 kg no elétrico.
         </p>
       </ChapterMethodology>
     </div>
