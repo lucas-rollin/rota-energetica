@@ -40,6 +40,19 @@ const DeltaBadge: React.FC<DeltaBadgeProps> = ({ delta, lowerIsBetter = true }) 
   );
 };
 
+function formatCompactBrlMagnitude(value: number): string {
+  if (!Number.isFinite(value)) return '-';
+  const sign = value < 0 ? '-' : '';
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000) return `${sign}${formatNumber(abs / 1_000_000, 2)}M`;
+  if (abs >= 1_000) return `${sign}${formatNumber(abs / 1_000, 0)}k`;
+  return `${sign}${formatNumber(abs, 0)}`;
+}
+
+function formatCompactBrlRange(minValue: number, maxValue: number): string {
+  return `R$ ${formatCompactBrlMagnitude(minValue)} – ${formatCompactBrlMagnitude(maxValue)}`;
+}
+
 const POWERTRAIN_ICONS: Record<AlternativeId, React.ReactNode> = {
   diesel: (
     <Fuel className={`h-4 w-4 ${FUEL_THEME.diesel.iconClass}`} aria-hidden="true" />
@@ -118,18 +131,33 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   </div>
 
                   {residualBand?.[alt] && (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-base-content/75">Faixa residual</span>
-                      <span className="text-base-content/80 font-mono">
-                        {formatCurrency(residualBand[alt].highTco, 0)} –{' '}
-                        {formatCurrency(residualBand[alt].lowTco, 0)}
+                    <div
+                      className="flex items-center justify-between gap-2 text-xs"
+                      title={`Residual otimista (+15 p.p.): ${formatCurrency(residualBand[alt].highTco, 0)} · Conservador (−15 p.p.): ${formatCurrency(residualBand[alt].lowTco, 0)}`}
+                    >
+                      <span className="text-base-content/75 shrink-0 whitespace-nowrap">
+                        Faixa residual
+                      </span>
+                      <span className="text-base-content/80 font-mono whitespace-nowrap">
+                        {formatCompactBrlRange(
+                          residualBand[alt].highTco,
+                          residualBand[alt].lowTco
+                        )}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-base-content/75">Emissões WtW</span>
-                    <span className="text-base-content/85 font-mono">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-base-content/75">
+                      Emissões{' '}
+                      <abbr
+                        title="Well-to-Wheel (Poço à Roda): soma emissões da produção e distribuição da energia (WtT) e do uso no veículo (TtW)"
+                        className="cursor-help underline decoration-dotted underline-offset-2"
+                      >
+                        WtW
+                      </abbr>
+                    </span>
+                    <span className="text-base-content/85 font-mono whitespace-nowrap">
                       {formatNumber(res.annualEmissionsTon, 0)} tCO₂e/ano
                     </span>
                   </div>
