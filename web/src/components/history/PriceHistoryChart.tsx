@@ -373,26 +373,24 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         sources={historySources}
       >
         <p>
-          <strong>Diesel S10 e GNV em bomba (ANP):</strong> mediana semanal de revenda por
-          município em {referenceUf}, com fallback automático para a série nacional (BR)
-          em semanas com menos de 3 municípios amostrados ({indexed.fallbackCount} semanas
-          no período exibido). A tarifa regulada de garagem TG6 não integra esta série.
+          <strong>Diesel S10 e GNV na bomba:</strong> mediana semanal da ANP por município
+          em {referenceUf}, com fallback para o Brasil em semanas com menos de 3
+          municípios amostrados, caso de {indexed.fallbackCount} semanas no período. A
+          tarifa de garagem TG6 não integra esta série.
         </p>
         <p>
-          <strong>Eletricidade A4 Verde (ANEEL / CELESC):</strong> série semanal alinhada
-          às resoluções homologatórias em média tensão (energia fora de ponta + demanda
-          contratada amortizada em 400 kW / 40 MWh-mês), aplicando por dentro o ICMS
-          histórico de SC (25% até jun/2022; 17% a partir de jul/2022 via LC nº 194/2022)
-          e PIS/COFINS efetivo de 5,5%, sem bandeiras tarifárias.
+          <strong>Eletricidade A4 Verde:</strong> tarifa homologada da ANEEL para a CELESC
+          em média tensão, somando energia fora de ponta e demanda de 400 kW amortizada em
+          40 MWh/mês, com ICMS histórico de SC e PIS/COFINS de 5,5%, sem bandeiras
+          tarifárias.
         </p>
         <p>
-          <strong>Conversão para R$/km e R$/MJ:</strong> em R$/km, aplica os rendimentos
-          ativos no simulador (Diesel {formatNumber(dieselConsumption, 2)} km/L · GNV{' '}
-          {formatNumber(gnvConsumption, 2)} km/m³ · Elétrico{' '}
-          {formatNumber(eletricoBaseConsumption, 2)} km/kWh ×{' '}
-          {Math.round(eletricoChargeEfficiency * 100)}% recarga), refletindo apenas o
-          custo energético (sem ARLA ou manutenção). Séries históricas são referências
-          passadas, não projeções de preços futuros.
+          <strong>Conversão para R$/km e R$/MJ:</strong> aplica os consumos ativos no
+          simulador, considerando apenas energia, sem ARLA ou manutenção: Diesel{' '}
+          {formatNumber(dieselConsumption, 2)} km/L, GNV {formatNumber(gnvConsumption, 2)}{' '}
+          km/m³ e Elétrico {formatNumber(eletricoBaseConsumption, 2)} km/kWh com{' '}
+          {Math.round(eletricoChargeEfficiency * 100)}% de eficiência de recarga. Séries
+          passadas não projetam preços futuros.
         </p>
       </ChapterMethodology>
     </div>

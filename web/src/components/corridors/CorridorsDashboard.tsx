@@ -287,51 +287,31 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
         sources={corridorSources}
       >
         <p>
-          <strong>Cobertura espacial e desertos operacionais:</strong> considera apenas
-          pontos operacionais dentro de um buffer lateral máximo de{' '}
-          {DEFAULT_CORRIDOR_DETOUR_KM} km perpendicular ao traçado da rota. Como dois
-          anéis contíguos se tocam a uma distância geodésica de <code>2×R</code>, o modo{' '}
-          <em>Margem segura</em> usa <code>R = Autonomia / 4</code> (espaçamento máximo de{' '}
-          <code>Autonomia / 2</code> em linha reta, acomodando reserva operacional e
-          sinuosidade rodoviária de ~20–30%) e o modo <em>Salto limite</em> usa{' '}
-          <code>R = Autonomia / 2</code> (limite contínuo sem folga entre hubs ou ida e
-          volta de um único ponto). A classificação depende do percentual coberto e da
-          posição dos trechos sem alcance: 100% indica cobertura contínua; entre{' '}
-          {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}% e &lt;100%, distingue lacuna nas
-          extremidades (apenas pontas descobertas) de descontinuidade no traçado
-          (interrupção intermediária); abaixo de {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}%
-          classifica o eixo como deserto operacional.
+          <strong>Cobertura e desertos operacionais:</strong> conta apenas estações
+          operacionais a até {DEFAULT_CORRIDOR_DETOUR_KM} km do traçado.{' '}
+          <em>Margem segura</em> usa raio igual a um quarto da autonomia para acomodar
+          reserva e sinuosidade; <em>Salto limite</em> usa metade da autonomia sem folga.
+          Abaixo de {OPERATIONAL_DESERT_MAX_COVERED_PERCENT}% de cobertura o eixo é
+          classificado como deserto operacional.
         </p>
         <p>
-          <strong>Hubs agregados e escopo regional:</strong> os marcadores operacionais do
-          mapa consolidam entroncamentos rodoviários a partir de redes públicas e
-          distribuidoras; não representam inventário exaustivo de postos individuais nem
-          endereços privados (ver <code>LICENSE-DATA.md</code> §4), e pontos não
-          operacionais não contam na cobertura. Hubs GNV baseados apenas no cadastro ANP (
-          <code>I07</code>) recebem selo <em>Ilustrativa</em> para prontidão de alta vazão
-          pesada, pois o cadastro oficial não discrimina bicos para caminhões (diferente
-          dos levantamentos de distribuidoras como <code>I09</code>, <code>I15</code>,{' '}
-          <code>I16</code> e <code>I17</code>). Cerca de 80% dos hubs mapeados ficam no
-          Sudeste e Sul; não há carregadores HPC cadastrados no Centro-Oeste e a Região
-          Norte ainda não conta com eixos ou estações mapeadas nesta versão.
+          <strong>Hubs e abrangência:</strong> os pontos consolidam entroncamentos de
+          redes públicas e distribuidoras, sem listar todos os postos individuais. Hubs
+          GNV vindos só do cadastro ANP recebem selo <em>Ilustrativa</em> por não
+          diferenciarem bicos pesados. Cerca de 80% dos pontos ficam no Sul e Sudeste, sem
+          HPC no Centro-Oeste nem eixos mapeados no Norte.
         </p>
         <p>
-          <strong>Proxies HPC e gargalos de rede elétrica:</strong> todos os pontos{' '}
-          <code>electric_hpc</code> são referências ilustrativas derivadas de mapeamento
-          predominantemente de automóveis de passeio (<code>I01</code>, máx. 350 kW, nomes
-          genéricos de rede e nenhum carregador pesado MCS ≥400 kW). Além da baixa
-          penetração atual de pesados elétricos, reforços de rede em média e alta tensão
-          para recarga dedicada levam tipicamente de 6 a 24 meses (<code>I02</code>).
+          <strong>Carregadores HPC e rede elétrica:</strong> os pontos elétricos são
+          referências ilustrativas derivadas de redes para carros de passeio até 350 kW,
+          sem carregadores pesados MCS acima de 400 kW. Reforços de rede em média e alta
+          tensão levam em geral de 6 a 24 meses.
         </p>
         <p>
-          <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa
-          usa autonomias padrão (Bio-GNC 650 km nominais de catálogo V07 / 600 km
-          operacionais com reserva no mapa · BEV 350 km V08), penalidades ilustrativas de
-          carga útil sob a Lei da Balança (CONTRAN 882/2021 alterada pela Res. 1.015/2024,
-          V10/V13 — referência de tara bruta, sem descontar o acréscimo de +1 t no
-          PBT/PBTC; mesmo veículo e tara para GNV e biometano) e reduções de CO₂eq
-          sincronizadas às premissas do simulador TCO, podendo divergir da cobertura
-          personalizada exibida no mapa.
+          <strong>Tabela comparativa e carga útil:</strong> usa autonomias padrão de
+          catálogo, 650 km no Bio-GNC com 600 km úteis no mapa e 350 km no elétrico, mais
+          reduções de CO₂ sincronizadas ao simulador. A carga útil mostra tara bruta
+          ilustrativa, sem descontar o acréscimo de +1 t da Res. CONTRAN 1.015/2024.
         </p>
       </ChapterMethodology>
     </div>

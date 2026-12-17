@@ -11,32 +11,32 @@ export const METHODOLOGY_LIMITATIONS = [
   {
     id: 2,
     title: '2. Preços Públicos e Tarifas Reguladas',
-    body: 'Baseados em pesquisas de bomba (ANP) e tarifas reguladas na entrada da garagem (ANEEL A4 Verde; ARESC/SCGÁS TG6 no cenário de garagem); podem divergir de diesel a granel (TRR), mercado livre (eletricidade ACL ou biometano) e créditos tributários.',
+    body: 'Baseados em médias de bomba ANP e tarifas reguladas de garagem. Podem divergir de diesel a granel TRR, mercado livre, contratos diretos e créditos tributários.',
   },
   {
     id: 3,
     title: '3. Premissas Editáveis',
-    body: 'Valores com selo "Ilustrativa" representam hipóteses de trabalho abertas à calibração pelo usuário, não dados observados.',
+    body: 'Valores com selo "Ilustrativa" são hipóteses abertas à calibração, não dados observados.',
   },
   {
     id: 4,
     title: '4. Não-Isolamento Tecnológico',
-    body: 'Comparam-se veículos comerciais reais (Scania, Sany) que possuem massas, configurações de eixo e capacidades de carga distintas.',
+    body: 'Comparam-se veículos comerciais reais de marcas, massas e configurações de eixo distintas.',
   },
   {
     id: TCO_BOUNDARY_LIMITATION_ID,
     title: '5. Fronteira do TCO',
-    body: 'No cenário padrão em bomba, exclui CAPEX de infraestrutura própria (disponível como parâmetro opcional diluído na frota N, pré-preenchido em Garagem SC TG6), energia elétrica de compressão no GNV, substituição intermediária de baterias (limitação de fronteira similar ao NREL V13; risco crescente em horizontes ≥ 7 anos ou ≥ 800 mil km acumulados, conforme química LFP/NMC e garantia), financiamento, seguros e impostos sobre propriedade.',
+    body: 'O TCO base exclui infraestrutura própria opcional, energia de compressão no GNV, troca intermediária de baterias em horizontes longos, financiamento, seguros e impostos.',
   },
   {
     id: 6,
-    title: '6. Emissões Poço à Roda (WtW)',
-    body: 'Dependem da fronteira metodológica e dos fatores regulatórios selecionados (CNPE, RenovaBio, MCTI/SIRENE e EPE).',
+    title: '6. Emissões Poço à Roda',
+    body: 'Dependem da fronteira metodológica e dos fatores regulatórios adotados por CNPE, RenovaBio, MCTI e EPE.',
   },
   {
     id: 7,
     title: '7. Incerteza e Precisão Exibida',
-    body: 'A incerteza real dos parâmetros e projeções operacionais pode ser maior do que a precisão numérica exibida nos resultados.',
+    body: 'A incerteza real das premissas pode superar a precisão numérica exibida.',
   },
 ] as const;
 

@@ -125,66 +125,41 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       sources={sources}
     >
       <p>
-        <strong>TCO descontado e custo nivelado (R$/km):</strong> soma o preço de
-        aquisição (V₀) ao valor presente dos custos operacionais anuais descontados a{' '}
+        <strong>TCO e custo nivelado:</strong> soma o preço do veículo ao valor presente
+        dos custos anuais descontados a{' '}
         {formatNumber(general.discount_rate.value * 100, 1)}% a.a. em {horizonYears}{' '}
-        {horizonYears === 1 ? 'ano' : 'anos'}, subtraindo o valor presente da revenda
-        residual. O custo nivelado divide o TCO pelos quilômetros descontados no mesmo
-        horizonte.
+        {horizonYears === 1 ? 'ano' : 'anos'}, subtraindo o valor presente da revenda. O
+        custo nivelado em R$/km divide o TCO pelos quilômetros descontados no período.
       </p>
       <p>
-        <strong>Parcelas operacionais e premissas:</strong> inclui energia (com eficiência
-        de recarga na tomada para elétricos), manutenção/pneus e ARLA 32 (apenas no
-        Diesel). O consumo padrão elétrico de 0,80 km/kWh equivale a ~376 km em 80% de SoC
-        útil de um pack de 588 kWh (V08; autonomia declarada de ~350 km carregado ≈ 0,74
-        km/kWh com margem). Resultado ilustrativo sensível à tarifa energética, eficiência
-        e valor residual; assume compra à vista e preços constantes em termos reais
-        durante o horizonte.
+        <strong>Operação e energia:</strong> considera energia, manutenção/pneus e ARLA 32
+        no Diesel, com compra à vista e preços constantes em termos reais. No elétrico, o
+        consumo padrão de 0,80 km/kWh já desconta perdas de recarga na tomada e equivale a
+        cerca de 376 km úteis no pack de 588 kWh.
       </p>
       <p>
-        <strong>Tarifas de garagem (A4 Verde e TG6) e infraestrutura na base:</strong> o
-        elétrico usa tarifa ANEEL A4 Verde em base própria (demanda de 400 kW amortizada
-        em 40 MWh-mês / ~3 caminhões; para 1 caminhão dedicado ~13,9 MWh-mês, sobe para
-        ~R$ 1,40/kWh), já incluindo perdas de recarga via η. Em <em>Garagem SC (TG6)</em>,
-        o GNV adota a tarifa frotista com tributos (P09, Res. ARESC nº 410/2026: R$
-        3,12/m³) e pré-preenche CAPEX ilustrativo de compressor de R$ 1,2 mi (I18) diluído
-        em 20 veículos (R$ 60 mil/un, sem residual). O campo de infraestrutura na base é
-        editável para qualquer alternativa (padrão R$ 0 em bomba ANP).
+        <strong>Garagem e infraestrutura:</strong> o elétrico usa tarifa ANEEL A4 Verde em
+        base própria para cerca de 3 caminhões por carregador de 400 kW; com 1 veículo
+        dedicado, sobe para cerca de R$ 1,40/kWh. Em <em>Garagem SC TG6</em>, o GNV adota
+        tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20
+        veículos.
       </p>
       <p>
-        <strong>Valor residual, baterias, payback e exclusões:</strong> o TCO deduz o
-        valor residual do veículo em três cenários (−15 p.p., Base, +15 p.p.). A curva de{' '}
-        <em>payback</em> acompanha o desembolso descontado acumulado (aquisição + eventual
-        infraestrutura + operação) e aplica a revenda ao final do horizonte. Exclui
-        substituição intermediária de baterias no BEV (limitação de fronteira similar ao
-        NREL V13 §2.3.2/§6; atenção especial em horizontes ≥ 7 anos ou ≥ 800 mil km
-        acumulados, conforme química LFP/NMC, garantia e recarga rápida), energia elétrica
-        de compressão do GNV em garagem, reforço de rede, financiamento, seguros, IPVA,
-        paradas operacionais em rota e perda de capacidade por carga útil.
+        <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}
+        acompanha o desembolso descontado e aplica a revenda ao fim do horizonte, testada
+        em ±15 p.p. Ficam de fora troca intermediária de baterias no elétrico, energia de
+        compressão do GNV em garagem, reforço de rede, financiamento, seguros e IPVA.
       </p>
       <p>
-        <strong>
-          Perfis operacionais 2×2 e custos indiretos (NREL V13 e CONTRAN V10):
-        </strong>{' '}
-        conforme a matriz 2×2 do estudo NREL <code>V13</code> (§2.3.3–§2.4.2), a
-        competitividade real varia entre carga volumétrica vs. limitada por peso e entre
-        turno único (pernoite na garagem) vs. operação contínua com recarga/abastecimento
-        em rota, fator que pode inverter o ranking, sobretudo no elétrico. O simulador
-        mantém ambos fora do TCO base de forma deliberada para isolar o custo veicular
-        direto sem arbitrar taxas horárias de parada ou fator de ocupação de frete. Quanto
-        à carga útil, a Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021,{' '}
-        <code>V10</code>, art. 6º §§ 3º–4º) autorizou eixo dianteiro de 7 t e acréscimo de
-        +1 t no PBT/PBTC para veículos a gás e elétricos (respeitados limites técnicos do
-        fabricante), compensação análoga à isenção de 2.000 lb (~907 kg) nos EUA (
-        <code>V13</code>), podendo absorver a sobrecarga bruta do gás (~350 kg) e
-        reduzir a perda líquida do elétrico (~2,4 t brutas em <code>V08</code>) para ~1,4
-        t em combinações enquadradas.
+        <strong>Custos indiretos e carga útil:</strong> paradas em rota e perda de carga
+        útil ficam fora do TCO base para isolar o custo direto sem arbitrar taxas de
+        parada ou ocupação de frete. Pela Res. CONTRAN 1.015/2024, caminhões a gás e
+        elétricos ganharam eixo dianteiro de 7 t e +1 t no PBT/PBTC, absorvendo o peso
+        extra do gás e reduzindo a perda líquida do elétrico para cerca de 1,4 t.
       </p>
       <p>
-        <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa
-        por vez mantendo as demais fixas no cenário ativo, medindo o impacto sobre a
-        diferença de TCO frente ao Diesel, e informa os pontos de empate para as premissas
-        lineares.
+        <strong>Sensibilidade:</strong> o gráfico tornado varia uma premissa por vez
+        frente ao Diesel e calcula o ponto de empate das variáveis lineares.
       </p>
       <div className="bg-base-200/40 border-base-300/60 rounded-lg border p-2.5">
         <strong>Limitações:</strong>

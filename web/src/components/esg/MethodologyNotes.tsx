@@ -67,69 +67,48 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
   return (
     <ChapterMethodology title="Metodologia, escopos e fontes" sources={sources}>
       <p>
-        <strong>O que significa WtW (Poço à Roda):</strong> sigla de{' '}
-        <em>Well-to-Wheel</em>, soma as emissões da produção, refino/geração e transporte
-        do combustível ou eletricidade (<strong>WtT</strong>, <em>Well-to-Tank</em> / poço
-        ao tanque) com as emissões no uso/combustão do caminhão (<strong>TtW</strong>,{' '}
-        <em>Tank-to-Wheel</em> / tanque à roda). Diferencia-se de números apenas de
-        escapamento (TtW) e não inclui fabricação ou descarte do veículo e das baterias
-        (ACV completa).
+        <strong>O que é WtW:</strong> sigla de <em>Well-to-Wheel</em>, ou poço à roda.
+        Soma emissões da produção e distribuição da energia, etapa WtT, com as do uso no
+        caminhão, etapa TtW. Fica de fora a fabricação e o descarte de veículos e
+        baterias.
       </p>
 
       <p>
-        <strong>Cálculo WtW por quilômetro:</strong> multiplica demanda energética (MJ/km)
-        pela intensidade de carbono (gCO₂eq/MJ) poço à roda: Diesel{' '}
-        {formatNumber(energyMjPerKm.diesel, 1)}×
-        {formatNumber(carbonIntensityGPerMj.diesel, 1)} · Biometano{' '}
+        <strong>Cálculo por km:</strong> multiplica demanda energética em MJ/km pela
+        intensidade WtW em gCO₂eq/MJ: Diesel {formatNumber(energyMjPerKm.diesel, 1)}×
+        {formatNumber(carbonIntensityGPerMj.diesel, 1)}, Biometano{' '}
         {formatNumber(energyMjPerKm.biometano, 1)}×
-        {formatNumber(carbonIntensityGPerMj.biometano, 1)} · Elétrico{' '}
+        {formatNumber(carbonIntensityGPerMj.biometano, 1)}, Elétrico{' '}
         {formatNumber(energyMjPerKm.eletrico, 1)}×
-        {formatNumber(carbonIntensityGPerMj.eletrico, 1)} · GNV{' '}
+        {formatNumber(carbonIntensityGPerMj.eletrico, 1)} e GNV{' '}
         {formatNumber(energyMjPerKm.gnv, 1)}×{formatNumber(carbonIntensityGPerMj.gnv, 1)}.
-        Comparações comerciais que reportam redução de CO₂ para GNV fóssil normalmente
-        usam apenas emissões de escapamento (TtW) contra diesel fóssil puro (B0) ou
-        rendimento volumétrico idêntico; na base regulatória brasileira WtW com{' '}
-        {dieselBlendLabel}, o ganho climático estrutural do caminhão a gás se concretiza
-        na migração para o biometano (mesmo veículo), somado à redução imediata de
-        poluentes locais (NOx e MP2,5).
+        Na base brasileira com {dieselBlendLabel}, o GNV fóssil não reduz CO₂ no ciclo
+        completo; o ganho climático ocorre ao migrar para biometano no mesmo veículo.
       </p>
 
       <div>
-        <p className="text-base-content font-semibold">
-          Enquadramento por Escopo (Programa Brasileiro GHG Protocol):
-        </p>
+        <p className="text-base-content font-semibold">Escopos GHG Protocol:</p>
         <ul className="mt-1 list-disc space-y-1 pl-4">
           <li>
-            <strong>
-              Escopo 1* (combustão fóssil direta — {dieselBlendLabel} e GNV):
-            </strong>{' '}
-            emissões no escapamento da frota própria. Por convenção WtW harmonizada, os
-            valores exibidos agregam a etapa upstream (WtT) sem desagregação para o Escopo
-            3.
+            <strong>Escopo 1*:</strong> combustão direta de {dieselBlendLabel} e GNV,
+            agregando a parcela upstream na convenção WtW harmonizada.
           </li>
           <li>
-            <strong>Escopo 2 (eletricidade adquirida — Elétrico BEV):</strong> geração
-            elétrica do SIN em base WtW MOVER/EPE (inclui perdas de rede; geração direta
-            SIRENE 2025: 46,1 kg CO₂/MWh).
+            <strong>Escopo 2:</strong> eletricidade da rede SIN no elétrico em base WtW
+            MOVER/EPE, já incluindo perdas de rede.
           </li>
           <li>
-            <strong>Escopo 3 (cadeia upstream — Biometano):</strong> produção, purificação
-            e compressão (CNPE nº 4/2026). O CO₂ da queima no escapamento é biogênico e
-            neutro no inventário. Os fatores da Resolução CNPE nº 4/2026 (76,85 gCO₂eq/MJ
-            para GNV e 8,55 gCO₂eq/MJ para biometano) são valores regulatórios padrão do
-            mandato de descarbonização, sem usar uma planta específica.
+            <strong>Escopo 3:</strong> cadeia upstream do biometano conforme fatores
+            padrão da Res. CNPE 4/2026; o CO₂ da queima é biogênico e neutro no
+            inventário.
           </li>
         </ul>
       </div>
 
       <p>
-        <strong>Poluentes locais e escorregamento de CH₄:</strong> valores por propulsão
-        são referências indicativas comparadas aos tetos WHTC do PROCONVE P8 (CONAMA
-        490/2018), incluindo o limite de CH₄ ≤ 0,5 g/kWh para motores ciclo Otto a gás. O
-        CH₄ residual de escapamento (<code>g/km</code>, fonte E07) é mantido separado e
-        não é adicionado como CO₂e (sem sensibilidade GWP20/GWP100) ao cálculo WtW
-        harmonizado acima. Em veículos elétricos (BEV), não há emissão de escapamento,
-        restringindo o material particulado ao desgaste de pneus e freios.
+        <strong>Poluentes locais e CH₄:</strong> valores indicativos frente aos limites
+        WHTC do PROCONVE P8. O escorregamento de CH₄ no gás fica separado do cálculo de
+        CO₂e, e no elétrico o material particulado vem apenas de pneus e freios.
       </p>
     </ChapterMethodology>
   );
