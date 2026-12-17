@@ -1,4 +1,5 @@
 import React from 'react';
+import { Calculator } from 'lucide-react';
 import type { AlternativeId } from '../../lib/types/parameters';
 import { FUEL_THEME } from '../../lib/theme/fuels';
 import { formatNumber } from '../../lib/utils/format';
@@ -17,6 +18,7 @@ interface WtwChartProps {
   rows: WtwRow[];
   unit: 'km' | 'mj';
   onUnitChange: (unit: 'km' | 'mj') => void;
+  onOpenCalculation?: () => void;
   dieselEnergyMjPerKm: number;
   bevEnergyMjPerKm: number;
   gnvEnergyMjPerKm: number;
@@ -26,6 +28,7 @@ export const WtwChart: React.FC<WtwChartProps> = ({
   rows,
   unit,
   onUnitChange,
+  onOpenCalculation,
   dieselEnergyMjPerKm,
   bevEnergyMjPerKm,
   gnvEnergyMjPerKm,
@@ -63,31 +66,45 @@ export const WtwChart: React.FC<WtwChartProps> = ({
           </p>
         </div>
 
-        <div
-          className="join"
-          role="group"
-          aria-label="Unidade de comparação de emissões WtW"
-        >
-          <button
-            type="button"
-            onClick={() => onUnitChange('km')}
-            aria-pressed={unit === 'km'}
-            className={`join-item btn btn-xs ${
-              unit === 'km' ? 'btn-primary' : 'btn-outline border-base-300'
-            }`}
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <div
+            className="join"
+            role="group"
+            aria-label="Unidade de comparação de emissões WtW"
           >
-            Por km (veículo)
-          </button>
-          <button
-            type="button"
-            onClick={() => onUnitChange('mj')}
-            aria-pressed={unit === 'mj'}
-            className={`join-item btn btn-xs ${
-              unit === 'mj' ? 'btn-primary' : 'btn-outline border-base-300'
-            }`}
-          >
-            Por MJ (energético)
-          </button>
+            <button
+              type="button"
+              onClick={() => onUnitChange('km')}
+              aria-pressed={unit === 'km'}
+              className={`join-item btn btn-xs ${
+                unit === 'km' ? 'btn-primary' : 'btn-outline border-base-300'
+              }`}
+            >
+              Por km (veículo)
+            </button>
+            <button
+              type="button"
+              onClick={() => onUnitChange('mj')}
+              aria-pressed={unit === 'mj'}
+              className={`join-item btn btn-xs ${
+                unit === 'mj' ? 'btn-primary' : 'btn-outline border-base-300'
+              }`}
+            >
+              Por MJ (energético)
+            </button>
+          </div>
+
+          {onOpenCalculation && (
+            <button
+              type="button"
+              onClick={onOpenCalculation}
+              aria-haspopup="dialog"
+              className="btn btn-outline border-base-300 btn-xs gap-1 font-semibold"
+            >
+              <Calculator className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>Como calculamos</span>
+            </button>
+          )}
         </div>
       </div>
 

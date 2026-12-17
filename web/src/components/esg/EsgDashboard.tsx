@@ -15,6 +15,7 @@ import { PollutantsTable } from './PollutantsTable';
 import { ResultStrip } from './ResultStrip';
 import { ScenarioBar } from './ScenarioBar';
 import { ScopeBreakdown } from './ScopeBreakdown';
+import { WtwCalculationModal } from './WtwCalculationModal';
 import { WtwChart, type WtwRow } from './WtwChart';
 
 interface EsgDashboardProps {
@@ -32,6 +33,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
   const [monthlyMileage, setMonthlyMileage] = useState<number>(10000);
   const [targetFuel, setTargetFuel] = useState<EsgTargetFuel>('biometano');
   const [wtwUnit, setWtwUnit] = useState<'km' | 'mj'>('km');
+  const [calcModalOpen, setCalcModalOpen] = useState(false);
 
   const simFleetSizeSynced = Math.min(250, Math.max(1, Math.round(simFleetSize)));
   const simMonthlyMileageSynced = Math.min(
@@ -172,6 +174,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
           rows={wtwRows}
           unit={wtwUnit}
           onUnitChange={setWtwUnit}
+          onOpenCalculation={() => setCalcModalOpen(true)}
           dieselEnergyMjPerKm={simResults.diesel.energyMjPerKm}
           bevEnergyMjPerKm={simResults.eletrico.energyMjPerKm}
           gnvEnergyMjPerKm={simResults.gnv.energyMjPerKm}
@@ -196,6 +199,17 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
         energyMjPerKm={energyMjPerKm}
         carbonIntensityGPerMj={carbonIntensityGPerMj}
         pollutantsSourceId={pollutantsData.source_id}
+      />
+
+      <WtwCalculationModal
+        open={calcModalOpen}
+        initialAlt={targetFuel}
+        initialUnit={wtwUnit}
+        onClose={() => setCalcModalOpen(false)}
+        params={liveParameters}
+        results={simResults}
+        fleetSize={fleetSize}
+        annualDistanceKm={esg.annualDistanceKm}
       />
     </div>
   );
