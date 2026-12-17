@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Truck, X } from 'lucide-react';
 import { resolveBiomethaneConsumption, simulate } from '../../../lib/calc';
 import { getDieselLabel } from '../../../lib/theme/fuels';
 import type { SimulationParameters } from '../../../lib/types/parameters';
@@ -117,7 +117,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
       <div className="flex max-h-[90dvh] flex-col">
         <div className="border-base-300/70 bg-base-200/40 flex items-center justify-between gap-3 border-b px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2">
-            <Sparkles className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
+            <Truck className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id="fleet-wizard-title"
