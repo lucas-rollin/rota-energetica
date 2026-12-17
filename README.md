@@ -20,8 +20,8 @@ Compara Diesel B15, GNV/GNC, Biometano e Elétrico (BEV) em custo por km, Custo 
 ## Premissas-chave do cenário padrão
 
 - **Operação:** `120.000 km/ano` (`10.000 km/mês`), horizonte de `5 anos`, taxa de desconto real de `10% a.a.` e mandato **Diesel B15** (`15%` biodiesel v/v, `E06`).
-- **Energia e tarifas (SC):** Diesel B (`R$ 7,26/L`) e GNV em bomba (`R$ 4,93/m³`) pela mediana ANP das últimas 12 semanas (`P01`); Biometano (`R$ 5,92/m³`, referência adaptada em bomba SC `P05`); Eletricidade (`R$ 0,91/kWh`, tarifa regulada ANEEL A4 Verde CELESC em base própria multi-frota `~40 MWh/mês`, `P06`). O simulador inclui ainda o cenário rápido **Garagem SC (TG6)** com a tarifa regulada de gás canalizado para frotistas (`R$ 3,12/m³`, `P09`).
-- **Veículos e eficiência:** Diesel `R$ 850 mil` (`2,5 km/L`, ARLA 32 `5%`, residual `50%`), GNV/Biometano `R$ 1,02 mi` (`2,3 km/m³` GNV e escalonamento energético no Biometano, residual `45%`) e BEV `R$ 1,80 mi` (`0,8 km/kWh` com `η = 90%`, residual `35%`, penalidade de carga útil `-2.400 kg`).
+- **Energia e tarifas (SC):** Diesel B (`R$ 7,26/L`) e GNV em bomba (`R$ 4,93/m³`) pela mediana ANP das últimas 12 semanas (`P01`); Biometano (`R$ 5,92/m³`, referência adaptada em bomba SC `P05`); Eletricidade (`R$ 0,90/kWh`, tarifa regulada ANEEL A4 Verde CELESC em base própria multi-frota `~40 MWh/mês`, `P06`). O simulador inclui ainda o cenário rápido **Garagem SC (TG6)** com a tarifa regulada de gás canalizado para frotistas (`R$ 3,12/m³`, `P09`) e CAPEX ilustrativo de estação de compressão (`R$ 1,2 mi` diluído em `20` veículos, `I18`).
+- **Veículos e eficiência:** Diesel `R$ 850 mil` (`2,5 km/L`, ARLA 32 `5%`, residual `50%`), GNV/Biometano `R$ 1,02 mi` (`2,3 km/m³` GNV e escalonamento energético no Biometano a `32,4 MJ/m³`, residual `45%`, perda líquida de carga útil `0 kg` sob a Res. CONTRAN 1.015/2024) e BEV `R$ 1,80 mi` (`0,8 km/kWh` com `η = 90%`, residual `35%`, perda líquida de carga útil `-1.400 kg` após `+1 t` da Res. CONTRAN 1.015/2024).
 - **Intensidade de carbono (WtW):** Fatores regulatórios CNPE nº 4/2026 (`E01`) e Programa MOVER/EPE (`E09`): Diesel B15 `~78,3 gCO₂eq/MJ`, GNV `76,85 gCO₂eq/MJ`, Biometano `8,55 gCO₂eq/MJ` e SIN `20,85 gCO₂eq/MJ`.
 
 ## Por que existe
@@ -36,7 +36,7 @@ O simulador não parte da conclusão de que uma tecnologia é superior: ele most
 | --- | --- |
 | Alternativas | Diesel B, GNV/GNC, Biometano, Elétrico |
 | Veículo | Cavalo mecânico de longa distância (modelos nominais de referência) |
-| Entradas | Km/ano, cenários rápidos (incluindo garagem TG6 em SC e biometano de usina), preço de cada energia (com seleção por janela histórica), consumo, eficiência de recarga, preço de aquisição, valor residual (cenários conservador/base/otimista), manutenção, horizonte, taxa de desconto, ARLA 32 e teor de biodiesel |
+| Entradas | Km/ano, tamanho da frota (`N`), cenários rápidos (incluindo garagem TG6 em SC e biometano de usina), preço de cada energia (com seleção por janela histórica), consumo, eficiência de recarga, preço de aquisição, CAPEX opcional de infraestrutura na base, valor residual (cenários conservador/base/otimista), manutenção, horizonte, taxa de desconto, ARLA 32 e teor de biodiesel |
 | Saídas | Custo operacional e nivelado por km, TCO (com valor residual), emissões estimadas (Poço à Roda e Escopos 1/2/3), impacto na carga útil e diferença relativa entre alternativas |
 | Contexto | Série histórica semanal de diesel, GNV, eletricidade (ANEEL A4 Verde) e Brent, análise de corredores rodoviários e poluentes locais (PROCONVE P8) |
 | Acessibilidade | Gráficos do simulador com visualização em tabela acessível e resumo textual |
@@ -45,7 +45,7 @@ O teor de biodiesel é tratado como parâmetro da mistura do diesel. Para a espe
 
 ## Dados e Rastreabilidade
 
-Todo número adotado no simulador vem de uma fonte pública ou oficial catalogada em [`data/sources.json`](data/sources.json). Cada parâmetro exibe um selo de confiabilidade metodológica (**Primária**, **Adaptada** ou **Ilustrativa**) e um identificador rastreável (`P01`, `E01`, etc.).
+Cada parâmetro adotado no simulador é rastreável em [`data/sources.json`](data/sources.json) com selo de confiabilidade metodológica (**Primária**, **Adaptada** ou **Ilustrativa**) e identificador (`P01`, `E01`, etc.), distinguindo dados oficiais de premissas editáveis.
 
 Para a chave completa de identificadores, critérios dos selos e categorias jurídicas, consulte [`docs/fontes.md`](docs/fontes.md).
 
@@ -53,7 +53,7 @@ Para a chave completa de identificadores, critérios dos selos e categorias jur�
 
 - **Custo energético por km** = preço da energia ÷ consumo (considerando eficiência de recarga `η` no elétrico)
 - **Custo operacional por km** = custo energético por km + custo de ARLA 32 por km (no diesel) + manutenção e pneus por km
-- **TCO** = investimento inicial + valor presente dos custos operacionais − valor presente do valor residual no horizonte escolhido
+- **TCO** = investimento inicial (`V₀` + eventual CAPEX de infraestrutura na base ÷ `N`) + valor presente dos custos operacionais − valor presente do valor residual no horizonte escolhido
 - **Emissões (Poço à Roda)** = energia consumida (MJ/km) × intensidade de carbono (gCO₂eq/MJ), ponderada pelo teor de biodiesel no Diesel B e pelo fator médio do SIN na eletricidade.
 
 ## Tecnologias
@@ -96,7 +96,7 @@ Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para diretrizes de desenvolvimento
 
 ## Limitações
 
-Resultados dependem das premissas informadas; padrões ilustrativos não representam nenhuma empresa. Preços públicos de bomba (ANP) e tarifas reguladas na entrada da garagem (ANEEL A4 Verde e, no cenário dedicado, ARESC/SCGÁS TG6) podem diferir de compras negociadas — como diesel a granel (TRR), mercado livre (eletricidade ACL ou biometano direto) — e de créditos tributários de frotistas. O TCO não inclui infraestrutura própria de abastecimento/recarga (tanques, compressores e energia elétrica de compressão no GNV, carregadores), reforço de rede elétrica, financiamento, seguros ou impostos sobre propriedade.
+Resultados dependem das premissas informadas; padrões ilustrativos não representam nenhuma empresa. Preços públicos de bomba (ANP) e tarifas reguladas na entrada da garagem (ANEEL A4 Verde e, no cenário dedicado, ARESC/SCGÁS TG6) podem diferir de compras negociadas — como diesel a granel (TRR), mercado livre (eletricidade ACL ou biometano direto) — e de créditos tributários de frotistas. O TCO padrão isola o ativo veicular (CAPEX de infraestrutura na base é opcional, pré-preenchido apenas em `Garagem SC (TG6)`) e exclui energia elétrica de compressão no GNV, OPEX de estações, reforço de rede elétrica, troca intermediária de baterias, financiamento, seguros ou impostos sobre propriedade.
 
 ## Licenças e atribuição
 

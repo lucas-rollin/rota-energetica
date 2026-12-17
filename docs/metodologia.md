@@ -23,7 +23,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Dimensão | Decisão no modelo | Justificativa e limitação |
 | --- | --- | --- |
 | Alternativas | Diesel B, GNV, biometano e elétrico a bateria | Tecnologias relevantes para descarbonização de frotas pesadas |
-| Canal de abastecimento | Referências públicas e reguladas (bomba ANP no padrão para líquidos/gases; base própria via ANEEL A4 Verde no elétrico e cenário opcional SCGÁS TG6 no GNV) | O elétrico pesado depende estruturalmente de recarga em base própria; para GNV há ambos os canais (posto e garagem TG6). Exclui contratos privados e infraestrutura própria no TCO |
+| Canal de abastecimento | Referências públicas e reguladas (bomba ANP no padrão para líquidos/gases; base própria via ANEEL A4 Verde no elétrico e cenário opcional SCGÁS TG6 no GNV) | O elétrico pesado depende estruturalmente de recarga em base própria; para GNV há ambos os canais (posto e garagem TG6). Exclui contratos privados; CAPEX de infraestrutura na base é opcional (`R$ 0` no padrão) |
 | Veículos | Modelos nominais comercializados no Brasil | Ancoram o cálculo em referências concretas, sem isolar o efeito da tecnologia |
 | Geografia | Preços padrão em SC (com fallback nacional) e análise de corredores nacionais | Base regional rastreável com leitura espacial complementar |
 | Preços | Valores nominais em reais na data de referência (com janela histórica) | Não projeta preços futuros |
@@ -32,7 +32,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Financiamento | Compra à vista | Estrutura de capital e financiamento fora do modelo |
 | Emissões | Poço à roda (WtW), Escopos 1/2/3 e poluentes locais | Respeita a fronteira metodológica de cada fonte |
 | Incerteza | Parâmetros editáveis, cenários conservador/base/otimista para valor residual, gráfico tornado (um fator por vez) e pontos de empate frente ao Diesel | Explora cenários sem sugerir precisão inexistente; não é análise probabilística |
-| Infraestrutura | Custos fora do TCO; cobertura analisada em corredores | Custos de postos, recarga e rede não entram no TCO |
+| Infraestrutura | CAPEX opcional de base (`I_base / N`, `R$ 0` no padrão e `R$ 1,2 mi / 20` em `TG6`); cobertura analisada em corredores | OPEX de infraestrutura, energia de compressão no GNV e reforço de rede ficam fora do TCO |
 
 Classificação de confiabilidade dos dados e parâmetros (indica origem, não exatidão):
 
@@ -51,7 +51,7 @@ Cada alternativa usa um modelo nominal como referência para comparar cenários 
 | Biometano | Mesmo veículo de referência do GNV | 6x2 | V04, V06, V07, V11, V13 |
 | Elétrico | [Sany SE 588 Standard](https://mail.sanydobrasil.com/wp-content/uploads/2026/04/7-SE588-Standard.pdf) | 6x4 | V08, V12, V13 |
 
-O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). GNV e biometano utilizam o **mesmo cavalo mecânico a gás**, compartilhando preço, manutenção, residual e referência ilustrativa de sobrecarga bruta de tara (`-350 kg` editáveis frente ao diesel, sob a metodologia de tara `V13` e a Lei da Balança `V10`, sendo que a Res. CONTRAN nº 1.015/2024 passou a permitir +1 t no PBT/PBTC e 7 t no eixo dianteiro para gás e elétricos; a ficha Scania G 460 `V07` não informa peso em ordem de marcha, podendo o acréscimo bruto variar de ~300 kg em cilindros compósitos até ~800–1.000 kg em configurações de aço de maior autonomia). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
+O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). GNV e biometano utilizam o **mesmo cavalo mecânico a gás**, compartilhando preço, manutenção, residual e impacto líquido na carga útil (`0 kg` no padrão sob a Res. CONTRAN nº 1.015/2024 `V10`, cujo acréscimo de +1 t no PBT/PBTC e 7 t no eixo dianteiro absorve integralmente a sobrecarga bruta ilustrativa de ~350 kg dos cilindros frente ao diesel `V13`; editável até `-1.200 kg`, pois a ficha Scania G 460 `V07` não informa peso em ordem de marcha). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
 
 ### Limitações apresentadas junto dos resultados
 
@@ -68,11 +68,11 @@ O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração resi
 | --- | --- | --- | --- |
 | Diesel S10 | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/L | Série semanal por estado e referência nacional |
 | GNV (bomba) | ANP — Série Histórica de Preços de Combustíveis (P01) | Preço de revenda em R$/m³ | Série semanal por estado e referência nacional |
-| GNV (garagem SC — cenário TG6) | ARESC / SCGÁS — Resoluções tarifárias (P09) | Tarifa final com tributos TG6 Frotista em R$/m³ | Tarifa regulada na entrada da garagem (exclui energia e CAPEX de compressão interna) |
+| GNV (garagem SC — cenário TG6) | ARESC / SCGÁS — Resoluções tarifárias (P09) | Tarifa final com tributos TG6 Frotista em R$/m³ | Tarifa regulada na entrada da garagem (exclui energia de compressão interna; CAPEX de compressor opcional via `I_base / N`, `I18`) |
 | Biometano | Referência adaptada SC (H2A/Campos Novos + ARESC/SCGÁS + ANP, P05) | Preço de referência em R$/m³ (20 °C / 1 atm) | Estimativa dinâmica adaptada somando o prêmio tributado da molécula em SC ao GNV ANP (sem série oficial em bomba) |
 | Eletricidade | ANEEL — tarifas homologadas das distribuidoras (P06) | Referência em R$/kWh | Tarifa regulada A4 Verde em base própria e tributos aplicáveis conforme as hipóteses documentadas |
 
-Preços de revenda em bomba (`P01`, `P05`) e tarifas reguladas na entrada da garagem (`P06` A4 Verde e `P09` TG6 Frotista) cobrem elos distintos da cadeia energética. Nos preços de bomba, margem de posto e compressão já estão embutidas; nas tarifas reguladas de garagem, a soma de parcela energética, demanda/margem e tributos representa o custo regulado até o ponto de entrega da concessionária, excluindo CAPEX e manutenção de carregadores ou compressores próprios (e não equivale ao preço de recarga pública rodoviária). Há ainda uma diferença importante entre as duas tarifas de garagem: no elétrico, as perdas elétricas do carregador já entram no custo/km via eficiência de recarga (`η = 90%`), enquanto no cenário `Garagem SC (TG6)` a energia elétrica consumida para comprimir o gás até 200–220 bar não está incluída na tarifa (e apenas o GNV muda para tarifa de garagem — Diesel e Biometano permanecem nas suas referências padrão, salvo edição manual).
+Preços de revenda em bomba (`P01`, `P05`) e tarifas reguladas na entrada da garagem (`P06` A4 Verde e `P09` TG6 Frotista) cobrem elos distintos da cadeia energética. Nos preços de bomba, margem de posto e compressão já estão embutidas; nas tarifas reguladas de garagem, a soma de parcela energética, demanda/margem e tributos representa o custo regulado até o ponto de entrega da concessionária, excluindo OPEX de manutenção de carregadores ou compressores próprios (o CAPEX de infraestrutura na base pode ser incluído opcionalmente via `I_base / N`, pré-preenchido em `TG6`, mas o valor não equivale ao preço de recarga pública rodoviária). Há ainda uma diferença importante entre as duas tarifas de garagem: no elétrico, as perdas elétricas do carregador já entram no custo/km via eficiência de recarga (`η = 90%`), enquanto no cenário `Garagem SC (TG6)` a energia elétrica consumida para comprimir o gás até 200–250 bar não está incluída na tarifa (e apenas o GNV muda para tarifa de garagem — Diesel e Biometano permanecem nas suas referências padrão, salvo edição manual).
 
 Além disso, essas referências públicas e reguladas podem divergir de condições comerciais negociadas quando aplicáveis, como compras a granel de diesel (TRR), energia elétrica no mercado livre (ACL), contratos diretos de biometano e créditos tributários de frotistas; já no gás natural canalizado em SC, frotas típicas permanecem em regra no segmento cativo regulado (`TG6`). No biometano, referências de produtor ou fornecimento não equivalem ao preço médio de revenda em bomba.
 
@@ -111,7 +111,7 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
    - Sem A4 completo, usar **Grupo B3 Convencional** (`MWh`) como contingência:
      `base_kWh = (TUSD_energia + TE_energia) / 1000`.
    - Para cada data de referência `d` da semana na série ANP, escolher o período tarifário mais recente cuja vigência abrange `d` (`início ≤ d ≤ fim`, ou, na ausência de data final compatível, a vigência mais recente com `início ≤ d`).
-   - Aplicar tributação *por dentro* vigente na data de referência `d`: `t(d) = 0,25 + 0,055 = 0,305` para `d < 2022-07-01` (ICMS-SC 25% pré-LC nº 194/2022 + PIS/COFINS efetivo médio de 5,5%) e `t(d) = 0,17 + 0,055 = 0,225` para `d >= 2022-07-01` (Lei Estadual SC nº 18.521/2022), com `preço_final = arred_half_up(base_kWh / (1 − t(d)), 2)`.
+   - Aplicar tributação *por dentro* vigente na data de referência `d` (excluindo ICMS da base do PIS/COFINS, conforme Tema 69 STF): fator `f(d) = (1 − ICMS(d)) × (1 − 0,055)`, sendo `ICMS(d) = 0,25` para `d < 2022-07-01` (pré-LC nº 194/2022; `f = 0,70875`, incidência efetiva `29,1%`) e `ICMS(d) = 0,17` para `d >= 2022-07-01` (Lei Estadual SC nº 18.521/2022; `f = 0,78435`, incidência efetiva `21,6%`), com `preço_final = arred_half_up(base_kWh / f(d), 2)`.
 4. **Seleção por janela de datas histórica:**
    - Cada ponto semanal cobre `[d_semana, min(d_semana + 6 dias, d_próxima_semana − 1 dia)]`.
    - Uma janela `[data_início, data_fim]` seleciona todas as semanas que intersectam o intervalo.
@@ -166,7 +166,7 @@ C_rede = C_bateria × η
 custo energético/km = P / C_rede
 ```
 
-Se o consumo elétrico informado já vier medido na tomada, `η` não é aplicado novamente.
+No simulador, o consumo elétrico de entrada (`C_bateria`) representa sempre a energia na bateria e é convertido para a tomada por `η`.
 
 Para Diesel:
 
@@ -205,9 +205,9 @@ Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` 
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
-No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (limitação de fronteira similar ao estudo NREL `V13`, §2.3.2 e §6; atenção especial em horizontes `≥ 7` anos ou `≥ 800 mil km` acumulados conforme química LFP/NMC, garantia de fábrica e regime de recarga rápida, podendo ser sensibilizada via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
+No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (limitação de fronteira similar ao estudo NREL `V13`, §2.3.2 e §6; em horizontes longos ou alta rodagem acumulada, o desgaste pode superar garantias de fábrica conforme química da célula e regime de recarga rápida, podendo ser sensibilizado via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
 
-**Cenários operacionais 2×2 e fronteira de custos indiretos (`V13` e `V10`):** na literatura técnica de TCO pesado (NREL `V13`, §2.3.3–§2.4.2 e Fig. 11), a competitividade entre tecnologias varia de forma decisiva conforme uma matriz operacional 2×2 que cruza **regime de carga** (volumétrica / *cube-out*, em que o veículo lota em volume sem perda de carga útil, vs. densa limitada por peso / *weigh-out*) e **regime de turnos** (turno único com recarga/abastecimento em pernoite na garagem vs. operação contínua com paradas em rota, onde o tempo improdutivo de motorista e ativo pode alterar ou inverter o ranking, sobretudo no elétrico). Esta versão mantém deliberadamente ambos os custos indiretos fora do TCO base para isolar o custo veicular direto sem introduzir premissas arbitrárias de tarifa horária de parada, duração de recarga rodoviária ou fator de ocupação de frete (retorno vazio). Quanto à legislação brasileira de balança (`V10`), a **Resolução CONTRAN nº 1.015/2024** alterou a Resolução CONTRAN nº 882/2021 (art. 6º, §§ 3º e 4º) para autorizar eixo isolado dianteiro de `7 t` e acréscimo de `+1 t` no PBT/PBTC para veículos a GNV/GNL/biometano, elétricos, híbridos e a hidrogênio (respeitados os limites técnicos do fabricante, art. 8º) — compensação comparável à isenção americana de `2.000 lb` (`~907 kg`, FAST Act / CA AB 2061) citada em `V13`. Em combinações enquadradas, esse acréscimo pode absorver integralmente a sobrecarga bruta ilustrativa do gás (`~350 kg`) e reduzir a perda líquida do elétrico de referência (`~2,4 t` brutas em `V08`) para `~1,4 t`; os valores exibidos em `payload_penalty_kg` permanecem informativos (tara bruta) e editáveis.
+**Cenários operacionais 2×2 e fronteira de custos indiretos (`V13` e `V10`):** na literatura técnica de TCO pesado (NREL `V13`, §2.3.3–§2.4.2 e Fig. 11), a competitividade entre tecnologias varia de forma decisiva conforme uma matriz operacional 2×2 que cruza **regime de carga** (volumétrica / *cube-out*, em que o veículo lota em volume sem perda de carga útil, vs. densa limitada por peso / *weigh-out*) e **regime de turnos** (turno único com recarga/abastecimento em pernoite na garagem vs. operação contínua com paradas em rota, onde o tempo improdutivo de motorista e ativo pode alterar ou inverter o ranking, sobretudo no elétrico). Esta versão mantém deliberadamente ambos os custos indiretos fora do TCO base para isolar o custo veicular direto sem introduzir premissas arbitrárias de tarifa horária de parada, duração de recarga rodoviária ou fator de ocupação de frete (retorno vazio). Quanto à legislação brasileira de balança (`V10`), a **Resolução CONTRAN nº 1.015/2024** alterou a Resolução CONTRAN nº 882/2021 (art. 6º, §§ 3º e 4º) para autorizar eixo isolado dianteiro de `7 t` e acréscimo de `+1 t` no PBT/PBTC para veículos a GNV/GNL/biometano, elétricos, híbridos e a hidrogênio (respeitados os limites técnicos do fabricante, art. 8º) — compensação comparável à isenção americana de `2.000 lb` (`~907 kg`, FAST Act / CA AB 2061) citada em `V13`. Em combinações enquadradas, esse acréscimo absorve integralmente a sobrecarga bruta ilustrativa do gás (`~350 kg`) e reduz a perda líquida do elétrico de referência (`~2,4 t` brutas em `V08`) para `~1,4 t`; os padrões editáveis em `payload_penalty_kg` refletem diretamente esse impacto líquido (`0 kg` no gás e `-1.400 kg` no elétrico).
 
 Créditos de Descarbonização (**CBIOs** / RenovaBio) não são descontados do TCO do transportador, pois na regulamentação brasileira são emitidos aos produtores de biocombustíveis certificados (e aposentados por distribuidoras), não ao frotista; na leitura ambiental, a equivalência em CBIOs do biometano aparece apenas como indicador educativo de abatimento de emissões.
 
@@ -300,13 +300,13 @@ O consumo não é variado separadamente: como custo energético/km `= P / C` (§
 
 As barras são ordenadas por amplitude `|G(x_alto) − G(x_baixo)|`; uma premissa **inverte a vantagem** quando algum extremo muda o sinal de `G` em relação ao cenário ativo.
 
-**Pontos de empate.** Para preço do diesel, preço da energia da alternativa, preço de aquisição e distância anual, `G` é linear em `x` (§4.3), e o valor de empate `x*` com `G(x*) = 0` é obtido exatamente a partir dos mesmos extremos do tornado:
+**Pontos de empate.** Para as 6 premissas lineares em `G` (preço do diesel, preço da energia da alternativa, preço de aquisição, distância anual, valor residual e manutenção da alternativa), o valor de empate `x*` com `G(x*) = 0` é obtido exatamente a partir dos mesmos extremos do tornado:
 
 ```text
 x* = x₀ − G(x₀) / s,    s = (G(x_alto) − G(x_baixo)) / (x_alto − x_baixo)
 ```
 
-A alternativa é mais barata acima de `x*` quando `s < 0` e abaixo quando `s > 0`. Se `s = 0` ou `x* ≤ 0`, não há empate fisicamente possível e o resultado é omitido. Cada `x*` mantém as demais premissas fixas.
+Para a **taxa de desconto** (`r`), onde `G(r)` é não linear, o empate é buscado numericamente por bisseção no domínio `[0%, 50% a.a.]`. A alternativa é mais barata acima de `x*` quando `s < 0` e abaixo quando `s > 0`. Se `s = 0` ou `x*` cair fora do domínio físico válido (ex.: `≤ 0` para preços/distância ou fora de `[0, 1]` para residual), o resultado é omitido. Cada `x*` mantém as demais premissas fixas.
 
 **Limitações:** a análise não atribui probabilidades, não combina variações simultâneas (não é pior caso conjunto) e ignora correlações entre premissas (por exemplo, preços de diesel e de gás). Faixas relativas iguais facilitam a comparação, mas não significam incertezas igualmente prováveis.
 
@@ -345,10 +345,10 @@ Os fatores padrão seguem a matriz WtW do Programa MOVER / EPE / RenovaCalc / Re
 Para `N` veículos e `D = 12 × km_mensal` (com emissões anuais em `tCO₂eq/ano` dividindo `gCO₂eq/ano` por `10⁶` e abatimento `max(0, E_diesel − E_alt)`):
 
 - **Elétrico (BEV):** Escopo 1 = 0; eletricidade WtW do SIN (`E09`, incluindo perdas de T&D) no Escopo 2, com referência cruzada ao MCTI/SIRENE (`E02`).
-- **Biometano:** Escopo 1 = 0 para CO₂ fóssil direto; fator WtW agregado (`8,55 gCO₂eq/MJ`, `E01`) reportado no Escopo 3, com escorregamento de `CH₄` em `g/km` nos poluentes locais (`E07`).
+- **Biometano:** Escopo 1 = 0 para CO₂ fóssil direto; fator WtW agregado (`8,55 gCO₂eq/MJ`, `E01`) reportado no Escopo 3, com escorregamento ilustrativo de `CH₄` em `g/km` listado nos poluentes locais (sem soma ao WtW).
 - **Diesel B e GNV:** com intensidades WtW agregadas sem separação WtT/TtW, o total WtW aparece no Escopo 1 para comparação percentual frente ao Diesel B.
 
-Poluentes locais e ruído (`NOx`, `MP2,5`, escorregamento de `CH₄` e dB) são referências estáticas do ciclo WHTC / PROCONVE P8 (`E07`).
+Poluentes locais por propulsão (`NOx`, `MP` e escorregamento de `CH₄`) são referências ilustrativas comparadas aos tetos legais WHTC do PROCONVE P8 (`E07`: `NOx ≤ 0,46 g/kWh`, `MP ≤ 10 mg/kWh`, `CO ≤ 4,0 g/kWh` e `CH₄ ≤ 0,50 g/kWh`); ruído (`dB`) é referência ilustrativa regulada fora da CONAMA 490/2018 (CONAMA 272/2000 e 418/2009).
 
 Limitações ambientais: sem simulação dinâmica por topografia/velocidade, sem sensibilidade com GWP20 para metano e sem Avaliação de Ciclo de Vida (ACV) completa de veículos e baterias.
 
@@ -356,7 +356,7 @@ Limitações ambientais: sem simulação dinâmica por topografia/velocidade, se
 
 ### 6.1 Autonomia de referência, abastecimento e carga útil
 
-Autonomias nominais de referência (`350 km` no elétrico em `V08`; `650 km` no gás/biometano em `V07`) não são reestimadas por capacidade de tanque/bateria e não entram no TCO. No mapa de corredores, o padrão inicial do Bio-GNC aplica `600 km` de autonomia útil operacional (~8% de reserva abaixo dos `650 km` nominais de catálogo `V07`, editável via controle deslizante). Volume geométrico de cilindros de GNC não equivale a `m³` nas condições de referência. O impacto na carga útil (`Δm`, em `kg` frente ao Diesel B) é informativo (tara bruta editável, sem descontar o acréscimo de `+1 t` no PBT/PBTC da Res. CONTRAN nº 1.015/2024, `V10`) e não monetiza perda de frete no TCO.
+Autonomias nominais de referência (`350 km` no elétrico em `V08`; `650 km` no gás/biometano em `V07`) não são reestimadas por capacidade de tanque/bateria e não entram no TCO. No mapa de corredores, o padrão inicial do Bio-GNC aplica `600 km` de autonomia útil operacional (~8% de reserva abaixo dos `650 km` nominais de catálogo `V07`, editável via controle deslizante). Volume geométrico de cilindros de GNC não equivale a `m³` nas condições de referência. O impacto na carga útil (`Δm`, em `kg` frente ao Diesel B) é informativo e editável, adotando como padrão a perda líquida sob a Res. CONTRAN nº 1.015/2024 (`V10`, `+1 t` no PBT/PBTC: `0 kg` no gás e `-1.400 kg` no elétrico), sem monetizar perda de frete no TCO.
 
 ### 6.2 Cobertura em corredores rodoviários
 
@@ -400,7 +400,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 **Exemplo de referência ([`data/golden_vectors.json`](../data/golden_vectors.json), caso `baseline_5y` — `D = 120.000 km/ano`, `h = 5`, `r = 0,10`):**
 
 - **Diesel B15:** `TCO = R$ 2.325.624,67` (`R$ 5,1124/km`), `1.100,53 gCO₂eq/km` (`132,06 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.589.516,23`.
-- **Elétrico BEV:** `TCO = R$ 2.211.202,77` (`R$ 4,8609/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.602.383,20` (sem *payback* operacional em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,09` anos).
+- **Elétrico BEV:** `TCO = R$ 2.204.884,79` (`R$ 4,8470/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.596.065,22` (sem *payback* operacional em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,05` anos).
 
 ### 8.2 Validação dos dados de entrada e agregação
 
@@ -412,19 +412,19 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 
 | Tema | Modelo atual | Versões futuras |
 | --- | --- | --- |
-| Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenário `SCGÁS TG6`) | Compras a granel de diesel (TRR), ACL elétrico, biometano direto e infraestrutura própria no TCO |
-| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos) | Alta tensão dedicada, mercado livre, recarga pública em rodovia e CAPEX de carregadores |
-| GNV e biometano | Bomba `ANP` (`P01`) e referência adaptada de biometano em bomba (`P05`) no padrão, ou tarifa regulada de garagem `TG6` (`P09`) para GNV no cenário dedicado (sem energia nem CAPEX de compressão) | Contratos negociados/garagem de biometano, energia e CAPEX de compressão interna e série histórica `TG6` |
-| Diesel | Preço médio de revenda em bomba (`ANP`) | Compras a granel (TRR/garagem) e contratos corporativos |
+| Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenário `SCGÁS TG6` com CAPEX opcional de base `I_base / N`) | Compras a granel de diesel (TRR), ACL elétrico e contratos diretos de biometano |
+| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos) e CAPEX opcional de base (`I_base / N`) | Alta tensão dedicada, mercado livre, recarga pública em rodovia e OPEX/reforço de rede |
+| GNV e biometano | Bomba `ANP` (`P01`) e referência adaptada de biometano em bomba (`P05`) no padrão, ou tarifa regulada de garagem `TG6` (`P09`) + CAPEX editável de compressor (`I18`) no cenário dedicado (sem energia de compressão) | Contratos negociados/garagem de biometano, energia elétrica de compressão interna e série histórica `TG6` |
+| Diesel | Mediana semanal de revenda em bomba (`ANP`) | Compras a granel (TRR/garagem) e contratos corporativos |
 | Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
 | Sensibilidade | Edição de parâmetros, janelas históricas, tornado OAT da diferença de TCO vs. Diesel e pontos de empate univariados | Sensibilidade global/probabilística (Monte Carlo) e equilíbrios multivariáveis |
-| Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos sem custo no TCO) | Custos de eletropostos, compressores, rede e paradas |
-| Operação | Custos/km, km/ano e impacto informativo de carga útil (`kg`) | Monetização de paradas, jornada e perda de frete |
-| Emissões | CO₂e WtW, Escopos 1/2/3 e referências PROCONVE P8 (`NOx`/`MP2,5`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
+| Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos) + CAPEX opcional de base (`I_base / N`) no TCO | OPEX de estações, reforço de rede elétrica e monetização de paradas |
+| Operação | Custos/km, km/ano e impacto informativo de carga útil líquida (`kg`) | Monetização de paradas, jornada e perda de frete |
+| Emissões | CO₂e WtW, Escopos 1/2/3 e referências ilustrativas frente ao PROCONVE P8 (`NOx`/`MP`/`CH₄` e ruído `dB`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
 | Geografia | Preços padrão em SC (fallback BR) e corredores | Preços padrão por UF/corredor |
 
-Preços públicos de bomba e tarifas reguladas na entrada da garagem (`A4 Verde` e `TG6`) não refletem compras a granel de diesel (TRR), contratos no mercado livre (eletricidade ACL ou biometano direto) nem créditos tributários de frotistas, e o TCO exclui CAPEX/OPEX de infraestrutura própria (incluindo energia elétrica de compressão no cenário `TG6`).
+Preços públicos de bomba e tarifas reguladas na entrada da garagem (`A4 Verde` e `TG6`) não refletem compras a granel de diesel (TRR), contratos no mercado livre (eletricidade ACL ou biometano direto) nem créditos tributários de frotistas. O TCO padrão isola o ativo veicular (`I_base = 0`), permite incluir CAPEX opcional de infraestrutura na base (`I_base / N`, pré-preenchido em `TG6`) e exclui OPEX de estação, energia elétrica de compressão no GNV e reforço de rede.
 
 ## 10. Transparência dos resultados
 
@@ -434,7 +434,7 @@ Toda apresentação de resultados deve deixar explícito que:
 2. Os preços representam referências públicas de bomba ou tarifas reguladas na entrada da garagem, podendo divergir de compras a granel (diesel TRR), mercado livre (eletricidade ACL ou biometano), créditos tributários e condições específicas de uma transportadora.
 3. Os valores ilustrativos são hipóteses editáveis, não dados observados.
 4. Veículos diferentes não constituem um experimento que isola o efeito da tecnologia.
-5. O TCO exclui custos não modelados, especialmente infraestrutura e financiamento.
+5. O TCO exclui custos não modelados, especialmente infraestrutura própria quando `I_base = 0`, OPEX/energia de compressão, reforço de rede, financiamento, seguros e IPVA.
 6. As emissões dependem da fronteira metodológica e dos fatores selecionados.
 7. A incerteza dos dados pode ser maior do que a precisão exibida nos resultados.
 

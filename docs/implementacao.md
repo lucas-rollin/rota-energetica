@@ -23,9 +23,9 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro, fontes.astro
 
 | Seção Normativa | Responsabilidade | Implementação |
 | --- | --- | --- |
-| **Seção 2** Veículos | Modelos de referência e comparabilidade | `data/sources.json` (`V06`–`V08`), `TcoMethodologyNotes.tsx`, `web/src/pages/fontes.astro` |
+| **Seção 2** Veículos | Modelos de referência e comparabilidade | `data/sources.json` (`V02`, `V04`, `V06`–`V08`, `V10`–`V13`), `TcoMethodologyNotes.tsx`, `web/src/pages/fontes.astro` |
 | **Seção 3.1** Fontes | Catálogo (`P01`–`P11`) e premissas de preço | `data/sources.json`, `data/parameters.json`, `ScenarioPresets.tsx`, `web/src/pages/fontes.astro` |
-| **Seção 3.2** Arredondamento e padrões | `ROUND_HALF_UP`, janela de 12 semanas (ANP), período recente (ANEEL) e cenário opcional `TG6` | `round_half_up` (`models/common.py`), `compute_default_prices` (`defaults.py`), `parse_aneel_csv` (`aggregator/aneel.py`), `roundHalfUp` (`web/src/lib/data/pricesHistory.ts`), `ScenarioPresets.tsx` |
+| **Seção 3.2** Arredondamento e padrões | `ROUND_HALF_UP`, janela de 12 semanas (ANP), período recente (ANEEL) e cenário opcional `TG6` | `round_half_up` (`models/common.py`), `compute_default_prices` (`defaults.py`), `parse_aneel_tariff_detail` / `parse_aneel_csv` (`aggregator/aneel.py`), `roundHalfUp` (`web/src/lib/data/pricesHistory.ts`), `ScenarioPresets.tsx` |
 | **Seção 3.3** Histórico e janelas | Séries semanais, `price_mj` e seleção/snap de janela | `pipeline/src/pipeline/aggregator/` → `prices_history.json`; `computeRoundedMedian` e `resolveHistoricalFuelPrices` (`pricesHistory.ts`) em `HistoricalPricePicker.tsx` e `PriceHistoryChart.tsx` |
 | **Seção 4.1** Parâmetros | Limites, `step`, `source_id` e `badge` | `models/parameters.py`, `data/parameters.json`, `web/src/lib/types/parameters.ts` |
 | **Seção 4.2** Custos/km | `C_rede`, consumo derivado do biometano e ARLA 32 | `web/src/lib/calc/cost.ts`, `simulator.ts`, `VehicleParametersPanel.tsx`, `VehicleQuickEditor.tsx` |
@@ -33,11 +33,11 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro, fontes.astro
 | **Seção 4.4** Valor residual | Cenários `-15 p.p.`, `0 p.p.` e `+15 p.p.` com `clamp` | `applyResidualScenario` e `simulateResidualSensitivity` (`web/src/lib/calc/simulator.ts`) |
 | **Seção 4.5** Financeiro base | Padrões de `D`, `h` inteiro positivo e `r` | `data/parameters.json`, `validateSimulationParameters` (`simulator.ts`) |
 | **Seção 4.6** *Payback* | `Fluxo_acum(t)` (`0..h`), cruzamento operacional vs. Diesel e etapa final de revenda (`TCO`) | `calculateYearlyCumulativeCosts`, `calculateDieselPaybackCrossovers` e `getDieselPaybackOutcomes` (`web/src/lib/calc/payback.ts`), `PaybackTimelineChart.tsx` (`#simulador`) |
-| **Seção 4.7** Sensibilidade (Tornado) | Análise OAT (`oat` na diferença de TCO vs. Diesel) e pontos de empate (*break-even*) | `calculateTcoSensitivity`, `calculateDieselBreakEvens` (`web/src/lib/calc/sensitivity.ts`), `tcoSensitivityModel.ts`, `TcoComparisonChart.tsx` (`#simulador`) |
+| **Seção 4.7** Sensibilidade (Tornado) | Análise OAT (`oat` na diferença de TCO vs. Diesel) e pontos de empate (*break-even*) | `calculateTcoTornado`, `computeEnergyBreakEvenPrices` (`web/src/lib/calc/sensitivity.ts`), `tcoSensitivityModel.ts`, `TcoSensitivityCard.tsx` (`#simulador`) |
 | **Seção 5.1** Fronteira WtW | Alinhamento de fronteiras regulatórias | `data/sources.json` (`E01`, `E02`, `E04`, `E09`), `web/src/components/esg/MethodologyNotes.tsx` |
 | **Seção 5.2** Emissões e Diesel B | Ponderação energética (`35.5` e `33.14` MJ/L) | `web/src/lib/calc/emissions.ts`, `compute_diesel_blended_lhv` (`models/parameters.py`) |
 | **Seção 5.3** Escopos e poluentes | Escopos 1/2/3 e limites WHTC / PROCONVE P8 | `calculateFleetEsg` (`web/src/lib/calc/esg.ts`), `EsgDashboard.tsx` (`#emissoes`), `local_pollutants.json` |
-| **Seção 6.1** Autonomia e carga | Autonomias (`350` / `650 km`) e penalidade `Δm` | `MapControlsBar.tsx`, `payloadPenaltyKg` (`simulator.ts`, `FleetImpactBanner.tsx`) |
+| **Seção 6.1** Autonomia e carga | Autonomias (`350` / `650 km`; padrão operacional `600 km` no mapa) e penalidade líquida `Δm` | `MapControlsBar.tsx`, `payloadPenaltyKg` (`simulator.ts`, `FleetImpactBanner.tsx`) |
 | **Seção 6.2** Corredores | Buffer `15 km`, passo `10 km`, contínua `100 %`, extremidades/descontinuidade `60 %–<100 %`, deserto `< 60 %` e `high_flow_truck_ready` | `computeCorridorCoverageStats` (`web/src/lib/utils/geo.ts`), `CorridorInfrastructureMap.tsx`, `CoverageDiagnosticsStrip.tsx`, `MapControlsBar.tsx` (`#corredores`) |
 | **Seção 7** Exibição | Tabela acessível, resumos e escopo visível | `ChartContainer.tsx`, `ResultCards.tsx`, `TcoMethodologyNotes.tsx` |
 | **Seção 8.1** Vetores e invariantes | Bordas (`r = 0`, `h = 1`, `η < 1`) e `golden_vectors.json` | `web/src/lib/calc/*.test.ts`, `pipeline/tests/test_parameters.py` |
@@ -49,7 +49,7 @@ Motor web/src/lib/calc/  ──▶  Ilhas interativas (index.astro, fontes.astro
 
 1. **Paridade manual entre JSON Schemas e tipos TypeScript:** enquanto a paridade matemática das fórmulas é verificada automaticamente via [`data/golden_vectors.json`](../data/golden_vectors.json) (em `web/src/lib/calc/calculator.test.ts` e `pipeline/tests/test_parameters.py`), a correspondência entre `schemas/*.schema.json` e `web/src/lib/types/*.ts` é mantida manualmente (sem geração automática de tipos); os dados em `data/` são validados via Pydantic e `sources.test.ts` confere referências.
 2. **Arredondamento no `VehicleQuickEditor.tsx`:** Exibe e edita consumo com `2` casas decimais para `eletrico` (step `0,05`) e `1` casa decimal para combustíveis líquidos/gasosos, enquanto `VehicleParametersPanel.tsx` mantém precisão integral; para `biometano`, ambos mostram apenas o valor derivado em leitura.
-3. **Tarifa de garagem `TG6` curada no frontend:** o cenário rápido *Garagem SC (TG6)* (`R$ 3,12/m³`, `P09`) é mantido como constante em `web/src/components/simulator/ScenarioPresets.tsx`, sem ingestão automática no pipeline Python nem inclusão em `data/parameters.json` ou `data/processed/prices_history.json` (portanto, não aparece na tabela de parâmetros padrão de `/fontes` nem no gráfico de série histórica).
+3. **Cenários rápidos curados no frontend (`ScenarioPresets.tsx`):** os cenários *Garagem SC (TG6)* (`R$ 3,12/m³` em `P09`, CAPEX ilustrativo de `R$ 1,2 mi` em `I18` e frota de `20` veículos) e *Agro / Usina* (biometano ilustrativo a `R$ 3,20/m³` e `110.000 km/ano`), bem como as rodagens de *Longa Distância* (`140.000 km/ano`) e *Regional* (`50.000 km/ano`), são mantidos como constantes em `web/src/components/simulator/ScenarioPresets.tsx`, sem ingestão automática no pipeline Python nem inclusão em `data/processed/prices_history.json`.
 
 ## 4. Verificação Integrada
 
