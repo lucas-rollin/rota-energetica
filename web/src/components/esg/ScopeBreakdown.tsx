@@ -100,14 +100,18 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
           <h3 className="text-base-content text-sm font-bold">
             Enquadramento por Escopo (GHG Protocol)
           </h3>
-          <button
-            type="button"
-            className="tooltip tooltip-top text-base-content/75 hover:text-primary focus-visible:text-primary inline-flex cursor-help items-center before:max-w-72 before:text-left before:leading-snug before:font-normal focus:outline-none"
+          <span
+            className="tooltip tooltip-top inline-flex items-center before:max-w-72 before:text-left before:leading-snug before:font-normal"
             data-tip={OVERVIEW_TIP}
-            aria-label={OVERVIEW_TIP}
           >
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              aria-label={OVERVIEW_TIP}
+              className="text-base-content/75 hover:text-primary focus-visible:text-primary focus-visible:ring-primary/50 inline-flex cursor-help items-center rounded focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </span>
         </div>
 
         <div className="text-base-content/75 flex flex-wrap items-center gap-3.5 text-xs">
