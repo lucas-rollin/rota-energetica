@@ -112,7 +112,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
       onClick={(e) => {
         if (e.target === dialogRef.current) requestClose();
       }}
-      className="bg-base-100 text-base-content border-base-300 m-auto max-h-[90dvh] w-[min(94vw,38rem)] max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
+      className="bg-base-100 text-base-content border-base-300 m-auto max-h-[90dvh] w-[min(94vw,38rem)] max-w-none overflow-hidden overscroll-contain rounded-2xl border p-0 shadow-2xl backdrop:bg-black/55 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex max-h-[90dvh] flex-col">
         <div className="border-base-300/70 bg-base-200/40 flex items-center justify-between gap-3 border-b px-5 py-3.5">
@@ -165,7 +165,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
           ))}
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs">
+        <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4 text-xs">
           {step === 0 && (
             <OperationStep
               draft={draft}
