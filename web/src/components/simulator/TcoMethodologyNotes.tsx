@@ -151,11 +151,13 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         compressão do GNV em garagem, reforço de rede, financiamento, seguros e IPVA.
       </p>
       <p>
-        <strong>Custos indiretos e carga útil:</strong> paradas em rota e perda de carga
-        útil ficam fora do TCO base para isolar o custo direto sem arbitrar taxas de
-        parada ou ocupação de frete. Pela Res. CONTRAN 1.015/2024, caminhões a gás e
-        elétricos ganharam eixo dianteiro de 7 t e +1 t no PBT/PBTC, levando os padrões de
-        perda líquida para 0 kg no gás e -1.400 kg no elétrico.
+        <strong>Custos indiretos e carga útil:</strong> paradas em rota ficam fora do TCO
+        base, enquanto a penalidade de carga útil entra de forma opcional em{' '}
+        <em>CAPEX, Infraestrutura &amp; Insumos</em> pelo método <em>Buy</em> do NREL,
+        multiplicando o TCO pelo fator de frota equivalente em cargas limitadas por peso.
+        Pela Res. CONTRAN 1.015/2024, caminhões a gás e elétricos ganharam eixo dianteiro
+        de 7 t e +1 t no PBT/PBTC, levando os padrões líquidos para 0 kg no gás e -1.400
+        kg no elétrico.
       </p>
       <p>
         <strong>Sensibilidade:</strong> o gráfico tornado varia uma premissa por vez

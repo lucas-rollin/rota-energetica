@@ -20,6 +20,7 @@ import {
 import { ALTERNATIVE_FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../../lib/types/parameters';
+import type { PayloadCapacityOptions } from '../../../lib/types/scenario';
 import { formatCurrency, formatPercent } from '../../../lib/utils/format';
 import { ChartContainer } from '../../common/ChartContainer';
 import { useEChartsInstance } from '../../common/useEChartsInstance';
@@ -48,6 +49,8 @@ interface TcoSensitivityCardProps {
   fleetSize?: number;
   /** Diesel label for the active biodiesel blend (see `getDieselLabel`). */
   dieselLabel?: string;
+  /** Optional weight-limited payload capacity options (NREL V13 §2.3.3). */
+  payloadOptions?: PayloadCapacityOptions;
 }
 
 const ALT_NAMES: Record<ComparableAlternativeId, string> = {
@@ -78,6 +81,7 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
   horizonYears,
   fleetSize = 1,
   dieselLabel = FUEL_THEME.diesel.label,
+  payloadOptions,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [sensitivityAlt, setSensitivityAlt] =
@@ -90,13 +94,13 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
   );
 
   const tornado = useMemo(
-    () => calculateTcoTornado(params, sensitivityAlt, fleetSize),
-    [params, sensitivityAlt, fleetSize]
+    () => calculateTcoTornado(params, sensitivityAlt, fleetSize, payloadOptions),
+    [params, sensitivityAlt, fleetSize, payloadOptions]
   );
 
   const energyBreakEven = useMemo(
-    () => computeEnergyBreakEvenPrice(params, sensitivityAlt, fleetSize),
-    [params, sensitivityAlt, fleetSize]
+    () => computeEnergyBreakEvenPrice(params, sensitivityAlt, fleetSize, payloadOptions),
+    [params, sensitivityAlt, fleetSize, payloadOptions]
   );
 
   const { tableData, summaryText } = useMemo(
@@ -135,17 +139,25 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
   );
 
   const subHeader = (
-    <div className="bg-base-200/40 border-base-300/60 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs">
+    <div className="bg-base-200/40 border-base-300/60 flex flex-col gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
       <span className="text-base-content/75">
         Cenário atual ({labels.alternativeName} vs. {dieselLabel}):{' '}
-        <strong className="text-base-content font-mono">
+        <strong className="text-base-content font-mono whitespace-nowrap">
           {formatSignedCurrency(tornado.baseGap)}
         </strong>
       </span>
-      <span className="text-base-content/75 flex flex-row items-center gap-1">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        {labels.alternativeName} mais barato | {dieselLabel} mais barato
-        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="text-base-content/75 border-base-300/50 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t pt-1 sm:w-auto sm:justify-end sm:border-t-0 sm:pt-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{labels.alternativeName} mais barato</span>
+        </span>
+        <span className="text-base-content/35 hidden sm:inline" aria-hidden="true">
+          |
+        </span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          <span>{dieselLabel} mais barato</span>
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </span>
       </span>
     </div>
   );

@@ -100,4 +100,26 @@ describe('buildTcoCalculationBreakdown', () => {
     expect(gnv.ledgerTotals.nominalFlow).toBeCloseTo(results.gnv.tco, 4);
     expect(gnv.tcoFleet).toBeCloseTo(results.gnv.tco * fleetSize, 4);
   });
+
+  it('adds a reconciled payload capacity ledger row when weight-limited mode is enabled', () => {
+    const results = simulate(DEFAULT_PARAMETERS, 1, {
+      enabled: true,
+      dieselPayloadKg: 30_000,
+    });
+    const bev = buildTcoCalculationBreakdown(
+      DEFAULT_PARAMETERS,
+      results.eletrico,
+      'eletrico',
+      1
+    );
+
+    const payloadRow = bev.ledgerRows.find((r) => r.kind === 'payload');
+    expect(payloadRow).toBeDefined();
+    expect(payloadRow?.presentValue).toBeGreaterThan(0);
+    expect(bev.ledgerTotals.presentValue).toBeCloseTo(results.eletrico.tco, 4);
+    expect(bev.ledgerRows[bev.ledgerRows.length - 1].cumulativePv).toBeCloseTo(
+      results.eletrico.tco,
+      4
+    );
+  });
 });

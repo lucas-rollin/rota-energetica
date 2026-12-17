@@ -110,4 +110,35 @@ describe('tcoComparisonModel.ts', () => {
     expect(perKmHtml).toContain('/km');
     expect(perKmHtml).toContain('Custo Nivelado');
   });
+
+  it('adds Carga útil (capacidade) series and table column only when payload penalty is enabled', () => {
+    const results = simulate(structuredClone(defaultParams), 1, {
+      enabled: true,
+      dieselPayloadKg: 30_000,
+    });
+
+    const table = buildTcoComparisonTableAndSummary({
+      results,
+      alternatives: ALTERNATIVES,
+      metricMode: 'total',
+      horizonYears: 5,
+      fleetSize: 1,
+    });
+    expect(table.tableData.headers).toContain('Carga Útil (R$)');
+    expect(table.tableData.rows[0][5]).toBe('—'); // Diesel has 0 payload penalty
+    expect(table.tableData.rows[3][5]).not.toBe('—'); // BEV has -1,400 kg penalty
+
+    const option = buildTcoComparisonOption({
+      results,
+      alternatives: ALTERNATIVES,
+      metricMode: 'total',
+      fleetSize: 1,
+      isDark: false,
+    });
+    const series = option.series as Array<Record<string, unknown>>;
+    expect(series).toHaveLength(5);
+    expect(series[4].name).toBe('Carga útil');
+    const media = option.media as Array<{ option: { grid?: { bottom?: number } } }>;
+    expect(media[0].option.grid?.bottom).toBe(64);
+  });
 });

@@ -1,4 +1,5 @@
 import type { AlternativeId, SimulationParameters } from '../types/parameters';
+import type { PayloadCapacityOptions } from '../types/scenario';
 import { simulate } from './simulator';
 
 /**
@@ -192,14 +193,15 @@ function computeGap(
   alt: ComparableAlternativeId,
   fleetSize: number,
   driver?: DriverDefinition,
-  value?: number
+  value?: number,
+  payloadOptions?: PayloadCapacityOptions
 ): number {
   let target = params;
   if (driver && value !== undefined) {
     target = structuredClone(params);
     driver.write(target, alt, value);
   }
-  const results = simulate(target, fleetSize);
+  const results = simulate(target, fleetSize, payloadOptions);
   return results[alt].tco - results.diesel.tco;
 }
 
@@ -215,7 +217,8 @@ function solveDiscountRateBreakEven(
   driver: DriverDefinition,
   baseInput: number,
   rawBaseGap: number,
-  scale: number
+  scale: number,
+  payloadOptions?: PayloadCapacityOptions
 ): BreakEvenResult {
   const clampedBase = clamp(baseInput, 0, DISCOUNT_RATE_BREAK_EVEN_MAX);
   const grid = Array.from(
@@ -236,7 +239,7 @@ function solveDiscountRateBreakEven(
   const evalGap = (r: number) =>
     Math.abs(r - baseInput) < 1e-12
       ? rawBaseGap
-      : computeGap(params, alt, scale, driver, r);
+      : computeGap(params, alt, scale, driver, r, payloadOptions);
 
   const samples = grid.map((r) => ({ r, g: evalGap(r) }));
 
@@ -320,7 +323,8 @@ function solveBreakEven(
   driver: DriverDefinition,
   result: TornadoDriverResult,
   rawBaseGap: number,
-  scale: number
+  scale: number,
+  payloadOptions?: PayloadCapacityOptions
 ): BreakEvenResult {
   const id = driver.id;
   if (id === 'discountRate') {
@@ -330,7 +334,8 @@ function solveBreakEven(
       driver,
       result.baseInput,
       rawBaseGap,
-      scale
+      scale,
+      payloadOptions
     );
   }
 
@@ -340,7 +345,8 @@ function solveBreakEven(
   const slope =
     inputSpan > 0
       ? (gapAtHighInput - gapAtLowInput) / scale / inputSpan
-      : (computeGap(params, alt, scale, driver, baseInput + probeStep) - rawBaseGap) /
+      : (computeGap(params, alt, scale, driver, baseInput + probeStep, payloadOptions) -
+          rawBaseGap) /
         probeStep;
 
   if (!Number.isFinite(slope) || Math.abs(slope) < 1e-9) {
@@ -396,10 +402,11 @@ function solveBreakEven(
 export function calculateTcoTornado(
   params: SimulationParameters,
   alternativeId: ComparableAlternativeId,
-  fleetSize = 1
+  fleetSize = 1,
+  payloadOptions?: PayloadCapacityOptions
 ): TcoTornadoResult {
   const scale = Number.isFinite(fleetSize) && fleetSize > 0 ? fleetSize : 1;
-  const baseResults = simulate(params, scale);
+  const baseResults = simulate(params, scale, payloadOptions);
   const rawBaseGap = baseResults[alternativeId].tco - baseResults.diesel.tco;
   const baseGap = rawBaseGap * scale;
   const baseSign = sign(baseGap);
@@ -408,9 +415,9 @@ export function calculateTcoTornado(
     const baseInput = driver.read(params, alternativeId);
     const [lowInput, highInput] = driver.range(baseInput);
     const gapAtLowInput =
-      computeGap(params, alternativeId, scale, driver, lowInput) * scale;
+      computeGap(params, alternativeId, scale, driver, lowInput, payloadOptions) * scale;
     const gapAtHighInput =
-      computeGap(params, alternativeId, scale, driver, highInput) * scale;
+      computeGap(params, alternativeId, scale, driver, highInput, payloadOptions) * scale;
     const result: TornadoDriverResult = {
       id: driver.id,
       baseInput,
@@ -429,7 +436,15 @@ export function calculateTcoTornado(
   const breakEvens = evaluated
     .filter(({ driver }) => BREAK_EVEN_SET.has(driver.id))
     .map(({ driver, result }) =>
-      solveBreakEven(params, alternativeId, driver, result, rawBaseGap, scale)
+      solveBreakEven(
+        params,
+        alternativeId,
+        driver,
+        result,
+        rawBaseGap,
+        scale,
+        payloadOptions
+      )
     );
 
   const drivers = evaluated.map(({ result }) => result).sort((a, b) => b.span - a.span);
@@ -453,7 +468,8 @@ function solveEnergyBreakEvenFromBase(
   params: SimulationParameters,
   alt: ComparableAlternativeId,
   scale: number,
-  baseResults: ReturnType<typeof simulate>
+  baseResults: ReturnType<typeof simulate>,
+  payloadOptions?: PayloadCapacityOptions
 ): EnergyBreakEvenPrice {
   const currentPrice = ALT_ENERGY_PRICE_DRIVER.read(params, alt);
   const unit = params.vehicles[alt].energy_price.unit;
@@ -463,13 +479,14 @@ function solveEnergyBreakEvenFromBase(
 
   // TCO(alt) is strictly affine in alt.energy_price, so a +1 unit step via simulate()
   // yields the exact slope (including charging_efficiency, biomethane LHV ratio, PVIFA,
-  // residual value, and fleet-diluted infrastructure CAPEX).
+  // residual value, fleet-diluted infrastructure CAPEX, and optional payload multiplier).
   const shiftedGap = computeGap(
     params,
     alt,
     scale,
     ALT_ENERGY_PRICE_DRIVER,
-    currentPrice + 1
+    currentPrice + 1,
+    payloadOptions
   );
   const slope = shiftedGap - baseGapPerVehicle;
 
@@ -529,11 +546,18 @@ function solveEnergyBreakEvenFromBase(
 export function computeEnergyBreakEvenPrice(
   params: SimulationParameters,
   alternativeId: ComparableAlternativeId,
-  fleetSize = 1
+  fleetSize = 1,
+  payloadOptions?: PayloadCapacityOptions
 ): EnergyBreakEvenPrice {
   const scale = normalizeFleetSize(fleetSize);
-  const baseResults = simulate(params, scale);
-  return solveEnergyBreakEvenFromBase(params, alternativeId, scale, baseResults);
+  const baseResults = simulate(params, scale, payloadOptions);
+  return solveEnergyBreakEvenFromBase(
+    params,
+    alternativeId,
+    scale,
+    baseResults,
+    payloadOptions
+  );
 }
 
 /**
@@ -542,14 +566,27 @@ export function computeEnergyBreakEvenPrice(
  */
 export function computeEnergyBreakEvenPrices(
   params: SimulationParameters,
-  fleetSize = 1
+  fleetSize = 1,
+  payloadOptions?: PayloadCapacityOptions
 ): Record<ComparableAlternativeId, EnergyBreakEvenPrice> {
   const scale = normalizeFleetSize(fleetSize);
-  const baseResults = simulate(params, scale);
+  const baseResults = simulate(params, scale, payloadOptions);
 
   return {
-    gnv: solveEnergyBreakEvenFromBase(params, 'gnv', scale, baseResults),
-    biometano: solveEnergyBreakEvenFromBase(params, 'biometano', scale, baseResults),
-    eletrico: solveEnergyBreakEvenFromBase(params, 'eletrico', scale, baseResults),
+    gnv: solveEnergyBreakEvenFromBase(params, 'gnv', scale, baseResults, payloadOptions),
+    biometano: solveEnergyBreakEvenFromBase(
+      params,
+      'biometano',
+      scale,
+      baseResults,
+      payloadOptions
+    ),
+    eletrico: solveEnergyBreakEvenFromBase(
+      params,
+      'eletrico',
+      scale,
+      baseResults,
+      payloadOptions
+    ),
   };
 }

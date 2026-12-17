@@ -102,12 +102,17 @@ export function formatSignedCurrency(value: number): string {
   return `${value > 0 ? '+' : '−'}${formatCurrency(Math.abs(value), 0)}`;
 }
 
-function formatSignedAxis(value: number): string {
+function formatSignedAxis(value: number, compact = false): string {
   const abs = Math.abs(value);
   const prefix = value > 0 ? '+' : value < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${prefix}R$ ${formatNumber(abs / 1_000_000, 1)}M`;
-  if (abs >= 1_000) return `${prefix}R$ ${formatNumber(abs / 1_000, 0)}k`;
-  return `${prefix}R$ ${formatNumber(abs, 0)}`;
+  const currencyPrefix = compact ? '' : 'R$ ';
+  if (abs >= 1_000_000) {
+    return `${prefix}${currencyPrefix}${formatNumber(abs / 1_000_000, 1)}M`;
+  }
+  if (abs >= 1_000) {
+    return `${prefix}${currencyPrefix}${formatNumber(abs / 1_000, 0)}k`;
+  }
+  return `${prefix}${currencyPrefix}${formatNumber(abs, 0)}`;
 }
 
 function describeGap(gap: number, labels: TornadoLabels): string {
@@ -342,7 +347,8 @@ export function buildTornadoOption({
       axisLabel: {
         fontSize: 11,
         color: 'currentColor',
-        formatter: formatSignedAxis,
+        hideOverlap: true,
+        formatter: (value: number) => formatSignedAxis(value, false),
       },
       splitLine: { lineStyle: { type: 'dashed', color: gridLine } },
     },
@@ -406,7 +412,14 @@ export function buildTornadoOption({
             itemHeight: 10,
             textStyle: { fontSize: 10.5 },
           },
-          xAxis: { axisLabel: { fontSize: 10.5 } },
+          xAxis: {
+            splitNumber: 3,
+            axisLabel: {
+              fontSize: 10.5,
+              hideOverlap: true,
+              formatter: (value: number) => formatSignedAxis(value, true),
+            },
+          },
           yAxis: { axisLabel: { fontSize: 10.5 } },
         },
       },
@@ -414,7 +427,14 @@ export function buildTornadoOption({
         option: {
           grid: baseGrid,
           legend: BASE_CHART_LEGEND,
-          xAxis: { axisLabel: { fontSize: 11 } },
+          xAxis: {
+            splitNumber: 5,
+            axisLabel: {
+              fontSize: 11,
+              hideOverlap: true,
+              formatter: (value: number) => formatSignedAxis(value, false),
+            },
+          },
           yAxis: { axisLabel: { fontSize: 11.5 } },
         },
       },

@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   applyResidualScenario,
+  DEFAULT_DIESEL_PAYLOAD_KG,
+  DEFAULT_PAYLOAD_CAPACITY_OPTIONS,
   getParameterWarnings,
+  MAX_DIESEL_PAYLOAD_KG,
+  MIN_DIESEL_PAYLOAD_KG,
   simulate,
   simulateResidualSensitivity,
   type ResidualScenarioId,
 } from '../../lib/calc';
+import type { PayloadCapacityOptions } from '../../lib/types/scenario';
 import {
   setSharedFleetSize,
   setSharedPriceWindow,
@@ -73,6 +78,9 @@ export function useSimulationState(defaults: SimulationParameters) {
   );
   const [fleetSize, setFleetSize] = useState<number>(1);
   const [residualScenario, setResidualScenario] = useState<ResidualScenarioId>('base');
+  const [payloadOptions, setPayloadOptions] = useState<PayloadCapacityOptions>(() => ({
+    ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS,
+  }));
 
   useEffect(() => {
     if (Number.isFinite(fleetSize) && fleetSize >= 1) {
@@ -85,8 +93,14 @@ export function useSimulationState(defaults: SimulationParameters) {
   }, [activePriceWindow]);
 
   const alteredCount = useMemo(
-    () => countAlteredParams(params, defaults),
-    [params, defaults]
+    () =>
+      countAlteredParams(params, defaults) +
+      (payloadOptions.enabled ? 1 : 0) +
+      (payloadOptions.enabled &&
+      Math.abs(payloadOptions.dieselPayloadKg - DEFAULT_DIESEL_PAYLOAD_KG) > 1e-6
+        ? 1
+        : 0),
+    [params, defaults, payloadOptions]
   );
 
   const effectiveParams = useMemo(
@@ -97,8 +111,8 @@ export function useSimulationState(defaults: SimulationParameters) {
   const { results, residualBand, simulationWarnings, simulationError } = useMemo(() => {
     try {
       const warnings = getParameterWarnings(effectiveParams);
-      const res = simulate(effectiveParams, fleetSize);
-      const sensitivity = simulateResidualSensitivity(params, fleetSize);
+      const res = simulate(effectiveParams, fleetSize, payloadOptions);
+      const sensitivity = simulateResidualSensitivity(params, fleetSize, payloadOptions);
       const band = {
         diesel: {
           lowTco: sensitivity.low.diesel.tco,
@@ -132,7 +146,7 @@ export function useSimulationState(defaults: SimulationParameters) {
         simulationError: message,
       };
     }
-  }, [params, effectiveParams, fleetSize]);
+  }, [params, effectiveParams, fleetSize, payloadOptions]);
 
   useEffect(() => {
     if (results !== null && !simulationError) {
@@ -317,12 +331,29 @@ export function useSimulationState(defaults: SimulationParameters) {
     });
   };
 
+  const handlePayloadEnabledChange = (enabled: boolean) => {
+    setPayloadOptions((prev) => ({ ...prev, enabled }));
+    if (enabled) {
+      setActivePresetId('custom');
+    }
+  };
+
+  const handleDieselPayloadKgChange = (kg: number) => {
+    const clamped = Math.min(
+      MAX_DIESEL_PAYLOAD_KG,
+      Math.max(MIN_DIESEL_PAYLOAD_KG, Math.round(kg))
+    );
+    setPayloadOptions((prev) => ({ ...prev, dieselPayloadKg: clamped }));
+    setActivePresetId('custom');
+  };
+
   const handleResetAll = () => {
     setParams(JSON.parse(JSON.stringify(defaults)));
     setActivePresetId('default');
     setActivePriceWindow(null);
     setFleetSize(1);
     setResidualScenario('base');
+    setPayloadOptions({ ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS });
   };
 
   return {
@@ -335,6 +366,9 @@ export function useSimulationState(defaults: SimulationParameters) {
     handleFleetSizeChange,
     residualScenario,
     setResidualScenario,
+    payloadOptions,
+    handlePayloadEnabledChange,
+    handleDieselPayloadKgChange,
     alteredCount,
     results,
     residualBand,
