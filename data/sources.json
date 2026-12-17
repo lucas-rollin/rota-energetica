@@ -296,15 +296,15 @@
     },
     {
       "id": "V10",
-      "name": "Resolução CONTRAN nº 882/2021 e Lei nº 14.229/2021 (Lei da Balança)",
+      "name": "Resolução CONTRAN nº 882/2021 (alterada pela Res. nº 1.015/2024) e Lei nº 14.229/2021 (Lei da Balança)",
       "publisher": "Ministério dos Transportes / CONTRAN",
-      "description": "Limites de Peso Bruto Total Combinado (PBTC), eixos e tolerâncias de balança rodoviária",
+      "description": "Limites de PBT/PBTC, eixos, tolerâncias de balança e acréscimo de +1 t (eixo dianteiro de 7 t) para veículos a gás e elétricos",
       "url": "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao8822021.pdf",
       "badge": "Primária",
       "category": "A",
       "terms": "Ato regulatório oficial federal",
       "attribution": "Fonte: CONTRAN / Ministério dos Transportes.",
-      "notes": "Base legal (tetos de PBTC e eixos) sob a qual a tara adicional de cilindros de gás ou packs de bateria reduz a carga líquida útil (penalidade de balança). A norma não informa massas de veículos ou componentes; as estimativas em kg no simulador são referências ilustrativas editáveis.",
+      "notes": "Base legal (tetos de PBT/PBTC e eixos) sob a qual a tara adicional de cilindros de gás ou packs de bateria incide sobre a carga líquida útil. A Resolução CONTRAN nº 1.015/2024 inseriu os §§ 3º e 4º no art. 6º da Res. 882/2021, autorizando limite de 7 t no eixo isolado dianteiro e acréscimo de +1 t no PBT/PBTC para veículos movidos a GNV/GNL/biometano, elétricos, híbridos e a hidrogênio (observados os limites técnicos do fabricante, art. 8º). A norma não informa massas de veículos; as estimativas em kg no simulador são referências ilustrativas editáveis de sobrecarga bruta de tara.",
       "accessed_at": "2026-12-16"
     },
     {

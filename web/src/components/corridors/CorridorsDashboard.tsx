@@ -84,7 +84,11 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   const corridorSources = useMemo<ChapterMethodologySource[]>(() => {
     const baseSources: ChapterMethodologySource[] = [
       { id: 'I12', context: 'Corredores Logísticos (PNL 2035 — Infra S.A.)' },
-      { id: 'V10', context: 'Lei da Balança / Tolerância PBTC (CONTRAN)' },
+      {
+        id: 'V10',
+        context:
+          'Lei da Balança e acréscimo de +1 t no PBT/PBTC (CONTRAN 882/2021 e 1.015/2024)',
+      },
       { id: 'V01', context: 'Piso Mínimo de Frete Rodoviário (ANTT)' },
       { id: 'V07', context: 'Autonomia de referência Bio-GNC (Scania G 460)' },
       { id: 'V08', context: 'Autonomia de referência BEV (Sany SE 588)' },
@@ -323,9 +327,11 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
           <strong>Viabilidade de referência e carga útil:</strong> a tabela comparativa
           usa autonomias padrão (Bio-GNC 650 km nominais de catálogo V07 / 600 km
           operacionais com reserva no mapa · BEV 350 km V08), penalidades ilustrativas de
-          carga útil sob a Lei da Balança (CONTRAN 882/2021, V10/V13; mesmo veículo e tara
-          para GNV e biometano) e reduções de CO₂eq sincronizadas às premissas do
-          simulador TCO, podendo divergir da cobertura personalizada exibida no mapa.
+          carga útil sob a Lei da Balança (CONTRAN 882/2021 alterada pela Res. 1.015/2024,
+          V10/V13 — referência de tara bruta, sem descontar o acréscimo de +1 t no
+          PBT/PBTC; mesmo veículo e tara para GNV e biometano) e reduções de CO₂eq
+          sincronizadas às premissas do simulador TCO, podendo divergir da cobertura
+          personalizada exibida no mapa.
         </p>
       </ChapterMethodology>
     </div>

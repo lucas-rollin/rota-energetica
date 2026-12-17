@@ -101,7 +101,13 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
     {
       id: 'V13',
-      context: 'Penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
+      context:
+        'Perfis operacionais 2×2, penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
+    },
+    {
+      id: 'V10',
+      context:
+        'Lei da Balança e acréscimo de +1 t no PBT/PBTC para gás e elétricos (CONTRAN 882/2021 e 1.015/2024)',
     },
     {
       id: 'I18',
@@ -153,8 +159,26 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         substituição intermediária de baterias no BEV (limitação de fronteira similar ao
         NREL V13 §2.3.2/§6; atenção especial em horizontes ≥ 7 anos ou ≥ 800 mil km
         acumulados, conforme química LFP/NMC, garantia e recarga rápida), energia elétrica
-        de compressão do GNV em garagem, reforço de rede, financiamento, seguros, IPVA e
-        perda de receita por carga útil.
+        de compressão do GNV em garagem, reforço de rede, financiamento, seguros, IPVA,
+        paradas operacionais em rota e perda de capacidade por carga útil.
+      </p>
+      <p>
+        <strong>
+          Perfis operacionais 2×2 e custos indiretos (NREL V13 e CONTRAN V10):
+        </strong>{' '}
+        conforme a matriz 2×2 do estudo NREL <code>V13</code> (§2.3.3–§2.4.2), a
+        competitividade real varia entre carga volumétrica vs. limitada por peso e entre
+        turno único (pernoite na garagem) vs. operação contínua com recarga/abastecimento
+        em rota, fator que pode inverter o ranking, sobretudo no elétrico. O simulador
+        mantém ambos fora do TCO base de forma deliberada para isolar o custo veicular
+        direto sem arbitrar taxas horárias de parada ou fator de ocupação de frete. Quanto
+        à carga útil, a Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021,{' '}
+        <code>V10</code>, art. 6º §§ 3º–4º) autorizou eixo dianteiro de 7 t e acréscimo de
+        +1 t no PBT/PBTC para veículos a gás e elétricos (respeitados limites técnicos do
+        fabricante), compensação análoga à isenção de 2.000 lb (~907 kg) nos EUA (
+        <code>V13</code>), podendo absorver a sobrecarga bruta do gás (~350 kg) e
+        reduzir a perda líquida do elétrico (~2,4 t brutas em <code>V08</code>) para ~1,4
+        t em combinações enquadradas.
       </p>
       <p>
         <strong>Análise de sensibilidade:</strong> o gráfico tornado varia uma premissa
