@@ -118,23 +118,55 @@ function describeGap(gap: number, labels: TornadoLabels): string {
   } que o ${labels.dieselName}`;
 }
 
-/** Plain-language break-even sentence, e.g. "Preço do diesel acima de R$ 6,10/L (−16%)". */
+function formatBreakEvenDelta(breakEven: BreakEvenResult): string {
+  if (breakEven.breakEvenInput === null) return '';
+  if (breakEven.id === 'altResidual') {
+    const pp = (breakEven.breakEvenInput - breakEven.baseInput) * 100;
+    const sign = pp > 0 ? '+' : pp < 0 ? '−' : '';
+    return ` (${sign}${formatNumber(Math.abs(pp), 0)} p.p. vs. atual)`;
+  }
+  if (breakEven.id === 'discountRate') {
+    const pp = (breakEven.breakEvenInput - breakEven.baseInput) * 100;
+    const sign = pp > 0 ? '+' : pp < 0 ? '−' : '';
+    return ` (${sign}${formatNumber(Math.abs(pp), 1)} p.p. vs. atual)`;
+  }
+  return breakEven.relativeChange !== null
+    ? ` (${formatPercent(breakEven.relativeChange * 100, 0)} vs. atual)`
+    : '';
+}
+
+/** Plain-language break-even value without the driver label, e.g. "abaixo de R$ 1,28/kWh (+41% vs. atual)". */
+export function describeBreakEvenCondition(
+  breakEven: BreakEvenResult,
+  params: SimulationParameters,
+  alt: ComparableAlternativeId
+): string {
+  if (breakEven.breakEvenInput === null || breakEven.alternativeWinsWhen === null) {
+    if (breakEven.id === 'altResidual') {
+      return 'sem empate entre 0% e 100%';
+    }
+    if (breakEven.id === 'discountRate') {
+      return 'sem empate entre 0% e 50% a.a.';
+    }
+    return 'sem ponto de empate com valores positivos';
+  }
+  const value = formatDriverInput(breakEven.id, breakEven.breakEvenInput, params, alt);
+  const side = breakEven.alternativeWinsWhen === 'above' ? 'acima de' : 'abaixo de';
+  return `${side} ${value}${formatBreakEvenDelta(breakEven)}`;
+}
+
+/** Plain-language break-even sentence, e.g. "Preço do diesel acima de R$ 6,10/L (−16% vs. atual)". */
 export function describeBreakEven(
   breakEven: BreakEvenResult,
   params: SimulationParameters,
   alt: ComparableAlternativeId
 ): string {
   const label = getDriverLabel(breakEven.id, alt);
+  const condition = describeBreakEvenCondition(breakEven, params, alt);
   if (breakEven.breakEvenInput === null || breakEven.alternativeWinsWhen === null) {
-    return `${label}: sem ponto de empate com valores positivos`;
+    return `${label}: ${condition}`;
   }
-  const value = formatDriverInput(breakEven.id, breakEven.breakEvenInput, params, alt);
-  const side = breakEven.alternativeWinsWhen === 'above' ? 'acima de' : 'abaixo de';
-  const rel =
-    breakEven.relativeChange !== null
-      ? ` (${formatPercent(breakEven.relativeChange * 100, 0)} vs. atual)`
-      : '';
-  return `${label} ${side} ${value}${rel}`;
+  return `${label} ${condition}`;
 }
 
 export function buildTornadoTableAndSummary({
@@ -229,6 +261,7 @@ export function buildTornadoOption({
   const chartTheme = getChartTheme(isDark);
   const { tooltipBorder, tooltipText, tooltipMuted, axisBorder, gridLine } = chartTheme;
   const categories = tornado.drivers.map((d) => getDriverLabel(d.id, alt));
+  const breakEvenById = new Map(tornado.breakEvens.map((b) => [b.id, b]));
   const lowData = tornado.drivers.map((d, i) => [i, tornado.baseGap, d.gapAtLowInput]);
   const highData = tornado.drivers.map((d, i) => [i, tornado.baseGap, d.gapAtHighInput]);
 
@@ -276,7 +309,16 @@ export function buildTornadoOption({
           `Alto: ${formatDriverInput(d.id, d.highInput, params, alt)}`,
           formatSignedCurrency(d.gapAtHighInput)
         );
-        html += `<div style="margin-top:6px;padding-top:4px;border-top:1px dashed ${tooltipBorder};color:${tooltipMuted};">`;
+        const breakEven = breakEvenById.get(d.id);
+        if (breakEven) {
+          html += `<div style="margin-top:6px;padding-top:5px;border-top:1px solid ${tooltipBorder};color:${tooltipText};">`;
+          html += `<span style="color:${tooltipMuted};">Empate:</span> `;
+          html += `<strong style="font-weight:600;">${escapeHtml(
+            describeBreakEvenCondition(breakEven, params, alt)
+          )}</strong>`;
+          html += `</div>`;
+        }
+        html += `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed ${tooltipBorder};color:${tooltipMuted};">`;
         html += escapeHtml(
           d.flipsRanking
             ? 'Inverte a vantagem frente ao Diesel dentro da faixa.'

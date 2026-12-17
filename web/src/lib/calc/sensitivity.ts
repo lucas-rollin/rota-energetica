@@ -31,17 +31,20 @@ export type SensitivityDriverId =
   | 'altMaintenance'
   | 'discountRate';
 
-export type BreakEvenDriverId = Extract<
-  SensitivityDriverId,
-  'dieselPrice' | 'altEnergyPrice' | 'altPurchasePrice' | 'annualDistance'
->;
+export type BreakEvenDriverId = SensitivityDriverId;
 
 export const BREAK_EVEN_DRIVER_IDS: BreakEvenDriverId[] = [
   'dieselPrice',
   'altEnergyPrice',
   'altPurchasePrice',
   'annualDistance',
+  'altResidual',
+  'altMaintenance',
+  'discountRate',
 ];
+
+/** Maximum discount rate (50% a.a.) searched when solving the nonlinear discount-rate break-even. */
+export const DISCOUNT_RATE_BREAK_EVEN_MAX = 0.5;
 
 interface DriverDefinition {
   id: SensitivityDriverId;
@@ -124,6 +127,27 @@ const DRIVERS: DriverDefinition[] = [
 ];
 
 const BREAK_EVEN_SET = new Set<SensitivityDriverId>(BREAK_EVEN_DRIVER_IDS);
+const ALT_ENERGY_PRICE_DRIVER = DRIVERS.find((d) => d.id === 'altEnergyPrice')!;
+
+export type EnergyBreakEvenStatus =
+  'already_cheaper' | 'needs_discount' | 'unreachable_positive';
+
+export interface EnergyBreakEvenPrice {
+  alternativeId: ComparableAlternativeId;
+  currentPrice: number;
+  unit: string;
+  /** Maximum positive energy price at which TCO(alt) <= TCO(diesel); null when <= 0 or non-finite. */
+  breakEvenPrice: number | null;
+  /** Raw mathematical break-even (may be <= 0 when CAPEX + maintenance exceeds Diesel TCO); null if slope is ~0. */
+  rawBreakEvenPrice: number | null;
+  /** (breakEvenPrice / currentPrice) - 1 when both are positive; otherwise null. */
+  relativeMargin: number | null;
+  /** Per-vehicle TCO gap (alt - diesel) at currentPrice; negative means the alternative is cheaper. */
+  baseGapPerVehicle: number;
+  dieselPrice: number;
+  dieselUnit: string;
+  status: EnergyBreakEvenStatus;
+}
 
 export interface TornadoDriverResult {
   id: SensitivityDriverId;
@@ -182,8 +206,113 @@ function computeGap(
 const sign = (value: number) => (Math.abs(value) < 1e-6 ? 0 : Math.sign(value));
 
 /**
- * Solves gap(x) = 0 for a driver the TCO gap is linear in (prices, purchase price and
- * annual distance enter the TCO linearly), reusing the tornado's two endpoint evaluations.
+ * Solves gap(r) = 0 on [0, DISCOUNT_RATE_BREAK_EVEN_MAX] using bracketed bisection
+ * through `simulate()`, picking the crossing closest to `baseInput`.
+ */
+function solveDiscountRateBreakEven(
+  params: SimulationParameters,
+  alt: ComparableAlternativeId,
+  driver: DriverDefinition,
+  baseInput: number,
+  rawBaseGap: number,
+  scale: number
+): BreakEvenResult {
+  const clampedBase = clamp(baseInput, 0, DISCOUNT_RATE_BREAK_EVEN_MAX);
+  const grid = Array.from(
+    new Set([
+      0,
+      0.03,
+      0.06,
+      0.1,
+      0.15,
+      0.2,
+      0.3,
+      0.4,
+      DISCOUNT_RATE_BREAK_EVEN_MAX,
+      clampedBase,
+    ])
+  ).sort((a, b) => a - b);
+
+  const evalGap = (r: number) =>
+    Math.abs(r - baseInput) < 1e-12
+      ? rawBaseGap
+      : computeGap(params, alt, scale, driver, r);
+
+  const samples = grid.map((r) => ({ r, g: evalGap(r) }));
+
+  // Look for an exact hit first, otherwise pick the sign-change bracket closest to baseInput
+  const exact = samples.find((s) => Math.abs(s.g) < 1e-6);
+  if (exact) {
+    const probe =
+      exact.r + 0.005 <= DISCOUNT_RATE_BREAK_EVEN_MAX ? exact.r + 0.005 : exact.r - 0.005;
+    const probeGap = evalGap(probe);
+    const slope = (probeGap - exact.g) / (probe - exact.r);
+    return {
+      id: 'discountRate',
+      baseInput,
+      breakEvenInput: exact.r,
+      relativeChange: baseInput > 0 ? exact.r / baseInput - 1 : null,
+      alternativeWinsWhen: Math.abs(slope) < 1e-9 ? null : slope < 0 ? 'above' : 'below',
+    };
+  }
+
+  let bestBracket: { lo: number; hi: number; gLo: number; gHi: number } | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < samples.length - 1; i++) {
+    const a = samples[i];
+    const b = samples[i + 1];
+    if (a.g * b.g < 0) {
+      const dist = Math.abs((a.r + b.r) / 2 - clampedBase);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestBracket = { lo: a.r, hi: b.r, gLo: a.g, gHi: b.g };
+      }
+    }
+  }
+
+  if (!bestBracket) {
+    return {
+      id: 'discountRate',
+      baseInput,
+      breakEvenInput: null,
+      relativeChange: null,
+      alternativeWinsWhen: null,
+    };
+  }
+
+  let { lo, hi, gLo, gHi } = bestBracket;
+  for (let iter = 0; iter < 32 && hi - lo > 1e-9; iter++) {
+    const mid = (lo + hi) / 2;
+    const gMid = evalGap(mid);
+    if (Math.abs(gMid) < 1e-6) {
+      lo = mid;
+      hi = mid;
+      break;
+    }
+    if (gLo * gMid <= 0) {
+      hi = mid;
+      gHi = gMid;
+    } else {
+      lo = mid;
+      gLo = gMid;
+    }
+  }
+
+  const root = (lo + hi) / 2;
+  const slope = gHi - gLo;
+  return {
+    id: 'discountRate',
+    baseInput,
+    breakEvenInput: root,
+    relativeChange: baseInput > 0 ? root / baseInput - 1 : null,
+    alternativeWinsWhen: Math.abs(slope) < 1e-9 ? null : slope < 0 ? 'above' : 'below',
+  };
+}
+
+/**
+ * Solves gap(x) = 0 for any sensitivity driver: exact linear solve for the 6 linear
+ * drivers (reusing the tornado endpoints) and bracketed bisection on [0, 50% a.a.]
+ * for the nonlinear discount rate.
  */
 function solveBreakEven(
   params: SimulationParameters,
@@ -193,13 +322,26 @@ function solveBreakEven(
   rawBaseGap: number,
   scale: number
 ): BreakEvenResult {
-  const id = driver.id as BreakEvenDriverId;
+  const id = driver.id;
+  if (id === 'discountRate') {
+    return solveDiscountRateBreakEven(
+      params,
+      alt,
+      driver,
+      result.baseInput,
+      rawBaseGap,
+      scale
+    );
+  }
+
   const { baseInput, lowInput, highInput, gapAtLowInput, gapAtHighInput } = result;
   const inputSpan = highInput - lowInput;
+  const probeStep = id === 'altResidual' ? 0.01 : 1;
   const slope =
     inputSpan > 0
       ? (gapAtHighInput - gapAtLowInput) / scale / inputSpan
-      : computeGap(params, alt, scale, driver, baseInput + 1) - rawBaseGap;
+      : (computeGap(params, alt, scale, driver, baseInput + probeStep) - rawBaseGap) /
+        probeStep;
 
   if (!Number.isFinite(slope) || Math.abs(slope) < 1e-9) {
     return {
@@ -212,7 +354,15 @@ function solveBreakEven(
   }
 
   const breakEvenInput = baseInput - rawBaseGap / slope;
-  if (!Number.isFinite(breakEvenInput) || breakEvenInput <= 0) {
+  const isWithinDomain =
+    Number.isFinite(breakEvenInput) &&
+    (id === 'altResidual'
+      ? breakEvenInput >= -1e-9 && breakEvenInput <= 1 + 1e-9
+      : id === 'altMaintenance'
+        ? breakEvenInput >= -1e-9
+        : breakEvenInput > 1e-9);
+
+  if (!isWithinDomain) {
     return {
       id,
       baseInput,
@@ -222,11 +372,18 @@ function solveBreakEven(
     };
   }
 
+  const clampedBreakEven =
+    id === 'altResidual'
+      ? clamp(breakEvenInput, 0, 1)
+      : id === 'altMaintenance'
+        ? Math.max(0, breakEvenInput)
+        : breakEvenInput;
+
   return {
     id,
     baseInput,
-    breakEvenInput,
-    relativeChange: baseInput > 0 ? breakEvenInput / baseInput - 1 : null,
+    breakEvenInput: clampedBreakEven,
+    relativeChange: baseInput > 0 ? clampedBreakEven / baseInput - 1 : null,
     // gap < 0 means the alternative is cheaper; a negative slope makes that true above x*.
     alternativeWinsWhen: slope < 0 ? 'above' : 'below',
   };
@@ -285,5 +442,114 @@ export function calculateTcoTornado(
     baseGap,
     drivers,
     breakEvens,
+  };
+}
+
+function normalizeFleetSize(fleetSize: number): number {
+  return Number.isFinite(fleetSize) && fleetSize >= 1 ? fleetSize : 1;
+}
+
+function solveEnergyBreakEvenFromBase(
+  params: SimulationParameters,
+  alt: ComparableAlternativeId,
+  scale: number,
+  baseResults: ReturnType<typeof simulate>
+): EnergyBreakEvenPrice {
+  const currentPrice = ALT_ENERGY_PRICE_DRIVER.read(params, alt);
+  const unit = params.vehicles[alt].energy_price.unit;
+  const dieselPrice = params.vehicles.diesel.energy_price.value;
+  const dieselUnit = params.vehicles.diesel.energy_price.unit;
+  const baseGapPerVehicle = baseResults[alt].tco - baseResults.diesel.tco;
+
+  // TCO(alt) is strictly affine in alt.energy_price, so a +1 unit step via simulate()
+  // yields the exact slope (including charging_efficiency, biomethane LHV ratio, PVIFA,
+  // residual value, and fleet-diluted infrastructure CAPEX).
+  const shiftedGap = computeGap(
+    params,
+    alt,
+    scale,
+    ALT_ENERGY_PRICE_DRIVER,
+    currentPrice + 1
+  );
+  const slope = shiftedGap - baseGapPerVehicle;
+
+  if (!Number.isFinite(slope) || Math.abs(slope) < 1e-9) {
+    return {
+      alternativeId: alt,
+      currentPrice,
+      unit,
+      breakEvenPrice: null,
+      rawBreakEvenPrice: null,
+      relativeMargin: null,
+      baseGapPerVehicle,
+      dieselPrice,
+      dieselUnit,
+      status: baseGapPerVehicle <= 1e-6 ? 'already_cheaper' : 'unreachable_positive',
+    };
+  }
+
+  const rawBreakEvenPrice = currentPrice - baseGapPerVehicle / slope;
+  if (!Number.isFinite(rawBreakEvenPrice) || rawBreakEvenPrice <= 1e-9) {
+    return {
+      alternativeId: alt,
+      currentPrice,
+      unit,
+      breakEvenPrice: null,
+      rawBreakEvenPrice: Number.isFinite(rawBreakEvenPrice) ? rawBreakEvenPrice : null,
+      relativeMargin: null,
+      baseGapPerVehicle,
+      dieselPrice,
+      dieselUnit,
+      status: 'unreachable_positive',
+    };
+  }
+
+  const relativeMargin = currentPrice > 0 ? rawBreakEvenPrice / currentPrice - 1 : null;
+  const status: EnergyBreakEvenStatus =
+    baseGapPerVehicle <= 1e-6 ? 'already_cheaper' : 'needs_discount';
+
+  return {
+    alternativeId: alt,
+    currentPrice,
+    unit,
+    breakEvenPrice: rawBreakEvenPrice,
+    rawBreakEvenPrice,
+    relativeMargin,
+    baseGapPerVehicle,
+    dieselPrice,
+    dieselUnit,
+    status,
+  };
+}
+
+/**
+ * Computes the exact break-even energy price (ceiling price to tie Diesel TCO)
+ * for a single alternative powertrain, delegating directly to `simulate()`.
+ */
+export function computeEnergyBreakEvenPrice(
+  params: SimulationParameters,
+  alternativeId: ComparableAlternativeId,
+  fleetSize = 1
+): EnergyBreakEvenPrice {
+  const scale = normalizeFleetSize(fleetSize);
+  const baseResults = simulate(params, scale);
+  return solveEnergyBreakEvenFromBase(params, alternativeId, scale, baseResults);
+}
+
+/**
+ * Computes the exact break-even energy price (ceiling price to tie Diesel TCO)
+ * for every alternative in canonical order (`gnv`, `biometano`, `eletrico`).
+ */
+export function computeEnergyBreakEvenPrices(
+  params: SimulationParameters,
+  fleetSize = 1
+): Record<ComparableAlternativeId, EnergyBreakEvenPrice> {
+  const scale = normalizeFleetSize(fleetSize);
+  const baseResults = simulate(params, scale);
+
+  return {
+    gnv: solveEnergyBreakEvenFromBase(params, 'gnv', scale, baseResults),
+    biometano: solveEnergyBreakEvenFromBase(params, 'biometano', scale, baseResults),
+    eletrico: solveEnergyBreakEvenFromBase(params, 'eletrico', scale, baseResults),
   };
 }

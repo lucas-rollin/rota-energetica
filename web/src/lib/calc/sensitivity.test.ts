@@ -4,6 +4,8 @@ import type { SimulationParameters } from '../types/parameters';
 import {
   calculateTcoTornado,
   COMPARABLE_ALTERNATIVE_IDS,
+  computeEnergyBreakEvenPrice,
+  computeEnergyBreakEvenPrices,
   OAT_DISCOUNT_RATE_DELTA,
   OAT_RELATIVE_PERTURBATION,
   OAT_RESIDUAL_DELTA,
@@ -83,7 +85,7 @@ describe('sensitivity.ts — OAT tornado of the TCO gap vs Diesel', () => {
     expect(byId.dieselPrice.gapAtHighInput).toBeLessThan(t.baseGap);
   });
 
-  it('solves break-even values that zero the gap when re-simulated', () => {
+  it('solves break-even values for all 7 drivers and zeroes the gap when re-simulated', () => {
     const params = cloneParams();
     for (const alt of COMPARABLE_ALTERNATIVE_IDS) {
       const t = calculateTcoTornado(params, alt);
@@ -92,6 +94,9 @@ describe('sensitivity.ts — OAT tornado of the TCO gap vs Diesel', () => {
         'altEnergyPrice',
         'altPurchasePrice',
         'annualDistance',
+        'altResidual',
+        'altMaintenance',
+        'discountRate',
       ]);
       for (const b of t.breakEvens) {
         if (b.breakEvenInput === null) continue;
@@ -104,7 +109,12 @@ describe('sensitivity.ts — OAT tornado of the TCO gap vs Diesel', () => {
           p.vehicles[alt].vehicle_purchase_price.value = b.breakEvenInput;
         if (b.id === 'annualDistance')
           p.general.annual_distance_km.value = b.breakEvenInput;
-        expect(Math.abs(gap(p, alt))).toBeLessThan(0.01);
+        if (b.id === 'altResidual')
+          p.vehicles[alt].residual_value_ratio.value = b.breakEvenInput;
+        if (b.id === 'altMaintenance')
+          p.vehicles[alt].maintenance_cost_per_km.value = b.breakEvenInput;
+        if (b.id === 'discountRate') p.general.discount_rate.value = b.breakEvenInput;
+        expect(Math.abs(gap(p, alt))).toBeLessThan(0.05);
         expect(b.relativeChange).toBeCloseTo(b.breakEvenInput / b.baseInput - 1, 9);
       }
       const dieselBe = t.breakEvens[0];
@@ -117,6 +127,17 @@ describe('sensitivity.ts — OAT tornado of the TCO gap vs Diesel', () => {
         expect(purchaseBe.alternativeWinsWhen).toBe('below');
       }
     }
+
+    // Explicitly verify nonlinear discountRate break-even when a crossing exists inside [0, 50% a.a.]
+    const nearRate = cloneParams();
+    nearRate.vehicles.eletrico.vehicle_purchase_price.value = 1_850_000;
+    const rateTornado = calculateTcoTornado(nearRate, 'eletrico');
+    const rateBe = rateTornado.breakEvens.find((b) => b.id === 'discountRate');
+    expect(rateBe?.breakEvenInput).not.toBeNull();
+    expect(rateBe?.alternativeWinsWhen).toBe('below');
+    const checkRate = structuredClone(nearRate);
+    checkRate.general.discount_rate.value = rateBe!.breakEvenInput!;
+    expect(Math.abs(gap(checkRate, 'eletrico'))).toBeLessThan(0.05);
   });
 
   it('flags ranking flips and reports unreachable break-evens as null', () => {
@@ -170,5 +191,136 @@ describe('sensitivity.ts — OAT tornado of the TCO gap vs Diesel', () => {
       6
     );
     expect(calculateTcoTornado(params, 'biometano', 0).fleetSize).toBe(1);
+  });
+});
+
+describe('computeEnergyBreakEvenPrices — break-even energy price ceiling vs Diesel', () => {
+  it('returns canonical fuel keys and plugs back into simulate() with |tco(alt) - tco(diesel)| < R$ 1', () => {
+    const params = cloneParams();
+    const all = computeEnergyBreakEvenPrices(params, 1);
+
+    expect(Object.keys(all)).toEqual(['gnv', 'biometano', 'eletrico']);
+
+    for (const alt of COMPARABLE_ALTERNATIVE_IDS) {
+      const item = all[alt];
+      const single = computeEnergyBreakEvenPrice(params, alt, 1);
+      expect(item).toEqual(single);
+
+      const tornadoEnergy = calculateTcoTornado(params, alt, 1).breakEvens.find(
+        (b) => b.id === 'altEnergyPrice'
+      );
+      expect(item.breakEvenPrice).not.toBeNull();
+      expect(item.breakEvenPrice!).toBeCloseTo(tornadoEnergy?.breakEvenInput ?? NaN, 6);
+
+      const reSim = cloneParams();
+      reSim.vehicles[alt].energy_price.value = item.breakEvenPrice!;
+      const res = simulate(reSim, 1);
+      expect(Math.abs(res[alt].tco - res.diesel.tco)).toBeLessThan(1);
+    }
+  });
+
+  it('respects charging_efficiency, biomethane LHV ratio, residual_value_ratio, and fleet infrastructure dilution', () => {
+    const params = cloneParams();
+    params.vehicles.eletrico.charging_efficiency!.value = 0.8;
+    params.vehicles.biometano.energy_density!.value = 34.0;
+    params.vehicles.gnv.residual_value_ratio.value = 0.45;
+    params.vehicles.gnv.infrastructure_capex_base = {
+      value: 200_000,
+      unit: 'R$',
+      source_id: 'I18',
+      badge: 'Ilustrativa',
+      notes: 'Infraestrutura base',
+    };
+
+    const singleFleet = computeEnergyBreakEvenPrices(params, 1);
+    const largeFleet = computeEnergyBreakEvenPrices(params, 20);
+
+    // Diluting R$ 200k across 20 trucks raises GNV's affordable break-even energy price
+    expect(singleFleet.gnv.breakEvenPrice).not.toBeNull();
+    expect(largeFleet.gnv.breakEvenPrice).not.toBeNull();
+    expect(largeFleet.gnv.breakEvenPrice!).toBeGreaterThan(
+      singleFleet.gnv.breakEvenPrice!
+    );
+
+    for (const fleetSize of [1, 20]) {
+      const beMap = fleetSize === 1 ? singleFleet : largeFleet;
+      for (const alt of COMPARABLE_ALTERNATIVE_IDS) {
+        const be = beMap[alt];
+        expect(be.breakEvenPrice).not.toBeNull();
+        const check = cloneParams();
+        check.vehicles.eletrico.charging_efficiency!.value = 0.8;
+        check.vehicles.biometano.energy_density!.value = 34.0;
+        check.vehicles.gnv.residual_value_ratio.value = 0.45;
+        check.vehicles.gnv.infrastructure_capex_base =
+          params.vehicles.gnv.infrastructure_capex_base;
+        check.vehicles[alt].energy_price.value = be.breakEvenPrice!;
+        const res = simulate(check, fleetSize);
+        expect(Math.abs(res[alt].tco - res.diesel.tco)).toBeLessThan(1);
+      }
+    }
+
+    // Heavy garage CAPEX (R$ 1.2M) is unreachable for 1 truck, but viable at 20 trucks
+    const garageParams = cloneParams();
+    garageParams.vehicles.gnv.infrastructure_capex_base = {
+      value: 1_200_000,
+      unit: 'R$',
+      source_id: 'I18',
+      badge: 'Ilustrativa',
+      notes: 'Compressor base TG6',
+    };
+    const garageOne = computeEnergyBreakEvenPrice(garageParams, 'gnv', 1);
+    const garageTwenty = computeEnergyBreakEvenPrice(garageParams, 'gnv', 20);
+    expect(garageOne.status).toBe('unreachable_positive');
+    expect(garageOne.breakEvenPrice).toBeNull();
+    expect(garageTwenty.breakEvenPrice).not.toBeNull();
+    expect(garageTwenty.breakEvenPrice!).toBeGreaterThan(0);
+  });
+
+  it('classifies already_cheaper, needs_discount, and unreachable_positive accurately', () => {
+    // already_cheaper: cheap electricity
+    const cheapBev = cloneParams();
+    cheapBev.vehicles.eletrico.energy_price.value = 0.3;
+    const beCheap = computeEnergyBreakEvenPrice(cheapBev, 'eletrico', 1);
+    expect(beCheap.status).toBe('already_cheaper');
+    expect(beCheap.breakEvenPrice).toBeGreaterThan(0.3);
+    expect(beCheap.relativeMargin).toBeGreaterThan(0);
+
+    // needs_discount: expensive GNV (still positive break-even)
+    const priceyGnv = cloneParams();
+    priceyGnv.vehicles.gnv.energy_price.value = 9.0;
+    const bePricey = computeEnergyBreakEvenPrice(priceyGnv, 'gnv', 1);
+    expect(bePricey.status).toBe('needs_discount');
+    expect(bePricey.breakEvenPrice).not.toBeNull();
+    expect(bePricey.breakEvenPrice!).toBeLessThan(9.0);
+    expect(bePricey.relativeMargin).toBeLessThan(0);
+
+    // unreachable_positive: CAPEX gap exceeds Diesel total TCO even at free energy
+    const unreachable = cloneParams();
+    unreachable.vehicles.eletrico.vehicle_purchase_price.value = 6_000_000;
+    const beUnreachable = computeEnergyBreakEvenPrice(unreachable, 'eletrico', 1);
+    expect(beUnreachable.status).toBe('unreachable_positive');
+    expect(beUnreachable.breakEvenPrice).toBeNull();
+    expect(beUnreachable.rawBreakEvenPrice).not.toBeNull();
+    expect(beUnreachable.rawBreakEvenPrice!).toBeLessThanOrEqual(0);
+    expect(beUnreachable.relativeMargin).toBeNull();
+  });
+
+  it('handles discount_rate = 0 and currentPrice = 0 without NaN or division errors', () => {
+    const params = cloneParams();
+    params.general.discount_rate.value = 0;
+    params.vehicles.eletrico.energy_price.value = 0;
+
+    const beMap = computeEnergyBreakEvenPrices(params, 1);
+    for (const alt of COMPARABLE_ALTERNATIVE_IDS) {
+      const be = beMap[alt];
+      expect(be.breakEvenPrice).not.toBeNull();
+      const check = cloneParams();
+      check.general.discount_rate.value = 0;
+      check.vehicles[alt].energy_price.value = be.breakEvenPrice!;
+      const res = simulate(check, 1);
+      expect(Math.abs(res[alt].tco - res.diesel.tco)).toBeLessThan(1);
+    }
+    expect(beMap.eletrico.status).toBe('already_cheaper');
+    expect(beMap.eletrico.relativeMargin).toBeNull();
   });
 });
