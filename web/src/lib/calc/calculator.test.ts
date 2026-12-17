@@ -250,9 +250,9 @@ describe('Calculator Engine Unit Tests', () => {
       const defaultRes = simulate(defaultParams);
 
       expect(defaultRes.diesel.payloadPenaltyKg).toBe(0);
-      expect(defaultRes.gnv.payloadPenaltyKg).toBe(-350);
+      expect(defaultRes.gnv.payloadPenaltyKg).toBe(0);
       expect(defaultRes.biometano.payloadPenaltyKg).toBe(defaultRes.gnv.payloadPenaltyKg);
-      expect(defaultRes.eletrico.payloadPenaltyKg).toBe(-2400);
+      expect(defaultRes.eletrico.payloadPenaltyKg).toBe(-1400);
     });
 
     it('computes Low / Base / High residual value scenarios per Methodology §4.4', () => {

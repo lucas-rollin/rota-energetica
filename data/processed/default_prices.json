@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/default_prices.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-15T06:14:34-03:00",
+  "generated_at": "2026-12-17T08:23:19-03:00",
   "defaults": {
     "diesel": {
       "value": 7.26,
@@ -33,11 +33,11 @@
       "is_fallback": false
     },
     "eletrico": {
-      "value": 0.91,
+      "value": 0.9,
       "unit": "R$/kWh",
       "source_id": "P06",
       "badge": "Adaptada",
-      "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,40/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (22,5%: ICMS 17% + PIS/COFINS efetivo 5,5%; sem bandeiras)",
+      "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda 400 kW amortizada em 40 MWh-mês, ~3 caminhões por carregador; para 1 caminhão dedicado ~13,9 MWh-mês a tarifa efetiva sobe para ~R$ 1,38/kWh) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (21,6%: ICMS 17% + PIS/COFINS efetivo 5,5% sem ICMS na base; sem bandeiras)",
       "reference_uf": "SC",
       "is_fallback": false
     }

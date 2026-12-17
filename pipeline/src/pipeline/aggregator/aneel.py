@@ -239,7 +239,7 @@ def parse_aneel_tariff_detail(
     """Parse latest depot electricity tariff plus dynamic 1-truck sensitivity tariff."""
     components = _extract_aneel_tariff_components(file_path, config)
     vigencia, _, reh, energy_kwh, demand_kw = components[-1]
-    tax_denom = 1.0 - config.electricity_effective_tax_rate_on(vigencia)
+    tax_denom = config.electricity_tax_factor_on(vigencia)
     depot_base_kwh = (
         energy_kwh
         + (demand_kw * config.depot_charger_kw) / config.depot_monthly_kwh_reference
@@ -299,8 +299,8 @@ def aggregate_aneel_series(
             continue
 
         _, _, _, base_kwh = matched
-        tax_rate = config.electricity_effective_tax_rate_on(ref_date)
-        price_kwh = round_half_up(base_kwh / (1.0 - tax_rate), 2)
+        tax_denom = config.electricity_tax_factor_on(ref_date)
+        price_kwh = round_half_up(base_kwh / tax_denom, 2)
         price_mj = (
             round_half_up(price_kwh / eletrico_lhv, 4)
             if eletrico_lhv and eletrico_lhv > 0

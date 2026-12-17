@@ -1,11 +1,11 @@
 {
   "$schema": "../../schemas/local_pollutants.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-11-20T00:00:00-03:00",
-  "reference_standard": "PROCONVE Fase P8 (Resolução CONAMA nº 490/2018 / Euro VI)",
+  "generated_at": "2026-12-17T08:30:00-03:00",
+  "reference_standard": "PROCONVE Fase P8 (Resolução CONAMA nº 490/2018 / Euro VI — tetos WHTC + referências ilustrativas por trem de força)",
   "source_id": "E07",
   "legal_limits_whtc": {
-    "nox_g_kwh": 0.4,
+    "nox_g_kwh": 0.46,
     "pm_g_kwh": 0.01,
     "co_g_kwh": 4.0,
     "ch4_slip_g_kwh": 0.5
@@ -13,42 +13,42 @@
   "powertrains": {
     "diesel": {
       "label": "Diesel S10 B15 (Euro VI / P8)",
-      "fossil_co2_g_km": 885.0,
+      "fossil_co2_g_km": 1044.1,
       "methane_ch4_g_km": 0.04,
       "nox_g_kwh": 0.38,
-      "nox_g_km": 1.45,
+      "nox_g_km": 0.646,
       "pm25_g_kwh": 0.009,
-      "pm25_g_km": 0.035,
+      "pm25_g_km": 0.0153,
       "noise_db": 78.5,
-      "urban_impact": "Severo (emissão de fuligem ultrafina e precursores de smog fotoquímico)",
+      "urban_impact": "Elevado (referência ilustrativa próxima aos tetos WHTC do PROCONVE P8 para NOx e material particulado)",
       "nox_reduction_percent": 0.0,
       "pm_reduction_percent": 0.0
     },
     "gnv": {
       "label": "Gás Natural Veicular (GNV / GNL)",
-      "fossil_co2_g_km": 878.3,
+      "fossil_co2_g_km": 1230.3,
       "methane_ch4_g_km": 0.18,
       "nox_g_kwh": 0.14,
-      "nox_g_km": 0.52,
+      "nox_g_km": 0.238,
       "pm25_g_kwh": 0.002,
-      "pm25_g_km": 0.007,
+      "pm25_g_km": 0.0034,
       "noise_db": 73.0,
-      "urban_impact": "Baixo (redução de 80,0% em MP e 64,1% em NOx em relação ao diesel Euro VI)",
-      "nox_reduction_percent": 64.1,
-      "pm_reduction_percent": 80.0
+      "urban_impact": "Baixo (referência ilustrativa: redução de 77,8% em MP e 63,2% em NOx de escapamento frente ao diesel Euro VI)",
+      "nox_reduction_percent": 63.2,
+      "pm_reduction_percent": 77.8
     },
     "biometano": {
       "label": "Biometano Purificado (Bio-GNC / Bio-GNL)",
       "fossil_co2_g_km": 0.0,
       "methane_ch4_g_km": 0.18,
       "nox_g_kwh": 0.14,
-      "nox_g_km": 0.52,
+      "nox_g_km": 0.238,
       "pm25_g_kwh": 0.002,
-      "pm25_g_km": 0.007,
+      "pm25_g_km": 0.0034,
       "noise_db": 73.0,
-      "urban_impact": "Baixo (mesmo motor a gás do GNV: redução de 80,0% em MP e 64,1% em NOx frente ao diesel Euro VI, com CO₂ fóssil nulo no escapamento)",
-      "nox_reduction_percent": 64.1,
-      "pm_reduction_percent": 80.0
+      "urban_impact": "Baixo (mesmo motor a gás do GNV: redução de 77,8% em MP e 63,2% em NOx de escapamento frente ao diesel Euro VI, com CO₂ fóssil nulo no escapamento)",
+      "nox_reduction_percent": 63.2,
+      "pm_reduction_percent": 77.8
     },
     "eletrico": {
       "label": "Caminhão Elétrico Pesado (BEV)",
@@ -57,11 +57,11 @@
       "nox_g_kwh": 0.0,
       "nox_g_km": 0.0,
       "pm25_g_kwh": 0.0,
-      "pm25_g_km": 0.002,
+      "pm25_g_km": 0.0,
       "noise_db": 66.5,
-      "urban_impact": "Zero Local (sem emissão de escapamento; MP residual apenas por pneus e freios)",
+      "urban_impact": "Zero no Escapamento (100% de redução de NOx e MP de escapamento; persiste MP não-escapamento de pneus e freios)",
       "nox_reduction_percent": 100.0,
-      "pm_reduction_percent": 94.3
+      "pm_reduction_percent": 100.0
     }
   }
 }

@@ -105,11 +105,11 @@ def test_build_prices_history_and_apply_defaults(tmp_path: Path):
         round(7.20 / diesel_lhv, 4)
     )
     assert history.fuels["eletrico"].series[0].price_nominal == pytest.approx(
-        0.91, abs=1e-2
+        0.90, abs=1e-2
     )
 
     defaults_catalog = compute_default_prices(
-        history, cfg, aneel_data=(0.91, "REH 3.602/2026", "2025-08-22")
+        history, cfg, aneel_data=(0.90, "REH 3.602/2026", "2025-08-22")
     )
     params_copy = tmp_path / "parameters.json"
     shutil.copy(REPO_ROOT / "data" / "parameters.json", params_copy)
@@ -124,7 +124,7 @@ def test_build_prices_history_and_apply_defaults(tmp_path: Path):
         7.20, abs=1e-2
     )
     assert updated.vehicles["eletrico"].energy_price.value == pytest.approx(
-        0.91, abs=1e-2
+        0.90, abs=1e-2
     )
     assert any("diesel" in d for d in diffs)
 

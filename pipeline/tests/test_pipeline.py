@@ -588,12 +588,12 @@ def test_parse_aneel_csv_a4_verde_and_tax_components(tmp_path: Path):
     )
 
     cfg = PipelineConfig()
-    assert cfg.electricity_effective_tax_rate == pytest.approx(0.225, abs=1e-6)
+    assert cfg.electricity_effective_tax_rate == pytest.approx(0.21565, abs=1e-6)
     price, reh, vigencia = parse_aneel_csv(aneel_csv, cfg)
     assert reh == "REH 3.602/2026"
     assert vigencia == "2026-08-22"
-    # Base = (171.19 + 329.08)/1000 + (20.27 * 400)/40000 = 0.70297; / (1 - 0.225) = 0.907 -> 0.91
-    assert price == pytest.approx(0.91, abs=1e-2)
+    # Base = (171.19 + 329.08)/1000 + (20.27 * 400)/40000 = 0.70297; / 0.78435 = 0.8962 -> 0.90
+    assert price == pytest.approx(0.90, abs=1e-2)
 
 
 def test_aggregate_aneel_series_historical_icms_lc194(tmp_path: Path):
@@ -621,13 +621,13 @@ def test_aggregate_aneel_series_historical_icms_lc194(tmp_path: Path):
     ]
     pts = aggregate_aneel_series(aneel_csv, ref_points, cfg, eletrico_lhv=3.6)
     assert [p.week for p in pts] == ["2022-W26", "2022-W27", "2022-W34"]
-    # 2022-W26 (< 2022-07-01): base = 0.4914, tax = 0.25 + 0.055 = 0.305 -> 0.71
-    assert pts[0].price_nominal == pytest.approx(0.71, abs=1e-2)
-    assert pts[0].price_mj == pytest.approx(round(0.71 / 3.6, 4), abs=1e-4)
-    # 2022-W27 (>= 2022-07-01): same base 0.4914, tax = 0.17 + 0.055 = 0.225 -> 0.63
+    # 2022-W26 (< 2022-07-01): base = 0.4914, factor = (1-0.25)*(1-0.055) = 0.70875 -> 0.69
+    assert pts[0].price_nominal == pytest.approx(0.69, abs=1e-2)
+    assert pts[0].price_mj == pytest.approx(round(0.69 / 3.6, 4), abs=1e-4)
+    # 2022-W27 (>= 2022-07-01): same base 0.4914, factor = (1-0.17)*(1-0.055) = 0.78435 -> 0.63
     assert pts[1].price_nominal == pytest.approx(0.63, abs=1e-2)
-    # 2022-W34 (REH 3.094/2022): base = 0.5327, tax = 0.225 -> 0.69
-    assert pts[2].price_nominal == pytest.approx(0.69, abs=1e-2)
+    # 2022-W34 (REH 3.094/2022): base = 0.5327, factor = 0.78435 -> 0.68
+    assert pts[2].price_nominal == pytest.approx(0.68, abs=1e-2)
 
 
 def test_parse_anp_csv_latin1_and_utf8_no_corruption(tmp_path: Path):

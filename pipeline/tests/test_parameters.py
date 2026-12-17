@@ -90,7 +90,7 @@ def test_load_and_validate_real_parameters_file():
 
     # Check biomethane consumption is derived rather than stored
     assert params.vehicles["biometano"].consumption is None
-    assert compute_biomethane_consumption(params) == pytest.approx(2.3 * 34.8 / 36.82)
+    assert compute_biomethane_consumption(params) == pytest.approx(2.3 * 32.4 / 36.82)
 
     # Check electric properties
     eletrico = params.vehicles["eletrico"]
@@ -296,7 +296,7 @@ def test_load_and_validate_new_processed_datasets():
     pollutants = LocalPollutantsCatalog.load(pollutants_path)
     assert pollutants.schema_version == 1
     assert pollutants.source_id in known_source_ids
-    assert pollutants.legal_limits_whtc.nox_g_kwh == 0.40
+    assert pollutants.legal_limits_whtc.nox_g_kwh == 0.46
     assert "diesel" in pollutants.powertrains
     assert "gnv" in pollutants.powertrains
     assert "biometano" in pollutants.powertrains
@@ -316,10 +316,10 @@ def test_load_and_validate_new_processed_datasets():
 
     gnv_pt = pollutants.powertrains["gnv"]
     bio_pt = pollutants.powertrains["biometano"]
-    assert "80,0%" in gnv_pt.urban_impact
-    assert "64,1%" in gnv_pt.urban_impact
-    assert "80,0%" in bio_pt.urban_impact
-    assert "64,1%" in bio_pt.urban_impact
+    assert "77,8%" in gnv_pt.urban_impact
+    assert "63,2%" in gnv_pt.urban_impact
+    assert "77,8%" in bio_pt.urban_impact
+    assert "63,2%" in bio_pt.urban_impact
     assert bio_pt.nox_g_kwh == gnv_pt.nox_g_kwh
     assert bio_pt.nox_g_km == gnv_pt.nox_g_km
     assert bio_pt.pm25_g_kwh == gnv_pt.pm25_g_kwh
@@ -398,7 +398,7 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
     # 3. Independently verify the static CELESC A4 Verde fixture produces expected defaults.
     assert CELESC_FIXTURE_PATH.exists(), "CELESC A4 Verde fixture must exist"
     fixture_aneel = parse_aneel_tariff_detail(CELESC_FIXTURE_PATH, DEFAULT_CONFIG)
-    assert fixture_aneel.price_kwh == 0.91
+    assert fixture_aneel.price_kwh == 0.90
     assert fixture_aneel.vigencia == "2026-08-22"
     computed = compute_default_prices(
         history,
@@ -406,7 +406,7 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         aneel_data=fixture_aneel,
         biomethane_item=params.vehicles["biometano"].energy_price,
     )
-    assert computed.defaults["eletrico"].value == 0.91
+    assert computed.defaults["eletrico"].value == 0.90
     assert (
         "REH" in computed.defaults["eletrico"].notes
         or "3.602" in computed.defaults["eletrico"].notes
