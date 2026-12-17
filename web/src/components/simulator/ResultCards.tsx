@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calculator, Fuel, Leaf, Zap, Flame } from 'lucide-react';
+import { Fuel, Leaf, Zap, Flame } from 'lucide-react';
 import type { AlternativeId } from '../../lib/types/parameters';
 import type { MetricComparison, SimulationResults } from '../../lib/types/scenario';
 import { FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
@@ -9,7 +9,6 @@ interface ResultCardsProps {
   results: SimulationResults;
   dieselLabel?: string;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
-  onInspectCalculation?: (alt: AlternativeId) => void;
 }
 
 interface DeltaBadgeProps {
@@ -58,7 +57,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
   results,
   dieselLabel,
   residualBand,
-  onInspectCalculation,
 }) => {
   const minTco = Math.min(
     ...FUEL_ORDER.map((id) => results[id]?.tco ?? Number.POSITIVE_INFINITY)
@@ -162,32 +160,6 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   )}
                 </div>
               </div>
-
-              {onInspectCalculation && (
-                <button
-                  type="button"
-                  onClick={() => onInspectCalculation(alt)}
-                  aria-haspopup="dialog"
-                  className="text-base-content/75 hover:text-primary border-base-300/60 mt-auto inline-flex w-full cursor-pointer items-center justify-between gap-2 border-t pt-2 text-xs font-medium transition-colors"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calculator className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>
-                      Ver cálculo
-                      <span className="sr-only">
-                        {' '}
-                        — {isDiesel && dieselLabel ? dieselLabel : res.label}
-                      </span>
-                    </span>
-                  </span>
-                  <span
-                    className="font-mono text-[11px]"
-                    title="Custo nivelado do TCO por km descontado"
-                  >
-                    {formatCurrency(res.levelizedCostPerKm, 2)}/km niv.
-                  </span>
-                </button>
-              )}
             </div>
           </div>
         );

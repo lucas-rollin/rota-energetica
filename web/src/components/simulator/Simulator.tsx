@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { BatteryWarning, Calculator, Info, Sparkles, TriangleAlert } from 'lucide-react';
+import { BatteryWarning, Calculator, Info, TriangleAlert, Truck } from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
-import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import type { SimulationParameters } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { formatNumber } from '../../lib/utils/format';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -46,12 +46,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [calcModalOpen, setCalcModalOpen] = useState(false);
-  const [calcModalAlt, setCalcModalAlt] = useState<AlternativeId>('diesel');
-
-  const openCalculationModal = (alt: AlternativeId = 'diesel') => {
-    setCalcModalAlt(alt);
-    setCalcModalOpen(true);
-  };
   const {
     params,
     effectiveParams,
@@ -112,7 +106,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           {results && (
             <button
               type="button"
-              onClick={() => openCalculationModal('diesel')}
+              onClick={() => setCalcModalOpen(true)}
               aria-haspopup="dialog"
               className="btn btn-outline border-base-300 btn-sm gap-1.5 font-semibold"
             >
@@ -127,7 +121,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             aria-haspopup="dialog"
             className="btn btn-primary btn-sm gap-2 font-semibold"
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Configurar minha frota</span>
           </button>
         </div>
@@ -177,7 +171,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             results={results}
             dieselLabel={dieselLabel}
             residualBand={residualBand}
-            onInspectCalculation={openCalculationModal}
           />
         </section>
       )}
@@ -283,7 +276,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       {results && (
         <TcoCalculationModal
           open={calcModalOpen}
-          initialAlt={calcModalAlt}
           onClose={() => setCalcModalOpen(false)}
           params={effectiveParams}
           results={results}

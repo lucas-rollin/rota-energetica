@@ -10,7 +10,7 @@ type DetailMode = 'compact' | 'detailed';
 
 interface TcoCalculationModalProps {
   open: boolean;
-  initialAlt: AlternativeId;
+  initialAlt?: AlternativeId;
   onClose: () => void;
   params: SimulationParameters;
   results: SimulationResults;
@@ -22,7 +22,7 @@ const METHODOLOGY_DOC_URL =
 
 export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
   open,
-  initialAlt,
+  initialAlt = 'diesel',
   onClose,
   params,
   results,

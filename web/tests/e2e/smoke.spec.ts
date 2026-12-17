@@ -426,15 +426,20 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await calcDialog.getByRole('button', { name: 'Fechar', exact: true }).click();
     await expect(calcDialog).toBeHidden();
 
-    // Open TCO calculation modal from Elétrico card shortcut (pre-selects Elétrico, resets to compact)
-    await cardsRegion.getByRole('button', { name: /Ver cálculo — Elétrico/ }).click();
+    // Result cards remain uncluttered without per-card "Ver cálculo" buttons;
+    // re-opening via header resets to compact mode and allows switching fuels inside the modal
+    await expect(cardsRegion.getByRole('button', { name: /Ver cálculo/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Como calculamos' }).click();
     await expect(calcDialog).toBeVisible();
-    await expect(
-      calcDialog.getByRole('button', { name: 'Elétrico (BEV)', exact: true })
-    ).toHaveAttribute('aria-pressed', 'true');
     await expect(
       calcDialog.getByRole('button', { name: 'Resumo', exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
+    const electricBtn = calcDialog.getByRole('button', {
+      name: 'Elétrico (BEV)',
+      exact: true,
+    });
+    await electricBtn.click();
+    await expect(electricBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(calcDialog).toContainText('Ajuste de perdas na recarga');
     await page.keyboard.press('Escape');
     await expect(calcDialog).toBeHidden();
