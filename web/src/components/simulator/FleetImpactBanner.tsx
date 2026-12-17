@@ -91,8 +91,11 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
 
         {/* Compact Aggregate KPI Chips */}
         <div className="flex shrink-0 flex-wrap gap-2">
-          <div className="bg-base-100/85 border-base-300/70 rounded-lg border px-3 py-2 text-center">
-            <span className="text-base-content/75 block text-xs font-semibold tracking-wider uppercase">
+          <div
+            className="bg-base-100/85 border-base-300/70 rounded-lg border px-3 py-2 text-center"
+            title="WtW (Well-to-Wheel / Poço à Roda): soma as emissões da produção e distribuição da energia (WtT) com as do uso no veículo (TtW)."
+          >
+            <span className="text-base-content/75 block cursor-help text-xs font-semibold tracking-wider uppercase underline decoration-dotted underline-offset-2">
               {isCo2Increase ? 'CO₂ adicional (WtW)' : 'CO₂ evitado (WtW)'}
             </span>
             <span

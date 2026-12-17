@@ -314,7 +314,7 @@ A alternativa é mais barata acima de `x*` quando `s < 0` e abaixo quando `s > 0
 
 ### 5.1 Fronteira metodológica
 
-Priorizam-se emissões poço à roda (WtW) quando houver fatores documentados, explicitando diferenças de fronteira entre fontes. Fatores regulatórios para gás natural e biometano não equivalem a medições de uma instalação específica.
+Priorizam-se emissões **poço à roda (`WtW`, *Well-to-Wheel*)** quando houver fatores documentados, somando a etapa *upstream* de produção, refino/geração e distribuição da energia (**`WtT`**, *Well-to-Tank* / poço ao tanque) à etapa de uso/combustão no veículo (**`TtW`**, *Tank-to-Wheel* / tanque à roda). Essa fronteira evita comparações distorcidas apenas pelo escapamento (`TtW`), explicita diferenças entre fontes e mantém fora do escopo a fabricação/descarte de veículos e baterias (ACV completa). Fatores regulatórios para gás natural e biometano não equivalem a medições de uma instalação específica.
 
 ### 5.2 Cálculos
 
