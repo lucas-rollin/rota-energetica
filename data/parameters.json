@@ -245,7 +245,7 @@
         "unit": "kg",
         "source_id": "V13",
         "badge": "Ilustrativa",
-        "notes": "Estimativa ilustrativa da penalidade líquida de carga útil frente ao diesel (cilindros de GNC + suportes menos tanques de diesel/ARLA, sob tetos de PBTC da Lei da Balança V10 e estrutura de penalidade de tara em NREL V13). Varia de ~300 kg (8 cilindros / compósitos) até ~800–1.000 kg em configurações de aço de maior autonomia; a ficha Scania G 460 (V07) não informa tara.",
+        "notes": "Estimativa ilustrativa do acréscimo bruto de tara frente ao diesel (cilindros de GNC + suportes menos tanques de diesel/ARLA, estrutura de tara em NREL V13; varia de ~300 kg em compósitos até ~800–1.000 kg em configurações de aço de maior autonomia; a ficha Scania G 460 V07 não informa tara). A Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021, V10, art. 6º §§ 3º–4º) permite eixo dianteiro de 7 t e acréscimo de +1 t no PBT/PBTC para veículos a gás/biometano (respeitados limites técnicos do fabricante), podendo absorver integralmente essa sobrecarga em combinações enquadradas (editável até 0 kg).",
         "min": -1200.0,
         "max": 0.0,
         "step": 50.0
@@ -328,7 +328,7 @@
         "unit": "kg",
         "source_id": "V13",
         "badge": "Ilustrativa",
-        "notes": "Mesmo cavalo mecânico a gás do cenário GNV (mesmos cilindros e tara; abastecer biometano em vez de GNV não altera o peso do veículo). Estimativa ilustrativa editável sob a Lei da Balança (V10) e referência NREL (V13), variando conforme quantidade e material dos cilindros.",
+        "notes": "Mesmo cavalo mecânico a gás do cenário GNV (mesmos cilindros e tara; abastecer biometano em vez de GNV não altera o peso do veículo). Reflete acréscimo bruto ilustrativo de tara (NREL V13); sob a Res. CONTRAN nº 1.015/2024 (V10, +1 t no PBT/PBTC e eixo dianteiro de 7 t para gás/biometano), a perda líquida pode ser zerada em combinações enquadradas (editável até 0 kg).",
         "min": -1200.0,
         "max": 0.0,
         "step": 50.0
@@ -431,7 +431,7 @@
         "unit": "kg",
         "source_id": "V13",
         "badge": "Ilustrativa",
-        "notes": "Estimativa ilustrativa da penalidade líquida de carga útil pela tara do pack de baterias (ex.: Sany SE 588 declara 12,9 t em ordem de marcha em V08, ~2,4 t acima de um cavalo mecânico diesel 6x4 típico) sob a Lei da Balança (V10) sem tolerância especial de PBTC para elétricos (metodologia de penalidade de tara em NREL V13).",
+        "notes": "Estimativa ilustrativa da sobrecarga bruta de tara do pack de baterias frente ao diesel (ex.: Sany SE 588 declara 12,9 t em ordem de marcha em V08, ~2,4 t acima de um cavalo mecânico diesel 6x4 típico; estrutura de tara em NREL V13). A Res. CONTRAN nº 1.015/2024 (alterando a Res. 882/2021, V10, art. 6º §§ 3º–4º) passou a permitir eixo dianteiro de 7 t e acréscimo de +1 t no PBT/PBTC para elétricos e a gás (respeitados limites técnicos do fabricante), o que reduz a perda líquida efetiva para ~1,4 t em combinações enquadradas (valor editável no simulador).",
         "min": -4000.0,
         "max": -1000.0,
         "step": 100.0
