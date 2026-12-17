@@ -79,7 +79,17 @@ describe('processed catalogs parity with simulation parameters', () => {
     const biometano = localPollutantsJson.powertrains.biometano;
     expect(gnv.urban_impact).toContain('80,0%');
     expect(gnv.urban_impact).toContain('64,1%');
-    expect(biometano.urban_impact).toContain('88,6%');
-    expect(biometano.urban_impact).toContain('71,0%');
+    expect(biometano.urban_impact).toContain('80,0%');
+    expect(biometano.urban_impact).toContain('64,1%');
+
+    // GNV and Biometano run in the same Otto-cycle gas engine: local tailpipe pollutants match,
+    // while fossil CO2 differs (biogenic vs. fossil).
+    expect(biometano.nox_g_kwh).toBe(gnv.nox_g_kwh);
+    expect(biometano.nox_g_km).toBe(gnv.nox_g_km);
+    expect(biometano.pm25_g_kwh).toBe(gnv.pm25_g_kwh);
+    expect(biometano.pm25_g_km).toBe(gnv.pm25_g_km);
+    expect(biometano.noise_db).toBe(gnv.noise_db);
+    expect(biometano.methane_ch4_g_km).toBe(gnv.methane_ch4_g_km);
+    expect(biometano.fossil_co2_g_km).toBe(0);
   });
 });

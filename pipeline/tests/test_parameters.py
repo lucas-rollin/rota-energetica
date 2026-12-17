@@ -314,10 +314,19 @@ def test_load_and_validate_new_processed_datasets():
             f"{pt_key} pm_reduction_percent {pt.pm_reduction_percent} != {expected_pm_red}"
         )
 
-    assert "80,0%" in pollutants.powertrains["gnv"].urban_impact
-    assert "64,1%" in pollutants.powertrains["gnv"].urban_impact
-    assert "88,6%" in pollutants.powertrains["biometano"].urban_impact
-    assert "71,0%" in pollutants.powertrains["biometano"].urban_impact
+    gnv_pt = pollutants.powertrains["gnv"]
+    bio_pt = pollutants.powertrains["biometano"]
+    assert "80,0%" in gnv_pt.urban_impact
+    assert "64,1%" in gnv_pt.urban_impact
+    assert "80,0%" in bio_pt.urban_impact
+    assert "64,1%" in bio_pt.urban_impact
+    assert bio_pt.nox_g_kwh == gnv_pt.nox_g_kwh
+    assert bio_pt.nox_g_km == gnv_pt.nox_g_km
+    assert bio_pt.pm25_g_kwh == gnv_pt.pm25_g_kwh
+    assert bio_pt.pm25_g_km == gnv_pt.pm25_g_km
+    assert bio_pt.noise_db == gnv_pt.noise_db
+    assert bio_pt.methane_ch4_g_km == gnv_pt.methane_ch4_g_km
+    assert bio_pt.fossil_co2_g_km == 0.0
 
 
 def test_parameters_match_computed_defaults(tmp_path: Path):
