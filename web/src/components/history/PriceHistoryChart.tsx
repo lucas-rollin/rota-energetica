@@ -381,14 +381,16 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         <p>
           <strong>Eletricidade A4 Verde:</strong> tarifa homologada da ANEEL para a CELESC
           em média tensão, somando energia fora de ponta e demanda de 400 kW amortizada em
-          40 MWh/mês, com ICMS histórico de SC e PIS/COFINS de 5,5%, sem bandeiras
-          tarifárias.
+          40 MWh/mês, com ICMS histórico de SC e PIS/COFINS efetivo de 5,5% sem ICMS na
+          base, sem bandeiras tarifárias.
         </p>
         <p>
-          <strong>Conversão para R$/km e R$/MJ:</strong> aplica os consumos ativos no
-          simulador, considerando apenas energia, sem ARLA ou manutenção: Diesel{' '}
-          {formatNumber(dieselConsumption, 2)} km/L, GNV {formatNumber(gnvConsumption, 2)}{' '}
-          km/m³ e Elétrico {formatNumber(eletricoBaseConsumption, 2)} km/kWh com{' '}
+          <strong>Conversão para R$/km e R$/MJ:</strong> a visão em R$/MJ divide o preço
+          nominal pelo poder calorífico inferior de cada combustível no BEN/EPE. Já a
+          visão em R$/km aplica apenas o consumo energético ativo no simulador, sem ARLA
+          ou manutenção: Diesel {formatNumber(dieselConsumption, 2)} km/L, GNV{' '}
+          {formatNumber(gnvConsumption, 2)} km/m³ e Elétrico{' '}
+          {formatNumber(eletricoBaseConsumption, 2)} km/kWh com{' '}
           {Math.round(eletricoChargeEfficiency * 100)}% de eficiência de recarga. Séries
           passadas não projetam preços futuros.
         </p>

@@ -595,10 +595,10 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                         Sensibilidade (Tornado)
                       </h3>
                       <p className="text-base-content/75 leading-relaxed">
-                        Varia uma premissa por vez em torno do cenário ativo (±20%
-                        energia/consumo, ±15% aquisição, ±15 p.p. residual, ±3 p.p. taxa e
-                        ±25% rodagem), medindo o deslocamento na diferença de TCO frente
-                        ao Diesel.
+                        Varia uma premissa por vez em torno do cenário ativo (±20% diesel,
+                        energia da alternativa, aquisição, manutenção e rodagem, ±15 p.p.
+                        residual e ±3 p.p. taxa de desconto), medindo o deslocamento na
+                        diferença de TCO frente ao Diesel.
                       </p>
                     </div>
                   </section>

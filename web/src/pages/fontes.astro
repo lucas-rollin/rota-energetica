@@ -75,7 +75,7 @@ const vehicleFieldLabels: Record<string, string> = {
   maintenance_cost_per_km: 'Custo de manutenção e pneus',
   residual_value_ratio: 'Fração de valor residual',
   charging_efficiency: 'Eficiência de recarga (rede-bateria)',
-  arla_consumption_ratio: 'Consumo de ARLA 32 (% diesel)',
+  arla_consumption_ratio: 'Consumo de ARLA 32 (L/L de diesel)',
   payload_penalty_kg: 'Impacto na carga útil (Lei da Balança)',
   infrastructure_capex_base: 'CAPEX de infraestrutura na base (opcional)',
 };
@@ -128,9 +128,9 @@ paramRows.push(
       value: Number(resolveBiomethaneConsumption(paramsData).toFixed(2)),
       unit: 'km/m³',
       source_id: 'V11',
-      badge: 'Adaptada',
+      badge: 'Ilustrativa',
       notes:
-        'Derivado de gnv.consumption × (biometano.energy_density / gnv.energy_density)',
+        'Derivado de gnv.consumption (V11) × (biometano.energy_density / gnv.energy_density, E08)',
     },
   }
 );

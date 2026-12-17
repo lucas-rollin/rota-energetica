@@ -101,8 +101,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
     },
     {
       id: 'V13',
-      context:
-        'Perfis operacionais 2×2, penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
+      context: 'Penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
     },
     {
       id: 'V10',
@@ -134,13 +133,14 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
       <p>
         <strong>Operação e energia:</strong> considera energia, manutenção/pneus e ARLA 32
         no Diesel, com compra à vista e preços constantes em termos reais. No elétrico, o
-        consumo padrão de 0,80 km/kWh já desconta perdas de recarga na tomada e equivale a
-        cerca de 376 km úteis no pack de 588 kWh.
+        consumo padrão de 0,80 km/kWh refere-se à bateria, cerca de 376 km úteis no pack
+        de 588 kWh, e recebe 90% de eficiência de recarga até chegar a 0,72 km/kWh na
+        tomada.
       </p>
       <p>
         <strong>Garagem e infraestrutura:</strong> o elétrico usa tarifa ANEEL A4 Verde em
         base própria para cerca de 3 caminhões por carregador de 400 kW; com 1 veículo
-        dedicado, sobe para cerca de R$ 1,40/kWh. Em <em>Garagem SC TG6</em>, o GNV adota
+        dedicado, sobe para cerca de R$ 1,38/kWh. Em <em>Garagem SC TG6</em>, o GNV adota
         tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20
         veículos.
       </p>
@@ -154,12 +154,12 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         <strong>Custos indiretos e carga útil:</strong> paradas em rota e perda de carga
         útil ficam fora do TCO base para isolar o custo direto sem arbitrar taxas de
         parada ou ocupação de frete. Pela Res. CONTRAN 1.015/2024, caminhões a gás e
-        elétricos ganharam eixo dianteiro de 7 t e +1 t no PBT/PBTC, absorvendo o peso
-        extra do gás e reduzindo a perda líquida do elétrico para cerca de 1,4 t.
+        elétricos ganharam eixo dianteiro de 7 t e +1 t no PBT/PBTC, levando os padrões de
+        perda líquida para 0 kg no gás e -1.400 kg no elétrico.
       </p>
       <p>
         <strong>Sensibilidade:</strong> o gráfico tornado varia uma premissa por vez
-        frente ao Diesel e calcula o ponto de empate das variáveis lineares.
+        frente ao Diesel e calcula o ponto de empate de cada variável testada.
       </p>
       <div className="bg-base-200/40 border-base-300/60 rounded-lg border p-2.5">
         <strong>Limitações:</strong>

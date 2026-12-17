@@ -11,7 +11,7 @@ export const METHODOLOGY_LIMITATIONS = [
   {
     id: 2,
     title: '2. Preços Públicos e Tarifas Reguladas',
-    body: 'Baseados em médias de bomba ANP e tarifas reguladas de garagem. Podem divergir de diesel a granel TRR, mercado livre, contratos diretos e créditos tributários.',
+    body: 'Baseados em medianas de bomba ANP e tarifas reguladas de garagem. Podem divergir de diesel a granel TRR, mercado livre, contratos diretos e créditos tributários.',
   },
   {
     id: 3,
@@ -26,7 +26,7 @@ export const METHODOLOGY_LIMITATIONS = [
   {
     id: TCO_BOUNDARY_LIMITATION_ID,
     title: '5. Fronteira do TCO',
-    body: 'O TCO base exclui infraestrutura própria opcional, energia de compressão no GNV, troca intermediária de baterias em horizontes longos, financiamento, seguros e impostos.',
+    body: 'O TCO base exclui infraestrutura própria opcional, energia de compressão no GNV, troca intermediária de baterias em horizontes longos, financiamento, seguros, IPVA e tributos sobre a renda.',
   },
   {
     id: 6,
