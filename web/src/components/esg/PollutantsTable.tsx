@@ -32,9 +32,11 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
   targetFuel,
   dieselBlendLabel,
 }) => {
-  const noxLimitGKwh = pollutantsData.legal_limits_whtc.nox_g_kwh || 0.4;
+  const noxLimitGKwh = pollutantsData.legal_limits_whtc.nox_g_kwh || 0.46;
   const pmLimitMgKwh = (pollutantsData.legal_limits_whtc.pm_g_kwh || 0.01) * 1000;
   const ch4SlipLimitGKwh = pollutantsData.legal_limits_whtc.ch4_slip_g_kwh || 0.5;
+  const dieselNoxGKwh = pollutantsData.powertrains.diesel?.nox_g_kwh ?? 0;
+  const dieselPmMgKwh = (pollutantsData.powertrains.diesel?.pm25_g_kwh ?? 0) * 1000;
   const dieselNoiseDb = pollutantsData.powertrains.diesel?.noise_db ?? 78.5;
 
   const rows = FUEL_ORDER.map((id) => ({
@@ -62,7 +64,9 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
             context="Limites legais PROCONVE P8 / Euro VI (CONAMA 490/2018)"
           />
         </div>
-        <span className="text-base-content/75 text-xs">Barras vs. teto legal WHTC</span>
+        <span className="text-base-content/75 text-xs">
+          Referências ilustrativas · barras vs. teto legal WHTC
+        </span>
       </div>
 
       <div className="overflow-x-auto">
@@ -80,7 +84,7 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                 NOx g/kWh
               </th>
               <th scope="col" className="px-2 py-2 text-right font-semibold">
-                MP2,5 mg/kWh
+                MP mg/kWh
               </th>
               <th scope="col" className="px-2 py-2 text-right font-semibold">
                 Ruído dB
@@ -98,6 +102,12 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
               const pmMgKwh = p.pm25_g_kwh * 1000;
               const noxPct = (p.nox_g_kwh / noxLimitGKwh) * 100;
               const pmPct = (pmMgKwh / pmLimitMgKwh) * 100;
+              const noxReductionPct =
+                dieselNoxGKwh > 0
+                  ? ((dieselNoxGKwh - p.nox_g_kwh) / dieselNoxGKwh) * 100
+                  : 0;
+              const pmReductionPct =
+                dieselPmMgKwh > 0 ? ((dieselPmMgKwh - pmMgKwh) / dieselPmMgKwh) * 100 : 0;
               const noiseDiff = p.noise_db - dieselNoiseDb;
 
               return (
@@ -132,9 +142,9 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                     <span className={p.nox_g_kwh === 0 ? 'text-success' : ''}>
                       {formatNumber(p.nox_g_kwh, 2)}
                     </span>
-                    {!isDiesel && p.nox_reduction_percent > 0 && (
+                    {!isDiesel && noxReductionPct > 0 && (
                       <span className="text-success block text-xs font-semibold">
-                        -{formatNumber(p.nox_reduction_percent, 0)}%
+                        -{formatNumber(noxReductionPct, 0)}%
                       </span>
                     )}
                     <MiniBar
@@ -148,9 +158,9 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
                     <span className={pmMgKwh === 0 ? 'text-success' : ''}>
                       {formatNumber(pmMgKwh, 1)}
                     </span>
-                    {!isDiesel && p.pm_reduction_percent > 0 && (
+                    {!isDiesel && pmReductionPct > 0 && (
                       <span className="text-success block text-xs font-semibold">
-                        -{formatNumber(p.pm_reduction_percent, 0)}%
+                        -{formatNumber(pmReductionPct, 0)}%
                       </span>
                     )}
                     <MiniBar
@@ -187,10 +197,12 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
       </div>
 
       <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
-        Tetos P8 (CONAMA 490/2018): NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh · MP ≤{' '}
-        {formatNumber(pmLimitMgKwh, 1)} mg/kWh · CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)}{' '}
-        g/kWh. CH₄ (g/km) é referência de escapamento fora do inventário WtW; ruído em
-        escala logarítmica (-10 dB ≈ metade do som percebido).
+        Valores por propulsão são referências ilustrativas comparadas aos tetos WHTC de
+        escapamento da CONAMA 490/2018: NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh, MP ≤{' '}
+        {formatNumber(pmLimitMgKwh, 1)} mg/kWh e CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)}{' '}
+        g/kWh. O elétrico zera o escapamento, restando partículas de pneus e freios; CH₄
+        em g/km fica separado do WtW; ruído em dB tem escala logarítmica e regulação
+        própria fora da CONAMA 490/2018.
       </p>
     </div>
   );

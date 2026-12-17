@@ -140,11 +140,11 @@ export const WtwChart: React.FC<WtwChartProps> = ({
 
       {unit === 'km' ? (
         <p className="text-base-content/75 mt-4 text-xs leading-relaxed">
-          <strong className="text-base-content">GNV fóssil vs. Diesel B (WtW):</strong> o
-          biodiesel no Diesel B, o <em>upstream</em> do gás e o ciclo Otto (
-          {gnvEnergyPenaltyPct >= 0 ? '+' : ''}
+          <strong className="text-base-content">GNV fóssil vs. Diesel B (WtW):</strong> na
+          referência padrão, o biodiesel no Diesel B, o <em>upstream</em> do gás e o ciclo
+          Otto ({gnvEnergyPenaltyPct >= 0 ? '+' : ''}
           {formatNumber(gnvEnergyPenaltyPct, 0)}% em MJ/km) anulam o ganho de CO₂ do GNV
-          fóssil, o ganho imediato está nos poluentes locais ao lado, e a descarbonização
+          fóssil; o ganho imediato está nos poluentes locais ao lado, e a descarbonização
           climática ocorre ao abastecer com Biometano.
         </p>
       ) : (

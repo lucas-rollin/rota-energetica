@@ -32,7 +32,7 @@ const SCOPES: Record<Scope, { label: string; legend: string; theme: FuelThemeCon
 };
 
 const OVERVIEW_TIP =
-  'Classificação no GHG Protocol (base WtW): separa emissões fósseis diretas da frota (Escopo 1) das indiretas na rede elétrica (Escopo 2) ou produção do combustível (Escopo 3).';
+  'Alocação educacional em base WtW inspirada no GHG Protocol: separa emissões fósseis diretas da frota (Escopo 1) das indiretas na rede elétrica (Escopo 2) ou produção do combustível (Escopo 3). Não substitui inventário corporativo auditado.';
 
 const FUEL_SCOPE: Record<AlternativeId, Scope> = {
   diesel: 1,
@@ -44,18 +44,18 @@ const FUEL_SCOPE: Record<AlternativeId, Scope> = {
 const TAKEAWAY: Record<EsgTargetFuel, { title: string; body: string; tag: string }> = {
   biometano: {
     title: 'Zera o CO₂ fóssil no Escopo 1',
-    body: 'Combustão de CO₂ biogênico é neutra no inventário; emissões de produção e compressão migram para o Escopo 3. Escorregamento residual de CH₄ no escapamento é listado nos poluentes locais e não entra no Escopo 1 WtW.',
-    tag: 'Elegível para metas SBTi de Escopo 1',
+    body: 'Combustão de CO₂ biogênico é neutra no inventário; emissões de produção e compressão migram para o Escopo 3. Escorregamento residual de CH₄ no escapamento é listado nos poluentes locais e não é somado ao Escopo 1 WtW.',
+    tag: 'Reduz CO₂ fóssil no Escopo 1 (com rastreabilidade)',
   },
   eletrico: {
     title: 'Zera o CO₂ fóssil no Escopo 1',
-    body: 'Emissão zero no escapamento; a geração elétrica do SIN é reportada no Escopo 2.',
-    tag: 'Zerável no Escopo 2 via I-REC ou PPA',
+    body: 'Emissão zero no escapamento; a eletricidade do SIN em base WtW MOVER/EPE, já incluindo perdas de rede, é exibida no Escopo 2.',
+    tag: 'Zerável no Escopo 2 market-based via I-REC ou PPA',
   },
   gnv: {
     title: 'Mantém carga fóssil no Escopo 1',
-    body: 'Combustível fóssil permanece integralmente no inventário direto da frota, sem ganho frente ao Diesel.',
-    tag: 'Não abate metas de Escopo 1',
+    body: 'Combustível fóssil permanece integralmente no inventário direto da frota; na base padrão com Diesel B15 não gera redução de CO₂e WtW.',
+    tag: 'Permanece no Escopo 1 fóssil',
   },
 };
 
@@ -82,7 +82,15 @@ export const ScopeBreakdown: React.FC<ScopeBreakdownProps> = ({
   const scope1AfterTon = zeroesScope1 ? 0 : targetTon;
   const statusCls = zeroesScope1 ? 'text-success' : 'text-warning';
   const StatusIcon = zeroesScope1 ? CheckCircle2 : AlertTriangle;
-  const takeaway = TAKEAWAY[targetFuel];
+  const gnvReducesVsDiesel = annualTonByFuel.gnv < annualTonByFuel.diesel;
+  const takeaway =
+    targetFuel === 'gnv' && gnvReducesVsDiesel
+      ? {
+          title: 'Reduz CO₂e, mas mantém Escopo 1 fóssil',
+          body: 'Com as premissas editadas, o GNV emite menos que o Diesel, mas segue como combustível fóssil no inventário direto da frota.',
+          tag: 'Permanece no Escopo 1 fóssil',
+        }
+      : TAKEAWAY[targetFuel];
 
   return (
     <div className="bg-base-100 border-base-300/70 rounded-xl border p-4">
