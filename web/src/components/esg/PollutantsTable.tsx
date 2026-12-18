@@ -196,13 +196,11 @@ export const PollutantsTable: React.FC<PollutantsTableProps> = ({
         </table>
       </div>
 
-      <p className="border-base-300/60 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
-        Valores por propulsão são referências ilustrativas comparadas aos tetos WHTC de
-        escapamento da CONAMA 490/2018: NOx ≤ {formatNumber(noxLimitGKwh, 2)} g/kWh, MP ≤{' '}
-        {formatNumber(pmLimitMgKwh, 1)} mg/kWh e CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)}{' '}
-        g/kWh. O elétrico zera o escapamento, restando partículas de pneus e freios; CH₄
-        em g/km fica separado do WtW; ruído em dB tem escala logarítmica e regulação
-        própria fora da CONAMA 490/2018.
+      <p className="border-base-300/75 text-base-content/75 mt-3 border-t pt-2.5 text-xs leading-relaxed">
+        Tetos de escapamento WHTC da CONAMA 490/2018: NOx ≤{' '}
+        {formatNumber(noxLimitGKwh, 2)} g/kWh, MP ≤ {formatNumber(pmLimitMgKwh, 1)} mg/kWh
+        e CH₄ ≤ {formatNumber(ch4SlipLimitGKwh, 1)} g/kWh. Escapamento apenas; ruído segue
+        norma própria.
       </p>
     </div>
   );
