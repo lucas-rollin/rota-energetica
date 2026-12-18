@@ -271,8 +271,10 @@ test.describe('Rota Energética E2E smoke suite', () => {
 
     // Horizon >= 7 years displays BEV battery caveat with cumulative km and V13 source
     await page.getByRole('button', { name: '7a', exact: true }).click();
-    await expect(page.locator('#simulador')).toContainText('Ressalva para baterias');
-    await expect(page.locator('#simulador')).toContainText('km acumulados');
+    await expect(page.locator('#simulador')).toContainText(
+      'Baterias (7 anos · 840.000 km):'
+    );
+    await expect(page.locator('#simulador')).toContainText('troca do pack');
     await expect(page.locator('#simulador')).toContainText('V13');
 
     // Guided fleet setup wizard lives in the Simulator header (outside the sidebar) and applies cleanly
@@ -405,7 +407,8 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(methodology).toContainText('Finalidade Educacional');
 
     // Open TCO calculation modal from header button (starts in compact mode)
-    await page.getByRole('button', { name: 'Como calculamos' }).click();
+    const simulatorSection = page.locator('#simulador');
+    await simulatorSection.getByRole('button', { name: 'Como calculamos' }).click();
     const calcDialog = page.locator('dialog[open]', {
       has: page.locator('#tco-calculation-modal-title'),
     });
@@ -429,7 +432,7 @@ test.describe('Rota Energética E2E smoke suite', () => {
     // Result cards remain uncluttered without per-card "Ver cálculo" buttons;
     // re-opening via header resets to compact mode and allows switching fuels inside the modal
     await expect(cardsRegion.getByRole('button', { name: /Ver cálculo/ })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Como calculamos' }).click();
+    await simulatorSection.getByRole('button', { name: 'Como calculamos' }).click();
     await expect(calcDialog).toBeVisible();
     await expect(
       calcDialog.getByRole('button', { name: 'Resumo', exact: true })
