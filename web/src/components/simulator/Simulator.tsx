@@ -189,14 +189,11 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           />
           <p className="text-base-content/85 leading-relaxed">
             <strong>
-              Ressalva para baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}{' '}
-              · {formatNumber(totalDistanceKm, 0)} km acumulados):
+              Baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'} ·{' '}
+              {formatNumber(totalDistanceKm, 0)} km):
             </strong>{' '}
-            o TCO base não modela recondicionamento nem troca intermediária do pack
-            elétrico. Em horizontes longos ou alta rodagem acumulada, a degradação pode
-            superar a garantia de fábrica conforme química da célula e regime de recarga
-            rápida. Teste esse risco ajustando o valor residual ou a manutenção do
-            Elétrico.{' '}
+            TCO base não inclui recondicionamento ou troca do pack; conforme química e
+            recarga rápida, simule degradação no residual ou manutenção do Elétrico.{' '}
             <SourceRef
               id="V13"
               context="Limitação de fronteira de degradação/troca de baterias em TCO de pesados (NREL/TP-5400-71796, §2.3.2 e §6)"
@@ -206,17 +203,15 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         </div>
       )}
 
-      <p className="text-base-content/75 -mt-2 flex items-start gap-1.5 text-xs leading-relaxed">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <p className="text-base-content/75 -mt-2 flex items-start gap-1.5 text-xs leading-relaxed sm:items-center">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:mt-0" aria-hidden="true" />
         <span>
-          Estimativas educacionais e ilustrativas, não recomendação de investimento.{' '}
+          Estimativas educacionais, não recomendação de investimento.{' '}
           {hasInfrastructureCapex
-            ? 'Inclui o CAPEX de infraestrutura na base informado (diluído na frota); '
-            : 'Excluem infraestrutura própria (disponível como campo opcional), '}
-          {payloadOptions.enabled
-            ? 'inclui penalidade de carga útil no TCO (método Buy, NREL V13); '
-            : ''}
-          exclui energia elétrica de compressão no GNV, reforço de rede e financiamento.{' '}
+            ? 'Inclui infraestrutura na base; sem '
+            : 'Sem infraestrutura própria, '}
+          energia de compressão no GNV, reforço de rede ou financiamento
+          {payloadOptions.enabled ? '; inclui carga útil' : ''}.{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}
