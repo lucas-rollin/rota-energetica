@@ -6,6 +6,7 @@ import type { SimulationParameters } from '../types/parameters';
 import {
   calculateAnnuityDiscountFactor,
   calculateDelta,
+  calculateDepotPower,
   calculateDieselBBlendEnergyShares,
   calculateDieselBBlendIntensity,
   calculateDieselPaybackCrossovers,
@@ -327,6 +328,16 @@ describe('Calculator Engine Unit Tests', () => {
       const exp = case5.expected;
 
       const goldenParams: SimulationParameters = structuredClone(defaultParams);
+      // Explicitly zero depot infrastructure CAPEX so vehicle-only golden vectors stay
+      // decoupled from any future changes in data/parameters.json defaults.
+      for (const alt of ['diesel', 'gnv', 'biometano', 'eletrico'] as const) {
+        if (goldenParams.vehicles[alt].infrastructure_capex_base) {
+          goldenParams.vehicles[alt].infrastructure_capex_base!.value = 0;
+        }
+        if (goldenParams.vehicles[alt].infrastructure_capex_per_vehicle) {
+          goldenParams.vehicles[alt].infrastructure_capex_per_vehicle!.value = 0;
+        }
+      }
       goldenParams.general.annual_distance_km.value = inp.annual_distance_km;
       goldenParams.general.horizon_years.value = inp.horizon_years;
       goldenParams.general.discount_rate.value = inp.discount_rate;
@@ -601,6 +612,14 @@ describe('Calculator Engine Unit Tests', () => {
       const busGoldenParams = structuredClone(
         resolveSegmentParameters(defaultParams, 'bus')
       );
+      for (const alt of ['diesel', 'gnv', 'biometano', 'eletrico'] as const) {
+        if (busGoldenParams.vehicles[alt].infrastructure_capex_base) {
+          busGoldenParams.vehicles[alt].infrastructure_capex_base!.value = 0;
+        }
+        if (busGoldenParams.vehicles[alt].infrastructure_capex_per_vehicle) {
+          busGoldenParams.vehicles[alt].infrastructure_capex_per_vehicle!.value = 0;
+        }
+      }
       busGoldenParams.general.annual_distance_km.value = binp.annual_distance_km;
       busGoldenParams.general.horizon_years.value = binp.horizon_years;
       busGoldenParams.general.discount_rate.value = binp.discount_rate;
@@ -703,6 +722,122 @@ describe('Calculator Engine Unit Tests', () => {
       expect(crossovers).toHaveLength(1);
       expect(crossovers[0].id).toBe('gnv');
       expect(crossovers[0].years).toBeCloseTo(bexp.gnv.payback_years_vs_diesel, 6);
+
+      // Verify 120-bus depot golden vector (two-part CAPEX I_unit + I_base / N + MW sizer)
+      const depotCase = goldenVectorsJson.bus_depot_120_10y;
+      const dinp = depotCase.inputs;
+      const dexp = depotCase.expected;
+      const depotParams = structuredClone(busGoldenParams);
+      depotParams.general.depot_charging_window_hours!.value =
+        dinp.depot_charging_window_hours;
+      depotParams.vehicles.gnv.energy_price.value = dinp.gnv.energy_price;
+      depotParams.vehicles.gnv.infrastructure_capex_per_vehicle!.value =
+        dinp.gnv.infrastructure_capex_per_vehicle;
+      depotParams.vehicles.gnv.infrastructure_capex_base!.value =
+        dinp.gnv.infrastructure_capex_base;
+      depotParams.vehicles.biometano.energy_price.value = dinp.biometano.energy_price;
+      depotParams.vehicles.biometano.infrastructure_capex_per_vehicle!.value =
+        dinp.biometano.infrastructure_capex_per_vehicle;
+      depotParams.vehicles.biometano.infrastructure_capex_base!.value =
+        dinp.biometano.infrastructure_capex_base;
+      depotParams.vehicles.eletrico.infrastructure_capex_per_vehicle!.value =
+        dinp.eletrico.infrastructure_capex_per_vehicle;
+      depotParams.vehicles.eletrico.infrastructure_capex_base!.value =
+        dinp.eletrico.infrastructure_capex_base;
+
+      const depotRes = simulate(depotParams, dinp.fleet_size);
+      expect(depotRes.gnv.tcoBreakdown.infrastructureCapex).toBeCloseTo(
+        dexp.gnv.infrastructure_capex_per_vehicle,
+        4
+      );
+      expect(depotRes.gnv.tco).toBeCloseTo(dexp.gnv.tco, 4);
+      expect(depotRes.gnv.levelizedCostPerKm).toBeCloseTo(
+        dexp.gnv.levelized_cost_per_km,
+        6
+      );
+      expect(depotRes.biometano.tcoBreakdown.infrastructureCapex).toBeCloseTo(
+        dexp.biometano.infrastructure_capex_per_vehicle,
+        4
+      );
+      expect(depotRes.biometano.tco).toBeCloseTo(dexp.biometano.tco, 4);
+      expect(depotRes.biometano.levelizedCostPerKm).toBeCloseTo(
+        dexp.biometano.levelized_cost_per_km,
+        6
+      );
+      expect(depotRes.eletrico.tcoBreakdown.infrastructureCapexUnit).toBeCloseTo(
+        dexp.eletrico.infrastructure_capex_unit,
+        4
+      );
+      expect(
+        depotRes.eletrico.tcoBreakdown.infrastructureCapexFixedPerVehicle
+      ).toBeCloseTo(dexp.eletrico.infrastructure_capex_fixed_per_vehicle, 4);
+      expect(depotRes.eletrico.tcoBreakdown.infrastructureCapex).toBeCloseTo(
+        dexp.eletrico.infrastructure_capex_per_vehicle,
+        4
+      );
+      expect(depotRes.eletrico.tco).toBeCloseTo(dexp.eletrico.tco, 4);
+      expect(depotRes.eletrico.levelizedCostPerKm).toBeCloseTo(
+        dexp.eletrico.levelized_cost_per_km,
+        6
+      );
+
+      const depotCum = calculateYearlyCumulativeCosts(
+        depotRes,
+        depotParams,
+        dinp.fleet_size
+      );
+      expect(depotCum.seriesData.eletrico[0]).toBeCloseTo(
+        dexp.eletrico.fleet_cumulative_year0,
+        2
+      );
+      expect(depotCum.seriesData.eletrico[10]).toBeCloseTo(
+        dexp.eletrico.fleet_cumulative_year10,
+        2
+      );
+      const depotCrossovers = calculateDieselPaybackCrossovers(depotCum.seriesData, 10, [
+        { id: 'diesel', name: 'Diesel B15' },
+        { id: 'gnv', name: 'GNV' },
+        { id: 'biometano', name: 'Biometano' },
+        { id: 'eletrico', name: 'Elétrico' },
+      ]);
+      expect(depotCrossovers.map((c) => c.id)).toEqual(['gnv', 'biometano']);
+      expect(depotCrossovers[0].years).toBeCloseTo(dexp.gnv.payback_years_vs_diesel, 6);
+      expect(depotCrossovers[1].years).toBeCloseTo(
+        dexp.biometano.payback_years_vs_diesel,
+        6
+      );
+
+      const depotPower = calculateDepotPower(depotParams, dinp.fleet_size);
+      expect(depotPower.bevDailyEnergyMwh).toBeCloseTo(
+        dexp.depot_power.bev_daily_energy_mwh,
+        6
+      );
+      expect(depotPower.bevRequiredPowerMw).toBeCloseTo(
+        dexp.depot_power.bev_required_power_mw,
+        6
+      );
+      expect(depotPower.gasCompressionPowerMw).toBeCloseTo(
+        dexp.depot_power.gas_compression_power_mw,
+        6
+      );
+      expect(depotPower.gridTier).toBe(dexp.depot_power.grid_tier);
+    });
+
+    it('rejects mixing legacy infrastructureCapexPerVehicle with split infrastructure fields in calculateTco', () => {
+      expect(() =>
+        calculateTco({
+          vehiclePurchasePrice: 1_800_000,
+          infrastructureCapexPerVehicle: 100_000,
+          infrastructureCapexUnit: 50_000,
+          residualValueRatio: 0.35,
+          annualDistanceKm: 120_000,
+          horizonYears: 5,
+          discountRate: 0.1,
+          energyCostPerKm: 1.25,
+          arlaCostPerKm: 0,
+          maintenanceCostPerKm: 0.5,
+        })
+      ).toThrow(/Cannot combine legacy infrastructureCapexPerVehicle/);
     });
 
     it('allocates two-part depot infrastructure CAPEX (I_unit + I_base / N) accurately without residual value', () => {

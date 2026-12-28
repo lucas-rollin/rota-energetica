@@ -388,7 +388,7 @@ describe('useSimulationState', () => {
     expect(state.fleetSize).toBe(1);
 
     // 1-click electric depot reference updates both I_unit and I_base atomically
-    state.handleApplyElectricDepotReference(615_000, 35_000_000);
+    state.handleApplyElectricDepotReference(615_000, 36_000_000);
     state = useTestSimState();
     expect(state.activePresetId).toBe('custom');
     expect(state.hasInfrastructureCapex).toBe(true);
@@ -396,8 +396,26 @@ describe('useSimulationState', () => {
       615_000
     );
     expect(state.params.vehicles.eletrico.infrastructure_capex_base?.value).toBe(
-      35_000_000
+      36_000_000
     );
+
+    // Reverting charging window back to default on clean fleet=1 restores 'default' preset
+    state.handleResetAll();
+    state = useTestSimState();
+    state.handleGeneralChange('depot_charging_window_hours', 4);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('custom');
+    state.handleGeneralChange('depot_charging_window_hours', 6);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('default');
+
+    // Zeroing BEV infra on clean fleet=1 also restores 'default' preset
+    state.handleApplyElectricDepotReference(615_000, 0);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('custom');
+    state.handleApplyElectricDepotReference(0, 0);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('default');
 
     // handleResetAll in bus mode restores bus defaults
     state.handleResetAll();

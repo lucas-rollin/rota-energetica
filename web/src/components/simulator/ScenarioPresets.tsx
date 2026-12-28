@@ -1,5 +1,9 @@
 import React from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import {
+  BUS_BEV_INFRA_UNIT_REF,
+  getIllustrativeBevDepotCapex,
+} from '../../lib/calc/depotPower';
 import type { SimulationParameters, VehicleSegmentId } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 
@@ -10,8 +14,12 @@ export const AGRO_BIOMETHANE_PRICE = 3.2;
 export const BUS_BRT_ANNUAL_KM = 105_000;
 export const BUS_MUNICIPAL_BIOMETHANE_PRICE = 3.5;
 export const BUS_DEPOT_120_FLEET_SIZE = 120;
-export const BUS_DEPOT_120_BEV_UNIT_CAPEX = 615_000;
-export const BUS_DEPOT_120_BEV_FIXED_CAPEX = 36_000_000;
+export const BUS_DEPOT_120_BEV_UNIT_CAPEX = BUS_BEV_INFRA_UNIT_REF;
+export const BUS_DEPOT_120_BEV_FIXED_CAPEX = getIllustrativeBevDepotCapex(
+  'bus',
+  'hv_required',
+  BUS_DEPOT_120_FLEET_SIZE
+).fixedCapex;
 export const BUS_DEPOT_120_GAS_FIXED_CAPEX = 6_000_000;
 export const GARAGE_TG6_GNV_PRICE = 3.12;
 export const GARAGE_TG6_INFRA_CAPEX = 1_200_000;
@@ -193,7 +201,7 @@ export const BUS_PRESETS: ScenarioPreset[] = [
     label: 'Garagem 120 un',
     getBadge: () => 'MT/AT',
     description:
-      'Garagem urbana completa de 120 ônibus (~6 MW em 6 h): Elétrico com R$ 615 mil/un + R$ 36 mi subestação AT (I19) vs. GNV TG6 / Biometano municipal com estação de compressão de R$ 6 mi (R$ 50 mil/un, I18).',
+      'Garagem urbana completa de 120 ônibus (~5,9 MW em 6 h): Elétrico com R$ 615 mil/un + R$ 36 mi subestação AT (I20) vs. GNV TG6 / Biometano municipal com estação de compressão de R$ 6 mi (R$ 50 mil/un, I18).',
     recommendedFleetSize: BUS_DEPOT_120_FLEET_SIZE,
     apply: (def) => {
       const p = structuredClone(def);

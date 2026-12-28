@@ -112,7 +112,12 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         {
           id: 'I19',
           context:
-            'Limites de média tensão (2,5–4 MW) e transição para alta tensão em garagens pesadas (ANEEL REN 1.000/2021 / ICCT-ZEBRA)',
+            'Enquadramento regulatório de conexões em média tensão (Grupo A / Subgrupo A4 até 2,5 MW — ANEEL REN 1.000/2021)',
+        },
+        {
+          id: 'I20',
+          context:
+            'Teto operacional de média tensão (~4,0 MW), janela noturna e referências ilustrativas de CAPEX de garagem elétrica (ICCT/ZEBRA, NREL V13 e operação BR)',
         },
       ]
     : [
@@ -174,7 +179,12 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         {
           id: 'I19',
           context:
-            'Limites de média tensão (2,5–4 MW) e transição para alta tensão em garagens pesadas (ANEEL REN 1.000/2021 / ICCT-ZEBRA)',
+            'Enquadramento regulatório de conexões em média tensão (Grupo A / Subgrupo A4 até 2,5 MW — ANEEL REN 1.000/2021)',
+        },
+        {
+          id: 'I20',
+          context:
+            'Teto operacional de média tensão (~4,0 MW), janela noturna e referências ilustrativas de CAPEX de garagem elétrica (ICCT/ZEBRA, NREL V13 e operação BR)',
         },
       ];
 

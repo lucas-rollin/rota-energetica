@@ -923,6 +923,121 @@ def test_golden_vectors_match_normative_formulas():
     )
     assert bexp["eletrico"]["payback_years_vs_diesel"] is None
 
+    # Urban bus 120-vehicle depot golden vector (two-part CAPEX I_unit + I_base / N + MW sizer)
+    depot_case = vectors["bus_depot_120_10y"]
+    dinp = depot_case["inputs"]
+    dexp = depot_case["expected"]
+    fleet_n = dinp["fleet_size"]
+    t_window = dinp["depot_charging_window_hours"]
+
+    dg_infra = (
+        dinp["gnv"]["infrastructure_capex_per_vehicle"]
+        + dinp["gnv"]["infrastructure_capex_base"] / fleet_n
+    )
+    dg_co = (
+        dinp["gnv"]["energy_price"] / bg["consumption"] + bg["maintenance_cost_per_km"]
+    )
+    dg_tco = (
+        bg["vehicle_purchase_price"]
+        + dg_infra
+        + bD * dg_co * bpvifa
+        - bg["residual_value_ratio"] * bg["vehicle_purchase_price"] * ((1 + br) ** -bh)
+    )
+    assert dg_infra == pytest.approx(
+        dexp["gnv"]["infrastructure_capex_per_vehicle"], rel=1e-9
+    )
+    assert dg_tco == pytest.approx(dexp["gnv"]["tco"], rel=1e-9)
+    assert dg_tco / (bD * bpvifa) == pytest.approx(
+        dexp["gnv"]["levelized_cost_per_km"], rel=1e-9
+    )
+
+    db_infra = (
+        dinp["biometano"]["infrastructure_capex_per_vehicle"]
+        + dinp["biometano"]["infrastructure_capex_base"] / fleet_n
+    )
+    db_co = dinp["biometano"]["energy_price"] / bc_bio + bbio["maintenance_cost_per_km"]
+    db_tco = (
+        bbio["vehicle_purchase_price"]
+        + db_infra
+        + bD * db_co * bpvifa
+        - bbio["residual_value_ratio"]
+        * bbio["vehicle_purchase_price"]
+        * ((1 + br) ** -bh)
+    )
+    assert db_infra == pytest.approx(
+        dexp["biometano"]["infrastructure_capex_per_vehicle"], rel=1e-9
+    )
+    assert db_tco == pytest.approx(dexp["biometano"]["tco"], rel=1e-9)
+    assert db_tco / (bD * bpvifa) == pytest.approx(
+        dexp["biometano"]["levelized_cost_per_km"], rel=1e-9
+    )
+
+    # Payback crossovers vs Diesel for GNV and Biomethane in depot_120
+    for key, v0_alt, infra_alt, co_alt in (
+        ("gnv", bg["vehicle_purchase_price"], dg_infra, dg_co),
+        ("biometano", bbio["vehicle_purchase_price"], db_infra, db_co),
+    ):
+        deltas = [
+            bus_cum(v0_alt + infra_alt, co_alt, t)
+            - bus_cum(bd["vehicle_purchase_price"], bco_d, t)
+            for t in range(bh + 1)
+        ]
+        t_cross = next(t for t in range(1, bh + 1) if deltas[t] <= 0)
+        pb = (t_cross - 1) + deltas[t_cross - 1] / (
+            deltas[t_cross - 1] - deltas[t_cross]
+        )
+        assert pb == pytest.approx(dexp[key]["payback_years_vs_diesel"], rel=1e-9)
+
+    de_unit = dinp["eletrico"]["infrastructure_capex_per_vehicle"]
+    de_fixed = dinp["eletrico"]["infrastructure_capex_base"] / fleet_n
+    de_infra = de_unit + de_fixed
+    de_tco = btco_e + de_infra
+    de_fleet_y0 = (
+        fleet_n * (be["vehicle_purchase_price"] + de_unit)
+        + dinp["eletrico"]["infrastructure_capex_base"]
+    )
+    de_fleet_y10 = de_fleet_y0 + fleet_n * bD * bco_e * bpvifa
+    assert de_unit == pytest.approx(
+        dexp["eletrico"]["infrastructure_capex_unit"], rel=1e-9
+    )
+    assert de_fixed == pytest.approx(
+        dexp["eletrico"]["infrastructure_capex_fixed_per_vehicle"], rel=1e-9
+    )
+    assert de_infra == pytest.approx(
+        dexp["eletrico"]["infrastructure_capex_per_vehicle"], rel=1e-9
+    )
+    assert de_tco == pytest.approx(dexp["eletrico"]["tco"], rel=1e-9)
+    assert de_tco / (bD * bpvifa) == pytest.approx(
+        dexp["eletrico"]["levelized_cost_per_km"], rel=1e-9
+    )
+    assert de_fleet_y0 == pytest.approx(
+        dexp["eletrico"]["fleet_cumulative_year0"], rel=1e-9
+    )
+    assert de_fleet_y10 == pytest.approx(
+        dexp["eletrico"]["fleet_cumulative_year10"], rel=1e-9
+    )
+    assert dexp["eletrico"]["payback_years_vs_diesel"] is None
+
+    daily_km = bD / 365.0
+    bev_daily_mwh = (fleet_n * daily_km / bc_rede) / 1000.0
+    bev_mw = bev_daily_mwh / t_window
+    gas_comp_mw = (fleet_n * (daily_km / bc_bio) * 0.15 / 1000.0) / t_window
+    grid_tier = (
+        "hv_required"
+        if bev_mw > 4.0
+        else ("mv_ceiling" if bev_mw > 2.5 else "mv_standard")
+    )
+    assert bev_daily_mwh == pytest.approx(
+        dexp["depot_power"]["bev_daily_energy_mwh"], rel=1e-9
+    )
+    assert bev_mw == pytest.approx(
+        dexp["depot_power"]["bev_required_power_mw"], rel=1e-9
+    )
+    assert gas_comp_mw == pytest.approx(
+        dexp["depot_power"]["gas_compression_power_mw"], rel=1e-9
+    )
+    assert grid_tier == dexp["depot_power"]["grid_tier"]
+
 
 def test_segment_and_physical_parameter_negative_validations():
     """Verify SegmentParameters and SimulationParameters reject invalid segment keys, derived fields, and physical bounds."""

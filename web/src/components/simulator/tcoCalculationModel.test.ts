@@ -148,6 +148,20 @@ describe('buildTcoCalculationBreakdown', () => {
     expect(unpricedBev.depotPower?.gridTier).toBe('hv_required');
     expect(unpricedBev.depotPower?.isHvUnpriced).toBe(true);
 
+    const partialMvParams = structuredClone(busParams);
+    partialMvParams.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 615_000;
+    partialMvParams.vehicles.eletrico.infrastructure_capex_base!.value = 0;
+    const partialMvResults = simulate(partialMvParams, 120);
+    const partialMvBev = buildTcoCalculationBreakdown(
+      partialMvParams,
+      partialMvResults.eletrico,
+      'eletrico',
+      120
+    );
+    // MV bays alone at 5.94 MW must still flag missing HV fixed substation
+    expect(partialMvBev.depotPower?.isHvUnpriced).toBe(true);
+    expect(partialMvBev.depotPower?.isHvMissingOnlyFixedSubstation).toBe(true);
+
     const pricedParams = structuredClone(busParams);
     pricedParams.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 615_000;
     pricedParams.vehicles.eletrico.infrastructure_capex_base!.value = 36_000_000;

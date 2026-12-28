@@ -127,7 +127,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             </div>
             <RangeInput
               min={1}
-              max={100}
+              max={300}
               value={fleetSize}
               onChange={onFleetSizeChange}
               aria-label={segmentMeta.fleetSliderAriaLabel}

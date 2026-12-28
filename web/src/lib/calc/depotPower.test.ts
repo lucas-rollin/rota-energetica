@@ -3,14 +3,14 @@ import defaultParametersJson from '../../../../data/parameters.json';
 import { resolveSegmentParameters } from '../data/parameters';
 import type { SimulationParameters } from '../types/parameters';
 import {
-  BUS_BEV_HV_SUBSTATION_REF,
+  BUS_BEV_HV_SUBSTATION_PER_VEHICLE_REF,
   BUS_BEV_INFRA_UNIT_REF,
   calculateDepotPower,
   classifyDepotGridTier,
   getIllustrativeBevDepotCapex,
   MV_STANDARD_CEILING_MW,
   MV_UPPER_CEILING_MW,
-  TRUCK_BEV_HV_SUBSTATION_REF,
+  TRUCK_BEV_HV_SUBSTATION_PER_VEHICLE_REF,
   TRUCK_BEV_INFRA_UNIT_REF,
 } from './depotPower';
 
@@ -80,11 +80,21 @@ describe('depotPower.ts', () => {
     expect(sambaibaEst.gridTier).toBe('mv_ceiling');
   });
 
-  it('scales inversely with charging window hours and clears unpriced flags when BEV infra is set', () => {
+  it('scales inversely with charging window hours and detects HV missing substation & stale MV substation', () => {
     const params = structuredClone(busDefaults);
     params.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 615_000;
-    params.vehicles.eletrico.infrastructure_capex_base!.value = 35_000_000;
+    params.vehicles.eletrico.infrastructure_capex_base!.value = 0;
 
+    // MV bays priced without HV fixed substation at N=120 (>4 MW) must still flag HV unpriced
+    const missingHvFixed = calculateDepotPower(params, 120, 6);
+    expect(missingHvFixed.gridTier).toBe('hv_required');
+    expect(missingHvFixed.isBevInfraUnpriced).toBe(false);
+    expect(missingHvFixed.isHvUnpriced).toBe(true);
+    expect(missingHvFixed.isHvMissingOnlyFixedSubstation).toBe(true);
+    expect(missingHvFixed.isMvWithStaleFixedSubstation).toBe(false);
+
+    // Adding HV substation clears HV warning at 6h, but triggers stale MV fixed flag when window/fleet drops back to MV
+    params.vehicles.eletrico.infrastructure_capex_base!.value = 36_000_000;
     const sixHours = calculateDepotPower(params, 120, 6);
     const twelveHours = calculateDepotPower(params, 120, 12);
 
@@ -94,28 +104,35 @@ describe('depotPower.ts', () => {
     );
     expect(sixHours.gridTier).toBe('hv_required');
     expect(twelveHours.gridTier).toBe('mv_ceiling');
-    expect(sixHours.bevInfraPerVehicle).toBeCloseTo(615_000 + 35_000_000 / 120, 2);
-    expect(sixHours.bevInfraTotal).toBe(120 * 615_000 + 35_000_000);
+    expect(sixHours.bevInfraPerVehicle).toBeCloseTo(615_000 + 36_000_000 / 120, 2);
+    expect(sixHours.bevInfraTotal).toBe(120 * 615_000 + 36_000_000);
     expect(sixHours.isBevInfraUnpriced).toBe(false);
     expect(sixHours.isHvUnpriced).toBe(false);
+    expect(sixHours.isHvMissingOnlyFixedSubstation).toBe(false);
+    expect(sixHours.isMvWithStaleFixedSubstation).toBe(false);
+    expect(twelveHours.isMvWithStaleFixedSubstation).toBe(true);
   });
 
-  it('returns segment-specific illustrative BEV depot CAPEX references by grid tier', () => {
-    expect(getIllustrativeBevDepotCapex('truck', 'mv_standard')).toEqual({
+  it('returns segment-specific, fleet-scaled illustrative BEV depot CAPEX references by grid tier', () => {
+    expect(getIllustrativeBevDepotCapex('truck', 'mv_standard', 20)).toEqual({
       unitCapex: TRUCK_BEV_INFRA_UNIT_REF,
       fixedCapex: 0,
     });
-    expect(getIllustrativeBevDepotCapex('truck', 'hv_required')).toEqual({
+    expect(getIllustrativeBevDepotCapex('truck', 'hv_required', 60)).toEqual({
       unitCapex: TRUCK_BEV_INFRA_UNIT_REF,
-      fixedCapex: TRUCK_BEV_HV_SUBSTATION_REF,
+      fixedCapex: TRUCK_BEV_HV_SUBSTATION_PER_VEHICLE_REF * 60,
     });
-    expect(getIllustrativeBevDepotCapex('bus', 'mv_ceiling')).toEqual({
+    expect(getIllustrativeBevDepotCapex('bus', 'mv_ceiling', 55)).toEqual({
       unitCapex: BUS_BEV_INFRA_UNIT_REF,
       fixedCapex: 0,
     });
-    expect(getIllustrativeBevDepotCapex('bus', 'hv_required')).toEqual({
+    expect(getIllustrativeBevDepotCapex('bus', 'hv_required', 120)).toEqual({
       unitCapex: BUS_BEV_INFRA_UNIT_REF,
-      fixedCapex: BUS_BEV_HV_SUBSTATION_REF,
+      fixedCapex: BUS_BEV_HV_SUBSTATION_PER_VEHICLE_REF * 120,
+    });
+    expect(getIllustrativeBevDepotCapex('bus', 'hv_required', 300)).toEqual({
+      unitCapex: BUS_BEV_INFRA_UNIT_REF,
+      fixedCapex: BUS_BEV_HV_SUBSTATION_PER_VEHICLE_REF * 300,
     });
   });
 });

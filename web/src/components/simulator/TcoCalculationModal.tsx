@@ -425,9 +425,14 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                       {formatNumber(breakdown.depotPower.bevRequiredPowerMw, 2)} MW
                     </span>{' '}
                     em janela de{' '}
-                    {formatNumber(breakdown.depotPower.chargingWindowHours, 0)} h (acima
-                    do teto de 4,0 MW em média tensão), mas o CAPEX elétrico de garagem
-                    está em R$ 0.
+                    {formatNumber(
+                      breakdown.depotPower.chargingWindowHours,
+                      Number.isInteger(breakdown.depotPower.chargingWindowHours) ? 0 : 1
+                    )}{' '}
+                    h (acima do teto de 4,0 MW em média tensão),{' '}
+                    {breakdown.depotPower.isHvMissingOnlyFixedSubstation
+                      ? 'mas a subestação/ramal fixo de alta tensão (I_base) está em R$ 0.'
+                      : 'mas o CAPEX elétrico de garagem está em R$ 0.'}
                   </p>
                 )}
 

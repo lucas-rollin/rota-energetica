@@ -86,9 +86,9 @@
     "depot_charging_window_hours": {
       "value": 6.0,
       "unit": "h/dia",
-      "source_id": "I19",
+      "source_id": "I20",
       "badge": "Ilustrativa",
-      "notes": "Janela diária concentrada de recarga fora de ponta na garagem/base para estimativa da potência elétrica requerida (MW); padrão de 6 h noturnas (editável de 3 a 12 h)",
+      "notes": "Janela diária concentrada de recarga fora de ponta na garagem/base para estimativa da potência média elétrica requerida (MW); padrão de 6 h noturnas (editável de 3 a 12 h)",
       "min": 3.0,
       "max": 12.0,
       "step": 0.5
@@ -479,9 +479,9 @@
       "infrastructure_capex_base": {
         "value": 0.0,
         "unit": "R$",
-        "source_id": "I02",
+        "source_id": "I20",
         "badge": "Ilustrativa",
-        "notes": "CAPEX fixo compartilhado opcional de reforço de rede, cabine primária, subestação ou ramal subterrâneo de alta tensão na base (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N veículos sem valor residual)",
+        "notes": "CAPEX fixo compartilhado opcional de reforço de rede, cabine primária, subestação ou ramal subterrâneo de alta tensão na base (R$ 0 no padrão para isolar o TCO veicular; ref. ilustrativa AT ~R$ 450 mil/caminhão × N acima de 4 MW em I20; diluído por N veículos sem valor residual)",
         "min": 0.0,
         "max": 250000000.0,
         "step": 100000.0
@@ -489,9 +489,9 @@
       "infrastructure_capex_per_vehicle": {
         "value": 0.0,
         "unit": "R$/veículo",
-        "source_id": "I02",
+        "source_id": "I20",
         "badge": "Ilustrativa",
-        "notes": "CAPEX opcional de carregadores DC, cabeamento e obra civil proporcional por veículo na base (R$ 0 no padrão; somado diretamente à parcela compartilhada I_base / N sem valor residual)",
+        "notes": "CAPEX opcional de carregadores DC, cabeamento e obra civil proporcional por veículo na base (R$ 0 no padrão; ref. ilustrativa MT ~R$ 750 mil/caminhão em I20; somado diretamente à parcela compartilhada I_base / N sem valor residual)",
         "min": 0.0,
         "max": 1500000.0,
         "step": 25000.0
@@ -584,9 +584,9 @@
         "depot_charging_window_hours": {
           "value": 6.0,
           "unit": "h/dia",
-          "source_id": "I19",
+          "source_id": "I20",
           "badge": "Ilustrativa",
-          "notes": "Janela noturna típica de recarga concentrada fora de ponta na garagem urbana para estimativa da potência elétrica requerida (MW); padrão de 6 h de madrugada (editável de 3 a 12 h)",
+          "notes": "Janela noturna típica de recarga concentrada fora de ponta na garagem urbana para estimativa da potência média elétrica requerida (MW); padrão de 6 h de madrugada (editável de 3 a 12 h)",
           "min": 3.0,
           "max": 12.0,
           "step": 0.5
@@ -937,9 +937,9 @@
           "infrastructure_capex_base": {
             "value": 0.0,
             "unit": "R$",
-            "source_id": "I02",
+            "source_id": "I20",
             "badge": "Ilustrativa",
-            "notes": "CAPEX fixo compartilhado opcional de subestação dedicada, reforço de rede ou ramal subterrâneo de alta tensão na garagem (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N ônibus sem valor residual)",
+            "notes": "CAPEX fixo compartilhado opcional de subestação dedicada, reforço de rede ou ramal subterrâneo de alta tensão na garagem (R$ 0 no padrão para isolar o TCO veicular; ref. ilustrativa AT ~R$ 300 mil/ônibus × N acima de 4 MW em I20; diluído por N ônibus sem valor residual)",
             "min": 0.0,
             "max": 250000000.0,
             "step": 100000.0
@@ -947,9 +947,9 @@
           "infrastructure_capex_per_vehicle": {
             "value": 0.0,
             "unit": "R$/veículo",
-            "source_id": "I02",
+            "source_id": "I20",
             "badge": "Ilustrativa",
-            "notes": "CAPEX opcional de carregadores CCS2 DC 130 kW, cabeamento e adaptação de baia proporcional por ônibus na garagem (R$ 0 no padrão; ordens públicas de ~R$ 615 mil/ônibus em média tensão I19; somado a I_base / N sem valor residual)",
+            "notes": "CAPEX opcional de carregadores CCS2 DC 130 kW, cabeamento e adaptação de baia proporcional por ônibus na garagem (R$ 0 no padrão; ordens públicas de ~R$ 615 mil/ônibus em média tensão I20; somado a I_base / N sem valor residual)",
             "min": 0.0,
             "max": 1500000.0,
             "step": 25000.0

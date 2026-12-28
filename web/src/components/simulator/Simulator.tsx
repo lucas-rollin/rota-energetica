@@ -302,12 +302,12 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         <span>
           Estimativas educacionais, não recomendação de investimento.{' '}
           {hasInfrastructureCapex
-            ? 'Inclui infraestrutura na base; sem '
-            : 'Sem infraestrutura própria, '}
-          energia de compressão no GNV, reforço de rede ou financiamento
-          {supportsPayloadPenalty && payloadOptions.enabled
-            ? '; inclui carga útil'
-            : ''}.{' '}
+            ? (effectiveParams.vehicles.eletrico.infrastructure_capex_base?.value ?? 0) >
+              0
+              ? 'Inclui infraestrutura e subestação/ramal na base; sem energia de compressão no GNV ou financiamento'
+              : 'Inclui infraestrutura na base; sem energia de compressão no GNV, reforço de rede ou financiamento'
+            : 'Sem infraestrutura própria, energia de compressão no GNV, reforço de rede ou financiamento'}
+          {supportsPayloadPenalty && payloadOptions.enabled ? '; inclui carga útil' : ''}.{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}

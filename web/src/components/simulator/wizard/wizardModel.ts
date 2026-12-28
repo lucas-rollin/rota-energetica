@@ -116,6 +116,10 @@ export function buildWizardParams(
       defaults.vehicles.gnv.energy_price.source_id;
     next.vehicles.gnv.energy_price.badge = defaults.vehicles.gnv.energy_price.badge;
     next.vehicles.gnv.energy_price.notes = defaults.vehicles.gnv.energy_price.notes;
+    // Switching back to public pump must not leave a hidden gas-station CAPEX on biomethane (e.g. from Garagem 120 un).
+    if (next.vehicles.biometano.infrastructure_capex_base) {
+      next.vehicles.biometano.infrastructure_capex_base.value = 0;
+    }
   }
   if (next.vehicles.gnv.infrastructure_capex_base) {
     next.vehicles.gnv.infrastructure_capex_base.value = Math.max(0, draft.gnvInfraCapex);
