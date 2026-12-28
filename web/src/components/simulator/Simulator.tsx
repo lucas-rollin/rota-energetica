@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
-import { BatteryWarning, Calculator, Info, TriangleAlert, Truck } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import {
+  BatteryWarning,
+  Bus,
+  Calculator,
+  Info,
+  TriangleAlert,
+  Truck,
+} from 'lucide-react';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
-import type { SimulationParameters } from '../../lib/types/parameters';
+import { SEGMENT_META, SEGMENT_ORDER } from '../../lib/theme/segments';
+import type { SimulationParameters, VehicleSegmentId } from '../../lib/types/parameters';
 import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { formatNumber } from '../../lib/utils/format';
 import { withErrorBoundary } from '../common/ErrorBoundary';
@@ -46,7 +54,14 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [calcModalOpen, setCalcModalOpen] = useState(false);
+  const segmentRefs = useRef<Record<VehicleSegmentId, HTMLButtonElement | null>>({
+    truck: null,
+    bus: null,
+  });
   const {
+    segment,
+    segmentDefaults,
+    handleSegmentChange,
     params,
     effectiveParams,
     activePresetId,
@@ -73,6 +88,32 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     handleVehicleReset,
     handleResetAll,
   } = useSimulationState(defaults);
+
+  const isBus = segment === 'bus';
+  const supportsPayloadPenalty = SEGMENT_META[segment].supportsPayloadPenalty;
+  const FleetIcon = isBus ? Bus : Truck;
+  const hasBusSegment = Boolean(defaults.segments?.bus);
+
+  const handleSegmentKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const currentIndex = SEGMENT_ORDER.indexOf(segment);
+    if (currentIndex === -1) return;
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % SEGMENT_ORDER.length;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + SEGMENT_ORDER.length) % SEGMENT_ORDER.length;
+    } else if (e.key === 'Home') {
+      nextIndex = 0;
+    } else if (e.key === 'End') {
+      nextIndex = SEGMENT_ORDER.length - 1;
+    }
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextSeg = SEGMENT_ORDER[nextIndex];
+    handleSegmentChange(nextSeg);
+    segmentRefs.current[nextSeg]?.focus();
+  };
 
   const horizonYears = Math.max(
     1,
@@ -124,15 +165,66 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             aria-haspopup="dialog"
             className="btn btn-primary btn-sm gap-2 font-semibold"
           >
-            <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <FleetIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Configurar minha frota</span>
           </button>
         </div>
       </div>
 
+      {hasBusSegment && (
+        <div className="bg-base-100 border-base-300/70 flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <span
+              id="segment-selector-label"
+              className="text-base-content/75 text-xs font-bold tracking-wider uppercase"
+            >
+              Segmento
+            </span>
+            <span className="text-base-content/70 hidden text-xs md:inline">
+              {SEGMENT_META[segment].subtitle}
+            </span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-labelledby="segment-selector-label"
+            onKeyDown={handleSegmentKeyDown}
+            className="grid grid-cols-2 gap-1.5 sm:inline-flex"
+          >
+            {SEGMENT_ORDER.map((segId) => {
+              const meta = SEGMENT_META[segId];
+              const isSelected = segment === segId;
+              const Icon = segId === 'bus' ? Bus : Truck;
+              return (
+                <button
+                  key={segId}
+                  ref={(el) => {
+                    segmentRefs.current[segId] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => handleSegmentChange(segId)}
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1 ${
+                    isSelected
+                      ? 'border-primary bg-primary text-primary-content'
+                      : 'border-base-300/80 bg-base-100 text-base-content/85 hover:bg-base-200/70'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{meta.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <section aria-label="Cenários Rápidos de Operação">
         <ScenarioPresets
-          defaults={defaults}
+          defaults={segmentDefaults}
+          segment={segment}
           onApplyPreset={handleApplyPreset}
           activePresetId={activePresetId}
         />
@@ -211,7 +303,9 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             ? 'Inclui infraestrutura na base; sem '
             : 'Sem infraestrutura própria, '}
           energia de compressão no GNV, reforço de rede ou financiamento
-          {payloadOptions.enabled ? '; inclui carga útil' : ''}.{' '}
+          {supportsPayloadPenalty && payloadOptions.enabled
+            ? '; inclui carga útil'
+            : ''}.{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}
@@ -226,6 +320,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         <div className="min-w-0 xl:sticky xl:top-18 xl:col-span-4 xl:max-h-[calc(100vh-5.5rem)] xl:overflow-y-auto">
           <FleetTunerSidebar
             params={params}
+            segment={segment}
             fleetSize={fleetSize}
             onFleetSizeChange={handleFleetSizeChange}
             onGeneralChange={handleGeneralChange}
@@ -234,9 +329,13 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             onApplyHistoricalPrices={handleApplyHistoricalPrices}
             residualScenario={residualScenario}
             onResidualScenarioChange={setResidualScenario}
-            payloadOptions={payloadOptions}
-            onPayloadEnabledChange={handlePayloadEnabledChange}
-            onDieselPayloadKgChange={handleDieselPayloadKgChange}
+            payloadOptions={supportsPayloadPenalty ? payloadOptions : undefined}
+            onPayloadEnabledChange={
+              supportsPayloadPenalty ? handlePayloadEnabledChange : undefined
+            }
+            onDieselPayloadKgChange={
+              supportsPayloadPenalty ? handleDieselPayloadKgChange : undefined
+            }
             onResetAll={handleResetAll}
             alteredCount={alteredCount}
             onOpenAdvanced={() => setAdvancedOpen(true)}
@@ -250,6 +349,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 results={results}
                 params={effectiveParams}
                 fleetSize={fleetSize}
+                segment={segment}
               />
 
               <TcoComparisonChart
@@ -257,12 +357,14 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 horizonYears={horizonYears}
                 fleetSize={fleetSize}
                 dieselLabel={dieselLabel}
+                segment={segment}
               />
 
               <PaybackTimelineChart
                 results={results}
                 params={effectiveParams}
                 fleetSize={fleetSize}
+                segment={segment}
               />
 
               <TcoSensitivityCard
@@ -271,13 +373,14 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 fleetSize={fleetSize}
                 dieselLabel={dieselLabel}
                 payloadOptions={payloadOptions}
+                segment={segment}
               />
             </>
           )}
         </div>
       </div>
 
-      <TcoMethodologyNotes parameters={effectiveParams} />
+      <TcoMethodologyNotes parameters={effectiveParams} segment={segment} />
 
       {results && (
         <TcoCalculationModal
@@ -286,6 +389,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           params={effectiveParams}
           results={results}
           fleetSize={fleetSize}
+          segment={segment}
         />
       )}
 
@@ -293,8 +397,9 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
         currentParams={params}
-        defaults={defaults}
+        defaults={segmentDefaults}
         currentFleetSize={fleetSize}
+        segment={segment}
         onApply={handleApplyCustomScenario}
       />
 
@@ -302,7 +407,8 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
         open={advancedOpen}
         onClose={() => setAdvancedOpen(false)}
         params={params}
-        defaults={defaults}
+        defaults={segmentDefaults}
+        segment={segment}
         effectiveDieselCarbonIntensity={results?.diesel.effectiveCarbonIntensity}
         onGeneralChange={handleGeneralChange}
         onGeneralReset={handleGeneralReset}

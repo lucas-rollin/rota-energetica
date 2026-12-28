@@ -1,5 +1,10 @@
 import React from 'react';
-import type { AlternativeId, VehicleParameters } from '../../../lib/types/parameters';
+import { SEGMENT_META } from '../../../lib/theme/segments';
+import type {
+  AlternativeId,
+  VehicleParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import { formatCurrency, formatNumber, formatPercent } from '../../../lib/utils/format';
 import { SourceRef } from '../../common/SourceRef';
 import { ParameterControl } from './ParameterControl';
@@ -8,6 +13,7 @@ interface VehicleParametersPanelProps {
   alternativeId: AlternativeId;
   parameters: VehicleParameters;
   defaultParameters: VehicleParameters;
+  segment?: VehicleSegmentId;
   dieselPurchasePrice: number;
   effectiveDieselCarbonIntensity?: number;
   effectiveDieselEnergyDensity?: number;
@@ -21,6 +27,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
   alternativeId,
   parameters,
   defaultParameters,
+  segment = 'truck',
   dieselPurchasePrice,
   effectiveDieselCarbonIntensity,
   effectiveDieselEnergyDensity,
@@ -38,7 +45,9 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
   const displayedDieselLhv =
     effectiveDieselEnergyDensity ?? parameters.energy_density?.value ?? 35.146;
   const displayedBioConsumption =
-    effectiveBiomethaneConsumption ?? parameters.consumption?.value ?? 2.17;
+    effectiveBiomethaneConsumption ??
+    parameters.consumption?.value ??
+    (segment === 'bus' ? 1.76 : 2.02);
   const sobreprecoDiff = currentPurchasePrice - dieselPurchasePrice;
   const sobreprecoPct =
     dieselPurchasePrice > 0 ? (sobreprecoDiff / dieselPurchasePrice) * 100 : 0;
@@ -73,7 +82,7 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
       <div className="grid grid-cols-1 gap-3">
         <ParameterControl
           id={`${alternativeId}-purchase-price`}
-          label="Preço de aquisição do cavalo mecânico"
+          label={SEGMENT_META[segment].acquisitionLabel}
           item={parameters.vehicle_purchase_price}
           defaultItem={defaultParameters.vehicle_purchase_price}
           onChange={(val) => onChange('vehicle_purchase_price', val)}
@@ -101,8 +110,12 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
                     Ilustrativa
                   </span>
                   <SourceRef
-                    id="V11"
-                    context="Consumo derivado do motor ciclo Otto a GNV (JEC/Concawe v5) escalonado pelo PCI BEN/EPE (E08)"
+                    id={segment === 'bus' ? 'V15' : 'V11'}
+                    context={
+                      segment === 'bus'
+                        ? 'Consumo derivado do motor ciclo Otto a GNV (Scania K 280 Gás) escalonado pelo PCI BEN/EPE (E08)'
+                        : 'Consumo derivado do motor ciclo Otto a GNV (JEC/Concawe v5) escalonado pelo PCI BEN/EPE (E08)'
+                    }
                   />
                 </div>
               </div>

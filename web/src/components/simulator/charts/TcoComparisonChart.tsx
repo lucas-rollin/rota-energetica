@@ -9,7 +9,7 @@ import {
   TooltipComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
-import type { AlternativeId } from '../../../lib/types/parameters';
+import type { AlternativeId, VehicleSegmentId } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import { FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
@@ -38,6 +38,7 @@ interface TcoComparisonChartProps {
   fleetSize?: number;
   /** Diesel label for the active biodiesel blend (see `getDieselLabel`). */
   dieselLabel?: string;
+  segment?: VehicleSegmentId;
 }
 
 const SHORT_ALT_LABELS: Record<AlternativeId, string> = {
@@ -57,6 +58,7 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
   horizonYears,
   fleetSize = 1,
   dieselLabel = FUEL_THEME.diesel.label,
+  segment = 'truck',
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const alternatives = useMemo(
@@ -77,8 +79,9 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         metricMode,
         horizonYears,
         fleetSize,
+        segment,
       }),
-    [results, alternatives, metricMode, horizonYears, fleetSize]
+    [results, alternatives, metricMode, horizonYears, fleetSize, segment]
   );
 
   const chartOption = useMemo<echarts.EChartsCoreOption>(
@@ -89,8 +92,9 @@ export const TcoComparisonChart: React.FC<TcoComparisonChartProps> = ({
         metricMode,
         fleetSize,
         isDark,
+        segment,
       }),
-    [results, alternatives, metricMode, fleetSize, isDark]
+    [results, alternatives, metricMode, fleetSize, isDark, segment]
   );
 
   useEChartsInstance(chartRef, chartOption);

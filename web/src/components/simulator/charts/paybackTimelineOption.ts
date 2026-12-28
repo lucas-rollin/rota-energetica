@@ -11,7 +11,8 @@ import {
   getChartTheme,
   getNarrowChartMedia,
 } from '../../../lib/theme/chartTheme';
-import type { AlternativeId } from '../../../lib/types/parameters';
+import { formatFleetCount } from '../../../lib/theme/segments';
+import type { AlternativeId, VehicleSegmentId } from '../../../lib/types/parameters';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
 
 export interface PaybackAlternativeItem {
@@ -26,6 +27,7 @@ export interface BuildPaybackTimelineOptionInput {
   fleetSize: number;
   alternatives: readonly PaybackAlternativeItem[];
   isDark: boolean;
+  segment?: VehicleSegmentId;
 }
 
 function formatMarkerLabel(marker: PaybackMarkerPoint, multiResale: boolean): string {
@@ -105,6 +107,7 @@ export function buildPaybackTimelineOption({
   fleetSize,
   alternatives,
   isDark,
+  segment = 'truck',
 }: BuildPaybackTimelineOptionInput): echarts.EChartsCoreOption {
   const chartTheme = getChartTheme(isDark);
   const { tooltipBg, tooltipBorder, tooltipText, axisBorder, gridLine } = chartTheme;
@@ -285,6 +288,9 @@ export function buildPaybackTimelineOption({
       axisLabel: {
         fontSize: 12,
         color: 'currentColor',
+        hideOverlap: true,
+        showMinLabel: true,
+        showMaxLabel: true,
         formatter: (val: number) => {
           const rounded = Math.round(val);
           if (rounded === 0) return '0';
@@ -307,7 +313,7 @@ export function buildPaybackTimelineOption({
       type: 'value',
       name:
         fleetSize > 1
-          ? `Custo Acumulado (R$, ${fleetSize} caminhões)`
+          ? `Custo Acumulado (R$, ${formatFleetCount(fleetSize, segment)})`
           : 'Custo Acumulado (R$)',
       nameTextStyle: {
         fontSize: 11,

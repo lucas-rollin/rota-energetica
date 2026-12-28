@@ -5,11 +5,13 @@ import type {
   ActivePriceWindow,
   HistoricalFuelPricesResolution,
 } from '../../../lib/data/pricesHistory';
+import { SEGMENT_META } from '../../../lib/theme/segments';
 import type {
   AlternativeId,
   GeneralParameters,
   SimulationParameters,
   VehicleParameters,
+  VehicleSegmentId,
 } from '../../../lib/types/parameters';
 import type { PayloadCapacityOptions } from '../../../lib/types/scenario';
 import { DecimalInput } from '../../common/DecimalInput';
@@ -19,6 +21,7 @@ import { VehicleQuickEditor } from './VehicleQuickEditor';
 
 interface FleetTunerSidebarProps {
   params: SimulationParameters;
+  segment?: VehicleSegmentId;
   fleetSize: number;
   onFleetSizeChange: (size: number) => void;
   onGeneralChange: <K extends keyof GeneralParameters>(key: K, value: number) => void;
@@ -41,6 +44,7 @@ interface FleetTunerSidebarProps {
 
 export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   params,
+  segment = 'truck',
   fleetSize,
   onFleetSizeChange,
   onGeneralChange,
@@ -56,11 +60,15 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
   alteredCount,
   onOpenAdvanced,
 }) => {
+  const segmentMeta = SEGMENT_META[segment];
   const horizonYears = Math.round(params.general.horizon_years.value);
   const annualDistance = params.general.annual_distance_km.value;
   const discountRate = params.general.discount_rate.value;
   const mileageMin = params.general.annual_distance_km.min ?? 20000;
   const mileageMax = params.general.annual_distance_km.max ?? 250000;
+  const mileageStep = params.general.annual_distance_km.step ?? 5000;
+  const horizonOptions = segmentMeta.horizonQuickOptions;
+  const isCustomHorizon = !horizonOptions.includes(horizonYears);
 
   return (
     <aside
@@ -122,7 +130,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
               max={100}
               value={fleetSize}
               onChange={onFleetSizeChange}
-              aria-label="Tamanho da frota em número de cavalos mecânicos"
+              aria-label={segmentMeta.fleetSliderAriaLabel}
             />
           </div>
 
@@ -140,7 +148,7 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
                   integer
                   min={mileageMin}
                   max={mileageMax}
-                  step={5000}
+                  step={mileageStep}
                   value={annualDistance}
                   onChange={(val) => onGeneralChange('annual_distance_km', val)}
                   aria-label="Distância Anual (km)"
@@ -152,20 +160,27 @@ export const FleetTunerSidebar: React.FC<FleetTunerSidebarProps> = ({
             <RangeInput
               min={mileageMin}
               max={mileageMax}
-              step={5000}
+              step={mileageStep}
               value={Math.min(mileageMax, Math.max(mileageMin, annualDistance))}
               onChange={(km) => onGeneralChange('annual_distance_km', km)}
-              aria-label="Quilometragem média anual por caminhão"
+              aria-label={segmentMeta.mileageSliderAriaLabel}
             />
           </div>
 
           <div className="border-base-300/50 grid grid-cols-2 gap-2 border-t pt-2">
             <div>
-              <span className="text-base-content/75 mb-1 block text-xs font-semibold">
-                Horizonte
-              </span>
+              <div className="mb-1 flex items-center justify-between gap-1">
+                <span className="text-base-content/75 text-xs font-semibold">
+                  Horizonte
+                </span>
+                {isCustomHorizon && (
+                  <span className="text-primary font-mono text-xs font-bold">
+                    {horizonYears}a
+                  </span>
+                )}
+              </div>
               <div className="flex gap-1" role="group" aria-label="Horizonte de análise">
-                {[5, 7, 10].map((h) => (
+                {horizonOptions.map((h) => (
                   <button
                     key={h}
                     type="button"

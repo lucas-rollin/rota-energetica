@@ -141,4 +141,28 @@ describe('tcoComparisonModel.ts', () => {
     const media = option.media as Array<{ option: { grid?: { bottom?: number } } }>;
     expect(media[0].option.grid?.bottom).toBe(64);
   });
+
+  it('formats bus fleet count consistently in summary and yAxis name', () => {
+    const results = simulate(defaultParams, 20);
+    const { summaryText } = buildTcoComparisonTableAndSummary({
+      results,
+      alternatives: ALTERNATIVES,
+      metricMode: 'total',
+      horizonYears: 10,
+      fleetSize: 20,
+      segment: 'bus',
+    });
+    expect(summaryText).toContain('20 ônibus');
+
+    const option = buildTcoComparisonOption({
+      results,
+      alternatives: ALTERNATIVES,
+      metricMode: 'total',
+      fleetSize: 20,
+      isDark: false,
+      segment: 'bus',
+    });
+    const yAxis = option.yAxis as { name: string };
+    expect(yAxis.name).toBe('R$ (20 ônibus)');
+  });
 });
