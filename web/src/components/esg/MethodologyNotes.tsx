@@ -1,5 +1,9 @@
 import React from 'react';
-import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import type {
+  AlternativeId,
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 import {
   ChapterMethodology,
@@ -8,6 +12,7 @@ import {
 
 interface MethodologyNotesProps {
   parameters: SimulationParameters;
+  segment?: VehicleSegmentId;
   dieselBlendLabel: string;
   energyMjPerKm: Record<AlternativeId, number>;
   carbonIntensityGPerMj: Record<AlternativeId, number>;
@@ -16,11 +21,13 @@ interface MethodologyNotesProps {
 
 export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
   parameters,
+  segment = 'truck',
   dieselBlendLabel,
   energyMjPerKm,
   carbonIntensityGPerMj,
   pollutantsSourceId,
 }) => {
+  const isBus = segment === 'bus';
   const sources: ChapterMethodologySource[] = [
     {
       id: parameters.vehicles.eletrico.carbon_intensity?.source_id ?? 'E09',
@@ -46,14 +53,35 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       id: 'E02',
       context: 'Fator de geração direta SIN — MCTI/SIRENE',
     },
-    {
-      id: parameters.vehicles.diesel.consumption?.source_id ?? 'V11',
-      context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
-    },
-    {
-      id: parameters.vehicles.eletrico.consumption?.source_id ?? 'V12',
-      context: 'Consumo e eficiência de recarga BEV (ICCT)',
-    },
+    ...(isBus
+      ? [
+          {
+            id: parameters.vehicles.diesel.consumption?.source_id ?? 'V17',
+            context: 'Consumo urbano Diesel e referências setoriais (EPE / WRI / ICCT)',
+          },
+          {
+            id: parameters.vehicles.gnv.consumption?.source_id ?? 'V15',
+            context: 'Consumo urbano a gás ciclo Otto (Scania K 280 B4x2 Gás)',
+          },
+          {
+            id: parameters.vehicles.eletrico.consumption?.source_id ?? 'V16',
+            context: 'Consumo elétrico urbano (Scania K 230E B4x2 LB)',
+          },
+          {
+            id: parameters.vehicles.eletrico.charging_efficiency?.source_id ?? 'V12',
+            context: 'Eficiência de recarga rede-bateria em veículos pesados (ICCT)',
+          },
+        ]
+      : [
+          {
+            id: parameters.vehicles.diesel.consumption?.source_id ?? 'V11',
+            context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
+          },
+          {
+            id: parameters.vehicles.eletrico.consumption?.source_id ?? 'V12',
+            context: 'Consumo e eficiência de recarga BEV (ICCT)',
+          },
+        ]),
     {
       id: pollutantsSourceId,
       context: 'Limites WHTC — CONAMA nº 490/2018',
@@ -69,8 +97,7 @@ export const MethodologyNotes: React.FC<MethodologyNotesProps> = ({
       <p>
         <strong>O que é WtW:</strong> sigla de <em>Well-to-Wheel</em>, ou poço à roda.
         Soma emissões da produção e distribuição da energia, etapa WtT, com as do uso no
-        caminhão, etapa TtW. Fica de fora a fabricação e o descarte de veículos e
-        baterias.
+        veículo, etapa TtW. Fica de fora a fabricação e o descarte de veículos e baterias.
       </p>
 
       <p>

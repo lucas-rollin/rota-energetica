@@ -1,6 +1,8 @@
 import React from 'react';
 import type { EsgTargetFuel } from '../../lib/calc/esg';
 import { ALTERNATIVE_FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
+import { formatFleetCount, SEGMENT_META } from '../../lib/theme/segments';
+import type { VehicleSegmentId } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 import { RangeSlider } from '../common/RangeSlider';
 
@@ -13,6 +15,7 @@ interface ScenarioBarProps {
   onMonthlyMileageChange: (km: number) => void;
   dieselLitersAvoided: number;
   annualDistanceKm: number;
+  segment?: VehicleSegmentId;
   canSyncWithSimulator?: boolean;
   simFleetSize?: number;
   simMonthlyMileage?: number;
@@ -35,6 +38,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
   onMonthlyMileageChange,
   dieselLitersAvoided,
   annualDistanceKm,
+  segment = 'truck',
   canSyncWithSimulator = false,
   simFleetSize = 1,
   simMonthlyMileage = 10000,
@@ -50,7 +54,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
       <div className="border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="badge badge-outline badge-sm border-primary/40 text-primary font-semibold">
-            Cenário independente de frota
+            {SEGMENT_META[segment].label} · cenário ESG
           </span>
           <span className="text-base-content/70">
             Usa as premissas técnicas do simulador acima, com tamanho de frota e rodagem
@@ -64,8 +68,7 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
             onClick={onSyncWithSimulator}
             className="btn btn-ghost btn-xs border-base-300 text-primary hover:bg-primary/10 shrink-0 border font-medium"
           >
-            Igualar ao simulador ({simFleetSize}{' '}
-            {simFleetSize === 1 ? 'caminhão' : 'caminhões'} ·{' '}
+            Igualar ao simulador ({formatFleetCount(simFleetSize, segment)} ·{' '}
             {formatNumber(simMonthlyMileage, 0)} km/mês)
           </button>
         )}
@@ -107,10 +110,10 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
           <RangeSlider
             id="esg-fleet-size"
             label="Frota convertida"
-            valueLabel={`${fleetSize} ${fleetSize === 1 ? 'caminhão' : 'caminhões'}`}
+            valueLabel={formatFleetCount(fleetSize, segment)}
             value={fleetSize}
             min={1}
-            max={250}
+            max={300}
             step={1}
             onChange={onFleetSizeChange}
           />
@@ -123,9 +126,9 @@ export const ScenarioBar: React.FC<ScenarioBarProps> = ({
             valueLabel={`${formatNumber(monthlyMileage, 0)} km/mês`}
             valueClassName="text-base-content"
             value={monthlyMileage}
-            min={4000}
+            min={2500}
             max={18000}
-            step={500}
+            step={250}
             onChange={onMonthlyMileageChange}
           />
         </div>

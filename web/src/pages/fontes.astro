@@ -5,7 +5,12 @@ import { TransparencyDisclaimer } from '../components/common/TransparencyDisclai
 import { Scale, ExternalLink, TriangleAlert } from 'lucide-react';
 import parametersJson from '../../../data/parameters.json';
 import sourcesJson from '../../../data/sources.json';
-import type { ParameterItem, SimulationParameters } from '../lib/types/parameters';
+import { resolveSegmentParameters } from '../lib/data/parameters';
+import type {
+  ParameterItem,
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../lib/types/parameters';
 import type { SourcesData } from '../lib/types/sources';
 import {
   resolveBiomethaneConsumption,
@@ -35,8 +40,6 @@ interface FlattenedParam {
   item: ParameterItem;
 }
 
-const paramRows: FlattenedParam[] = [];
-
 // General params
 const generalLabels: Record<string, string> = {
   annual_distance_km: 'Distância anual percorrida',
@@ -49,16 +52,6 @@ const generalLabels: Record<string, string> = {
   cbio_price: 'Preço de referência do CBIO (RenovaBio)',
 };
 
-for (const [key, item] of Object.entries(paramsData.general)) {
-  paramRows.push({
-    group: 'Geral / Operação',
-    key,
-    name: generalLabels[key] || key,
-    item: item as ParameterItem,
-  });
-}
-
-// Vehicle params
 const vehicleLabels: Record<string, string> = {
   diesel: 'Diesel B15',
   gnv: 'GNV',
@@ -80,60 +73,99 @@ const vehicleFieldLabels: Record<string, string> = {
   infrastructure_capex_base: 'CAPEX de infraestrutura na base (opcional)',
 };
 
-for (const [altId, vehicle] of Object.entries(paramsData.vehicles)) {
-  for (const [fieldKey, fieldVal] of Object.entries(vehicle)) {
-    if (fieldKey === 'label' || !fieldVal || typeof fieldVal !== 'object') continue;
-    paramRows.push({
-      group: vehicleLabels[altId] || altId,
-      key: `${altId}.${fieldKey}`,
-      name: vehicleFieldLabels[fieldKey] || fieldKey,
-      item: fieldVal as ParameterItem,
+function buildSegmentRows(
+  segmentData: SimulationParameters,
+  segment: VehicleSegmentId
+): FlattenedParam[] {
+  const rows: FlattenedParam[] = [];
+  for (const [key, item] of Object.entries(segmentData.general)) {
+    if (!item || typeof item !== 'object') continue;
+    rows.push({
+      group: 'Geral / Operação',
+      key,
+      name: generalLabels[key] || key,
+      item: item as ParameterItem,
     });
   }
+  for (const [altId, vehicle] of Object.entries(segmentData.vehicles)) {
+    for (const [fieldKey, fieldVal] of Object.entries(vehicle)) {
+      if (fieldKey === 'label' || !fieldVal || typeof fieldVal !== 'object') continue;
+      rows.push({
+        group: vehicleLabels[altId] || altId,
+        key: `${altId}.${fieldKey}`,
+        name: vehicleFieldLabels[fieldKey] || fieldKey,
+        item: fieldVal as ParameterItem,
+      });
+    }
+  }
+  const bioConsumptionSource = segment === 'bus' ? 'V15' : 'V11';
+  rows.push(
+    {
+      group: vehicleLabels.diesel,
+      key: 'diesel.energy_density',
+      name: `${vehicleFieldLabels.energy_density} (derivado)`,
+      item: {
+        value: Number(resolveDieselEnergyDensity(segmentData).toFixed(3)),
+        unit: 'MJ/L',
+        source_id: 'E08',
+        badge: 'Adaptada',
+        notes:
+          'Derivado de general.biodiesel_blend e PCIs BEN/EPE (Diesel A 35,50 e B100 33,14 MJ/L)',
+      },
+    },
+    {
+      group: vehicleLabels.diesel,
+      key: 'diesel.carbon_intensity',
+      name: `${vehicleFieldLabels.carbon_intensity} (derivado)`,
+      item: {
+        value: Number(resolveDieselCarbonIntensity(segmentData).toFixed(2)),
+        unit: 'gCO2eq/MJ',
+        source_id: 'E04',
+        badge: 'Adaptada',
+        notes:
+          'Derivado em base energética a partir de biodiesel_blend, diesel_fossil_carbon_intensity e biodiesel_carbon_intensity',
+      },
+    },
+    {
+      group: vehicleLabels.biometano,
+      key: 'biometano.consumption',
+      name: `${vehicleFieldLabels.consumption} (derivado)`,
+      item: {
+        value: Number(resolveBiomethaneConsumption(segmentData).toFixed(2)),
+        unit: 'km/m³',
+        source_id: bioConsumptionSource,
+        badge: 'Ilustrativa',
+        notes: `Derivado de gnv.consumption (${bioConsumptionSource}) × (biometano.energy_density / gnv.energy_density, E08)`,
+      },
+    }
+  );
+  return rows;
 }
 
-// Derived vehicle parameters (computed from primary/general inputs per docs/metodologia.md)
-paramRows.push(
+const segmentParamTables: {
+  id: VehicleSegmentId;
+  title: string;
+  subtitle: string;
+  rows: FlattenedParam[];
+}[] = [
   {
-    group: vehicleLabels.diesel,
-    key: 'diesel.energy_density',
-    name: `${vehicleFieldLabels.energy_density} (derivado)`,
-    item: {
-      value: Number(resolveDieselEnergyDensity(paramsData).toFixed(3)),
-      unit: 'MJ/L',
-      source_id: 'E08',
-      badge: 'Adaptada',
-      notes:
-        'Derivado de general.biodiesel_blend e PCIs BEN/EPE (Diesel A 35,50 e B100 33,14 MJ/L)',
-    },
+    id: 'truck',
+    title: 'Caminhão Pesado (Scania 6×2 / Sany 6×4)',
+    subtitle: 'Premissas padrão do modo rodoviário de carga pesada.',
+    rows: buildSegmentRows(resolveSegmentParameters(paramsData, 'truck'), 'truck'),
   },
-  {
-    group: vehicleLabels.diesel,
-    key: 'diesel.carbon_intensity',
-    name: `${vehicleFieldLabels.carbon_intensity} (derivado)`,
-    item: {
-      value: Number(resolveDieselCarbonIntensity(paramsData).toFixed(2)),
-      unit: 'gCO2eq/MJ',
-      source_id: 'E04',
-      badge: 'Adaptada',
-      notes:
-        'Derivado em base energética a partir de biodiesel_blend, diesel_fossil_carbon_intensity e biodiesel_carbon_intensity',
-    },
-  },
-  {
-    group: vehicleLabels.biometano,
-    key: 'biometano.consumption',
-    name: `${vehicleFieldLabels.consumption} (derivado)`,
-    item: {
-      value: Number(resolveBiomethaneConsumption(paramsData).toFixed(2)),
-      unit: 'km/m³',
-      source_id: 'V11',
-      badge: 'Ilustrativa',
-      notes:
-        'Derivado de gnv.consumption (V11) × (biometano.energy_density / gnv.energy_density, E08)',
-    },
-  }
-);
+  ...(paramsData.segments?.bus
+    ? [
+        {
+          id: 'bus' as const,
+          title: 'Ônibus Urbano (Scania K 280 / K 230E 4×2 encarroçado)',
+          subtitle:
+            'Premissas padrão do modo transporte coletivo urbano (Padron 12–13 m completo).',
+          rows: buildSegmentRows(resolveSegmentParameters(paramsData, 'bus'), 'bus'),
+        },
+      ]
+    : []),
+];
 ---
 
 <Layout
@@ -280,63 +312,74 @@ paramRows.push(
         </p>
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-base-200 bg-base-100 shadow-xs">
-        <table class="table table-sm table-zebra w-full text-xs">
-          <caption class="sr-only">
-            Parâmetros padrão do simulador e suas respectivas fontes de referência
-          </caption>
-          <thead>
-            <tr class="bg-base-200 text-base-content">
-              <th scope="col">Grupo / Powertrain</th>
-              <th scope="col">Parâmetro</th>
-              <th scope="col" class="text-right">
-                Valor Padrão
-              </th>
-              <th scope="col">Unidade</th>
-              <th scope="col">Selo</th>
-              <th scope="col">ID da Fonte</th>
-            </tr>
-          </thead>
-          <tbody>
-            {paramRows.map((row) => {
-              const badgeClass = getSourceBadgeClass(row.item.badge);
-              return (
-                <tr class="hover:bg-base-200/50">
-                  <td class="font-medium text-base-content/85 whitespace-nowrap">
-                    {row.group}
-                  </td>
-                  <td class="font-semibold text-base-content">
-                    <div>{row.name}</div>
-                    {row.item.notes && (
-                      <div class="text-xs text-base-content/75 font-normal leading-tight mt-0.5">
-                        {row.item.notes}
-                      </div>
-                    )}
-                  </td>
-                  <td class="text-right font-mono font-bold whitespace-nowrap">
-                    {formatTableNumber(row.item.value)}
-                  </td>
-                  <td class="font-mono text-base-content/75 whitespace-nowrap">
-                    {row.item.unit}
-                  </td>
-                  <td>
-                    <span class={`badge badge-sm font-medium ${badgeClass}`}>
-                      {row.item.badge}
-                    </span>
-                  </td>
-                  <td>
-                    <a
-                      href={`#source-${row.item.source_id}`}
-                      class="badge badge-sm badge-outline badge-primary font-mono text-xs hover:bg-primary hover:text-primary-content transition-colors"
-                    >
-                      {row.item.source_id}
-                    </a>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div class="space-y-6">
+        {segmentParamTables.map((segTable) => (
+          <div class="space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-base-content">{segTable.title}</h3>
+              <p class="text-xs text-base-content/70">{segTable.subtitle}</p>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-base-200 bg-base-100 shadow-xs">
+              <table class="table table-sm table-zebra w-full text-xs">
+                <caption class="sr-only">
+                  Parâmetros padrão do simulador ({segTable.title}) e suas respectivas
+                  fontes de referência
+                </caption>
+                <thead>
+                  <tr class="bg-base-200 text-base-content">
+                    <th scope="col">Grupo / Powertrain</th>
+                    <th scope="col">Parâmetro</th>
+                    <th scope="col" class="text-right">
+                      Valor Padrão
+                    </th>
+                    <th scope="col">Unidade</th>
+                    <th scope="col">Selo</th>
+                    <th scope="col">ID da Fonte</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {segTable.rows.map((row) => {
+                    const badgeClass = getSourceBadgeClass(row.item.badge);
+                    return (
+                      <tr class="hover:bg-base-200/50">
+                        <td class="font-medium text-base-content/85 whitespace-nowrap">
+                          {row.group}
+                        </td>
+                        <td class="font-semibold text-base-content">
+                          <div>{row.name}</div>
+                          {row.item.notes && (
+                            <div class="text-xs text-base-content/75 font-normal leading-tight mt-0.5">
+                              {row.item.notes}
+                            </div>
+                          )}
+                        </td>
+                        <td class="text-right font-mono font-bold whitespace-nowrap">
+                          {formatTableNumber(row.item.value)}
+                        </td>
+                        <td class="font-mono text-base-content/75 whitespace-nowrap">
+                          {row.item.unit}
+                        </td>
+                        <td>
+                          <span class={`badge badge-sm font-medium ${badgeClass}`}>
+                            {row.item.badge}
+                          </span>
+                        </td>
+                        <td>
+                          <a
+                            href={`#source-${row.item.source_id}`}
+                            class="badge badge-sm badge-outline badge-primary font-mono text-xs hover:bg-primary hover:text-primary-content transition-colors"
+                          >
+                            {row.item.source_id}
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
 

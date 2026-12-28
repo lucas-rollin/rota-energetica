@@ -2,13 +2,19 @@ import React, { useMemo, useState } from 'react';
 import { calculateFleetEsg, type EsgTargetFuel } from '../../lib/calc/esg';
 import {
   useSharedFleetSize,
+  useSharedSegment,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { LOCAL_POLLUTANTS_DATA } from '../../lib/data/pollutants';
 import { getDieselLabel } from '../../lib/theme/fuels';
+import { SEGMENT_META } from '../../lib/theme/segments';
 import type { LocalPollutantsCatalog } from '../../lib/types/catalogs';
-import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import type {
+  AlternativeId,
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../lib/types/parameters';
 import { withErrorBoundary } from '../common/ErrorBoundary';
 import { MethodologyNotes } from './MethodologyNotes';
 import { PollutantsTable } from './PollutantsTable';
@@ -29,22 +35,43 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
   const simFleetSize = useSharedFleetSize(1);
-  const [fleetSize, setFleetSize] = useState<number>(45);
-  const [monthlyMileage, setMonthlyMileage] = useState<number>(10000);
+  const activeSegment = useSharedSegment('truck');
+  const [prevSegment, setPrevSegment] = useState<VehicleSegmentId>(activeSegment);
+  const [fleetSize, setFleetSize] = useState<number>(
+    SEGMENT_META[activeSegment].defaultEsgFleetSize
+  );
+  const [monthlyMileage, setMonthlyMileage] = useState<number>(
+    SEGMENT_META[activeSegment].defaultEsgMonthlyKm
+  );
   const [targetFuel, setTargetFuel] = useState<EsgTargetFuel>('biometano');
   const [wtwUnit, setWtwUnit] = useState<'km' | 'mj'>('km');
   const [calcModalOpen, setCalcModalOpen] = useState(false);
 
-  const simFleetSizeSynced = Math.min(250, Math.max(1, Math.round(simFleetSize)));
+  const segmentChanged = activeSegment !== prevSegment;
+  const effectiveFleetSize = segmentChanged
+    ? SEGMENT_META[activeSegment].defaultEsgFleetSize
+    : fleetSize;
+  const effectiveMonthlyMileage = segmentChanged
+    ? SEGMENT_META[activeSegment].defaultEsgMonthlyKm
+    : monthlyMileage;
+
+  if (segmentChanged) {
+    setPrevSegment(activeSegment);
+    setFleetSize(effectiveFleetSize);
+    setMonthlyMileage(effectiveMonthlyMileage);
+  }
+
+  const simFleetSizeSynced = Math.min(300, Math.max(1, Math.round(simFleetSize)));
   const simMonthlyMileageSynced = Math.min(
     18000,
     Math.max(
-      4000,
-      Math.round(liveParameters.general.annual_distance_km.value / 12 / 500) * 500
+      2500,
+      Math.round(liveParameters.general.annual_distance_km.value / 12 / 250) * 250
     )
   );
   const canSyncWithSimulator =
-    fleetSize !== simFleetSizeSynced || monthlyMileage !== simMonthlyMileageSynced;
+    effectiveFleetSize !== simFleetSizeSynced ||
+    effectiveMonthlyMileage !== simMonthlyMileageSynced;
 
   const handleSyncWithSimulator = () => {
     setFleetSize(simFleetSizeSynced);
@@ -60,8 +87,8 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       const fleetEsg = calculateFleetEsg({
         parameters: liveParameters,
         targetFuel,
-        fleetSize,
-        monthlyMileage,
+        fleetSize: effectiveFleetSize,
+        monthlyMileage: effectiveMonthlyMileage,
       });
       return {
         esg: fleetEsg,
@@ -78,7 +105,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
             : 'Erro ao calcular emissões ESG para os parâmetros informados.',
       };
     }
-  }, [liveParameters, targetFuel, fleetSize, monthlyMileage]);
+  }, [liveParameters, targetFuel, effectiveFleetSize, effectiveMonthlyMileage]);
 
   if (calcError || !esg || !simResults) {
     return (
@@ -144,12 +171,13 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
       <ScenarioBar
         targetFuel={targetFuel}
         onTargetFuelChange={setTargetFuel}
-        fleetSize={fleetSize}
+        fleetSize={effectiveFleetSize}
         onFleetSizeChange={setFleetSize}
-        monthlyMileage={monthlyMileage}
+        monthlyMileage={effectiveMonthlyMileage}
         onMonthlyMileageChange={setMonthlyMileage}
         dieselLitersAvoided={esg.dieselLitersAvoided}
         annualDistanceKm={esg.annualDistanceKm}
+        segment={activeSegment}
         canSyncWithSimulator={canSyncWithSimulator}
         simFleetSize={simFleetSizeSynced}
         simMonthlyMileage={simMonthlyMileageSynced}
@@ -195,6 +223,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
 
       <MethodologyNotes
         parameters={liveParameters}
+        segment={activeSegment}
         dieselBlendLabel={dieselBlendLabel}
         energyMjPerKm={energyMjPerKm}
         carbonIntensityGPerMj={carbonIntensityGPerMj}
@@ -208,7 +237,7 @@ const EsgDashboardContent: React.FC<EsgDashboardProps> = ({
         onClose={() => setCalcModalOpen(false)}
         params={liveParameters}
         results={simResults}
-        fleetSize={fleetSize}
+        fleetSize={effectiveFleetSize}
         annualDistanceKm={esg.annualDistanceKm}
       />
     </div>
