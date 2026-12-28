@@ -123,6 +123,28 @@ def test_load_and_validate_real_parameters_file():
     assert bus.vehicles["eletrico"].vehicle_purchase_price.value == 2500000.0
     for vehicle in bus.vehicles.values():
         assert vehicle.payload_penalty_kg is None
+        assert vehicle.infrastructure_capex_base is not None
+        assert vehicle.infrastructure_capex_base.value == 0.0
+        assert vehicle.infrastructure_capex_per_vehicle is not None
+        assert vehicle.infrastructure_capex_per_vehicle.value == 0.0
+        assert vehicle.infrastructure_capex_per_vehicle.max == 1500000.0
+
+    # Check lifted infrastructure ceilings and depot charging window across both segments
+    for profile in (truck, bus):
+        assert profile.general.depot_charging_window_hours is not None
+        assert profile.general.depot_charging_window_hours.value == 6.0
+        assert profile.vehicles["eletrico"].infrastructure_capex_base is not None
+        assert profile.vehicles["eletrico"].infrastructure_capex_base.max == 250000000.0
+        for gas_or_diesel in ("diesel", "gnv", "biometano"):
+            infra_base = profile.vehicles[gas_or_diesel].infrastructure_capex_base
+            assert infra_base is not None
+            assert infra_base.max == 50000000.0
+            infra_unit = profile.vehicles[
+                gas_or_diesel
+            ].infrastructure_capex_per_vehicle
+            assert infra_unit is not None
+            assert infra_unit.value == 0.0
+            assert infra_unit.max == 1500000.0
 
     # Missing segment raises KeyError cleanly
     no_segments = params.model_copy(update={"segments": None})
@@ -163,6 +185,10 @@ def test_load_and_validate_real_sources_catalog():
             )
             if profile.general.cbio_price is not None:
                 param_source_ids.add(profile.general.cbio_price.source_id)
+            if profile.general.depot_charging_window_hours is not None:
+                param_source_ids.add(
+                    profile.general.depot_charging_window_hours.source_id
+                )
             for vehicle in profile.vehicles.values():
                 param_source_ids.add(vehicle.energy_price.source_id)
                 param_source_ids.add(vehicle.vehicle_purchase_price.source_id)
@@ -182,6 +208,10 @@ def test_load_and_validate_real_sources_catalog():
                     param_source_ids.add(vehicle.payload_penalty_kg.source_id)
                 if vehicle.infrastructure_capex_base is not None:
                     param_source_ids.add(vehicle.infrastructure_capex_base.source_id)
+                if vehicle.infrastructure_capex_per_vehicle is not None:
+                    param_source_ids.add(
+                        vehicle.infrastructure_capex_per_vehicle.source_id
+                    )
         for sid in param_source_ids:
             assert sid in source_ids, (
                 f"Source ID '{sid}' from parameters.json missing from sources.json"
@@ -957,6 +987,28 @@ def test_segment_and_physical_parameter_negative_validations():
     neg_cons["vehicles"]["diesel"]["consumption"]["value"] = -1.0
     with pytest.raises(ValidationError, match="consumption must be positive"):
         SimulationParameters.model_validate(neg_cons)
+
+    # Non-positive depot charging window
+    bad_window = json.loads(json.dumps(base_payload))
+    bad_window["general"]["depot_charging_window_hours"]["min"] = 0.0
+    bad_window["general"]["depot_charging_window_hours"]["value"] = 0.0
+    with pytest.raises(
+        ValidationError, match="depot_charging_window_hours must be positive"
+    ):
+        SimulationParameters.model_validate(bad_window)
+
+    # Negative infrastructure_capex_per_vehicle
+    neg_unit_infra = json.loads(json.dumps(base_payload))
+    neg_unit_infra["vehicles"]["eletrico"]["infrastructure_capex_per_vehicle"][
+        "min"
+    ] = -1000.0
+    neg_unit_infra["vehicles"]["eletrico"]["infrastructure_capex_per_vehicle"][
+        "value"
+    ] = -500.0
+    with pytest.raises(
+        ValidationError, match="infrastructure_capex_per_vehicle must be non-negative"
+    ):
+        SimulationParameters.model_validate(neg_unit_infra)
 
 
 def _collect_source_ids_recursive(node: object) -> set[str]:

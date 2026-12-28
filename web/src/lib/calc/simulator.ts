@@ -138,6 +138,15 @@ export function getParameterWarnings(params: SimulationParameters): string[] {
     g.arla_price.max,
     g.arla_price.unit
   );
+  if (g.depot_charging_window_hours) {
+    check(
+      'Janela de recarga na garagem',
+      g.depot_charging_window_hours.value,
+      g.depot_charging_window_hours.min,
+      g.depot_charging_window_hours.max,
+      g.depot_charging_window_hours.unit
+    );
+  }
 
   const vehicleLabels: Record<AlternativeId, string> = {
     diesel: 'Diesel B',
@@ -189,11 +198,20 @@ export function getParameterWarnings(params: SimulationParameters): string[] {
     );
     if (v.infrastructure_capex_base) {
       check(
-        `CAPEX de infraestrutura na base (${vName})`,
+        `CAPEX fixo de infraestrutura na base (${vName})`,
         v.infrastructure_capex_base.value,
         v.infrastructure_capex_base.min,
         v.infrastructure_capex_base.max,
         v.infrastructure_capex_base.unit
+      );
+    }
+    if (v.infrastructure_capex_per_vehicle) {
+      check(
+        `CAPEX de infraestrutura por veículo (${vName})`,
+        v.infrastructure_capex_per_vehicle.value,
+        v.infrastructure_capex_per_vehicle.min,
+        v.infrastructure_capex_per_vehicle.max,
+        v.infrastructure_capex_per_vehicle.unit
       );
     }
   }
@@ -282,6 +300,16 @@ export function validateSimulationParameters(
       strict
     );
     validateNonNegative('cbio_price', g.cbio_price.value);
+  }
+  if (g.depot_charging_window_hours) {
+    validateBounds(
+      'depot_charging_window_hours',
+      g.depot_charging_window_hours.value,
+      g.depot_charging_window_hours.min,
+      g.depot_charging_window_hours.max,
+      strict
+    );
+    validatePositive('depot_charging_window_hours', g.depot_charging_window_hours.value);
   }
 
   for (const alt of ALTERNATIVE_IDS) {
@@ -404,6 +432,19 @@ export function validateSimulationParameters(
       validateNonNegative(
         `${alt}.infrastructure_capex_base`,
         v.infrastructure_capex_base.value
+      );
+    }
+    if (v.infrastructure_capex_per_vehicle) {
+      validateBounds(
+        `${alt}.infrastructure_capex_per_vehicle`,
+        v.infrastructure_capex_per_vehicle.value,
+        v.infrastructure_capex_per_vehicle.min,
+        v.infrastructure_capex_per_vehicle.max,
+        strict
+      );
+      validateNonNegative(
+        `${alt}.infrastructure_capex_per_vehicle`,
+        v.infrastructure_capex_per_vehicle.value
       );
     }
   }
@@ -529,11 +570,16 @@ export function simulate(
     });
 
     // 2. TCO and Present Value breakdown (plus optional NREL V13 §2.3.3 payload capacity cost)
-    const infrastructureCapexPerVehicle =
-      (v.infrastructure_capex_base?.value ?? 0) / safeFleetSize;
+    const infrastructureCapexUnit = Math.max(
+      0,
+      v.infrastructure_capex_per_vehicle?.value ?? 0
+    );
+    const infrastructureCapexFixedPerVehicle =
+      Math.max(0, v.infrastructure_capex_base?.value ?? 0) / safeFleetSize;
     const tcoResult = calculateTco({
       vehiclePurchasePrice: v.vehicle_purchase_price.value,
-      infrastructureCapexPerVehicle,
+      infrastructureCapexUnit,
+      infrastructureCapexFixedPerVehicle,
       residualValueRatio: v.residual_value_ratio.value,
       annualDistanceKm,
       horizonYears,

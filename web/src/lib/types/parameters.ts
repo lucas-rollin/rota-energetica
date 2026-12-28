@@ -26,6 +26,7 @@ export interface GeneralParameters {
   biodiesel_carbon_intensity: ParameterItem;
   arla_price: ParameterItem;
   cbio_price?: ParameterItem;
+  depot_charging_window_hours?: ParameterItem;
 }
 
 export interface VehicleParameters {
@@ -41,6 +42,7 @@ export interface VehicleParameters {
   arla_consumption_ratio?: ParameterItem;
   payload_penalty_kg?: ParameterItem;
   infrastructure_capex_base?: ParameterItem;
+  infrastructure_capex_per_vehicle?: ParameterItem;
 }
 
 export interface SegmentProfile {

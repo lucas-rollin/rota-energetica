@@ -704,5 +704,32 @@ describe('Calculator Engine Unit Tests', () => {
       expect(crossovers[0].id).toBe('gnv');
       expect(crossovers[0].years).toBeCloseTo(bexp.gnv.payback_years_vs_diesel, 6);
     });
+
+    it('allocates two-part depot infrastructure CAPEX (I_unit + I_base / N) accurately without residual value', () => {
+      const baseRes = simulate(defaultParams, 100);
+      const withInfra = structuredClone(defaultParams);
+      withInfra.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 350_000;
+      withInfra.vehicles.eletrico.infrastructure_capex_base!.value = 25_000_000;
+
+      const infraRes = simulate(withInfra, 100);
+      const expectedInfraPerVehicle = 350_000 + 25_000_000 / 100;
+
+      expect(infraRes.eletrico.tcoBreakdown.infrastructureCapexUnit).toBe(350_000);
+      expect(infraRes.eletrico.tcoBreakdown.infrastructureCapexFixedPerVehicle).toBe(
+        250_000
+      );
+      expect(infraRes.eletrico.tcoBreakdown.infrastructureCapex).toBe(
+        expectedInfraPerVehicle
+      );
+      // Residual value must apply only to vehicle V0, never infrastructure
+      expect(infraRes.eletrico.tcoBreakdown.pvResidual).toBeCloseTo(
+        baseRes.eletrico.tcoBreakdown.pvResidual,
+        6
+      );
+      expect(infraRes.eletrico.tco - baseRes.eletrico.tco).toBeCloseTo(
+        expectedInfraPerVehicle,
+        4
+      );
+    });
   });
 });

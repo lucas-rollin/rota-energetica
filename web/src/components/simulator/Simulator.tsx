@@ -15,6 +15,7 @@ import { useDebouncedValue } from '../../lib/utils/useDebouncedValue';
 import { formatNumber } from '../../lib/utils/format';
 import { withErrorBoundary } from '../common/ErrorBoundary';
 import { SourceRef } from '../common/SourceRef';
+import { DepotPowerStrip } from './DepotPowerStrip';
 import { FleetImpactBanner } from './FleetImpactBanner';
 import { FleetSetupWizardModal } from './wizard/FleetSetupWizardModal';
 import { ResultCards } from './ResultCards';
@@ -80,6 +81,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
     simulationError,
     hasInfrastructureCapex,
     handleApplyPreset,
+    handleApplyElectricDepotReference,
     handleApplyCustomScenario,
     handleApplyHistoricalPrices,
     handleGeneralChange,
@@ -350,6 +352,16 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
                 params={effectiveParams}
                 fleetSize={fleetSize}
                 segment={segment}
+              />
+
+              <DepotPowerStrip
+                params={effectiveParams}
+                fleetSize={fleetSize}
+                segment={segment}
+                onChargingWindowChange={(hours) =>
+                  handleGeneralChange('depot_charging_window_hours', hours)
+                }
+                onApplyElectricDepotReference={handleApplyElectricDepotReference}
               />
 
               <TcoComparisonChart

@@ -3,6 +3,7 @@ export * from './tco';
 export * from './emissions';
 export * from './esg';
 export * from './banner';
+export * from './depotPower';
 export * from './simulator';
 export * from './payback';
 export * from './sensitivity';

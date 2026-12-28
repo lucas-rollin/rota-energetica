@@ -305,6 +305,24 @@ test.describe('Rota Energética E2E smoke suite', () => {
     });
     expect(sidebarFitsViewport).toBe(true);
 
+    await page.locator('#tuner-fleet-size').fill('60');
+    await page.locator('#tuner-fleet-size').blur();
+    const depotStrip = page.getByRole('region', {
+      name: 'Dimensionamento de potência elétrica na garagem',
+    });
+    await expect(depotStrip).toBeVisible();
+    await expect(depotStrip).toContainText('Alta tensão (>4 MW)');
+    await depotStrip.getByRole('button', { name: 'Aplicar ref. infra elétrica' }).click();
+    await expect(depotStrip).toContainText('CAPEX elétrico de garagem ativo no TCO:');
+    await expect(cardsRegion).toContainText('Infra. base/un');
+    await page
+      .getByRole('button', {
+        name: 'Padrão: restaurar parâmetros para os valores originais',
+      })
+      .click();
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('1');
+    await expect(depotStrip).toContainText('Média tensão (A4)');
+
     await page.getByRole('button', { name: /Configurar minha frota/ }).click();
     const wizardDialog = page.getByRole('dialog', { name: 'Configurar minha frota' });
     await expect(wizardDialog).toBeVisible();
@@ -875,6 +893,40 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await brtPreset.click();
     await expect(brtPreset).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#tuner-mileage')).toHaveValue('105000');
+
+    // Verify all 5 bus presets stay on a single row at 1280px desktop and Garagem 120 un triggers HV badge
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const busPresetsSection = page.locator(
+      'section[aria-label="Cenários Rápidos de Operação"]'
+    );
+    const busPresetTops = await busPresetsSection
+      .locator('button')
+      .evaluateAll((buttons) =>
+        buttons.map((b) => Math.round(b.getBoundingClientRect().top))
+      );
+    expect(busPresetTops).toHaveLength(5);
+    for (const top of busPresetTops) {
+      expect(Math.abs(top - busPresetTops[0])).toBeLessThanOrEqual(2);
+    }
+
+    const depot120Preset = page.getByRole('button', { name: /Garagem 120 un/ });
+    await depot120Preset.click();
+    await expect(depot120Preset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('120');
+    const busDepotStrip = page.getByRole('region', {
+      name: 'Dimensionamento de potência elétrica na garagem',
+    });
+    await expect(busDepotStrip).toContainText('Alta tensão (>4 MW)');
+    await expect(busDepotStrip).toContainText('CAPEX elétrico de garagem ativo no TCO:');
+    await expect(cardsRegion).toContainText('Infra. base/un');
+
+    await page.locator('#tuner-fleet-size').fill('5');
+    await page.locator('#tuner-fleet-size').blur();
+    await expect(busDepotStrip).toContainText('Média tensão (A4)');
+
+    // Restore clean bus defaults before downstream checks
+    await page.getByRole('button', { name: /Urbano Padrão SC/ }).click();
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('1');
 
     // Calculation modal and Fleet Setup Wizard reflect Urban Bus wording and horizons
     await page

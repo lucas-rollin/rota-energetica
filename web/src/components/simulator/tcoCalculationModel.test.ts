@@ -135,4 +135,36 @@ describe('buildTcoCalculationBreakdown', () => {
       expect(breakdown.ledgerTotals.presentValue).toBeCloseTo(results[alt].tco, 4);
     }
   });
+
+  it('splits I_unit and I_base / N cleanly and flags unpriced HV electric depots', () => {
+    const busParams = resolveSegmentParameters(DEFAULT_PARAMETERS, 'bus');
+    const unpricedHvResults = simulate(busParams, 120);
+    const unpricedBev = buildTcoCalculationBreakdown(
+      busParams,
+      unpricedHvResults.eletrico,
+      'eletrico',
+      120
+    );
+    expect(unpricedBev.depotPower?.gridTier).toBe('hv_required');
+    expect(unpricedBev.depotPower?.isHvUnpriced).toBe(true);
+
+    const pricedParams = structuredClone(busParams);
+    pricedParams.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 615_000;
+    pricedParams.vehicles.eletrico.infrastructure_capex_base!.value = 36_000_000;
+    const pricedResults = simulate(pricedParams, 120);
+    const pricedBev = buildTcoCalculationBreakdown(
+      pricedParams,
+      pricedResults.eletrico,
+      'eletrico',
+      120
+    );
+    expect(pricedBev.infrastructureCapexUnit).toBe(615_000);
+    expect(pricedBev.infrastructureCapexFixedPerVehicle).toBe(300_000);
+    expect(pricedBev.infrastructureCapexPerVehicle).toBe(915_000);
+    expect(pricedBev.depotPower?.isHvUnpriced).toBe(false);
+    expect(pricedBev.ledgerTotals.presentValue).toBeCloseTo(
+      pricedResults.eletrico.tco,
+      4
+    );
+  });
 });

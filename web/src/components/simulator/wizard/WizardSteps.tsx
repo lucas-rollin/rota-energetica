@@ -1,6 +1,14 @@
 import React from 'react';
+import {
+  classifyDepotGridTier,
+  DEFAULT_DEPOT_CHARGING_WINDOW_HOURS,
+  getIllustrativeBevDepotCapex,
+} from '../../../lib/calc/depotPower';
 import { FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
-import type { SimulationParameters } from '../../../lib/types/parameters';
+import type {
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../../lib/utils/format';
 import { DecimalInput } from '../../common/DecimalInput';
@@ -191,11 +199,42 @@ export const DieselStep: React.FC<
 export const GasChannelStep: React.FC<
   StepProps & {
     defaultGnvPrice: number;
+    segment?: VehicleSegmentId;
+    chargingEfficiency?: number;
+    chargingWindowHours?: number;
     onSelectChannel: (channel: GasChannel) => void;
   }
-> = ({ draft, onPatch, defaultGnvPrice, onSelectChannel }) => {
+> = ({
+  draft,
+  onPatch,
+  defaultGnvPrice,
+  segment = 'truck',
+  chargingEfficiency = 0.9,
+  chargingWindowHours = DEFAULT_DEPOT_CHARGING_WINDOW_HOURS,
+  onSelectChannel,
+}) => {
   const safeFleet = Math.max(1, draft.fleetSize);
-  const infraPerVehicle = draft.gnvInfraCapex / safeFleet;
+  const gnvInfraPerVehicle = draft.gnvInfraCapex / safeFleet;
+  const bevInfraPerVehicle =
+    draft.eletricoInfraPerVehicle + draft.eletricoInfraBase / safeFleet;
+
+  const dailyKm = (draft.monthlyKm * 12) / 365;
+  const effBevCons = Math.max(0.05, draft.eletricoConsumption * chargingEfficiency);
+  const bevRequiredPowerMw =
+    (safeFleet * (dailyKm / effBevCons)) / (1000 * Math.max(1, chargingWindowHours));
+  const bevTier = classifyDepotGridTier(bevRequiredPowerMw);
+  const bevRefCapex = getIllustrativeBevDepotCapex(segment, bevTier);
+  const tierBadge =
+    bevTier === 'hv_required'
+      ? { label: 'Alta tensão (>4 MW)', cls: 'badge-error' }
+      : bevTier === 'mv_ceiling'
+        ? { label: 'Limite MT (2,5–4 MW)', cls: 'badge-warning' }
+        : { label: 'Média tensão (A4)', cls: 'badge-success' };
+
+  const powerLabel =
+    bevRequiredPowerMw < 1
+      ? `${formatNumber(bevRequiredPowerMw * 1000, 0)} kW`
+      : `${formatNumber(bevRequiredPowerMw, 2)} MW`;
 
   const channelCardClass = (active: boolean) =>
     `cursor-pointer rounded-xl border p-3 text-left transition-colors ${
@@ -206,75 +245,151 @@ export const GasChannelStep: React.FC<
 
   return (
     <div className="space-y-4">
-      <p className="text-base-content/80 leading-relaxed">
-        Escolha o canal de abastecimento de GNV: posto público (ANP) ou garagem própria
-        (SCGÁS TG6 + compressor diluído na frota).
-      </p>
+      <div className="space-y-2.5">
+        <p className="text-base-content/80 leading-relaxed">
+          <strong>Canal do GNV:</strong> escolha posto público (ANP) ou garagem própria
+          (SCGÁS TG6 + compressor diluído na frota).
+        </p>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <button
-          type="button"
-          aria-pressed={draft.gasChannel === 'pump'}
-          onClick={() => onSelectChannel('pump')}
-          className={channelCardClass(draft.gasChannel === 'pump')}
-        >
-          <div className="text-base-content font-bold">Posto Público (ANP)</div>
-          <div className="text-base-content/75 mt-1">
-            R$ {formatNumber(defaultGnvPrice, 2)}/m³ · sem CAPEX de base.
-          </div>
-        </button>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            aria-pressed={draft.gasChannel === 'pump'}
+            onClick={() => onSelectChannel('pump')}
+            className={channelCardClass(draft.gasChannel === 'pump')}
+          >
+            <div className="text-base-content font-bold">Posto Público (ANP)</div>
+            <div className="text-base-content/75 mt-1">
+              R$ {formatNumber(defaultGnvPrice, 2)}/m³ · sem CAPEX de base.
+            </div>
+          </button>
 
-        <button
-          type="button"
-          aria-pressed={draft.gasChannel === 'garage_tg6'}
-          onClick={() => onSelectChannel('garage_tg6')}
-          className={channelCardClass(draft.gasChannel === 'garage_tg6')}
-        >
-          <div className="text-base-content font-bold">Garagem SC (Tarifa TG6)</div>
-          <div className="text-base-content/75 mt-1">
-            R$ {formatNumber(GARAGE_TG6_GNV_PRICE, 2)}/m³ (ARESC 410/2026) + compressor
-            editável.
-          </div>
-        </button>
+          <button
+            type="button"
+            aria-pressed={draft.gasChannel === 'garage_tg6'}
+            onClick={() => onSelectChannel('garage_tg6')}
+            className={channelCardClass(draft.gasChannel === 'garage_tg6')}
+          >
+            <div className="text-base-content font-bold">Garagem SC (Tarifa TG6)</div>
+            <div className="text-base-content/75 mt-1">
+              R$ {formatNumber(GARAGE_TG6_GNV_PRICE, 2)}/m³ (ARESC 410/2026) + compressor
+              editável.
+            </div>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <WizardField id="wizard-gnv-price" label="Preço do GNV (R$/m³)">
+            <DecimalInput
+              id="wizard-gnv-price"
+              step={0.05}
+              min={0.5}
+              value={draft.gnvPrice}
+              onChange={(gnvPrice) => {
+                if (gnvPrice > 0) onPatch({ gnvPrice });
+              }}
+              aria-label="Preço do GNV (R$/m³)"
+              className={INPUT_CLASS}
+            />
+          </WizardField>
+
+          <WizardField
+            id="wizard-gnv-infra"
+            label="CAPEX fixo de gás na base (R$)"
+            hint={
+              <>
+                Diluído em {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}:{' '}
+                <strong>{formatCurrency(gnvInfraPerVehicle, 0)}/un</strong>
+              </>
+            }
+            hintMono
+          >
+            <DecimalInput
+              id="wizard-gnv-infra"
+              integer
+              min={0}
+              step={100000}
+              value={draft.gnvInfraCapex}
+              onChange={(gnvInfraCapex) => onPatch({ gnvInfraCapex })}
+              aria-label="CAPEX de infraestrutura na base (R$)"
+              className={INPUT_CLASS}
+            />
+          </WizardField>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <WizardField id="wizard-gnv-price" label="Preço do GNV (R$/m³)">
-          <DecimalInput
-            id="wizard-gnv-price"
-            step={0.05}
-            min={0.5}
-            value={draft.gnvPrice}
-            onChange={(gnvPrice) => {
-              if (gnvPrice > 0) onPatch({ gnvPrice });
-            }}
-            aria-label="Preço do GNV (R$/m³)"
-            className={INPUT_CLASS}
-          />
-        </WizardField>
+      <div className="border-base-300/70 space-y-2.5 border-t pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-base-content font-bold">
+                Garagem Elétrica (BEV — sem rede pública pesada)
+              </span>
+              <span className={`badge badge-xs font-bold ${tierBadge.cls}`}>
+                {powerLabel} · {tierBadge.label}
+              </span>
+            </div>
+            <p className="text-base-content/75 mt-0.5 text-[11px]">
+              Demanda estimada em {formatNumber(chargingWindowHours, 0)} h noturnas para{' '}
+              {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}. Deixe em R$ 0 para
+              isolar o veículo ou preencha carregadores + subestação.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onPatch({
+                eletricoInfraPerVehicle: bevRefCapex.unitCapex,
+                eletricoInfraBase: bevRefCapex.fixedCapex,
+              })
+            }
+            className="btn btn-outline btn-xs shrink-0 font-semibold"
+          >
+            Usar ref. ilustrativa
+          </button>
+        </div>
 
-        <WizardField
-          id="wizard-gnv-infra"
-          label="CAPEX de infraestrutura na base (R$)"
-          hint={
-            <>
-              Diluído em {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}:{' '}
-              <strong>{formatCurrency(infraPerVehicle, 0)}/un</strong>
-            </>
-          }
-          hintMono
-        >
-          <DecimalInput
-            id="wizard-gnv-infra"
-            integer
-            min={0}
-            step={50000}
-            value={draft.gnvInfraCapex}
-            onChange={(gnvInfraCapex) => onPatch({ gnvInfraCapex })}
-            aria-label="CAPEX de infraestrutura na base (R$)"
-            className={INPUT_CLASS}
-          />
-        </WizardField>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <WizardField
+            id="wizard-bev-infra-unit"
+            label="Carregador / baia por veículo (R$/un)"
+            hint={`Ref. ilustrativa: ${formatCurrency(bevRefCapex.unitCapex, 0)}/un`}
+          >
+            <DecimalInput
+              id="wizard-bev-infra-unit"
+              integer
+              min={0}
+              step={25000}
+              value={draft.eletricoInfraPerVehicle}
+              onChange={(eletricoInfraPerVehicle) => onPatch({ eletricoInfraPerVehicle })}
+              aria-label="CAPEX elétrico por veículo (R$/un)"
+              className={INPUT_CLASS}
+            />
+          </WizardField>
+
+          <WizardField
+            id="wizard-bev-infra-base"
+            label="Subestação / ramal fixo da base (R$)"
+            hint={
+              <>
+                Total elétrico na base:{' '}
+                <strong>{formatCurrency(bevInfraPerVehicle, 0)}/un</strong>
+              </>
+            }
+            hintMono
+          >
+            <DecimalInput
+              id="wizard-bev-infra-base"
+              integer
+              min={0}
+              step={100000}
+              value={draft.eletricoInfraBase}
+              onChange={(eletricoInfraBase) => onPatch({ eletricoInfraBase })}
+              aria-label="CAPEX elétrico fixo na base (R$)"
+              className={INPUT_CLASS}
+            />
+          </WizardField>
+        </div>
       </div>
     </div>
   );

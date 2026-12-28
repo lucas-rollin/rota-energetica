@@ -67,9 +67,9 @@ export function calculateYearlyCumulativeCosts(
     const vehicle = params.vehicles[altId];
     if (!res || !vehicle) continue;
 
-    const infraBase = Math.max(0, vehicle.infrastructure_capex_base?.value ?? 0);
+    const infraTotal = Math.max(0, res.tcoBreakdown.infrastructureCapex) * fleetSize;
     const capMult = res.payloadCapacity?.multiplier ?? 1;
-    const v0 = (vehicle.vehicle_purchase_price.value * fleetSize + infraBase) * capMult;
+    const v0 = (vehicle.vehicle_purchase_price.value * fleetSize + infraTotal) * capMult;
     const annualOpex = res.annualOperationalCost * fleetSize * capMult;
     postResaleTco[altId] = res.tco * fleetSize;
 

@@ -47,6 +47,10 @@ vi.mock('react', async () => {
 import { resolveSegmentParameters } from '../../lib/data/parameters';
 import {
   BUS_BRT_ANNUAL_KM,
+  BUS_DEPOT_120_BEV_FIXED_CAPEX,
+  BUS_DEPOT_120_BEV_UNIT_CAPEX,
+  BUS_DEPOT_120_FLEET_SIZE,
+  BUS_DEPOT_120_GAS_FIXED_CAPEX,
   BUS_MUNICIPAL_BIOMETHANE_PRICE,
   BUS_PRESETS,
   GARAGE_TG6_FLEET_SIZE,
@@ -356,6 +360,44 @@ describe('useSimulationState', () => {
     state.handleApplyPreset(brtPreset!.apply(state.segmentDefaults), 'bus-brt');
     state = useTestSimState();
     expect(state.params.general.annual_distance_km.value).toBe(BUS_BRT_ANNUAL_KM);
+
+    const depot120Preset = busPresets.find((p) => p.id === 'bus-depot-120');
+    expect(depot120Preset).toBeDefined();
+    state.handleApplyPreset(
+      depot120Preset!.apply(state.segmentDefaults),
+      'bus-depot-120',
+      depot120Preset!.recommendedFleetSize
+    );
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('bus-depot-120');
+    expect(state.fleetSize).toBe(BUS_DEPOT_120_FLEET_SIZE);
+    expect(state.hasInfrastructureCapex).toBe(true);
+    expect(state.results?.eletrico.tcoBreakdown.infrastructureCapexUnit).toBe(
+      BUS_DEPOT_120_BEV_UNIT_CAPEX
+    );
+    expect(state.results?.eletrico.tcoBreakdown.infrastructureCapexFixedPerVehicle).toBe(
+      BUS_DEPOT_120_BEV_FIXED_CAPEX / BUS_DEPOT_120_FLEET_SIZE
+    );
+    expect(state.results?.biometano.tcoBreakdown.infrastructureCapexFixedPerVehicle).toBe(
+      BUS_DEPOT_120_GAS_FIXED_CAPEX / BUS_DEPOT_120_FLEET_SIZE
+    );
+
+    // Leaving fleet-pinned bus-depot-120 for a non-pinned preset resets fleetSize to 1
+    state.handleApplyPreset(brtPreset!.apply(state.segmentDefaults), 'bus-brt');
+    state = useTestSimState();
+    expect(state.fleetSize).toBe(1);
+
+    // 1-click electric depot reference updates both I_unit and I_base atomically
+    state.handleApplyElectricDepotReference(615_000, 35_000_000);
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('custom');
+    expect(state.hasInfrastructureCapex).toBe(true);
+    expect(state.params.vehicles.eletrico.infrastructure_capex_per_vehicle?.value).toBe(
+      615_000
+    );
+    expect(state.params.vehicles.eletrico.infrastructure_capex_base?.value).toBe(
+      35_000_000
+    );
 
     // handleResetAll in bus mode restores bus defaults
     state.handleResetAll();

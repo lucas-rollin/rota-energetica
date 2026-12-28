@@ -20,10 +20,14 @@ export interface PayloadCapacityImpact {
 }
 
 export interface TcoBreakdown {
-  /** Initial acquisition cost of the truck tractor (V₀, BRL) */
+  /** Initial acquisition cost of the vehicle (V₀, BRL) */
   vehiclePurchasePrice: number;
-  /** Optional base/garage infrastructure CAPEX allocated per vehicle (Infra_base / N, BRL) */
+  /** Total base/garage infrastructure CAPEX allocated per vehicle (I_unit + I_base / N, BRL) */
   infrastructureCapex: number;
+  /** Per-vehicle bay/charger/dispenser infrastructure CAPEX (I_unit, BRL) */
+  infrastructureCapexUnit: number;
+  /** Shared fixed depot infrastructure CAPEX diluted by fleet size (I_base / N, BRL) */
+  infrastructureCapexFixedPerVehicle: number;
   /** Present Value of all operational costs (energy + DEF/ARLA + maintenance) */
   pvOperational: number;
   /** Present Value of fuel or electricity expenditures */

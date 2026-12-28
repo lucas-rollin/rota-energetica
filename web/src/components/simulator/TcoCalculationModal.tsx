@@ -380,15 +380,27 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                     </span>
                   </div>
 
-                  {breakdown.infrastructureCapexPerVehicle > 0 && (
+                  {breakdown.infrastructureCapexUnit > 0 && (
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-base-content/80">
-                        Infraestrutura base/un (
+                        Infraestrutura por veículo (I<sub>unit</sub>)
+                      </span>
+                      <span className="text-base-content font-semibold">
+                        + {formatCurrency(breakdown.infrastructureCapexUnit, 0)}
+                      </span>
+                    </div>
+                  )}
+
+                  {breakdown.infrastructureCapexFixedPerVehicle > 0 && (
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-base-content/80">
+                        Infraestrutura fixa diluída (
                         {formatCurrency(breakdown.infrastructureCapexTotal, 0)} ÷{' '}
                         {breakdown.fleetSize})
                       </span>
                       <span className="text-base-content font-semibold">
-                        + {formatCurrency(breakdown.infrastructureCapexPerVehicle, 0)}
+                        +{' '}
+                        {formatCurrency(breakdown.infrastructureCapexFixedPerVehicle, 0)}
                       </span>
                     </div>
                   )}
@@ -404,6 +416,20 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                     </span>
                   </div>
                 </div>
+
+                {breakdown.depotPower && breakdown.depotPower.isHvUnpriced && (
+                  <p className="border-error/40 bg-error/10 text-base-content rounded-lg border px-2.5 py-2 text-[11px] leading-snug">
+                    <strong>Alerta de alta tensão:</strong> a frota de{' '}
+                    {formatFleetCount(breakdown.fleetSize, segment)} demanda{' '}
+                    <span className="font-mono font-bold">
+                      {formatNumber(breakdown.depotPower.bevRequiredPowerMw, 2)} MW
+                    </span>{' '}
+                    em janela de{' '}
+                    {formatNumber(breakdown.depotPower.chargingWindowHours, 0)} h (acima
+                    do teto de 4,0 MW em média tensão), mas o CAPEX elétrico de garagem
+                    está em R$ 0.
+                  </p>
+                )}
 
                 {isDetailed && (
                   <p className="text-base-content/75 leading-relaxed">
@@ -629,10 +655,11 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                         Payback descontado
                       </h3>
                       <p className="text-base-content/75 leading-relaxed">
-                        A curva acumula desembolso inicial (V₀ + Infra/N) + OPEX
-                        descontado a cada ano e encontra o cruzamento exato com o{' '}
-                        {dieselLabel}. A revenda residual (−VP<sub>res</sub>) entra como
-                        crédito terminal no ano {breakdown.horizonYears}.
+                        A curva acumula desembolso inicial (V₀ + I<sub>unit</sub> + I
+                        <sub>base</sub>/N) + OPEX descontado a cada ano e encontra o
+                        cruzamento exato com o {dieselLabel}. A revenda residual (−VP
+                        <sub>res</sub>) entra como crédito terminal no ano{' '}
+                        {breakdown.horizonYears}.
                       </p>
                     </div>
                     <div className="bg-base-200/35 border-base-300/60 space-y-1 rounded-xl border p-3">

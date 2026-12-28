@@ -82,6 +82,16 @@
       "min": 40.0,
       "max": 200.0,
       "step": 1.0
+    },
+    "depot_charging_window_hours": {
+      "value": 6.0,
+      "unit": "h/dia",
+      "source_id": "I19",
+      "badge": "Ilustrativa",
+      "notes": "Janela diária concentrada de recarga fora de ponta na garagem/base para estimativa da potência elétrica requerida (MW); padrão de 6 h noturnas (editável de 3 a 12 h)",
+      "min": 3.0,
+      "max": 12.0,
+      "step": 0.5
     }
   },
   "vehicles": {
@@ -162,10 +172,20 @@
         "unit": "R$",
         "source_id": "V05",
         "badge": "Ilustrativa",
-        "notes": "CAPEX opcional de ponto de abastecimento próprio na base (R$ 0 no padrão em bomba ANP; diluído pelo tamanho da frota N sem valor residual)",
+        "notes": "CAPEX fixo compartilhado opcional de ponto de abastecimento próprio na base (R$ 0 no padrão em bomba ANP; diluído pelo tamanho da frota N sem valor residual)",
         "min": 0.0,
-        "max": 5000000.0,
-        "step": 50000.0
+        "max": 50000000.0,
+        "step": 100000.0
+      },
+      "infrastructure_capex_per_vehicle": {
+        "value": 0.0,
+        "unit": "R$/veículo",
+        "source_id": "V05",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de infraestrutura proporcional por veículo na base (baia/bomba adicional; somado a I_base / N sem valor residual)",
+        "min": 0.0,
+        "max": 1500000.0,
+        "step": 25000.0
       }
     },
     "gnv": {
@@ -255,10 +275,20 @@
         "unit": "R$",
         "source_id": "I18",
         "badge": "Ilustrativa",
-        "notes": "CAPEX opcional de estação de compressão 250 bar + cascata + dispenser na garagem (ordem BR/NREL VICE: R$ 800 mil–R$ 1,5 mi+; R$ 0 em bomba ANP e R$ 1,2 mi diluído em 20 veículos no cenário Garagem SC TG6)",
+        "notes": "CAPEX fixo compartilhado opcional de estação de compressão 250 bar + cascata + dispenser na garagem (ordem BR/NREL VICE: R$ 800 mil–R$ 10 mi conforme porte; R$ 0 em bomba ANP e R$ 1,2 mi diluído em 20 veículos no cenário Garagem SC TG6)",
         "min": 0.0,
-        "max": 5000000.0,
-        "step": 50000.0
+        "max": 50000000.0,
+        "step": 100000.0
+      },
+      "infrastructure_capex_per_vehicle": {
+        "value": 0.0,
+        "unit": "R$/veículo",
+        "source_id": "I18",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de infraestrutura proporcional por veículo na base (bico/baia adicional; somado à estação compartilhada I_base / N sem valor residual)",
+        "min": 0.0,
+        "max": 1500000.0,
+        "step": 25000.0
       }
     },
     "biometano": {
@@ -338,10 +368,20 @@
         "unit": "R$",
         "source_id": "I18",
         "badge": "Ilustrativa",
-        "notes": "CAPEX opcional de estação de compressão / ponto de abastecimento dedicado na base (ordem similar ao GNV, diluído por N veículos; R$ 0 no padrão em bomba)",
+        "notes": "CAPEX fixo compartilhado opcional de estação de compressão / ponto de abastecimento dedicado na base (ordem similar ao GNV, diluído por N veículos; R$ 0 no padrão em bomba)",
         "min": 0.0,
-        "max": 5000000.0,
-        "step": 50000.0
+        "max": 50000000.0,
+        "step": 100000.0
+      },
+      "infrastructure_capex_per_vehicle": {
+        "value": 0.0,
+        "unit": "R$/veículo",
+        "source_id": "I18",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de infraestrutura proporcional por veículo na base (bico/baia adicional; somado à estação compartilhada I_base / N sem valor residual)",
+        "min": 0.0,
+        "max": 1500000.0,
+        "step": 25000.0
       }
     },
     "eletrico": {
@@ -441,10 +481,20 @@
         "unit": "R$",
         "source_id": "I02",
         "badge": "Ilustrativa",
-        "notes": "CAPEX opcional de carregadores rápidos, obras civis e reforço/subestação na base (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N veículos sem valor residual)",
+        "notes": "CAPEX fixo compartilhado opcional de reforço de rede, cabine primária, subestação ou ramal subterrâneo de alta tensão na base (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N veículos sem valor residual)",
         "min": 0.0,
-        "max": 5000000.0,
-        "step": 50000.0
+        "max": 250000000.0,
+        "step": 100000.0
+      },
+      "infrastructure_capex_per_vehicle": {
+        "value": 0.0,
+        "unit": "R$/veículo",
+        "source_id": "I02",
+        "badge": "Ilustrativa",
+        "notes": "CAPEX opcional de carregadores DC, cabeamento e obra civil proporcional por veículo na base (R$ 0 no padrão; somado diretamente à parcela compartilhada I_base / N sem valor residual)",
+        "min": 0.0,
+        "max": 1500000.0,
+        "step": 25000.0
       }
     }
   },
@@ -530,6 +580,16 @@
           "min": 40.0,
           "max": 200.0,
           "step": 1.0
+        },
+        "depot_charging_window_hours": {
+          "value": 6.0,
+          "unit": "h/dia",
+          "source_id": "I19",
+          "badge": "Ilustrativa",
+          "notes": "Janela noturna típica de recarga concentrada fora de ponta na garagem urbana para estimativa da potência elétrica requerida (MW); padrão de 6 h de madrugada (editável de 3 a 12 h)",
+          "min": 3.0,
+          "max": 12.0,
+          "step": 0.5
         }
       },
       "vehicles": {
@@ -600,10 +660,20 @@
             "unit": "R$",
             "source_id": "V17",
             "badge": "Ilustrativa",
-            "notes": "CAPEX opcional de ponto de abastecimento próprio na garagem (R$ 0 no padrão; diluído pelo tamanho da frota N sem valor residual)",
+            "notes": "CAPEX fixo compartilhado opcional de ponto de abastecimento próprio na garagem (R$ 0 no padrão; diluído pelo tamanho da frota N sem valor residual)",
             "min": 0.0,
-            "max": 5000000.0,
-            "step": 50000.0
+            "max": 50000000.0,
+            "step": 100000.0
+          },
+          "infrastructure_capex_per_vehicle": {
+            "value": 0.0,
+            "unit": "R$/veículo",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de infraestrutura proporcional por ônibus na garagem (baia/bomba adicional; somado a I_base / N sem valor residual)",
+            "min": 0.0,
+            "max": 1500000.0,
+            "step": 25000.0
           }
         },
         "gnv": {
@@ -683,10 +753,20 @@
             "unit": "R$",
             "source_id": "I18",
             "badge": "Ilustrativa",
-            "notes": "CAPEX opcional de estação de compressão 250 bar + cascata + dispenser na garagem (R$ 0 no padrão em bomba ANP e R$ 1,2 mi diluído em 20 ônibus no cenário Garagem SC TG6)",
+            "notes": "CAPEX fixo compartilhado opcional de estação de compressão 250 bar + cascata + dispensers na garagem (R$ 0 no padrão em bomba ANP, R$ 1,2 mi em 20 ônibus em Garagem SC TG6 e ~R$ 6–10 mi para garagens de 120–325 ônibus)",
             "min": 0.0,
-            "max": 5000000.0,
-            "step": 50000.0
+            "max": 50000000.0,
+            "step": 100000.0
+          },
+          "infrastructure_capex_per_vehicle": {
+            "value": 0.0,
+            "unit": "R$/veículo",
+            "source_id": "I18",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de infraestrutura proporcional por ônibus na garagem (dispenser/baia adicional; somado à estação compartilhada I_base / N sem valor residual)",
+            "min": 0.0,
+            "max": 1500000.0,
+            "step": 25000.0
           }
         },
         "biometano": {
@@ -756,10 +836,20 @@
             "unit": "R$",
             "source_id": "I18",
             "badge": "Ilustrativa",
-            "notes": "CAPEX opcional de estação de compressão / ponto de abastecimento dedicado na garagem (diluído por N ônibus; R$ 0 no padrão em bomba)",
+            "notes": "CAPEX fixo compartilhado opcional de estação de compressão / ponto de abastecimento dedicado na garagem (diluído por N ônibus; R$ 0 no padrão em bomba e ~R$ 6–10 mi para garagens de 120–325 ônibus)",
             "min": 0.0,
-            "max": 5000000.0,
-            "step": 50000.0
+            "max": 50000000.0,
+            "step": 100000.0
+          },
+          "infrastructure_capex_per_vehicle": {
+            "value": 0.0,
+            "unit": "R$/veículo",
+            "source_id": "I18",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de infraestrutura proporcional por ônibus na garagem (dispenser/baia adicional; somado à estação compartilhada I_base / N sem valor residual)",
+            "min": 0.0,
+            "max": 1500000.0,
+            "step": 25000.0
           }
         },
         "eletrico": {
@@ -849,10 +939,20 @@
             "unit": "R$",
             "source_id": "I02",
             "badge": "Ilustrativa",
-            "notes": "CAPEX opcional de carregadores CCS2 DC 130 kW, obras civis e reforço/subestação na garagem (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N ônibus sem valor residual)",
+            "notes": "CAPEX fixo compartilhado opcional de subestação dedicada, reforço de rede ou ramal subterrâneo de alta tensão na garagem (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N ônibus sem valor residual)",
             "min": 0.0,
-            "max": 5000000.0,
-            "step": 50000.0
+            "max": 250000000.0,
+            "step": 100000.0
+          },
+          "infrastructure_capex_per_vehicle": {
+            "value": 0.0,
+            "unit": "R$/veículo",
+            "source_id": "I02",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de carregadores CCS2 DC 130 kW, cabeamento e adaptação de baia proporcional por ônibus na garagem (R$ 0 no padrão; ordens públicas de ~R$ 615 mil/ônibus em média tensão I19; somado a I_base / N sem valor residual)",
+            "min": 0.0,
+            "max": 1500000.0,
+            "step": 25000.0
           }
         }
       }

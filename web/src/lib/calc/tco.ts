@@ -1,10 +1,14 @@
 import type { TcoBreakdown } from '../types/scenario';
 
 export interface CalculateTcoParams {
-  /** Initial acquisition cost of the truck tractor (V₀, BRL) */
+  /** Initial acquisition cost of the vehicle (V₀, BRL) */
   vehiclePurchasePrice: number;
-  /** Optional base/garage infrastructure CAPEX allocated per vehicle (Infra_base / N, BRL) */
+  /** Legacy/combined base/garage infrastructure CAPEX allocated per vehicle (BRL) */
   infrastructureCapexPerVehicle?: number;
+  /** Per-vehicle depot infrastructure CAPEX (I_unit, BRL) */
+  infrastructureCapexUnit?: number;
+  /** Shared fixed depot infrastructure CAPEX diluted by fleet size (I_base / N, BRL) */
+  infrastructureCapexFixedPerVehicle?: number;
   /** Residual value ratio at horizon end (decimal fraction of V₀) */
   residualValueRatio: number;
   /** Average annual driving distance (D, km/year) */
@@ -55,6 +59,8 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
   const {
     vehiclePurchasePrice,
     infrastructureCapexPerVehicle = 0,
+    infrastructureCapexUnit,
+    infrastructureCapexFixedPerVehicle,
     residualValueRatio,
     annualDistanceKm,
     horizonYears,
@@ -86,15 +92,22 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
   const pvOperational = annualOperationalCost * pvifa;
 
   // Present Value of terminal residual value (t = h; applies only to vehicle V₀, not infrastructure)
-  const infrastructureCapex = Math.max(0, infrastructureCapexPerVehicle);
+  const hasSplitInfra =
+    infrastructureCapexUnit !== undefined ||
+    infrastructureCapexFixedPerVehicle !== undefined;
+  const infraUnit = hasSplitInfra ? Math.max(0, infrastructureCapexUnit ?? 0) : 0;
+  const infraFixedPerVehicle = hasSplitInfra
+    ? Math.max(0, infrastructureCapexFixedPerVehicle ?? 0)
+    : Math.max(0, infrastructureCapexPerVehicle);
+  const infrastructureCapex = infraUnit + infraFixedPerVehicle;
   const residualDiscountFactor =
     Math.abs(discountRate) < 1e-12 ? 1 : Math.pow(1 + discountRate, -horizonYears);
   const pvResidual = residualValueRatio * vehiclePurchasePrice * residualDiscountFactor;
 
-  // Discounted net capital expenditure: V₀ + Infra/N - PV residual
+  // Discounted net capital expenditure: V₀ + I_unit + I_base/N - PV residual
   const netInvestment = vehiclePurchasePrice + infrastructureCapex - pvResidual;
 
-  // Total Cost of Ownership: V₀ + Infra/N + PV operational - PV residual = netInvestment + pvOperational
+  // Total Cost of Ownership: V₀ + I_unit + I_base/N + PV operational - PV residual
   const tco = vehiclePurchasePrice + infrastructureCapex + pvOperational - pvResidual;
 
   // Discounted levelized kilometers: Σ(t=1..h) D / (1+r)^t = D × pvifa
@@ -104,6 +117,8 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
   const tcoBreakdown: TcoBreakdown = {
     vehiclePurchasePrice,
     infrastructureCapex,
+    infrastructureCapexUnit: infraUnit,
+    infrastructureCapexFixedPerVehicle: infraFixedPerVehicle,
     pvOperational,
     pvEnergy,
     pvArla,

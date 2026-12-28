@@ -9,9 +9,14 @@ export const AGRO_ANNUAL_KM = 110_000;
 export const AGRO_BIOMETHANE_PRICE = 3.2;
 export const BUS_BRT_ANNUAL_KM = 105_000;
 export const BUS_MUNICIPAL_BIOMETHANE_PRICE = 3.5;
+export const BUS_DEPOT_120_FLEET_SIZE = 120;
+export const BUS_DEPOT_120_BEV_UNIT_CAPEX = 615_000;
+export const BUS_DEPOT_120_BEV_FIXED_CAPEX = 36_000_000;
+export const BUS_DEPOT_120_GAS_FIXED_CAPEX = 6_000_000;
 export const GARAGE_TG6_GNV_PRICE = 3.12;
 export const GARAGE_TG6_INFRA_CAPEX = 1_200_000;
 export const GARAGE_TG6_FLEET_SIZE = 20;
+export const FLEET_PINNED_PRESET_IDS = new Set(['gnv-garage-tg6', 'bus-depot-120']);
 export const AGRO_BIOMETHANE_NOTES =
   'Premissa ilustrativa de biometano próprio ou contrato direto em usina agroindustrial (R$ 3,20/m³, editável), sem série oficial ANP em bomba.';
 export const BUS_MUNICIPAL_BIOMETHANE_NOTES =
@@ -180,6 +185,40 @@ export const BUS_PRESETS: ScenarioPreset[] = [
     apply: (def) => {
       const p = structuredClone(def);
       p.general.annual_distance_km.value = BUS_BRT_ANNUAL_KM;
+      return p;
+    },
+  },
+  {
+    id: 'bus-depot-120',
+    label: 'Garagem 120 un',
+    getBadge: () => 'MT/AT',
+    description:
+      'Garagem urbana completa de 120 ônibus (~6 MW em 6 h): Elétrico com R$ 615 mil/un + R$ 36 mi subestação AT (I19) vs. GNV TG6 / Biometano municipal com estação de compressão de R$ 6 mi (R$ 50 mil/un, I18).',
+    recommendedFleetSize: BUS_DEPOT_120_FLEET_SIZE,
+    apply: (def) => {
+      const p = structuredClone(def);
+      p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
+      p.vehicles.gnv.energy_price.source_id = 'P09';
+      p.vehicles.gnv.energy_price.badge = 'Primária';
+      p.vehicles.gnv.energy_price.notes = GARAGE_TG6_GNV_NOTES;
+      if (p.vehicles.gnv.infrastructure_capex_base) {
+        p.vehicles.gnv.infrastructure_capex_base.value = BUS_DEPOT_120_GAS_FIXED_CAPEX;
+      }
+      p.vehicles.biometano.energy_price.value = BUS_MUNICIPAL_BIOMETHANE_PRICE;
+      p.vehicles.biometano.energy_price.badge = 'Ilustrativa';
+      p.vehicles.biometano.energy_price.notes = BUS_MUNICIPAL_BIOMETHANE_NOTES;
+      if (p.vehicles.biometano.infrastructure_capex_base) {
+        p.vehicles.biometano.infrastructure_capex_base.value =
+          BUS_DEPOT_120_GAS_FIXED_CAPEX;
+      }
+      if (p.vehicles.eletrico.infrastructure_capex_per_vehicle) {
+        p.vehicles.eletrico.infrastructure_capex_per_vehicle.value =
+          BUS_DEPOT_120_BEV_UNIT_CAPEX;
+      }
+      if (p.vehicles.eletrico.infrastructure_capex_base) {
+        p.vehicles.eletrico.infrastructure_capex_base.value =
+          BUS_DEPOT_120_BEV_FIXED_CAPEX;
+      }
       return p;
     },
   },

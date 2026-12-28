@@ -133,6 +133,11 @@ class GeneralParameters(BaseModel):
         description="Preço de referência do crédito de descarbonização CBIO na B3 (R$/CBIO).",
         title="CBIO Price",
     )
+    depot_charging_window_hours: ParameterItem | None = Field(
+        default=None,
+        description="Janela diária concentrada de recarga fora de ponta na garagem/base (h/dia) para estimativa da potência elétrica requerida (MW).",
+        title="Depot Charging Window (hours/day)",
+    )
 
     @model_validator(mode="after")
     def _validate_physical_general_bounds(self) -> GeneralParameters:
@@ -150,6 +155,13 @@ class GeneralParameters(BaseModel):
         if not (0.0 <= self.biodiesel_blend.value <= 1.0):
             raise ValueError(
                 f"general.biodiesel_blend must be in [0, 1] (got {self.biodiesel_blend.value})."
+            )
+        if (
+            self.depot_charging_window_hours is not None
+            and self.depot_charging_window_hours.value <= 0
+        ):
+            raise ValueError(
+                f"general.depot_charging_window_hours must be positive (got {self.depot_charging_window_hours.value})."
             )
         return self
 
@@ -216,8 +228,13 @@ class VehicleParameters(BaseModel):
     )
     infrastructure_capex_base: ParameterItem | None = Field(
         default=None,
-        description="CAPEX opcional de infraestrutura dedicada na base/garagem (compressor, carregador ou subestação) em R$, diluído pelo tamanho da frota N.",
+        description="CAPEX fixo compartilhado opcional de infraestrutura na base/garagem (compressor, transformador ou subestação) em R$, diluído pelo tamanho da frota N.",
         title="Infrastructure CAPEX Base (BRL)",
+    )
+    infrastructure_capex_per_vehicle: ParameterItem | None = Field(
+        default=None,
+        description="CAPEX opcional de infraestrutura proporcional por veículo na base/garagem (carregador, dispenser ou obra de baia) em R$/veículo.",
+        title="Infrastructure CAPEX Per Vehicle (BRL/vehicle)",
     )
 
 
@@ -250,6 +267,22 @@ def _validate_vehicle_powertrains(
             raise ValueError(
                 f"{prefix}.{alt_id}.residual_value_ratio must be in [0, 1] "
                 f"(got {vehicle.residual_value_ratio.value})."
+            )
+        if (
+            vehicle.infrastructure_capex_base is not None
+            and vehicle.infrastructure_capex_base.value < 0
+        ):
+            raise ValueError(
+                f"{prefix}.{alt_id}.infrastructure_capex_base must be non-negative "
+                f"(got {vehicle.infrastructure_capex_base.value})."
+            )
+        if (
+            vehicle.infrastructure_capex_per_vehicle is not None
+            and vehicle.infrastructure_capex_per_vehicle.value < 0
+        ):
+            raise ValueError(
+                f"{prefix}.{alt_id}.infrastructure_capex_per_vehicle must be non-negative "
+                f"(got {vehicle.infrastructure_capex_per_vehicle.value})."
             )
         if alt_id != "diesel" and vehicle.arla_consumption_ratio is not None:
             raise ValueError(

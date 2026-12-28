@@ -14,6 +14,7 @@ import type { PayloadCapacityOptions } from '../../lib/types/scenario';
 import { setSharedSimulationSnapshot } from '../../lib/calc/paramsStore';
 import { resolveSegmentParameters } from '../../lib/data/parameters';
 import { SEGMENT_META } from '../../lib/theme/segments';
+import { FLEET_PINNED_PRESET_IDS } from './ScenarioPresets';
 import type {
   ActivePriceWindow,
   HistoricalFuelPricesResolution,
@@ -173,7 +174,9 @@ export function useSimulationState(defaults: SimulationParameters) {
   }, [segment, params, fleetSize, activePriceWindow, results, simulationError]);
 
   const hasInfrastructureCapex = ALTS.some(
-    (alt) => (effectiveParams.vehicles[alt].infrastructure_capex_base?.value ?? 0) > 0
+    (alt) =>
+      (effectiveParams.vehicles[alt].infrastructure_capex_base?.value ?? 0) > 0 ||
+      (effectiveParams.vehicles[alt].infrastructure_capex_per_vehicle?.value ?? 0) > 0
   );
 
   const handleSegmentChange = (nextSegment: VehicleSegmentId) => {
@@ -193,8 +196,8 @@ export function useSimulationState(defaults: SimulationParameters) {
     const clamped = Math.min(300, Math.max(1, Math.round(nextFleetSize)));
     if (clamped === fleetSize) return;
     setFleetSize(clamped);
-    // Changing fleet size alters diluted unit infrastructure CAPEX and diverges from fleet-pinned presets (e.g. TG6 20 un).
-    if (activePresetId === 'gnv-garage-tg6' || hasInfrastructureCapex) {
+    // Changing fleet size alters diluted fixed infrastructure CAPEX and diverges from fleet-pinned presets.
+    if (FLEET_PINNED_PRESET_IDS.has(activePresetId) || hasInfrastructureCapex) {
       setActivePresetId('custom');
     }
   };
@@ -209,9 +212,31 @@ export function useSimulationState(defaults: SimulationParameters) {
     setActivePriceWindow(null);
     if (recommendedFleetSize !== undefined) {
       setFleetSize(Math.min(300, Math.max(1, Math.round(recommendedFleetSize))));
-    } else if (presetId === 'default' || activePresetId === 'gnv-garage-tg6') {
+    } else if (presetId === 'default' || FLEET_PINNED_PRESET_IDS.has(activePresetId)) {
       setFleetSize(1);
     }
+  };
+
+  const handleApplyElectricDepotReference = (unitCapex: number, fixedCapex: number) => {
+    setActivePresetId('custom');
+    setParams((prev) => {
+      const bev = prev.vehicles.eletrico;
+      return {
+        ...prev,
+        vehicles: {
+          ...prev.vehicles,
+          eletrico: {
+            ...bev,
+            infrastructure_capex_per_vehicle: bev.infrastructure_capex_per_vehicle
+              ? { ...bev.infrastructure_capex_per_vehicle, value: Math.max(0, unitCapex) }
+              : bev.infrastructure_capex_per_vehicle,
+            infrastructure_capex_base: bev.infrastructure_capex_base
+              ? { ...bev.infrastructure_capex_base, value: Math.max(0, fixedCapex) }
+              : bev.infrastructure_capex_base,
+          },
+        },
+      };
+    });
   };
 
   const handleApplyCustomScenario = (
@@ -412,6 +437,7 @@ export function useSimulationState(defaults: SimulationParameters) {
     simulationError,
     hasInfrastructureCapex,
     handleApplyPreset,
+    handleApplyElectricDepotReference,
     handleApplyCustomScenario,
     handleApplyHistoricalPrices,
     handleGeneralChange,

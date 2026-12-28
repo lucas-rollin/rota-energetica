@@ -50,6 +50,7 @@ const generalLabels: Record<string, string> = {
   biodiesel_carbon_intensity: 'Intensidade de carbono: biodiesel',
   arla_price: 'Preço do agente redutor (ARLA 32)',
   cbio_price: 'Preço de referência do CBIO (RenovaBio)',
+  depot_charging_window_hours: 'Janela diária de recarga na garagem',
 };
 
 const vehicleLabels: Record<string, string> = {
@@ -70,7 +71,8 @@ const vehicleFieldLabels: Record<string, string> = {
   charging_efficiency: 'Eficiência de recarga (rede-bateria)',
   arla_consumption_ratio: 'Consumo de ARLA 32 (L/L de diesel)',
   payload_penalty_kg: 'Impacto na carga útil (Lei da Balança)',
-  infrastructure_capex_base: 'CAPEX de infraestrutura na base (opcional)',
+  infrastructure_capex_base: 'CAPEX fixo de infraestrutura na base (diluído por N)',
+  infrastructure_capex_per_vehicle: 'CAPEX de infraestrutura por veículo (opcional)',
 };
 
 function buildSegmentRows(

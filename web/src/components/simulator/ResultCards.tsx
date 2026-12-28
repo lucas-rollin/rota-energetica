@@ -184,7 +184,17 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                   </div>
 
                   {infraCapexPerVehicle > 0 && (
-                    <div className="flex items-center justify-between text-xs">
+                    <div
+                      className="flex items-center justify-between text-xs"
+                      title={
+                        res.tcoBreakdown.infrastructureCapexUnit > 0 &&
+                        res.tcoBreakdown.infrastructureCapexFixedPerVehicle > 0
+                          ? `Infraestrutura por veículo: ${formatCurrency(res.tcoBreakdown.infrastructureCapexUnit, 0)} + fixa diluída na frota: ${formatCurrency(res.tcoBreakdown.infrastructureCapexFixedPerVehicle, 0)}/un.`
+                          : res.tcoBreakdown.infrastructureCapexUnit > 0
+                            ? `Infraestrutura proporcional por veículo (I_unit): ${formatCurrency(res.tcoBreakdown.infrastructureCapexUnit, 0)}/un.`
+                            : `Infraestrutura fixa na base diluída pela frota (I_base ÷ N): ${formatCurrency(res.tcoBreakdown.infrastructureCapexFixedPerVehicle, 0)}/un.`
+                      }
+                    >
                       <span className="text-base-content/75">Infra. base/un</span>
                       <span className="text-warning font-mono font-medium">
                         +{formatCurrency(infraCapexPerVehicle, 0)}
