@@ -48,9 +48,12 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
       ? getDieselLabel(biodieselBlend)
       : FUEL_THEME[selectedAltTab].label;
   const arlaPrice = params.general.arla_price.value;
+  const infraUnitVal = selectedVehicle.infrastructure_capex_per_vehicle?.value ?? 0;
   const infraBaseVal = selectedVehicle.infrastructure_capex_base?.value ?? 0;
   const safeFleet = Math.max(1, fleetSize);
-  const infraPerVehicle = infraBaseVal / safeFleet;
+  const infraFixedPerVehicle = infraBaseVal / safeFleet;
+  const infraTotalPerVehicle = infraUnitVal + infraFixedPerVehicle;
+  const infraTotalFleet = infraUnitVal * safeFleet + infraBaseVal;
   const selectedPenaltyKg = selectedVehicle.payload_penalty_kg?.value ?? 0;
   const effectivePayloadKg = payloadOptions.dieselPayloadKg + selectedPenaltyKg;
   const selectedPayloadMult =
@@ -122,28 +125,53 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
             />
           </div>
 
+          {selectedVehicle.infrastructure_capex_per_vehicle && (
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-base-content/75 text-xs">Infra./veíc. (R$/un)</span>
+              <DecimalInput
+                integer
+                min={0}
+                step={selectedVehicle.infrastructure_capex_per_vehicle.step ?? 25000}
+                value={infraUnitVal}
+                onChange={(val) =>
+                  onVehicleChange(selectedAltTab, 'infrastructure_capex_per_vehicle', val)
+                }
+                aria-label={`CAPEX de infraestrutura por veículo (R$/un) — ${selectedAltLabel}`}
+                className="bg-base-100 text-base-content border-base-300 w-28 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
+              />
+            </div>
+          )}
+
           {selectedVehicle.infrastructure_capex_base && (
             <div className="space-y-0.5">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-base-content/75 text-xs">Infra. base (R$)</span>
+                <span className="text-base-content/75 text-xs">Infra. fixa (R$)</span>
                 <DecimalInput
                   integer
                   min={0}
-                  step={50000}
+                  step={selectedVehicle.infrastructure_capex_base.step ?? 100000}
                   value={infraBaseVal}
                   onChange={(val) =>
                     onVehicleChange(selectedAltTab, 'infrastructure_capex_base', val)
                   }
-                  aria-label={`CAPEX de infraestrutura na base (R$) — ${selectedAltLabel}`}
+                  aria-label={`CAPEX fixo de infraestrutura na base (R$) — ${selectedAltLabel}`}
                   className="bg-base-100 text-base-content border-base-300 w-28 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
                 />
               </div>
               {infraBaseVal > 0 && (
                 <div className="text-base-content/75 text-right font-mono text-[11px]">
                   ÷ {safeFleet} {safeFleet === 1 ? 'un' : 'uns'} ={' '}
-                  {formatCurrency(infraPerVehicle, 0)}/veíc.
+                  {formatCurrency(infraFixedPerVehicle, 0)}/veíc.
                 </div>
               )}
+            </div>
+          )}
+
+          {infraTotalPerVehicle > 0 && (infraUnitVal > 0 || safeFleet > 1) && (
+            <div className="text-base-content/80 text-right font-mono text-[11px]">
+              Total infra:{' '}
+              <strong>{formatCurrency(infraTotalPerVehicle, 0)}/veíc.</strong>
+              {safeFleet > 1 && ` (frota: ${formatCurrency(infraTotalFleet, 0)})`}
             </div>
           )}
 

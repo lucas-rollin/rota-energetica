@@ -99,6 +99,19 @@ export const GeneralParametersPanel: React.FC<GeneralParametersPanelProps> = ({
             onReset={() => onReset('cbio_price')}
           />
         )}
+
+        {parameters.depot_charging_window_hours &&
+          defaultParameters.depot_charging_window_hours && (
+            <ParameterControl
+              id="param-depot-charging-window"
+              label="Janela diária de recarga na garagem"
+              item={parameters.depot_charging_window_hours}
+              defaultItem={defaultParameters.depot_charging_window_hours}
+              mustBePositive
+              onChange={(val) => onChange('depot_charging_window_hours', val)}
+              onReset={() => onReset('depot_charging_window_hours')}
+            />
+          )}
       </div>
     </div>
   );

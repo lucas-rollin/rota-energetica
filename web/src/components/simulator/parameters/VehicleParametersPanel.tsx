@@ -284,11 +284,23 @@ export const VehicleParametersPanel: React.FC<VehicleParametersPanelProps> = ({
           />
         )}
 
+        {parameters.infrastructure_capex_per_vehicle &&
+          defaultParameters.infrastructure_capex_per_vehicle && (
+            <ParameterControl
+              id={`${alternativeId}-infrastructure-capex-unit`}
+              label="CAPEX de infraestrutura por veículo (carregador / baia)"
+              item={parameters.infrastructure_capex_per_vehicle}
+              defaultItem={defaultParameters.infrastructure_capex_per_vehicle}
+              onChange={(val) => onChange('infrastructure_capex_per_vehicle', val)}
+              onReset={() => onReset('infrastructure_capex_per_vehicle')}
+            />
+          )}
+
         {parameters.infrastructure_capex_base &&
           defaultParameters.infrastructure_capex_base && (
             <ParameterControl
               id={`${alternativeId}-infrastructure-capex`}
-              label="CAPEX de infraestrutura na base (diluído na frota N)"
+              label="CAPEX fixo compartilhado na base (compressor / subestação, diluído por N)"
               item={parameters.infrastructure_capex_base}
               defaultItem={defaultParameters.infrastructure_capex_base}
               onChange={(val) => onChange('infrastructure_capex_base', val)}

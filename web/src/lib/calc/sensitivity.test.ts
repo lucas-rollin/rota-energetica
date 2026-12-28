@@ -274,6 +274,17 @@ describe('computeEnergyBreakEvenPrices — break-even energy price ceiling vs Di
     expect(garageOne.breakEvenPrice).toBeNull();
     expect(garageTwenty.breakEvenPrice).not.toBeNull();
     expect(garageTwenty.breakEvenPrice!).toBeGreaterThan(0);
+
+    // Two-part BEV depot CAPEX (I_unit + I_base / N) reconciles exactly with simulate()
+    const twoPartBev = cloneParams();
+    twoPartBev.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 350_000;
+    twoPartBev.vehicles.eletrico.infrastructure_capex_base!.value = 25_000_000;
+    const bevBreakEven = computeEnergyBreakEvenPrice(twoPartBev, 'eletrico', 100);
+    expect(bevBreakEven.breakEvenPrice).not.toBeNull();
+    const checkBev = structuredClone(twoPartBev);
+    checkBev.vehicles.eletrico.energy_price.value = bevBreakEven.breakEvenPrice!;
+    const checkRes = simulate(checkBev, 100);
+    expect(Math.abs(checkRes.eletrico.tco - checkRes.diesel.tco)).toBeLessThan(1);
   });
 
   it('classifies already_cheaper, needs_discount, and unreachable_positive accurately', () => {

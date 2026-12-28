@@ -52,6 +52,19 @@
           "default": null,
           "description": "Preço de referência do crédito de descarbonização CBIO na B3 (R$/CBIO).",
           "title": "CBIO Price"
+        },
+        "depot_charging_window_hours": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Janela diária concentrada de recarga fora de ponta na garagem/base (h/dia) para estimativa da potência elétrica requerida (MW).",
+          "title": "Depot Charging Window (hours/day)"
         }
       },
       "required": [
@@ -299,8 +312,21 @@
             }
           ],
           "default": null,
-          "description": "CAPEX opcional de infraestrutura dedicada na base/garagem (compressor, carregador ou subestação) em R$, diluído pelo tamanho da frota N.",
+          "description": "CAPEX fixo compartilhado opcional de infraestrutura na base/garagem (compressor, transformador ou subestação) em R$, diluído pelo tamanho da frota N.",
           "title": "Infrastructure CAPEX Base (BRL)"
+        },
+        "infrastructure_capex_per_vehicle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterItem"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CAPEX opcional de infraestrutura proporcional por veículo na base/garagem (carregador, dispenser ou obra de baia) em R$/veículo.",
+          "title": "Infrastructure CAPEX Per Vehicle (BRL/vehicle)"
         }
       },
       "required": [

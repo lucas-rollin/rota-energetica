@@ -58,6 +58,31 @@ describe('payback.ts', () => {
     expect(postResaleTco.eletrico).toBeCloseTo(results.eletrico.tco * fleetSize, 4);
   });
 
+  it('reconciles cumulative cash outflow with two-part depot infrastructure CAPEX (I_unit * N + I_base)', () => {
+    const params = cloneParams();
+    const fleetSize = 50;
+    params.vehicles.eletrico.infrastructure_capex_per_vehicle!.value = 350_000;
+    params.vehicles.eletrico.infrastructure_capex_base!.value = 25_000_000;
+
+    const results = simulate(params, fleetSize);
+    const horizon = Math.round(params.general.horizon_years.value);
+    const { seriesData, postResaleTco } = calculateYearlyCumulativeCosts(
+      results,
+      params,
+      fleetSize
+    );
+
+    const expectedV0 =
+      (params.vehicles.eletrico.vehicle_purchase_price.value + 350_000) * fleetSize +
+      25_000_000;
+    expect(seriesData.eletrico[0]).toBeCloseTo(expectedV0, 4);
+    expect(seriesData.eletrico[horizon]).toBeCloseTo(
+      (results.eletrico.tco + results.eletrico.tcoBreakdown.pvResidual) * fleetSize,
+      4
+    );
+    expect(postResaleTco.eletrico).toBeCloseTo(results.eletrico.tco * fleetSize, 4);
+  });
+
   it('updates postResaleTco across residual scenarios without altering operational 0..h curve', () => {
     const baseParams = cloneParams();
     const lowParams = applyResidualScenario(baseParams, 'low');

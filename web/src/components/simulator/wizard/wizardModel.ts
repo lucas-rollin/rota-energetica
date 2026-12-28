@@ -16,6 +16,8 @@ export interface WizardDraft {
   gasChannel: GasChannel;
   gnvPrice: number;
   gnvInfraCapex: number;
+  eletricoInfraPerVehicle: number;
+  eletricoInfraBase: number;
   gnvConsumption: number;
   eletricoConsumption: number;
 }
@@ -34,6 +36,9 @@ export function createWizardDraft(
       params.vehicles.gnv.energy_price.source_id === 'P09' ? 'garage_tg6' : 'pump',
     gnvPrice: params.vehicles.gnv.energy_price.value,
     gnvInfraCapex: params.vehicles.gnv.infrastructure_capex_base?.value ?? 0,
+    eletricoInfraPerVehicle:
+      params.vehicles.eletrico.infrastructure_capex_per_vehicle?.value ?? 0,
+    eletricoInfraBase: params.vehicles.eletrico.infrastructure_capex_base?.value ?? 0,
     gnvConsumption: params.vehicles.gnv.consumption?.value ?? 2.3,
     eletricoConsumption: params.vehicles.eletrico.consumption?.value ?? 0.8,
   };
@@ -114,6 +119,18 @@ export function buildWizardParams(
   }
   if (next.vehicles.gnv.infrastructure_capex_base) {
     next.vehicles.gnv.infrastructure_capex_base.value = Math.max(0, draft.gnvInfraCapex);
+  }
+  if (next.vehicles.eletrico.infrastructure_capex_per_vehicle) {
+    next.vehicles.eletrico.infrastructure_capex_per_vehicle.value = Math.max(
+      0,
+      draft.eletricoInfraPerVehicle
+    );
+  }
+  if (next.vehicles.eletrico.infrastructure_capex_base) {
+    next.vehicles.eletrico.infrastructure_capex_base.value = Math.max(
+      0,
+      draft.eletricoInfraBase
+    );
   }
   if (next.vehicles.gnv.consumption) {
     next.vehicles.gnv.consumption.value = Math.max(0.1, draft.gnvConsumption);

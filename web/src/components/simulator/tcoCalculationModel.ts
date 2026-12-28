@@ -1,6 +1,8 @@
 import {
   calculateAnnuityDiscountFactor,
+  calculateDepotPower,
   resolveVehicleConsumption,
+  type DepotPowerEstimate,
 } from '../../lib/calc';
 import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
 import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
@@ -61,8 +63,11 @@ export interface TcoCalculationBreakdown {
 
   // Step 3 — Net CAPEX (Investment - PV Residual)
   vehiclePurchasePrice: number;
+  infrastructureCapexUnit: number;
   infrastructureCapexTotal: number;
+  infrastructureCapexFixedPerVehicle: number;
   infrastructureCapexPerVehicle: number;
+  depotPower?: DepotPowerEstimate;
   residualValueRatio: number;
   nominalResidualValue: number;
   pvResidual: number;
@@ -145,11 +150,16 @@ export function buildTcoCalculationBreakdown(
       : undefined;
 
   const vehiclePurchasePrice = result.tcoBreakdown.vehiclePurchasePrice;
+  const infrastructureCapexUnit = result.tcoBreakdown.infrastructureCapexUnit;
   const infrastructureCapexTotal = Math.max(
     0,
     vehicle.infrastructure_capex_base?.value ?? 0
   );
+  const infrastructureCapexFixedPerVehicle =
+    result.tcoBreakdown.infrastructureCapexFixedPerVehicle;
   const infrastructureCapexPerVehicle = result.tcoBreakdown.infrastructureCapex;
+  const depotPower =
+    alt === 'eletrico' ? calculateDepotPower(params, safeFleet) : undefined;
   const residualValueRatio = vehicle.residual_value_ratio.value;
   const nominalResidualValue = residualValueRatio * vehiclePurchasePrice;
 
@@ -258,8 +268,11 @@ export function buildTcoCalculationBreakdown(
     pvMaintenance: result.tcoBreakdown.pvMaintenance,
     pvOperational: result.tcoBreakdown.pvOperational,
     vehiclePurchasePrice,
+    infrastructureCapexUnit,
     infrastructureCapexTotal,
+    infrastructureCapexFixedPerVehicle,
     infrastructureCapexPerVehicle,
+    depotPower,
     residualValueRatio,
     nominalResidualValue,
     pvResidual: result.tcoBreakdown.pvResidual,

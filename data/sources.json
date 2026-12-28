@@ -544,6 +544,20 @@
       "attribution": "Fonte: NREL (Vehicle and Infrastructure Cash-Flow Evaluation — VICE) e referências de mercado no Brasil.",
       "notes": "No mercado brasileiro, a implantação de uma estação de compressão compacta (skid 250 bar, cascata de cilindros, painel e dispenser de alta vazão) em garagem ou posto situa-se tipicamente entre R$ 800 mil e R$ 1,5 milhão+ (compatível com a faixa inferior do modelo NREL VICE para bases dedicadas de frotas pesadas). No cenário Garagem SC (TG6), adota-se o ponto ilustrativo de R$ 1.200.000 diluído em uma frota de 20 veículos (R$ 60.000/veículo), totalmente editável pelo usuário.",
       "accessed_at": "2026-12-15"
+    },
+    {
+      "id": "I19",
+      "name": "Condições Gerais de Fornecimento (REN ANEEL nº 1.000/2021) e Limites de Potência em Garagens (ICCT / ZEBRA)",
+      "publisher": "ANEEL / ICCT Brasil / ZEBRA",
+      "description": "Enquadramento regulatório de conexões em média tensão (Subgrupo A4, 2,3–25 kV até 2,5 MW) vs. alta tensão e referências operacionais de potência e CAPEX em garagens elétricas pesadas",
+      "url": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
+      "badge": "Adaptada",
+      "category": "B",
+      "terms": "Regulamentação pública ANEEL (Decreto nº 8.777/2016) combinada com estudos setoriais públicos ICCT Brasil / ZEBRA e dados operacionais",
+      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
+      "attribution": "Fonte: ANEEL (Resolução Normativa nº 1.000/2021) e referências setoriais ICCT Brasil / ZEBRA.",
+      "notes": "A REN ANEEL nº 1.000/2021 define as condições de acesso ao Grupo A (subgrupo A4 em média tensão 2,3–25 kV), cujo patamar típico de planejamento de 2,5 MW por conexão serve de referência nos estudos ICCT/ZEBRA para garagens de frotas pesadas. Operações reais com gestão inteligente de recarga atingem teto prático próximo a 4,0 MW em média tensão (ex.: garagem urbana de ~124 ônibus); demandas acima de 4,0 MW exigem conexão em alta tensão (69–138 kV), subestação dedicada, prazos plurianuais e CAPEX adicional fora da tarifa padrão A4 Verde (ordens públicas de ~R$ 615 mil/ônibus em média tensão e ~R$ 300–400 mil/ônibus em ramal/subestação de alta tensão).",
+      "accessed_at": "2026-12-28"
     }
   ]
 }

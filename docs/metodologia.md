@@ -32,7 +32,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Financiamento | Compra à vista | Estrutura de capital e financiamento fora do modelo |
 | Emissões | Poço à roda (WtW), Escopos 1/2/3 e poluentes locais | Respeita a fronteira metodológica de cada fonte |
 | Incerteza | Parâmetros editáveis, cenários conservador/base/otimista para valor residual, gráfico tornado (um fator por vez) e pontos de empate frente ao Diesel | Explora cenários sem sugerir precisão inexistente; não é análise probabilística |
-| Infraestrutura | CAPEX opcional de base (`I_base / N`, `R$ 0` no padrão e `R$ 1,2 mi / 20` em `TG6`); cobertura analisada em corredores | OPEX de infraestrutura, energia de compressão no GNV e reforço de rede ficam fora do TCO |
+| Infraestrutura | CAPEX opcional em duas parcelas na base (`I_unit + I_base / N`, `R$ 0` no padrão; `R$ 1,2 mi / 20` em `TG6` e cenário `Garagem 120 un` no modo Ônibus), dimensionamento de potência elétrica na garagem (`MW`) com faixas de média/alta tensão (`I19`) e cobertura em corredores | OPEX de infraestrutura, energia elétrica de compressão no GNV e engenharia local de rede ficam fora do TCO |
 
 Classificação de confiabilidade dos dados e parâmetros (indica origem, não exatidão):
 
@@ -160,7 +160,9 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
 | I_biodiesel | Intensidade WtW do biodiesel (B100) | gCO₂eq/MJ | `general.biodiesel_carbon_intensity` |
 | P_cbio | Preço de referência do CBIO (leitura educativa no painel ESG) | R$/CBIO | `general.cbio_price` |
 | Δm | Impacto na carga útil frente ao Diesel B | kg | `vehicles.<alt>.payload_penalty_kg` |
-| `I_base` | CAPEX opcional de infraestrutura na base/garagem (diluído por `N`) | R$ | `vehicles.<alt>.infrastructure_capex_base` *(padrão 0)* |
+| `I_base` | CAPEX fixo compartilhado opcional de infraestrutura na base/garagem (diluído por `N`) | R$ | `vehicles.<alt>.infrastructure_capex_base` *(padrão 0)* |
+| `I_unit` | CAPEX opcional de infraestrutura proporcional por veículo na base/garagem (carregador/baia) | R$/veículo | `vehicles.<alt>.infrastructure_capex_per_vehicle` *(padrão 0)* |
+| `T_janela` | Janela diária concentrada de recarga fora de ponta na garagem | h/dia | `general.depot_charging_window_hours` *(padrão 6)* |
 | N | Tamanho da frota (número de veículos) | veículos | *parâmetro de cenário (padrão 1)* |
 
 Os parâmetros editáveis devem ter valores padrão válidos, unidades explícitas e limites de entrada definidos. No segmento **Ônibus Urbano**, os mesmos caminhos residem sob `segments.bus.general.*` e `segments.bus.vehicles.<alt>.*`, omitindo `payload_penalty_kg`. Quando um valor for ilustrativo, essa condição será apresentada ao usuário.
@@ -210,7 +212,9 @@ VP operacional =
 
 VP residual = fr × V₀ / (1+r)^h
 
-TCO = V₀ + (I_base / N) + VP operacional − VP residual
+CAPEX_infra/un = I_unit + (I_base / N)
+
+TCO = V₀ + CAPEX_infra/un + VP operacional − VP residual
 
 km nivelados =
     Σ(t=1..h) D / (1+r)^t
@@ -218,7 +222,17 @@ km nivelados =
 custo nivelado/km = TCO / km nivelados
 ```
 
-Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` mais eventual `I_base / N`, sem valor residual sobre a infraestrutura) ocorre no ano zero.
+Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` mais eventual `I_unit + I_base / N`, sem valor residual sobre a infraestrutura) ocorre no ano zero. A separação entre `I_unit` (carregadores, cabeamento e baias que escalam linearmente com `N`) e `I_base` (estações de compressão, transformadores ou subestações compartilhadas diluídas por `N`) permite representar garagens realistas de 1 a 300 veículos sem compressão artificial pelo porte da frota.
+
+**Dimensionamento de potência elétrica na garagem (`MW`) e teto de média tensão (`I19`):** na ausência de rede pública rodoviária ou urbana de alta potência (`MCS ≥ 400 kW`) no Brasil, frotas elétricas pesadas (caminhões e ônibus) concentram sua recarga na garagem em janela fora de ponta (`T_janela`, padrão `6 h/dia`, editável de `3` a `12 h`):
+
+```text
+km_diário = D / 365
+E_diária_frota (MWh) = (N × km_diário) / (1000 × C_bateria × η)
+P_garagem (MW) = E_diária_frota / T_janela
+```
+
+A demanda resultante é enquadrada em três faixas de referência: **Média Tensão — A4 (`≤ 2,5 MW`)**, compatível com o limite típico de planejamento da REN ANEEL nº 1.000/2021 e estudos ICCT/ZEBRA; **Limite de Média Tensão (`2,5–4,0 MW`)**, próximo ao teto operacional observado em garagens com gestão inteligente de recarga; e **Alta Tensão / Subestação Dedicada (`> 4,0 MW`)**, em que a tarifa padrão `A4 Verde` não cobre ramais subterrâneos e subestações dedicadas (exigindo CAPEX adicional e prazos plurianuais). Como referência comparativa, o simulador também exibe a potência elétrica aproximada para comprimir o volume diário equivalente de biometano/gás na mesma janela (`0,15 kWh/m³`), evidenciando ordem de grandeza ~15×–19× menor em `MW`.
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
@@ -274,9 +288,9 @@ PVIFA(r, t) =
     t,                       se |r| < 10⁻¹²
     (1 − (1 + r)^(−t)) / r,  caso contrário
 
-Fluxo_acum(0) = N × V₀ + I_base
+Fluxo_acum(0) = N × (V₀ + I_unit) + I_base
 
-Fluxo_acum(t) = N × V₀ + I_base + N × custo anual × PVIFA(r, t),    para t = 1, ..., h
+Fluxo_acum(t) = N × (V₀ + I_unit) + I_base + N × custo anual × PVIFA(r, t),    para t = 1, ..., h
 ```
 
 `Fluxo_acum(t)` mede o desembolso descontado acumulado antes da liquidação do ativo, valendo `Fluxo_acum(h) = N × (TCO + VP residual)`.
@@ -444,13 +458,13 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Tema | Modelo atual | Versões futuras |
 | --- | --- | --- |
 | Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenário `SCGÁS TG6` com CAPEX opcional de base `I_base / N`) | Compras a granel de diesel (TRR), ACL elétrico e contratos diretos de biometano |
-| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos) e CAPEX opcional de base (`I_base / N`) | Alta tensão dedicada, mercado livre, recarga pública em rodovia e OPEX/reforço de rede |
+| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos), CAPEX em duas parcelas (`I_unit + I_base / N`) e dimensionador de potência (`MW` / faixas MT–AT, `I19`) | Tarifa contratada em alta tensão (`A2`/`A3`), mercado livre (ACL), recarga pública em rodovia e OPEX de subestação |
 | GNV e biometano | Bomba `ANP` (`P01`) e referência adaptada de biometano em bomba (`P05`) no padrão, ou tarifa regulada de garagem `TG6` (`P09`) + CAPEX editável de compressor (`I18`) no cenário dedicado (sem energia de compressão) | Contratos negociados/garagem de biometano, energia elétrica de compressão interna e série histórica `TG6` |
 | Diesel | Mediana semanal de revenda em bomba (`ANP`) | Compras a granel (TRR/garagem) e contratos corporativos |
 | Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
 | Valor residual | Cenários Conservador / Base / Otimista (`±15 p.p.`) | Curvas próprias de revenda por tecnologia |
 | Sensibilidade | Edição de parâmetros, janelas históricas, tornado OAT da diferença de TCO vs. Diesel e pontos de empate univariados | Sensibilidade global/probabilística (Monte Carlo) e equilíbrios multivariáveis |
-| Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos) + CAPEX opcional de base (`I_base / N`) no TCO | OPEX de estações, reforço de rede elétrica e monetização de paradas |
+| Infraestrutura | Cobertura em corredores (`15 km`, alta vazão para pesados e vãos), CAPEX opcional em duas parcelas na base (`I_unit + I_base / N`) e dimensionador de potência (`MW`) no TCO | OPEX de estações, engenharia local de reforço de rede e monetização de paradas |
 | Operação | Custos/km, km/ano e impacto informativo de carga útil líquida (`kg`) | Monetização de paradas, jornada e perda de frete |
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências ilustrativas frente ao PROCONVE P8 (`NOx`/`MP`/`CH₄` e ruído `dB`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
 | Geografia | Preços padrão em SC (fallback BR) e corredores | Preços padrão por UF/corredor |

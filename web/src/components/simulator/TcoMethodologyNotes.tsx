@@ -109,6 +109,11 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
           context:
             'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
         },
+        {
+          id: 'I19',
+          context:
+            'Limites de média tensão (2,5–4 MW) e transição para alta tensão em garagens pesadas (ANEEL REN 1.000/2021 / ICCT-ZEBRA)',
+        },
       ]
     : [
         {
@@ -166,6 +171,11 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
           context:
             'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
         },
+        {
+          id: 'I19',
+          context:
+            'Limites de média tensão (2,5–4 MW) e transição para alta tensão em garagens pesadas (ANEEL REN 1.000/2021 / ICCT-ZEBRA)',
+        },
       ];
 
   const sources: ChapterMethodologySource[] = [
@@ -202,10 +212,22 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
             (CCS2 130 kW) até 0,72 km/kWh na tomada.
           </p>
           <p>
-            <strong>Garagem e infraestrutura:</strong> a tarifa ANEEL A4 Verde reflete
-            recarga em garagem própria; em <em>Garagem SC (TG6)</em>, o GNV aplica a
-            tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20
-            ônibus.
+            <strong>Garagem, potência (MW) e infraestrutura:</strong> a tarifa ANEEL A4
+            Verde reflete recarga em garagem própria; o CAPEX de garagem combina parcela
+            proporcional por ônibus (
+            <em>
+              I<sub>unit</sub>
+            </em>
+            ) e parcela fixa compartilhada diluída por <em>N</em> (
+            <em>
+              I<sub>base</sub>/N
+            </em>
+            , sem valor residual). O dimensionador de potência estima a demanda elétrica
+            na janela noturna (padrão 6 h) frente aos tetos de média tensão de 2,5 MW (REN
+            ANEEL 1.000/2021 / ICCT-ZEBRA) e 4,0 MW (teto operacional MT), sinalizando a
+            transição para alta tensão acima de 4,0 MW. Em <em>Garagem SC (TG6)</em>, o
+            GNV aplica R$ 3,12/m³ + R$ 1,2 mi em 20 ônibus; em <em>Garagem 120 un</em>,
+            compara infraestrutura completa MT/AT (BEV vs. compressão de gás).
           </p>
           <p>
             <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}
@@ -232,11 +254,22 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
             0,72 km/kWh na tomada.
           </p>
           <p>
-            <strong>Garagem e infraestrutura:</strong> o elétrico usa tarifa ANEEL A4
-            Verde em base própria para cerca de 3 caminhões por carregador de 400 kW; com
-            1 veículo dedicado, sobe para cerca de R$ 1,38/kWh. Em <em>Garagem SC TG6</em>
-            , o GNV adota tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi
-            diluído em 20 veículos.
+            <strong>Garagem, potência (MW) e infraestrutura:</strong> na ausência de rede
+            pública rodoviária pesada (MCS ≥400 kW), o elétrico pesado depende de recarga
+            em base própria (ANEEL A4 Verde para ~3 caminhões por carregador de 400 kW;
+            para 1 veículo dedicado sobe para ~R$ 1,38/kWh). O CAPEX de base soma a
+            parcela proporcional por veículo (
+            <em>
+              I<sub>unit</sub>
+            </em>
+            ) à parcela fixa compartilhada (
+            <em>
+              I<sub>base</sub>/N
+            </em>
+            ), e o dimensionador monitora a demanda elétrica na janela diária (padrão 6 h)
+            frente aos limites de média tensão (2,5–4,0 MW) e exigência de alta tensão
+            (&gt;4,0 MW). Em <em>Garagem SC TG6</em>, o GNV adota tarifa frotista de R$
+            3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20 veículos.
           </p>
           <p>
             <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}

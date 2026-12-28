@@ -35,7 +35,7 @@ interface FleetSetupWizardModalProps {
 const STEP_LABELS = [
   '1. Operação',
   '2. Diesel Atual',
-  '3. Gás & Garagem',
+  '3. Garagem & Infra',
   '4. Rendimentos',
 ] as const;
 
@@ -195,6 +195,13 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
               draft={draft}
               onPatch={patchDraft}
               defaultGnvPrice={defaults.vehicles.gnv.energy_price.value}
+              segment={segment}
+              chargingEfficiency={
+                currentParams.vehicles.eletrico.charging_efficiency?.value
+              }
+              chargingWindowHours={
+                currentParams.general.depot_charging_window_hours?.value
+              }
               onSelectChannel={(ch) =>
                 setDraft((prev) => selectGasChannel(prev, ch, defaults))
               }
