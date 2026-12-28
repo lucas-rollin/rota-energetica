@@ -10,7 +10,7 @@ Os identificadores (`P01`, `E01`, `V01`...) remetem a [`fontes.md`](fontes.md) e
 
 Os insumos numéricos e os conjuntos de dados derivados seguem contratos formais em JSON:
 
-- **Premissas e limites de entrada:** [`data/parameters.json`](../data/parameters.json) (validado por [`schemas/parameters.schema.json`](../schemas/parameters.schema.json)) reúne `general.*` e `vehicles.{diesel,gnv,biometano,eletrico}.*`. Campos derivados por equação (`vehicles.diesel.energy_density`, `vehicles.diesel.carbon_intensity` e `vehicles.biometano.consumption`) **não** entram como parâmetros de entrada.
+- **Premissas e limites de entrada:** [`data/parameters.json`](../data/parameters.json) (validado por [`schemas/parameters.schema.json`](../schemas/parameters.schema.json), `schema_version: 1`) reúne na raiz `general.*` e `vehicles.{diesel,gnv,biometano,eletrico}.*` para o segmento **Caminhão Pesado** (`truck`) e, sob o bloco opcional `segments.bus`, o perfil completo do segmento **Ônibus Urbano** (`bus`). Campos derivados por equação (`vehicles.diesel.energy_density`, `vehicles.diesel.carbon_intensity` e `vehicles.biometano.consumption`) **não** entram como parâmetros de entrada em nenhum segmento.
 - **Catálogo e auditoria:** [`data/sources.json`](../data/sources.json) (`sources.schema.json`) e [`data/manifest.json`](../data/manifest.json) (`manifest.schema.json`).
 - **Dados derivados e contexto (`data/processed/`):** `prices_history.json`, `default_prices.json`, `corridors.json`, `corridor_fuel_stations.json` e `local_pollutants.json` (cada um com seu esquema em `schemas/`), além de `brazil_states.geo.json`.
 - **Vetores de referência cruzada:** [`data/golden_vectors.json`](../data/golden_vectors.json) traz casos numéricos completos para validação independente em planilhas, R ou Python.
@@ -18,17 +18,17 @@ Os insumos numéricos e os conjuntos de dados derivados seguem contratos formais
 
 ## 1. Escopo e premissas do modelo
 
-Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos pesados rodoviários.
+Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos pesados rodoviários (**Caminhão Pesado**) e transporte coletivo (**Ônibus Urbano**).
 
 | Dimensão | Decisão no modelo | Justificativa e limitação |
 | --- | --- | --- |
 | Alternativas | Diesel B, GNV, biometano e elétrico a bateria | Tecnologias relevantes para descarbonização de frotas pesadas |
 | Canal de abastecimento | Referências públicas e reguladas (bomba ANP no padrão para líquidos/gases; base própria via ANEEL A4 Verde no elétrico e cenário opcional SCGÁS TG6 no GNV) | O elétrico pesado depende estruturalmente de recarga em base própria; para GNV há ambos os canais (posto e garagem TG6). Exclui contratos privados; CAPEX de infraestrutura na base é opcional (`R$ 0` no padrão) |
-| Veículos | Modelos nominais comercializados no Brasil | Ancoram o cálculo em referências concretas, sem isolar o efeito da tecnologia |
+| Veículos | Modelos nominais comercializados no Brasil (caminhões 6x2/6x4 e ônibus urbanos Scania K 4x2) | Ancoram o cálculo em referências concretas; no modo ônibus, os 3 chassis compartilham fabricante e configuração 4x2 |
 | Geografia | Preços padrão em SC (com fallback nacional) e análise de corredores nacionais | Base regional rastreável com leitura espacial complementar |
 | Preços | Valores nominais em reais na data de referência (com janela histórica) | Não projeta preços futuros |
 | Evolução dos preços | Constantes em termos reais no horizonte | Isola o efeito das premissas sem projeções especulativas |
-| Horizonte financeiro | 5 anos por padrão (editável) | Premissa de cenário, não vida útil do veículo |
+| Horizonte financeiro | 5 anos no caminhão (atalhos 5/7/10a, editável 1–10a) e 10 anos no ônibus por padrão (atalhos 5/10/15a, editável 1–15a) | Premissa de cenário / ciclo de concessão, não vida útil física absoluta |
 | Financiamento | Compra à vista | Estrutura de capital e financiamento fora do modelo |
 | Emissões | Poço à roda (WtW), Escopos 1/2/3 e poluentes locais | Respeita a fronteira metodológica de cada fonte |
 | Incerteza | Parâmetros editáveis, cenários conservador/base/otimista para valor residual, gráfico tornado (um fator por vez) e pontos de empate frente ao Diesel | Explora cenários sem sugerir precisão inexistente; não é análise probabilística |
@@ -44,6 +44,8 @@ Classificação de confiabilidade dos dados e parâmetros (indica origem, não e
 
 Cada alternativa usa um modelo nominal como referência para comparar cenários representativos, não marcas ou equivalentes em todos os aspectos.
 
+### 2.1 Caminhão Pesado (rodoviário de longa distância)
+
 | Alternativa | Modelo | Configuração | Fonte |
 | --- | --- | --- | --- |
 | Diesel B | [Scania R 460 A6x2NA (Super)](https://www.solucoesscania.com.br/wp-content/uploads/2026/10/super-r460-6x2-1.pdf) | 6x2 | V02, V06, V11 |
@@ -52,6 +54,21 @@ Cada alternativa usa um modelo nominal como referência para comparar cenários 
 | Elétrico | [Sany SE 588 Standard](https://mail.sanydobrasil.com/wp-content/uploads/2026/04/7-SE588-Standard.pdf) | 6x4 | V08, V12, V13 |
 
 O valor de aquisição padrão de diesel (`R$ 850 mil`, `V02`) e a fração residual (`V06` FIPE) servem de referência ao cenário base; para gás/biometano, o modelo adota o ponto intermediário de `+20%` (`R$ 1.020 mil`, dentro da faixa reportada de `+5%–10%` em `V07` até `+30%` em `V04`). GNV e biometano utilizam o **mesmo cavalo mecânico a gás**, compartilhando preço, manutenção, residual e impacto líquido na carga útil (`0 kg` no padrão sob a Res. CONTRAN nº 1.015/2024 `V10`, cujo acréscimo de +1 t no PBT/PBTC e 7 t no eixo dianteiro absorve integralmente a sobrecarga bruta ilustrativa de ~350 kg dos cilindros frente ao diesel `V13`; editável até `-1.200 kg`, pois a ficha Scania G 460 `V07` não informa peso em ordem de marcha). Diesel, gás e elétrico diferem em cabine, trem de força e configuração de eixos (6x2 vs. 6x4), não sendo equivalentes em todos os parâmetros.
+
+### 2.2 Ônibus Urbano (família Scania K 4x2 encarroçado)
+
+Para tornar a comparação entre tecnologias de propulsão mais homogênea, o modo **Ônibus Urbano** utiliza três chassis da mesma família **Scania K 4x2** ofertados no Brasil (`V14`–`V16`), padronizados em todas as alternativas como **veículo completo encarroçado (Padron 12–13 m pronto para operar)**:
+
+| Alternativa | Modelo | Configuração | Fonte |
+| --- | --- | --- | --- |
+| Diesel B | [Scania K 280 B4x2 (Euro 6 / PROCONVE P8)](https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/) | 4x2 | V14, V17 |
+| GNV (GNC) | [Scania K 280 B4x2 Gás (9L Ciclo Otto)](https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/) | 4x2 | V15, V17 |
+| Biometano | Mesmo chassi de referência do GNV | 4x2 | V15, V17 |
+| Elétrico (BEV) | [Scania K 230E B4x2 LB (416 / 520 kWh NMC)](https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/) | 4x2 | V16, V12, V17 |
+
+- **Convenção de aquisição (`V₀`):** inclui chassi + carroceria urbana Padron (`R$ 750 mil` Diesel, `R$ 1.050 mil` Gás/Biometano e `R$ 2.500 mil` Elétrico BEV, todos com selo `Ilustrativa` e editáveis), alinhada a referências brasileiras de concessão (`V17`).
+- **Operação urbana padrão:** `78.000 km/ano` (`~6.500 km/mês`), horizonte de `10 anos` (atalhos rápidos de 5/10/15a, editável de 1 a 15 anos), consumo Diesel `2,2 km/L` (ARLA `5%`), GNV `2,0 km/m³` (Biometano derivado via razão de PCI `~1,76 km/m³`), Elétrico `0,80 km/kWh` na bateria (`1,25 kWh/km`, equivalente a `~266 km` úteis em 416 kWh a 80% DoD com `η = 90%` em recarga CCS2 130 kW na garagem), manutenção urbana de `R$ 1,10/km` (Diesel), `R$ 1,15/km` (Gás) e `R$ 0,75/km` (BEV) e residuais de fim de ciclo de `25%` / `20%` / `15%`.
+- **Carga útil e corredores:** a penalidade de carga útil em tonelagem de frete (`payload_penalty_kg`) não se aplica ao transporte coletivo de passageiros e fica omitida no perfil `bus` (o peso adicional dos packs NMC — `~2,4–3,0 t` no K 230E — é acomodado pelo PBT técnico de chassi de `21,2 t` em concessões urbanas municipais, distinto dos tetos rodoviários federais da Lei da Balança `V10`, podendo influenciar o layout ou lotação máxima conforme a carroceria). Da mesma forma, a seção de **Corredores** permanece focada em rotas rodoviárias de carga, enquanto ônibus urbanos operam com retorno diário e abastecimento/recarga em garagem própria.
 
 ### Limitações apresentadas junto dos resultados
 
@@ -146,7 +163,7 @@ Cada preço padrão deve registrar unidade, data ou janela de referência, orige
 | `I_base` | CAPEX opcional de infraestrutura na base/garagem (diluído por `N`) | R$ | `vehicles.<alt>.infrastructure_capex_base` *(padrão 0)* |
 | N | Tamanho da frota (número de veículos) | veículos | *parâmetro de cenário (padrão 1)* |
 
-Os parâmetros editáveis devem ter valores padrão válidos, unidades explícitas e limites de entrada definidos. Quando um valor for ilustrativo, essa condição será apresentada ao usuário.
+Os parâmetros editáveis devem ter valores padrão válidos, unidades explícitas e limites de entrada definidos. No segmento **Ônibus Urbano**, os mesmos caminhos residem sob `segments.bus.general.*` e `segments.bus.vehicles.<alt>.*`, omitindo `payload_penalty_kg`. Quando um valor for ilustrativo, essa condição será apresentada ao usuário.
 
 ### 4.2 Custo energético e operacional por quilômetro
 
@@ -234,10 +251,10 @@ Corresponde aos cenários Conservador (`-15 p.p.`), Base (`0 p.p.`) e Otimista (
 
 ### 4.5 Parâmetros financeiros
 
-O cenário-base utiliza os valores padrão registrados em `data/parameters.json`:
+O cenário-base utiliza os valores padrão registrados em `data/parameters.json` por segmento:
 
-- Quilometragem anual: `120.000 km/ano`.
-- Horizonte financeiro: `5` anos (obrigatoriamente inteiro positivo `h ∈ ℤ₊`).
+- Quilometragem anual: `120.000 km/ano` (**Caminhão Pesado**) ou `78.000 km/ano` (**Ônibus Urbano**).
+- Horizonte financeiro: `5` anos (**Caminhão Pesado**) ou `10` anos (**Ônibus Urbano**), obrigatoriamente inteiro positivo `h ∈ ℤ₊`.
 - Taxa de desconto real: `10%` ao ano (`0,10`), editável dentro dos limites mínimo e máximo configurados nos parâmetros de entrada.
 - Preços de energia constantes em termos reais.
 - Compra à vista, sem financiamento.
@@ -405,10 +422,16 @@ O motor deve ser testado contra cálculos manuais, [`data/golden_vectors.json`](
 
 A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários finais arredondados), cobrindo casos de borda (`r = 0`, `h = 1`, `η < 1`, ARLA exclusivo no diesel), identidade `Fluxo_acum(h) = N * (TCO + VP residual)`, monotonicidade não decrescente em relação aos preços de energia e rejeição de entradas inválidas ou horizonte não inteiro.
 
-**Exemplo de referência ([`data/golden_vectors.json`](../data/golden_vectors.json), caso `baseline_5y` — `D = 120.000 km/ano`, `h = 5`, `r = 0,10`):**
+**Exemplos de referência ([`data/golden_vectors.json`](../data/golden_vectors.json)):**
 
-- **Diesel B15:** `TCO = R$ 2.325.624,67` (`R$ 5,1124/km`), `1.100,53 gCO₂eq/km` (`132,06 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.589.516,23`.
-- **Elétrico BEV:** `TCO = R$ 2.204.884,79` (`R$ 4,8470/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.596.065,22` (sem *payback* operacional em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,05` anos).
+- **Caso `baseline_5y` (Caminhão Pesado — `D = 120.000 km/ano`, `h = 5`, `r = 0,10`):**
+  - **Diesel B15:** `TCO = R$ 2.325.624,67` (`R$ 5,1124/km`), `1.100,53 gCO₂eq/km` (`132,06 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.589.516,23`.
+  - **Elétrico BEV:** `TCO = R$ 2.204.884,79` (`R$ 4,8470/km`), `104,25 gCO₂eq/km` (`12,51 tCO₂eq/ano`), `Fluxo_acum(5) = R$ 2.596.065,22` (sem *payback* operacional em 5 anos; no caso `horizon_6y_payback_crossover`, cruza em `5,05` anos).
+- **Caso `bus_baseline_10y` (Ônibus Urbano — `D = 78.000 km/ano`, `h = 10`, `r = 0,10`):**
+  - **Diesel B15:** `TCO = R$ 2.824.650,31` (`R$ 5,8936/km`), `1.250,60 gCO₂eq/km` (`97,55 tCO₂eq/ano`).
+  - **GNV (bomba):** `TCO = R$ 2.701.619,50` (`R$ 5,6369/km`), `1.414,81 gCO₂eq/km` (`110,36 tCO₂eq/ano`), *payback* operacional de `6,18` anos frente ao Diesel.
+  - **Biometano:** consumo derivado `1,76 km/m³`, `TCO = R$ 3.132.394,16` (`R$ 6,5357/km`), `157,41 gCO₂eq/km` (`12,28 tCO₂eq/ano`).
+  - **Elétrico BEV:** `TCO = R$ 3.313.973,73` (`R$ 6,9145/km`), `104,25 gCO₂eq/km` (`8,13 tCO₂eq/ano`, sem *payback* operacional em 10 anos).
 
 ### 8.2 Validação dos dados de entrada e agregação
 
