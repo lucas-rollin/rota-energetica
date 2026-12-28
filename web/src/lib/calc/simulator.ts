@@ -167,7 +167,7 @@ export function getParameterWarnings(params: SimulationParameters): string[] {
       );
     }
     check(
-      `Preço do caminhão (${vName})`,
+      `Preço de aquisição (${vName})`,
       v.vehicle_purchase_price.value,
       v.vehicle_purchase_price.min,
       v.vehicle_purchase_price.max,

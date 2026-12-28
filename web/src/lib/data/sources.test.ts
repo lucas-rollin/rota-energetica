@@ -73,36 +73,45 @@ describe('sources integrity', () => {
     }
   });
 
-  it('guarantees that every source_id referenced in parameters.json exists in sources.json', () => {
+  it('guarantees that every source_id referenced in parameters.json (root and segments) exists in sources.json', () => {
     const params = parametersJson as unknown as SimulationParameters;
+    const profiles = [
+      { prefix: '', general: params.general, vehicles: params.vehicles },
+      ...Object.entries(params.segments ?? {}).map(([segId, segProfile]) => ({
+        prefix: `segments.${segId}.`,
+        general: segProfile!.general,
+        vehicles: segProfile!.vehicles,
+      })),
+    ];
 
-    // Check general parameters
-    for (const [key, item] of Object.entries(params.general)) {
-      const sourceId = (item as ParameterItem).source_id;
-      expect(sourceId).toBeDefined();
-      const source = getSource(sourceId);
-      expect(
-        source,
-        `Source '${sourceId}' referenced in general.${key} not found in sources.json`
-      ).toBeDefined();
-    }
+    for (const profile of profiles) {
+      for (const [key, item] of Object.entries(profile.general)) {
+        if (!item || typeof item !== 'object') continue;
+        const sourceId = (item as ParameterItem).source_id;
+        expect(sourceId).toBeDefined();
+        const source = getSource(sourceId);
+        expect(
+          source,
+          `Source '${sourceId}' referenced in ${profile.prefix}general.${key} not found in sources.json`
+        ).toBeDefined();
+      }
 
-    // Check vehicle parameters
-    const altKeys = Object.keys(params.vehicles) as AlternativeId[];
-    for (const vehId of altKeys) {
-      const veh = params.vehicles[vehId];
-      const fieldKeys = Object.keys(veh) as (keyof VehicleParameters)[];
-      for (const field of fieldKeys) {
-        if (field === 'label') continue;
-        const item = veh[field];
-        if (item && typeof item === 'object' && 'source_id' in item) {
-          const sourceId = item.source_id;
-          expect(sourceId).toBeDefined();
-          const source = getSource(sourceId);
-          expect(
-            source,
-            `Source '${sourceId}' referenced in vehicles.${vehId}.${field} not found in sources.json`
-          ).toBeDefined();
+      const altKeys = Object.keys(profile.vehicles) as AlternativeId[];
+      for (const vehId of altKeys) {
+        const veh = profile.vehicles[vehId];
+        const fieldKeys = Object.keys(veh) as (keyof VehicleParameters)[];
+        for (const field of fieldKeys) {
+          if (field === 'label') continue;
+          const item = veh[field];
+          if (item && typeof item === 'object' && 'source_id' in item) {
+            const sourceId = item.source_id;
+            expect(sourceId).toBeDefined();
+            const source = getSource(sourceId);
+            expect(
+              source,
+              `Source '${sourceId}' referenced in ${profile.prefix}vehicles.${vehId}.${field} not found in sources.json`
+            ).toBeDefined();
+          }
         }
       }
     }
@@ -118,16 +127,26 @@ describe('sources integrity', () => {
 
     const allCitedIds = new Set<string>(webCitedIds);
 
-    // Collect from parameters.json
+    // Collect from parameters.json (root and additional segments)
     const params = parametersJson as unknown as SimulationParameters;
-    for (const item of Object.values(params.general)) {
-      allCitedIds.add((item as ParameterItem).source_id);
-    }
-    for (const veh of Object.values(params.vehicles)) {
-      for (const [field, item] of Object.entries(veh)) {
-        if (field === 'label') continue;
+    const paramProfiles = [
+      { general: params.general, vehicles: params.vehicles },
+      ...Object.values(params.segments ?? {}).filter(
+        (seg): seg is NonNullable<typeof seg> => Boolean(seg)
+      ),
+    ];
+    for (const profile of paramProfiles) {
+      for (const item of Object.values(profile.general)) {
         if (item && typeof item === 'object' && 'source_id' in item) {
           allCitedIds.add((item as ParameterItem).source_id);
+        }
+      }
+      for (const veh of Object.values(profile.vehicles)) {
+        for (const [field, item] of Object.entries(veh)) {
+          if (field === 'label') continue;
+          if (item && typeof item === 'object' && 'source_id' in item) {
+            allCitedIds.add((item as ParameterItem).source_id);
+          }
         }
       }
     }

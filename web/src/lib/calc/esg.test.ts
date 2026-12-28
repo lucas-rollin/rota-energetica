@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import rawParams from '../../../../data/parameters.json';
+import { resolveSegmentParameters } from '../data/parameters';
 import type { SimulationParameters } from '../types/parameters';
 import { calculateFleetEsg } from './esg';
 import { simulate } from './simulator';
@@ -83,5 +84,22 @@ describe('calculateFleetEsg', () => {
     expect(sim.eletrico.emissionsGPerKm).toBeLessThan(sim.biometano.emissionsGPerKm);
     expect(sim.biometano.emissionsGPerKm).toBeLessThan(sim.diesel.emissionsGPerKm);
     expect(sim.diesel.emissionsGPerKm).toBeLessThan(sim.gnv.emissionsGPerKm);
+  });
+
+  it('computes urban bus fleet ESG emissions cleanly using the bus segment profile', () => {
+    const busParams = resolveSegmentParameters(defaultParams, 'bus');
+    const res = calculateFleetEsg({
+      parameters: busParams,
+      targetFuel: 'eletrico',
+      fleetSize: 30,
+      monthlyMileage: 6500,
+    });
+
+    expect(res.annualDistanceKm).toBe(78000);
+    expect(res.scope1Ton).toBe(0);
+    expect(res.scope2Ton).toBeGreaterThan(200);
+    expect(res.scope2Ton).toBeLessThan(300);
+    expect(res.reductionPercent).toBeGreaterThan(90);
+    expect(res.reductionPercent).toBeLessThan(93);
   });
 });
