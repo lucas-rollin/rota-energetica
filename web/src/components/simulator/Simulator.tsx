@@ -1,12 +1,6 @@
-import React, { useRef, useState } from 'react';
-import {
-  BatteryWarning,
-  Bus,
-  Calculator,
-  Info,
-  TriangleAlert,
-  Truck,
-} from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Bus, Calculator, Info, TriangleAlert, Truck } from 'lucide-react';
+import { calculateDepotPower } from '../../lib/calc';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getDieselLabel } from '../../lib/theme/fuels';
 import { SEGMENT_META, SEGMENT_ORDER } from '../../lib/theme/segments';
@@ -126,6 +120,10 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
   );
   const showBatteryCaveat = horizonYears >= 7 || totalDistanceKm >= 800_000;
   const dieselLabel = getDieselLabel(effectiveParams.general.biodiesel_blend.value);
+  const depotPower = useMemo(
+    () => calculateDepotPower(effectiveParams, fleetSize),
+    [effectiveParams, fleetSize]
+  );
 
   const debouncedWarnings = useDebouncedValue(simulationWarnings, 600);
   const liveWarningsText =
@@ -134,8 +132,8 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
       : '';
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="text-primary text-xs font-bold tracking-wider uppercase">
             02 · Simulador TCO
@@ -148,7 +146,44 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+          {hasBusSegment && (
+            <div
+              role="radiogroup"
+              aria-label="Segmento"
+              onKeyDown={handleSegmentKeyDown}
+              className="bg-base-100 border-base-300/80 inline-flex items-center gap-0.5 rounded-lg border p-0.5"
+            >
+              {SEGMENT_ORDER.map((segId) => {
+                const meta = SEGMENT_META[segId];
+                const isSelected = segment === segId;
+                const Icon = segId === 'bus' ? Bus : Truck;
+                return (
+                  <button
+                    key={segId}
+                    ref={(el) => {
+                      segmentRefs.current[segId] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    title={meta.subtitle}
+                    onClick={() => handleSegmentChange(segId)}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? 'bg-primary text-primary-content shadow-xs'
+                        : 'text-base-content/80 hover:bg-base-200/70'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{meta.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {results && (
             <button
               type="button"
@@ -172,56 +207,6 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
           </button>
         </div>
       </div>
-
-      {hasBusSegment && (
-        <div className="bg-base-100 border-base-300/70 flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span
-              id="segment-selector-label"
-              className="text-base-content/75 text-xs font-bold tracking-wider uppercase"
-            >
-              Segmento
-            </span>
-            <span className="text-base-content/70 hidden text-xs md:inline">
-              {SEGMENT_META[segment].subtitle}
-            </span>
-          </div>
-
-          <div
-            role="radiogroup"
-            aria-labelledby="segment-selector-label"
-            onKeyDown={handleSegmentKeyDown}
-            className="grid grid-cols-2 gap-1.5 sm:inline-flex"
-          >
-            {SEGMENT_ORDER.map((segId) => {
-              const meta = SEGMENT_META[segId];
-              const isSelected = segment === segId;
-              const Icon = segId === 'bus' ? Bus : Truck;
-              return (
-                <button
-                  key={segId}
-                  ref={(el) => {
-                    segmentRefs.current[segId] = el;
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => handleSegmentChange(segId)}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:py-1 ${
-                    isSelected
-                      ? 'border-primary bg-primary text-primary-content'
-                      : 'border-base-300/80 bg-base-100 text-base-content/85 hover:bg-base-200/70'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{meta.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       <section aria-label="Cenários Rápidos de Operação">
         <ScenarioPresets
@@ -268,36 +253,12 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
             results={results}
             dieselLabel={dieselLabel}
             residualBand={residualBand}
+            depotPower={depotPower}
           />
         </section>
       )}
 
-      {showBatteryCaveat && (
-        <div
-          role="note"
-          className="border-info/35 bg-info/10 flex items-start gap-2.5 rounded-xl border p-3 text-xs"
-        >
-          <BatteryWarning
-            className="text-info mt-0.5 h-4 w-4 shrink-0"
-            aria-hidden="true"
-          />
-          <p className="text-base-content/85 leading-relaxed">
-            <strong>
-              Baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'} ·{' '}
-              {formatNumber(totalDistanceKm, 0)} km):
-            </strong>{' '}
-            TCO base não inclui recondicionamento ou troca do pack; conforme química e
-            recarga rápida, simule degradação no residual ou manutenção do Elétrico.{' '}
-            <SourceRef
-              id="V13"
-              context="Limitação de fronteira de degradação/troca de baterias em TCO de pesados (NREL/TP-5400-71796, §2.3.2 e §6)"
-              className="ml-0.5 align-middle"
-            />
-          </p>
-        </div>
-      )}
-
-      <p className="text-base-content/75 -mt-2 flex items-start gap-1.5 text-xs leading-relaxed sm:items-center">
+      <p className="text-base-content/75 -mt-1 flex items-start gap-1.5 text-xs leading-relaxed sm:items-center">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:mt-0" aria-hidden="true" />
         <span>
           Estimativas educacionais, não recomendação de investimento.{' '}
@@ -307,7 +268,23 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
               ? 'Inclui infraestrutura e subestação/ramal na base; sem energia de compressão no GNV ou financiamento'
               : 'Inclui infraestrutura na base; sem energia de compressão no GNV, reforço de rede ou financiamento'
             : 'Sem infraestrutura própria, energia de compressão no GNV, reforço de rede ou financiamento'}
-          {supportsPayloadPenalty && payloadOptions.enabled ? '; inclui carga útil' : ''}.{' '}
+          {supportsPayloadPenalty && payloadOptions.enabled ? '; inclui carga útil' : ''}.
+          {showBatteryCaveat && (
+            <>
+              {' '}
+              <strong className="text-base-content/90">
+                Baterias ({horizonYears} {horizonYears === 1 ? 'ano' : 'anos'} ·{' '}
+                {formatNumber(totalDistanceKm, 0)} km):
+              </strong>{' '}
+              sem troca do pack{' '}
+              <SourceRef
+                id="V13"
+                context="Limitação de fronteira de degradação/troca de baterias em TCO de pesados (NREL/TP-5400-71796, §2.3.2 e §6)"
+                className="align-middle"
+              />
+              .
+            </>
+          )}{' '}
           <a
             href={`#${TCO_METHODOLOGY_ID}`}
             onClick={revealMethodology}
@@ -355,8 +332,7 @@ const SimulatorContent: React.FC<SimulatorProps> = ({
               />
 
               <DepotPowerStrip
-                params={effectiveParams}
-                fleetSize={fleetSize}
+                estimate={depotPower}
                 segment={segment}
                 onChargingWindowChange={(hours) =>
                   handleGeneralChange('depot_charging_window_hours', hours)
