@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import type { SimulationParameters } from '../../lib/types/parameters';
+import type { SimulationParameters, VehicleSegmentId } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 import {
   ChapterMethodology,
@@ -20,12 +20,15 @@ const TCO_LIMITATIONS = METHODOLOGY_LIMITATIONS.filter(
 
 interface TcoMethodologyNotesProps {
   parameters: SimulationParameters;
+  segment?: VehicleSegmentId;
 }
 
 export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
   parameters,
+  segment = 'truck',
 }) => {
   const { general, vehicles } = parameters;
+  const isBus = segment === 'bus';
 
   useEffect(() => {
     const openOnHash = () => {
@@ -42,7 +45,7 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
 
   const gnvUsesTg6 = vehicles.gnv.energy_price.source_id === 'P09';
 
-  const sources: ChapterMethodologySource[] = [
+  const sharedEnergySources: ChapterMethodologySource[] = [
     {
       id: vehicles.diesel.energy_price.source_id,
       context: gnvUsesTg6
@@ -63,56 +66,111 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         ? 'Tarifa regulada TG6 Frotista na garagem e base PV+PR de P05 (SCGÁS / ARESC)'
         : 'Tarifas reguladas SCGÁS / ARESC (cenário garagem TG6 e base PV+PR de P05)',
     },
-    {
-      id: vehicles.diesel.maintenance_cost_per_km.source_id,
-      context: 'Manutenção, ARLA e operação (NTC/CNT)',
-    },
-    {
-      id: vehicles.diesel.residual_value_ratio.source_id,
-      context: 'Valor residual de referência (FIPE)',
-    },
-    {
-      id: vehicles.diesel.vehicle_purchase_price.source_id,
-      context: 'Especificações Scania R 460 Super (Diesel Euro 6)',
-    },
-    {
-      id: 'V07',
-      context: 'Especificações Scania G 460 (Gás / Biometano)',
-    },
-    {
-      id: vehicles.eletrico.vehicle_purchase_price.source_id,
-      context: 'Especificações Sany SE 588 (Elétrico)',
-    },
-    {
-      id: vehicles.diesel.consumption?.source_id ?? 'V11',
-      context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
-    },
-    {
-      id: vehicles.eletrico.consumption?.source_id ?? 'V12',
-      context: 'Consumo e eficiência de recarga BEV (ICCT)',
-    },
-    {
-      id: 'V03',
-      context: 'Sobrepreço inicial de caminhões elétricos (Mirow & Co)',
-    },
-    {
-      id: vehicles.gnv.vehicle_purchase_price.source_id,
-      context: 'Referência de aquisição de veículos a gás',
-    },
-    {
-      id: 'V13',
-      context: 'Penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
-    },
-    {
-      id: 'V10',
-      context:
-        'Lei da Balança e acréscimo de +1 t no PBT/PBTC para gás e elétricos (CONTRAN 882/2021 e 1.015/2024)',
-    },
-    {
-      id: 'I18',
-      context:
-        'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
-    },
+  ];
+
+  const segmentVehicleSources: ChapterMethodologySource[] = isBus
+    ? [
+        {
+          id: 'V14',
+          context: 'Especificações Scania K 280 B4x2 (Ônibus Urbano Diesel Euro 6)',
+        },
+        {
+          id: 'V15',
+          context: 'Especificações Scania K 280 B4x2 Gás (GNV / Biometano 9L Otto)',
+        },
+        {
+          id: 'V16',
+          context: 'Especificações Scania K 230E B4x2 LB (Ônibus Urbano 100% Elétrico)',
+        },
+        {
+          id: 'V17',
+          context:
+            'Referências de operação, consumo, manutenção e residual urbano (EPE / WRI / ICCT / NTU)',
+        },
+        {
+          id: general.arla_price.source_id,
+          context: 'Preço de referência do ARLA 32 (NTC/CNT)',
+        },
+        {
+          id: 'V12',
+          context: 'Eficiência de recarga rede-bateria em veículos pesados (ICCT)',
+        },
+        {
+          id: 'V13',
+          context: 'Fronteira metodológica de degradação e troca de baterias (NREL)',
+        },
+        {
+          id: 'I02',
+          context:
+            'Diagnóstico de infraestrutura elétrica em base para pesados (Mirow & Co)',
+        },
+        {
+          id: 'I18',
+          context:
+            'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
+        },
+      ]
+    : [
+        {
+          id: vehicles.diesel.maintenance_cost_per_km.source_id,
+          context: 'Manutenção, ARLA e operação (NTC/CNT)',
+        },
+        {
+          id: vehicles.diesel.residual_value_ratio.source_id,
+          context: 'Valor residual de referência (FIPE)',
+        },
+        {
+          id: vehicles.diesel.vehicle_purchase_price.source_id,
+          context: 'Especificações Scania R 460 Super (Diesel Euro 6)',
+        },
+        {
+          id: 'V07',
+          context: 'Especificações Scania G 460 (Gás / Biometano)',
+        },
+        {
+          id: vehicles.eletrico.vehicle_purchase_price.source_id,
+          context: 'Especificações Sany SE 588 (Elétrico)',
+        },
+        {
+          id: vehicles.diesel.consumption?.source_id ?? 'V11',
+          context: 'Consumo rodoviário Diesel e Gás (JEC / Concawe v5)',
+        },
+        {
+          id: vehicles.eletrico.consumption?.source_id ?? 'V12',
+          context: 'Consumo e eficiência de recarga BEV (ICCT)',
+        },
+        {
+          id: 'V03',
+          context: 'Sobrepreço inicial de caminhões elétricos (Mirow & Co)',
+        },
+        {
+          id: vehicles.gnv.vehicle_purchase_price.source_id,
+          context: 'Referência de aquisição de veículos a gás',
+        },
+        {
+          id: 'V13',
+          context: 'Penalidade de tara, O&M relativo e fronteira de baterias (NREL)',
+        },
+        {
+          id: 'V10',
+          context:
+            'Lei da Balança e acréscimo de +1 t no PBT/PBTC para gás e elétricos (CONTRAN 882/2021 e 1.015/2024)',
+        },
+        {
+          id: 'I02',
+          context:
+            'Diagnóstico de infraestrutura elétrica em base para pesados (Mirow & Co)',
+        },
+        {
+          id: 'I18',
+          context:
+            'CAPEX ilustrativo de estação de compressão GNV em garagem (NREL VICE / BR)',
+        },
+      ];
+
+  const sources: ChapterMethodologySource[] = [
+    ...sharedEnergySources,
+    ...segmentVehicleSources,
   ];
 
   const horizonYears = Math.max(1, Math.round(general.horizon_years.value));
@@ -130,35 +188,74 @@ export const TcoMethodologyNotes: React.FC<TcoMethodologyNotesProps> = ({
         {horizonYears === 1 ? 'ano' : 'anos'}, subtraindo o valor presente da revenda. O
         custo nivelado em R$/km divide o TCO pelos quilômetros descontados no período.
       </p>
-      <p>
-        <strong>Operação e energia:</strong> considera energia, manutenção/pneus e ARLA 32
-        no Diesel, com compra à vista e preços constantes em termos reais. No elétrico, o
-        consumo padrão de 0,80 km/kWh refere-se à bateria, cerca de 376 km úteis no pack
-        de 588 kWh, e recebe 90% de eficiência de recarga até chegar a 0,72 km/kWh na
-        tomada.
-      </p>
-      <p>
-        <strong>Garagem e infraestrutura:</strong> o elétrico usa tarifa ANEEL A4 Verde em
-        base própria para cerca de 3 caminhões por carregador de 400 kW; com 1 veículo
-        dedicado, sobe para cerca de R$ 1,38/kWh. Em <em>Garagem SC TG6</em>, o GNV adota
-        tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20
-        veículos.
-      </p>
-      <p>
-        <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}
-        acompanha o desembolso descontado e aplica a revenda ao fim do horizonte, testada
-        em ±15 p.p. Ficam de fora troca intermediária de baterias no elétrico, energia de
-        compressão do GNV em garagem, reforço de rede, financiamento, seguros e IPVA.
-      </p>
-      <p>
-        <strong>Custos indiretos e carga útil:</strong> paradas em rota ficam fora do TCO
-        base, enquanto a penalidade de carga útil entra de forma opcional em{' '}
-        <em>CAPEX, Infraestrutura &amp; Insumos</em> pelo método <em>Buy</em> do NREL,
-        multiplicando o TCO pelo fator de frota equivalente em cargas limitadas por peso.
-        Pela Res. CONTRAN 1.015/2024, caminhões a gás e elétricos ganharam eixo dianteiro
-        de 7 t e +1 t no PBT/PBTC, levando os padrões líquidos para 0 kg no gás e -1.400
-        kg no elétrico.
-      </p>
+      {isBus ? (
+        <>
+          <p>
+            <strong>Modelos urbanos, operação e convenção de preço (V₀):</strong> compara
+            três chassis da mesma família <strong>Scania K 4×2</strong> (K 280 Diesel Euro
+            6, K 280 Gás/Biometano 9L Otto e K 230E Elétrico BEV), padronizados como{' '}
+            <strong>veículo completo encarroçado (Padron 12–13 m)</strong>. Considera
+            energia, manutenção/pneus urbanos e ARLA 32 no Diesel, com compra à vista e
+            preços constantes em termos reais. No elétrico, o consumo padrão de 0,80
+            km/kWh (1,25 kWh/km na bateria) equivale a ~266 km úteis no pack de 416 kWh
+            (ou ~333 km no de 520 kWh, a 80% DoD) e recebe 90% de eficiência de recarga
+            (CCS2 130 kW) até 0,72 km/kWh na tomada.
+          </p>
+          <p>
+            <strong>Garagem e infraestrutura:</strong> a tarifa ANEEL A4 Verde reflete
+            recarga em garagem própria; em <em>Garagem SC (TG6)</em>, o GNV aplica a
+            tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi diluído em 20
+            ônibus.
+          </p>
+          <p>
+            <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}
+            acompanha o desembolso descontado e aplica a revenda ao fim do horizonte,
+            testada em ±15 p.p. Ficam de fora troca intermediária de baterias em
+            concessões longas, energia de compressão do GNV em garagem, reforço de rede,
+            financiamento, subvenções municipais, seguros e IPVA.
+          </p>
+          <p>
+            <strong>Peso, lotação e ausência de penalidade de frete:</strong> a penalidade
+            de carga útil em kg (frete) não se aplica ao modo Ônibus. O peso adicional dos
+            packs NMC (~2,4–3,0 t no K 230E) é acomodado pelo PBT técnico de 21,2 t (8,2 t
+            dianteiro + 13,0 t traseiro), podendo influenciar layout de assentos ou
+            lotação máxima conforme a carroceria.
+          </p>
+        </>
+      ) : (
+        <>
+          <p>
+            <strong>Operação e energia:</strong> considera energia, manutenção/pneus e
+            ARLA 32 no Diesel, com compra à vista e preços constantes em termos reais. No
+            elétrico, o consumo padrão de 0,80 km/kWh refere-se à bateria, cerca de 376 km
+            úteis no pack de 588 kWh, e recebe 90% de eficiência de recarga até chegar a
+            0,72 km/kWh na tomada.
+          </p>
+          <p>
+            <strong>Garagem e infraestrutura:</strong> o elétrico usa tarifa ANEEL A4
+            Verde em base própria para cerca de 3 caminhões por carregador de 400 kW; com
+            1 veículo dedicado, sobe para cerca de R$ 1,38/kWh. Em <em>Garagem SC TG6</em>
+            , o GNV adota tarifa frotista de R$ 3,12/m³ e CAPEX editável de R$ 1,2 mi
+            diluído em 20 veículos.
+          </p>
+          <p>
+            <strong>Payback, residual e exclusões:</strong> a curva de <em>payback</em>{' '}
+            acompanha o desembolso descontado e aplica a revenda ao fim do horizonte,
+            testada em ±15 p.p. Ficam de fora troca intermediária de baterias no elétrico,
+            energia de compressão do GNV em garagem, reforço de rede, financiamento,
+            seguros e IPVA.
+          </p>
+          <p>
+            <strong>Custos indiretos e carga útil:</strong> paradas em rota ficam fora do
+            TCO base, enquanto a penalidade de carga útil entra de forma opcional em{' '}
+            <em>CAPEX, Infraestrutura &amp; Insumos</em> pelo método <em>Buy</em> do NREL,
+            multiplicando o TCO pelo fator de frota equivalente em cargas limitadas por
+            peso. Pela Res. CONTRAN 1.015/2024, caminhões a gás e elétricos ganharam eixo
+            dianteiro de 7 t e +1 t no PBT/PBTC, levando os padrões líquidos para 0 kg no
+            gás e -1.400 kg no elétrico.
+          </p>
+        </>
+      )}
       <p>
         <strong>Sensibilidade:</strong> o gráfico tornado varia uma premissa por vez
         frente ao Diesel e calcula o ponto de empate de cada variável testada.

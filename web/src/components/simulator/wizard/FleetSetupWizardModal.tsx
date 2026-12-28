@@ -1,8 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Truck, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bus, Check, Truck, X } from 'lucide-react';
 import { resolveBiomethaneConsumption, simulate } from '../../../lib/calc';
 import { getDieselLabel } from '../../../lib/theme/fuels';
-import type { SimulationParameters } from '../../../lib/types/parameters';
+import { SEGMENT_META } from '../../../lib/theme/segments';
+import type {
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import {
   buildWizardParams,
   createWizardDraft,
@@ -24,6 +28,7 @@ interface FleetSetupWizardModalProps {
   currentParams: SimulationParameters;
   defaults: SimulationParameters;
   currentFleetSize: number;
+  segment?: VehicleSegmentId;
   onApply: (nextParams: SimulationParameters, nextFleetSize: number) => void;
 }
 
@@ -40,8 +45,10 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
   currentParams,
   defaults,
   currentFleetSize,
+  segment = 'truck',
   onApply,
 }) => {
+  const VehicleIcon = segment === 'bus' ? Bus : Truck;
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<WizardDraft>(() =>
@@ -117,7 +124,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
       <div className="flex max-h-[90dvh] flex-col">
         <div className="border-base-300/70 bg-base-200/40 flex items-center justify-between gap-3 border-b px-5 py-3.5">
           <div className="flex min-w-0 items-center gap-2">
-            <Truck className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
+            <VehicleIcon className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <h2
                 id="fleet-wizard-title"
@@ -126,7 +133,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
                 Configurar minha frota
               </h2>
               <p className="text-base-content/70 text-xs">
-                Calibre o simulador com os dados da sua operação
+                Calibre o simulador para {SEGMENT_META[segment].label.toLowerCase()}
               </p>
             </div>
           </div>
@@ -172,6 +179,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
               onPatch={patchDraft}
               minMonthlyKm={minMonthlyKm}
               maxMonthlyKm={maxMonthlyKm}
+              horizonOptions={SEGMENT_META[segment].horizonQuickOptions}
             />
           )}
           {step === 1 && (
@@ -179,6 +187,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
               draft={draft}
               onPatch={patchDraft}
               defaultDieselPrice={defaults.vehicles.diesel.energy_price.value}
+              consumptionHint={SEGMENT_META[segment].wizardDieselHint}
             />
           )}
           {step === 2 && (

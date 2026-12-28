@@ -44,10 +44,15 @@ vi.mock('react', async () => {
   };
 });
 
+import { resolveSegmentParameters } from '../../lib/data/parameters';
 import {
+  BUS_BRT_ANNUAL_KM,
+  BUS_MUNICIPAL_BIOMETHANE_PRICE,
+  BUS_PRESETS,
   GARAGE_TG6_FLEET_SIZE,
   GARAGE_TG6_GNV_PRICE,
   GARAGE_TG6_INFRA_CAPEX,
+  getPresetsForSegment,
   PRESETS,
 } from './ScenarioPresets';
 import { useSimulationState } from './useSimulationState';
@@ -258,5 +263,135 @@ describe('useSimulationState', () => {
     expect(state.activePresetId).toBe('custom');
     expect(state.fleetSize).toBe(15);
     expect(state.params.vehicles.diesel.energy_price.value).toBe(6.9);
+  });
+
+  it('switches cleanly between truck and urban bus segments, disables freight payload penalty, and applies bus presets', () => {
+    let state = useTestSimState();
+    expect(state.segment).toBe('truck');
+    expect(state.params.general.annual_distance_km.value).toBe(120000);
+
+    // Enable payload penalty in truck mode first
+    state.handlePayloadEnabledChange(true);
+    state = useTestSimState();
+    expect(state.payloadOptions.enabled).toBe(true);
+
+    // Switch to urban bus segment from a dirty truck state
+    state.handleFleetSizeChange(12);
+    state.setResidualScenario('high');
+    state.handleDieselPayloadKgChange(24000);
+    state.handleSegmentChange('bus');
+    state = useTestSimState();
+    expect(state.segment).toBe('bus');
+    expect(state.activePresetId).toBe('default');
+    expect(state.alteredCount).toBe(0);
+    expect(state.fleetSize).toBe(1);
+    expect(state.residualScenario).toBe('base');
+    expect(state.activePriceWindow).toBeNull();
+    expect(state.payloadOptions.enabled).toBe(false);
+    expect(state.params.general.annual_distance_km.value).toBe(78000);
+    expect(state.params.general.horizon_years.value).toBe(10);
+    expect(state.params.vehicles.diesel.vehicle_purchase_price.value).toBe(750000);
+    expect(state.params.vehicles.eletrico.vehicle_purchase_price.value).toBe(2500000);
+    expect(state.results?.eletrico.payloadPenaltyKg).toBe(0);
+    expect(state.results?.eletrico.tcoBreakdown.pvPayloadCapacity).toBe(0);
+
+    // Payload handlers are guarded no-ops in bus mode
+    state.handlePayloadEnabledChange(true);
+    state.handleDieselPayloadKgChange(22000);
+    state = useTestSimState();
+    expect(state.payloadOptions.enabled).toBe(false);
+    expect(state.activePresetId).toBe('default');
+
+    // Re-selecting the active segment is a no-op that preserves edits
+    state.handleGeneralChange('annual_distance_km', 90000);
+    state = useTestSimState();
+    expect(state.params.general.annual_distance_km.value).toBe(90000);
+    state.handleSegmentChange('bus');
+    state = useTestSimState();
+    expect(state.params.general.annual_distance_km.value).toBe(90000);
+
+    // Resetting fields in bus mode resolves against bus segmentDefaults (not truck)
+    state.handleVehicleChange('eletrico', 'vehicle_purchase_price', 2900000);
+    state.handleGeneralReset('annual_distance_km');
+    state.handleVehicleReset('eletrico', 'vehicle_purchase_price');
+    state = useTestSimState();
+    expect(state.params.general.annual_distance_km.value).toBe(78000);
+    expect(state.params.vehicles.eletrico.vehicle_purchase_price.value).toBe(2500000);
+
+    // Apply bus-specific presets including TG6 and verify leaving TG6 resets fleetSize to 1
+    const busPresets = getPresetsForSegment('bus');
+    expect(busPresets).toEqual(BUS_PRESETS);
+
+    const tg6BusPreset = busPresets.find((p) => p.id === 'gnv-garage-tg6');
+    expect(tg6BusPreset).toBeDefined();
+    state.handleApplyPreset(
+      tg6BusPreset!.apply(state.segmentDefaults),
+      'gnv-garage-tg6',
+      tg6BusPreset!.recommendedFleetSize
+    );
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('gnv-garage-tg6');
+    expect(state.fleetSize).toBe(GARAGE_TG6_FLEET_SIZE);
+    expect(state.params.vehicles.gnv.energy_price.value).toBe(GARAGE_TG6_GNV_PRICE);
+    expect(state.params.vehicles.gnv.energy_price.source_id).toBe('P09');
+    expect(state.params.vehicles.gnv.infrastructure_capex_base?.value).toBe(
+      GARAGE_TG6_INFRA_CAPEX
+    );
+
+    const municipalPreset = busPresets.find((p) => p.id === 'biomethane-municipal');
+    expect(municipalPreset).toBeDefined();
+    state.handleApplyPreset(
+      municipalPreset!.apply(state.segmentDefaults),
+      'biomethane-municipal'
+    );
+    state = useTestSimState();
+    expect(state.activePresetId).toBe('biomethane-municipal');
+    expect(state.fleetSize).toBe(1);
+    expect(state.params.vehicles.biometano.energy_price.value).toBe(
+      BUS_MUNICIPAL_BIOMETHANE_PRICE
+    );
+
+    const brtPreset = busPresets.find((p) => p.id === 'bus-brt');
+    expect(brtPreset).toBeDefined();
+    state.handleApplyPreset(brtPreset!.apply(state.segmentDefaults), 'bus-brt');
+    state = useTestSimState();
+    expect(state.params.general.annual_distance_km.value).toBe(BUS_BRT_ANNUAL_KM);
+
+    // handleResetAll in bus mode restores bus defaults
+    state.handleResetAll();
+    state = useTestSimState();
+    expect(state.params.general.annual_distance_km.value).toBe(78000);
+    expect(state.params.general.horizon_years.value).toBe(10);
+
+    // Switch back to truck restores canonical v1.3.0 truck defaults
+    state.handleSegmentChange('truck');
+    state = useTestSimState();
+    expect(state.segment).toBe('truck');
+    expect(state.activePresetId).toBe('default');
+    expect(state.alteredCount).toBe(0);
+    expect(state.params.general.annual_distance_km.value).toBe(120000);
+    expect(state.params.general.horizon_years.value).toBe(5);
+    expect(state.params.vehicles.eletrico.payload_penalty_kg?.value).toBe(-1400);
+  });
+
+  it('resolveSegmentParameters falls back cleanly to truck when segments are absent and strips segments key', () => {
+    const truckOnly = structuredClone(defaultParams);
+    truckOnly.segments = null;
+    const resolvedBus = resolveSegmentParameters(truckOnly, 'bus');
+    expect(resolvedBus.segments).toBeUndefined();
+    expect(resolvedBus.general.annual_distance_km.value).toBe(120000);
+
+    const realBus = resolveSegmentParameters(defaultParams, 'bus');
+    expect(realBus.segments).toBeUndefined();
+    expect(realBus.general.annual_distance_km.value).toBe(78000);
+
+    // handleSegmentChange('bus') is a safe no-op when defaults lack segments.bus
+    resetAllHooks();
+    resetHookCursor();
+    let truckOnlyState = useSimulationState(truckOnly);
+    truckOnlyState.handleSegmentChange('bus');
+    resetHookCursor();
+    truckOnlyState = useSimulationState(truckOnly);
+    expect(truckOnlyState.segment).toBe('truck');
   });
 });

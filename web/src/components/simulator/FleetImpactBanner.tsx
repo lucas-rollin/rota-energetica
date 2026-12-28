@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { Truck } from 'lucide-react';
+import { Bus, Truck } from 'lucide-react';
 import { calculateFleetImpactSummary } from '../../lib/calc';
 import { FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
-import type { SimulationParameters } from '../../lib/types/parameters';
+import { formatFleetCount } from '../../lib/theme/segments';
+import type { SimulationParameters, VehicleSegmentId } from '../../lib/types/parameters';
 import type { SimulationResults } from '../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../lib/utils/format';
 
@@ -10,13 +11,17 @@ interface FleetImpactBannerProps {
   results: SimulationResults;
   params: SimulationParameters;
   fleetSize: number;
+  segment?: VehicleSegmentId;
 }
 
 export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
   results,
   params,
   fleetSize,
+  segment = 'truck',
 }) => {
+  const VehicleIcon = segment === 'bus' ? Bus : Truck;
+  const fleetLabel = formatFleetCount(fleetSize, segment);
   const horizonYears = Math.max(1, Math.round(params.general.horizon_years.value));
   const dieselLabel = getDieselLabel(params.general.biodiesel_blend.value);
 
@@ -30,12 +35,11 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
     return (
       <div className="bg-base-100 border-base-300/70 flex items-center gap-3 rounded-xl border px-4 py-3.5">
         <div className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg">
-          <Truck className="h-4 w-4" aria-hidden="true" />
+          <VehicleIcon className="h-4 w-4" aria-hidden="true" />
         </div>
         <div className="min-w-0">
           <h3 className="text-base-content text-sm font-bold">
-            Frota: {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} ·{' '}
-            {horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}
+            Frota: {fleetLabel} · {horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}
           </h3>
           <p className="text-base-content/70 text-xs">
             {dieselLabel} mantém o menor TCO neste cenário.
@@ -65,8 +69,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
               <span>Menor TCO · {bestAlt.name}</span>
             </span>
             <span className="text-base-content/70 text-xs">
-              {fleetSize} {fleetSize === 1 ? 'caminhão' : 'caminhões'} · {horizonYears}{' '}
-              {horizonYears === 1 ? 'ano' : 'anos'}
+              {fleetLabel} · {horizonYears} {horizonYears === 1 ? 'ano' : 'anos'}
             </span>
           </div>
 
@@ -84,7 +87,7 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
           <p className="text-base-content/75 mt-1 text-xs">
             {(params.vehicles[bestAlt.id]?.infrastructure_capex_base?.value ?? 0) > 0 ||
             (params.vehicles.diesel?.infrastructure_capex_base?.value ?? 0) > 0
-              ? `Valor presente líquido · inclui CAPEX de infraestrutura na base diluído em ${fleetSize} ${fleetSize === 1 ? 'veículo' : 'veículos'}; exclui financiamento.`
+              ? `Valor presente líquido · inclui CAPEX de infraestrutura na base diluído em ${fleetLabel}; exclui financiamento.`
               : 'Valor presente líquido · exclui infraestrutura de garagem e financiamento.'}
           </p>
         </div>

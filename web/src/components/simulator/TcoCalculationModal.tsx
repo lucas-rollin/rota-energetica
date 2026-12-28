@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calculator, ExternalLink, X } from 'lucide-react';
 import { FUEL_ORDER, FUEL_THEME, getDieselLabel } from '../../lib/theme/fuels';
-import type { AlternativeId, SimulationParameters } from '../../lib/types/parameters';
+import { formatFleetCount, SEGMENT_META } from '../../lib/theme/segments';
+import type {
+  AlternativeId,
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../lib/types/parameters';
 import type { SimulationResults } from '../../lib/types/scenario';
 import { formatCurrency, formatNumber } from '../../lib/utils/format';
 import { buildTcoCalculationBreakdown } from './tcoCalculationModel';
@@ -15,6 +20,7 @@ interface TcoCalculationModalProps {
   params: SimulationParameters;
   results: SimulationResults;
   fleetSize: number;
+  segment?: VehicleSegmentId;
 }
 
 const METHODOLOGY_DOC_URL =
@@ -27,6 +33,7 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
   params,
   results,
   fleetSize,
+  segment = 'truck',
 }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -366,7 +373,7 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                 <div className="bg-base-100 border-base-300/60 space-y-1.5 rounded-lg border px-3 py-2 font-mono text-xs">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-base-content/80">
-                      Aquisição do caminhão (V₀)
+                      {SEGMENT_META[segment].modalAcquisitionLabel}
                     </span>
                     <span className="text-base-content font-semibold">
                       {formatCurrency(breakdown.vehiclePurchasePrice, 0)}
@@ -477,7 +484,7 @@ export const TcoCalculationModal: React.FC<TcoCalculationModalProps> = ({
                   {breakdown.fleetSize > 1 && (
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-base-content/80">
-                        Total da frota ({breakdown.fleetSize} caminhões)
+                        Total da frota ({formatFleetCount(breakdown.fleetSize, segment)})
                       </span>
                       <span className="text-base-content font-bold">
                         {formatCurrency(breakdown.tcoFleet, 0)}

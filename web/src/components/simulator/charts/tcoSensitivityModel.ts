@@ -11,7 +11,11 @@ import {
   getChartTheme,
   TORNADO_COLORS,
 } from '../../../lib/theme/chartTheme';
-import type { SimulationParameters } from '../../../lib/types/parameters';
+import { formatFleetCount } from '../../../lib/theme/segments';
+import type {
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import {
   escapeHtml,
   formatCurrency,
@@ -179,11 +183,13 @@ export function buildTornadoTableAndSummary({
   params,
   labels,
   horizonYears,
+  segment = 'truck',
 }: {
   tornado: TcoTornadoResult;
   params: SimulationParameters;
   labels: TornadoLabels;
   horizonYears: number;
+  segment?: VehicleSegmentId;
 }): { tableData: ChartTableData; summaryText: string } {
   const alt = tornado.alternativeId;
   const breakEvenById = new Map(tornado.breakEvens.map((b) => [b.id, b]));
@@ -212,7 +218,9 @@ export function buildTornadoTableAndSummary({
   });
 
   const fleetText =
-    tornado.fleetSize > 1 ? ` para frota de ${tornado.fleetSize} caminhões` : '';
+    tornado.fleetSize > 1
+      ? ` para frota de ${formatFleetCount(tornado.fleetSize, segment)}`
+      : '';
   const top = tornado.drivers[0];
   const flips = tornado.drivers.filter((d) => d.flipsRanking).length;
   const summaryText =

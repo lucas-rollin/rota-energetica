@@ -11,11 +11,9 @@ import {
   type ResidualScenarioId,
 } from '../../lib/calc';
 import type { PayloadCapacityOptions } from '../../lib/types/scenario';
-import {
-  setSharedFleetSize,
-  setSharedPriceWindow,
-  setSharedSimulationParams,
-} from '../../lib/calc/paramsStore';
+import { setSharedSimulationSnapshot } from '../../lib/calc/paramsStore';
+import { resolveSegmentParameters } from '../../lib/data/parameters';
+import { SEGMENT_META } from '../../lib/theme/segments';
 import type {
   ActivePriceWindow,
   HistoricalFuelPricesResolution,
@@ -25,6 +23,7 @@ import type {
   GeneralParameters,
   SimulationParameters,
   VehicleParameters,
+  VehicleSegmentId,
 } from '../../lib/types/parameters';
 
 const ALTS: AlternativeId[] = ['diesel', 'gnv', 'biometano', 'eletrico'];
@@ -69,8 +68,13 @@ function countAlteredParams(
 }
 
 export function useSimulationState(defaults: SimulationParameters) {
+  const [segment, setSegment] = useState<VehicleSegmentId>('truck');
+  const segmentDefaults = useMemo(
+    () => resolveSegmentParameters(defaults, segment),
+    [defaults, segment]
+  );
   const [params, setParams] = useState<SimulationParameters>(() =>
-    JSON.parse(JSON.stringify(defaults))
+    JSON.parse(JSON.stringify(resolveSegmentParameters(defaults, 'truck')))
   );
   const [activePresetId, setActivePresetId] = useState<string>('default');
   const [activePriceWindow, setActivePriceWindow] = useState<ActivePriceWindow | null>(
@@ -82,25 +86,25 @@ export function useSimulationState(defaults: SimulationParameters) {
     ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS,
   }));
 
-  useEffect(() => {
-    if (Number.isFinite(fleetSize) && fleetSize >= 1) {
-      setSharedFleetSize(fleetSize);
-    }
-  }, [fleetSize]);
+  const supportsPayloadPenalty = SEGMENT_META[segment].supportsPayloadPenalty;
 
-  useEffect(() => {
-    setSharedPriceWindow(activePriceWindow);
-  }, [activePriceWindow]);
+  const effectivePayloadOptions = useMemo<PayloadCapacityOptions>(
+    () =>
+      supportsPayloadPenalty
+        ? payloadOptions
+        : { ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS, enabled: false },
+    [supportsPayloadPenalty, payloadOptions]
+  );
 
   const alteredCount = useMemo(
     () =>
-      countAlteredParams(params, defaults) +
-      (payloadOptions.enabled ? 1 : 0) +
-      (payloadOptions.enabled &&
-      Math.abs(payloadOptions.dieselPayloadKg - DEFAULT_DIESEL_PAYLOAD_KG) > 1e-6
+      countAlteredParams(params, segmentDefaults) +
+      (effectivePayloadOptions.enabled ? 1 : 0) +
+      (effectivePayloadOptions.enabled &&
+      Math.abs(effectivePayloadOptions.dieselPayloadKg - DEFAULT_DIESEL_PAYLOAD_KG) > 1e-6
         ? 1
         : 0),
-    [params, defaults, payloadOptions]
+    [params, segmentDefaults, effectivePayloadOptions]
   );
 
   const effectiveParams = useMemo(
@@ -111,8 +115,12 @@ export function useSimulationState(defaults: SimulationParameters) {
   const { results, residualBand, simulationWarnings, simulationError } = useMemo(() => {
     try {
       const warnings = getParameterWarnings(effectiveParams);
-      const res = simulate(effectiveParams, fleetSize, payloadOptions);
-      const sensitivity = simulateResidualSensitivity(params, fleetSize, payloadOptions);
+      const res = simulate(effectiveParams, fleetSize, effectivePayloadOptions);
+      const sensitivity = simulateResidualSensitivity(
+        params,
+        fleetSize,
+        effectivePayloadOptions
+      );
       const band = {
         diesel: {
           lowTco: sensitivity.low.diesel.tco,
@@ -146,17 +154,40 @@ export function useSimulationState(defaults: SimulationParameters) {
         simulationError: message,
       };
     }
-  }, [params, effectiveParams, fleetSize, payloadOptions]);
+  }, [params, effectiveParams, fleetSize, effectivePayloadOptions]);
 
   useEffect(() => {
-    if (results !== null && !simulationError) {
-      setSharedSimulationParams(params);
+    if (
+      results !== null &&
+      !simulationError &&
+      Number.isFinite(fleetSize) &&
+      fleetSize >= 1
+    ) {
+      setSharedSimulationSnapshot({
+        segment,
+        params,
+        fleetSize,
+        priceWindow: activePriceWindow,
+      });
     }
-  }, [params, results, simulationError]);
+  }, [segment, params, fleetSize, activePriceWindow, results, simulationError]);
 
   const hasInfrastructureCapex = ALTS.some(
     (alt) => (effectiveParams.vehicles[alt].infrastructure_capex_base?.value ?? 0) > 0
   );
+
+  const handleSegmentChange = (nextSegment: VehicleSegmentId) => {
+    if (nextSegment === segment) return;
+    if (nextSegment !== 'truck' && !defaults.segments?.[nextSegment]) return;
+    const nextDefaults = resolveSegmentParameters(defaults, nextSegment);
+    setSegment(nextSegment);
+    setParams(structuredClone(nextDefaults));
+    setActivePresetId('default');
+    setActivePriceWindow(null);
+    setFleetSize(1);
+    setResidualScenario('base');
+    setPayloadOptions({ ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS });
+  };
 
   const handleFleetSizeChange = (nextFleetSize: number) => {
     const clamped = Math.min(300, Math.max(1, Math.round(nextFleetSize)));
@@ -178,7 +209,7 @@ export function useSimulationState(defaults: SimulationParameters) {
     setActivePriceWindow(null);
     if (recommendedFleetSize !== undefined) {
       setFleetSize(Math.min(300, Math.max(1, Math.round(recommendedFleetSize))));
-    } else if (presetId === 'default') {
+    } else if (presetId === 'default' || activePresetId === 'gnv-garage-tg6') {
       setFleetSize(1);
     }
   };
@@ -196,7 +227,7 @@ export function useSimulationState(defaults: SimulationParameters) {
   const handleApplyHistoricalPrices = (resolution: HistoricalFuelPricesResolution) => {
     const isDefaultWindow = Boolean(resolution.window.isDefault);
     const resolvedEletrico = isDefaultWindow
-      ? defaults.vehicles.eletrico.energy_price.value
+      ? segmentDefaults.vehicles.eletrico.energy_price.value
       : resolution.eletrico;
     const nextParams: SimulationParameters = {
       ...params,
@@ -207,7 +238,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.diesel,
                 energy_price: {
-                  ...defaults.vehicles.diesel.energy_price,
+                  ...segmentDefaults.vehicles.diesel.energy_price,
                   value: resolution.diesel,
                 },
               }
@@ -217,7 +248,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.gnv,
                 energy_price: {
-                  ...defaults.vehicles.gnv.energy_price,
+                  ...segmentDefaults.vehicles.gnv.energy_price,
                   value: resolution.gnv,
                 },
               }
@@ -227,7 +258,7 @@ export function useSimulationState(defaults: SimulationParameters) {
             ? {
                 ...params.vehicles.eletrico,
                 energy_price: {
-                  ...defaults.vehicles.eletrico.energy_price,
+                  ...segmentDefaults.vehicles.eletrico.energy_price,
                   value: resolvedEletrico,
                 },
               }
@@ -235,7 +266,7 @@ export function useSimulationState(defaults: SimulationParameters) {
       },
     };
     const matchesDefaults =
-      isDefaultWindow && countAlteredParams(nextParams, defaults) === 0;
+      isDefaultWindow && countAlteredParams(nextParams, segmentDefaults) === 0;
     setActivePresetId(matchesDefaults ? 'default' : 'custom');
     setActivePriceWindow(isDefaultWindow ? null : resolution.window);
     setParams(nextParams);
@@ -262,7 +293,7 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   const handleGeneralReset = <K extends keyof GeneralParameters>(key: K) => {
-    const defaultItem = defaults.general[key];
+    const defaultItem = segmentDefaults.general[key];
     if (!defaultItem) return;
     handleGeneralChange(key, defaultItem.value);
   };
@@ -308,7 +339,7 @@ export function useSimulationState(defaults: SimulationParameters) {
     alt: AlternativeId,
     key: K
   ) => {
-    const defaultField = defaults.vehicles[alt]?.[key];
+    const defaultField = segmentDefaults.vehicles[alt]?.[key];
     if (!defaultField || typeof defaultField !== 'object' || !('value' in defaultField)) {
       return;
     }
@@ -332,6 +363,7 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   const handlePayloadEnabledChange = (enabled: boolean) => {
+    if (!supportsPayloadPenalty) return;
     setPayloadOptions((prev) => ({ ...prev, enabled }));
     if (enabled) {
       setActivePresetId('custom');
@@ -339,6 +371,7 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   const handleDieselPayloadKgChange = (kg: number) => {
+    if (!supportsPayloadPenalty) return;
     const clamped = Math.min(
       MAX_DIESEL_PAYLOAD_KG,
       Math.max(MIN_DIESEL_PAYLOAD_KG, Math.round(kg))
@@ -348,7 +381,7 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   const handleResetAll = () => {
-    setParams(JSON.parse(JSON.stringify(defaults)));
+    setParams(JSON.parse(JSON.stringify(segmentDefaults)));
     setActivePresetId('default');
     setActivePriceWindow(null);
     setFleetSize(1);
@@ -357,6 +390,9 @@ export function useSimulationState(defaults: SimulationParameters) {
   };
 
   return {
+    segment,
+    segmentDefaults,
+    handleSegmentChange,
     params,
     effectiveParams,
     activePresetId,
@@ -366,7 +402,7 @@ export function useSimulationState(defaults: SimulationParameters) {
     handleFleetSizeChange,
     residualScenario,
     setResidualScenario,
-    payloadOptions,
+    payloadOptions: effectivePayloadOptions,
     handlePayloadEnabledChange,
     handleDieselPayloadKgChange,
     alteredCount,

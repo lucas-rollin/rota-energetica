@@ -68,7 +68,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
       >
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <span className="truncate">CAPEX, Infraestrutura &amp; Insumos</span>
-          {payloadOptions.enabled && (
+          {onPayloadEnabledChange && payloadOptions.enabled && (
             <span className="badge badge-xs badge-warning shrink-0 font-semibold">
               Carga útil
             </span>
@@ -112,7 +112,7 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
             <DecimalInput
               integer
               min={0}
-              step={20000}
+              step={selectedVehicle.vehicle_purchase_price.step ?? 20000}
               value={selectedVehicle.vehicle_purchase_price.value}
               onChange={(val) =>
                 onVehicleChange(selectedAltTab, 'vehicle_purchase_price', val)

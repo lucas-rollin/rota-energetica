@@ -10,6 +10,7 @@ import type {
   GeneralParameters,
   SimulationParameters,
   VehicleParameters,
+  VehicleSegmentId,
 } from '../../../lib/types/parameters';
 import { GeneralParametersPanel } from './GeneralParametersPanel';
 import { VehicleParametersPanel } from './VehicleParametersPanel';
@@ -21,6 +22,7 @@ interface AdvancedParametersDialogProps {
   onClose: () => void;
   params: SimulationParameters;
   defaults: SimulationParameters;
+  segment?: VehicleSegmentId;
   effectiveDieselCarbonIntensity?: number;
   onGeneralChange: <K extends keyof GeneralParameters>(key: K, value: number) => void;
   onGeneralReset: <K extends keyof GeneralParameters>(key: K) => void;
@@ -43,6 +45,7 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
   onClose,
   params,
   defaults,
+  segment = 'truck',
   effectiveDieselCarbonIntensity,
   onGeneralChange,
   onGeneralReset,
@@ -200,6 +203,7 @@ export const AdvancedParametersDialog: React.FC<AdvancedParametersDialogProps> =
               alternativeId={advancedTab}
               parameters={params.vehicles[advancedTab]}
               defaultParameters={defaults.vehicles[advancedTab]}
+              segment={segment}
               dieselPurchasePrice={params.vehicles.diesel.vehicle_purchase_price.value}
               effectiveDieselCarbonIntensity={effectiveDieselCarbonIntensity}
               effectiveDieselEnergyDensity={resolveDieselEnergyDensity(params)}

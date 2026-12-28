@@ -19,7 +19,10 @@ import {
 } from '../../../lib/calc/sensitivity';
 import { ALTERNATIVE_FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import { useDarkMode } from '../../../lib/theme/useDarkMode';
-import type { SimulationParameters } from '../../../lib/types/parameters';
+import type {
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import type { PayloadCapacityOptions } from '../../../lib/types/scenario';
 import { formatCurrency, formatPercent } from '../../../lib/utils/format';
 import { ChartContainer } from '../../common/ChartContainer';
@@ -51,6 +54,7 @@ interface TcoSensitivityCardProps {
   dieselLabel?: string;
   /** Optional weight-limited payload capacity options (NREL V13 §2.3.3). */
   payloadOptions?: PayloadCapacityOptions;
+  segment?: VehicleSegmentId;
 }
 
 const ALT_NAMES: Record<ComparableAlternativeId, string> = {
@@ -82,6 +86,7 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
   fleetSize = 1,
   dieselLabel = FUEL_THEME.diesel.label,
   payloadOptions,
+  segment = 'truck',
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const [sensitivityAlt, setSensitivityAlt] =
@@ -104,8 +109,8 @@ export const TcoSensitivityCard: React.FC<TcoSensitivityCardProps> = ({
   );
 
   const { tableData, summaryText } = useMemo(
-    () => buildTornadoTableAndSummary({ tornado, params, labels, horizonYears }),
-    [tornado, params, labels, horizonYears]
+    () => buildTornadoTableAndSummary({ tornado, params, labels, horizonYears, segment }),
+    [tornado, params, labels, horizonYears, segment]
   );
 
   const chartOption = useMemo<echarts.EChartsCoreOption>(

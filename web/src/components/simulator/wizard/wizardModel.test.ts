@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import defaultParametersJson from '../../../../../data/parameters.json';
+import { resolveSegmentParameters } from '../../../lib/data/parameters';
 import type { SimulationParameters } from '../../../lib/types/parameters';
 import {
   GARAGE_TG6_GNV_NOTES,
@@ -105,5 +106,40 @@ describe('wizardModel', () => {
       defaults.general.annual_distance_km.min!
     );
     expect(bounds.max * 12).toBeLessThanOrEqual(defaults.general.annual_distance_km.max!);
+  });
+
+  it('builds and scales urban bus wizard drafts accurately against bus segment defaults', () => {
+    const busDefaults = resolveSegmentParameters(defaults, 'bus');
+    const draft = createWizardDraft(busDefaults, 20);
+    expect(draft.fleetSize).toBe(20);
+    expect(draft.monthlyKm).toBe(6500);
+    expect(draft.horizonYears).toBe(10);
+    expect(draft.dieselConsumption).toBe(2.2);
+    expect(draft.gnvConsumption).toBe(2.0);
+    expect(draft.eletricoConsumption).toBe(0.8);
+
+    const busBounds = getMonthlyKmBounds(busDefaults);
+    expect(busBounds.min * 12).toBeGreaterThanOrEqual(
+      busDefaults.general.annual_distance_km.min!
+    );
+    expect(busBounds.max * 12).toBeLessThanOrEqual(
+      busDefaults.general.annual_distance_km.max!
+    );
+
+    const scaled = scaleConsumptionsToDiesel(
+      { ...draft, dieselConsumption: 1.98 },
+      busDefaults
+    );
+    expect(scaled.gnvConsumption).toBeCloseTo(1.8, 2);
+    expect(scaled.eletricoConsumption).toBeCloseTo(0.72, 2);
+
+    const built = buildWizardParams(
+      { ...draft, horizonYears: 15 },
+      busDefaults,
+      busDefaults
+    );
+    expect(built.general.horizon_years.value).toBe(15);
+    expect(built.general.annual_distance_km.value).toBe(78000);
+    expect(built.vehicles.eletrico.payload_penalty_kg).toBeUndefined();
   });
 });

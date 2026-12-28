@@ -1,17 +1,21 @@
 import React from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import type { SimulationParameters } from '../../lib/types/parameters';
+import type { SimulationParameters, VehicleSegmentId } from '../../lib/types/parameters';
 import { formatNumber } from '../../lib/utils/format';
 
 export const LONG_HAUL_ANNUAL_KM = 140_000;
 export const REGIONAL_ANNUAL_KM = 50_000;
 export const AGRO_ANNUAL_KM = 110_000;
 export const AGRO_BIOMETHANE_PRICE = 3.2;
+export const BUS_BRT_ANNUAL_KM = 105_000;
+export const BUS_MUNICIPAL_BIOMETHANE_PRICE = 3.5;
 export const GARAGE_TG6_GNV_PRICE = 3.12;
 export const GARAGE_TG6_INFRA_CAPEX = 1_200_000;
 export const GARAGE_TG6_FLEET_SIZE = 20;
 export const AGRO_BIOMETHANE_NOTES =
   'Premissa ilustrativa de biometano próprio ou contrato direto em usina agroindustrial (R$ 3,20/m³, editável), sem série oficial ANP em bomba.';
+export const BUS_MUNICIPAL_BIOMETHANE_NOTES =
+  'Premissa ilustrativa de biometano em contrato municipal/aterro sanitário para transporte coletivo (R$ 3,50/m³, editável), sem série oficial ANP em bomba.';
 export const GARAGE_TG6_GNV_NOTES =
   'Tarifa final com tributos (TG6 Frotista SCGÁS) na entrada da garagem (Res. ARESC nº 410/2026, vigência jul/2026: R$ 3,1165/m³ com ICMS 12% e PIS/COFINS 9,25%; exclui energia elétrica de compressão interna).';
 
@@ -43,6 +47,7 @@ export interface ScenarioPreset {
 
 interface ScenarioPresetsProps {
   defaults: SimulationParameters;
+  segment?: VehicleSegmentId;
   onApplyPreset: (
     newParams: SimulationParameters,
     presetId: string,
@@ -51,14 +56,14 @@ interface ScenarioPresetsProps {
   activePresetId: string | null;
 }
 
-export const PRESETS: ScenarioPreset[] = [
+const TRUCK_PRESETS: ScenarioPreset[] = [
   {
     id: 'default',
     label: 'Padrão SC',
     getBadge: (def) => formatDistanceBadge(def.general.annual_distance_km.value),
     description:
       'Operação média rodoviária em Santa Catarina com preços e parâmetros originais.',
-    apply: (def) => JSON.parse(JSON.stringify(def)) as SimulationParameters,
+    apply: (def) => structuredClone(def),
   },
   {
     id: 'long-haul',
@@ -67,7 +72,7 @@ export const PRESETS: ScenarioPreset[] = [
     description:
       'Rotas rodoviárias intensivas (BR-101 / Grãos) onde a economia por km é maximizada.',
     apply: (def) => {
-      const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
+      const p = structuredClone(def);
       p.general.annual_distance_km.value = LONG_HAUL_ANNUAL_KM;
       return p;
     },
@@ -79,7 +84,7 @@ export const PRESETS: ScenarioPreset[] = [
     description:
       'Operação de tiro curto com retorno diário à base e menor rodagem anual.',
     apply: (def) => {
-      const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
+      const p = structuredClone(def);
       p.general.annual_distance_km.value = REGIONAL_ANNUAL_KM;
       return p;
     },
@@ -91,7 +96,7 @@ export const PRESETS: ScenarioPreset[] = [
     description:
       'Operação sucroalcooleira ou de suinocultura com biometano próprio a preço de custo.',
     apply: (def) => {
-      const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
+      const p = structuredClone(def);
       p.general.annual_distance_km.value = AGRO_ANNUAL_KM;
       p.vehicles.biometano.energy_price.value = AGRO_BIOMETHANE_PRICE;
       p.vehicles.biometano.energy_price.badge = 'Ilustrativa';
@@ -108,7 +113,7 @@ export const PRESETS: ScenarioPreset[] = [
       'GNV na garagem via tarifa TG6 SCGÁS (R$ 3,12/m³) + compressor ilustrativo de R$ 1,2 mi (I18) diluído em 20 veículos (sem energia de compressão).',
     recommendedFleetSize: GARAGE_TG6_FLEET_SIZE,
     apply: (def) => {
-      const p = JSON.parse(JSON.stringify(def)) as SimulationParameters;
+      const p = structuredClone(def);
       p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
       p.vehicles.gnv.energy_price.source_id = 'P09';
       p.vehicles.gnv.energy_price.badge = 'Primária';
@@ -121,11 +126,76 @@ export const PRESETS: ScenarioPreset[] = [
   },
 ];
 
+export const PRESETS: ScenarioPreset[] = TRUCK_PRESETS;
+
+export const BUS_PRESETS: ScenarioPreset[] = [
+  {
+    id: 'default',
+    label: 'Urbano Padrão SC',
+    getBadge: (def) => formatDistanceBadge(def.general.annual_distance_km.value),
+    description:
+      'Operação urbana típica em Santa Catarina com chassis Scania K 4×2 encarroçados (10 anos) e tarifas padrão.',
+    apply: (def) => structuredClone(def),
+  },
+  {
+    id: 'gnv-garage-tg6',
+    label: 'Garagem SC (TG6)',
+    getBadge: () =>
+      `${formatGnvPriceBadge(GARAGE_TG6_GNV_PRICE)} · ${GARAGE_TG6_FLEET_SIZE} un`,
+    description:
+      'GNV canalizado na garagem via tarifa TG6 SCGÁS (R$ 3,12/m³) + compressor ilustrativo de R$ 1,2 mi (I18) diluído em 20 ônibus (sem energia de compressão).',
+    recommendedFleetSize: GARAGE_TG6_FLEET_SIZE,
+    apply: (def) => {
+      const p = structuredClone(def);
+      p.vehicles.gnv.energy_price.value = GARAGE_TG6_GNV_PRICE;
+      p.vehicles.gnv.energy_price.source_id = 'P09';
+      p.vehicles.gnv.energy_price.badge = 'Primária';
+      p.vehicles.gnv.energy_price.notes = GARAGE_TG6_GNV_NOTES;
+      if (p.vehicles.gnv.infrastructure_capex_base) {
+        p.vehicles.gnv.infrastructure_capex_base.value = GARAGE_TG6_INFRA_CAPEX;
+      }
+      return p;
+    },
+  },
+  {
+    id: 'biomethane-municipal',
+    label: 'Biometano Municipal',
+    getBadge: () => formatBiomethanePriceBadge(BUS_MUNICIPAL_BIOMETHANE_PRICE),
+    description:
+      'Frota urbana abastecida por contrato municipal ou aterro sanitário com biometano local (R$ 3,50/m³, editável).',
+    apply: (def) => {
+      const p = structuredClone(def);
+      p.vehicles.biometano.energy_price.value = BUS_MUNICIPAL_BIOMETHANE_PRICE;
+      p.vehicles.biometano.energy_price.badge = 'Ilustrativa';
+      p.vehicles.biometano.energy_price.notes = BUS_MUNICIPAL_BIOMETHANE_NOTES;
+      return p;
+    },
+  },
+  {
+    id: 'bus-brt',
+    label: 'Alta Rodagem / BRT',
+    getBadge: () => formatDistanceBadge(BUS_BRT_ANNUAL_KM),
+    description:
+      'Corredor tronco ou BRT com rodagem intensiva (~290 km/dia), acelerando o retorno de tecnologias de menor OPEX/km.',
+    apply: (def) => {
+      const p = structuredClone(def);
+      p.general.annual_distance_km.value = BUS_BRT_ANNUAL_KM;
+      return p;
+    },
+  },
+];
+
+export function getPresetsForSegment(segment: VehicleSegmentId): ScenarioPreset[] {
+  return segment === 'bus' ? BUS_PRESETS : TRUCK_PRESETS;
+}
+
 export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
   defaults,
+  segment = 'truck',
   onApplyPreset,
   activePresetId,
 }) => {
+  const presets = getPresetsForSegment(segment);
   return (
     <div className="bg-base-100 border-base-300/70 flex flex-col gap-2 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5">
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -142,7 +212,7 @@ export const ScenarioPresets: React.FC<ScenarioPresetsProps> = ({
         </div>
 
         <div className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
-          {PRESETS.map((preset) => {
+          {presets.map((preset) => {
             const isActive = activePresetId === preset.id;
             return (
               <button

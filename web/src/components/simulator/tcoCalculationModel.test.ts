@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../../lib/calc';
-import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
+import { DEFAULT_PARAMETERS, resolveSegmentParameters } from '../../lib/data/parameters';
 import { FUEL_ORDER } from '../../lib/theme/fuels';
 import { buildTcoCalculationBreakdown } from './tcoCalculationModel';
 
@@ -121,5 +121,18 @@ describe('buildTcoCalculationBreakdown', () => {
       results.eletrico.tco,
       4
     );
+  });
+
+  it('reconciles 10-year urban bus breakdown across all powertrains without freight payload rows', () => {
+    const busParams = resolveSegmentParameters(DEFAULT_PARAMETERS, 'bus');
+    const results = simulate(busParams, 1);
+
+    for (const alt of FUEL_ORDER) {
+      const breakdown = buildTcoCalculationBreakdown(busParams, results[alt], alt, 1);
+      expect(breakdown.horizonYears).toBe(10);
+      expect(breakdown.ledgerRows).toHaveLength(12); // capex + 10 opex + residual
+      expect(breakdown.ledgerRows.some((r) => r.kind === 'payload')).toBe(false);
+      expect(breakdown.ledgerTotals.presentValue).toBeCloseTo(results[alt].tco, 4);
+    }
   });
 });

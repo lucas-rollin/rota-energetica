@@ -45,8 +45,12 @@ interface StepProps {
 }
 
 export const OperationStep: React.FC<
-  StepProps & { minMonthlyKm: number; maxMonthlyKm: number }
-> = ({ draft, onPatch, minMonthlyKm, maxMonthlyKm }) => {
+  StepProps & {
+    minMonthlyKm: number;
+    maxMonthlyKm: number;
+    horizonOptions?: readonly number[];
+  }
+> = ({ draft, onPatch, minMonthlyKm, maxMonthlyKm, horizonOptions = [5, 7, 10] }) => {
   const annualKm = Math.round(draft.monthlyKm * 12);
   return (
     <div className="space-y-4">
@@ -98,7 +102,7 @@ export const OperationStep: React.FC<
           Horizonte de análise (TCO)
         </span>
         <div className="grid grid-cols-3 gap-2">
-          {[5, 7, 10].map((h) => (
+          {horizonOptions.map((h) => (
             <button
               key={h}
               type="button"
@@ -117,10 +121,13 @@ export const OperationStep: React.FC<
   );
 };
 
-export const DieselStep: React.FC<StepProps & { defaultDieselPrice: number }> = ({
+export const DieselStep: React.FC<
+  StepProps & { defaultDieselPrice: number; consumptionHint?: string }
+> = ({
   draft,
   onPatch,
   defaultDieselPrice,
+  consumptionHint = 'Ex.: 1,8–2,2 (bitrem/serra) · 2,5–3,0 (6x2 rodoviário)',
 }) => {
   const dieselEnergyPerKm =
     draft.dieselConsumption > 0 ? draft.dieselPrice / draft.dieselConsumption : 0;
@@ -153,7 +160,7 @@ export const DieselStep: React.FC<StepProps & { defaultDieselPrice: number }> = 
         <WizardField
           id="wizard-diesel-consumption"
           label="Consumo médio atual (km/L)"
-          hint="Ex.: 1,8–2,2 (bitrem/serra) · 2,5–3,0 (6x2 rodoviário)"
+          hint={consumptionHint}
         >
           <DecimalInput
             id="wizard-diesel-consumption"
@@ -188,7 +195,7 @@ export const GasChannelStep: React.FC<
   }
 > = ({ draft, onPatch, defaultGnvPrice, onSelectChannel }) => {
   const safeFleet = Math.max(1, draft.fleetSize);
-  const infraPerTruck = draft.gnvInfraCapex / safeFleet;
+  const infraPerVehicle = draft.gnvInfraCapex / safeFleet;
 
   const channelCardClass = (active: boolean) =>
     `cursor-pointer rounded-xl border p-3 text-left transition-colors ${
@@ -252,7 +259,7 @@ export const GasChannelStep: React.FC<
           hint={
             <>
               Diluído em {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}:{' '}
-              <strong>{formatCurrency(infraPerTruck, 0)}/un</strong>
+              <strong>{formatCurrency(infraPerVehicle, 0)}/un</strong>
             </>
           }
           hintMono

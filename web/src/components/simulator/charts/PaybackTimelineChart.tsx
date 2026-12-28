@@ -10,7 +10,11 @@ import {
   TooltipComponent,
 } from 'echarts/components';
 import { SVGRenderer } from 'echarts/renderers';
-import type { AlternativeId, SimulationParameters } from '../../../lib/types/parameters';
+import type {
+  AlternativeId,
+  SimulationParameters,
+  VehicleSegmentId,
+} from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import {
   calculateYearlyCumulativeCosts,
@@ -43,6 +47,7 @@ interface PaybackTimelineChartProps {
   results: SimulationResults;
   params: SimulationParameters;
   fleetSize?: number;
+  segment?: VehicleSegmentId;
 }
 
 const SHORT_ALT_LABELS: Record<AlternativeId, string> = {
@@ -61,6 +66,7 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
   results,
   params,
   fleetSize = 1,
+  segment = 'truck',
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const isDark = useDarkMode();
@@ -132,8 +138,9 @@ export const PaybackTimelineChart: React.FC<PaybackTimelineChartProps> = ({
         fleetSize,
         alternatives,
         isDark,
+        segment,
       }),
-    [yearlyData, horizonYears, fleetSize, alternatives, isDark]
+    [yearlyData, horizonYears, fleetSize, alternatives, isDark, segment]
   );
 
   useEChartsInstance(chartRef, chartOption);

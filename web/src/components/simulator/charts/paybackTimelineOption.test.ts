@@ -183,4 +183,44 @@ describe('paybackTimelineOption.ts', () => {
     expect(gnvResale.label.offset).toEqual([0, -11]);
     expect(bioResale.label.offset).toEqual([0, 11]);
   });
+
+  it('enables hideOverlap with endpoint labels and formats bus fleet count on y-axis at 10y horizon', () => {
+    const years = Array.from({ length: 11 }, (_, i) => i);
+    const option = buildPaybackTimelineOption({
+      yearlyData: {
+        years,
+        seriesData: {
+          diesel: years.map((y) => 750_000 + y * 250_000),
+          gnv: years.map((y) => 1_050_000 + y * 200_000),
+          biometano: years.map((y) => 1_050_000 + y * 260_000),
+          eletrico: years.map((y) => 2_500_000 + y * 120_000),
+        },
+        postResaleTco: {
+          diesel: 2_824_650,
+          gnv: 2_701_619,
+          biometano: 3_132_394,
+          eletrico: 3_313_973,
+        },
+      },
+      horizonYears: 10,
+      fleetSize: 20,
+      segment: 'bus',
+      alternatives: ALTERNATIVES,
+      isDark: false,
+    });
+
+    const xAxis = option.xAxis as {
+      axisLabel: {
+        hideOverlap?: boolean;
+        showMinLabel?: boolean;
+        showMaxLabel?: boolean;
+      };
+    };
+    expect(xAxis.axisLabel.hideOverlap).toBe(true);
+    expect(xAxis.axisLabel.showMinLabel).toBe(true);
+    expect(xAxis.axisLabel.showMaxLabel).toBe(true);
+
+    const yAxis = option.yAxis as { name: string };
+    expect(yAxis.name).toBe('Custo Acumulado (R$, 20 ônibus)');
+  });
 });

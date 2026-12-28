@@ -7,7 +7,8 @@ import {
   getNarrowChartMedia,
   getTcoBreakdownColors,
 } from '../../../lib/theme/chartTheme';
-import type { AlternativeId } from '../../../lib/types/parameters';
+import { formatFleetCount } from '../../../lib/theme/segments';
+import type { AlternativeId, VehicleSegmentId } from '../../../lib/types/parameters';
 import type { SimulationResults } from '../../../lib/types/scenario';
 import { escapeHtml, formatCurrency, formatNumber } from '../../../lib/utils/format';
 import type { ChartTableData } from '../../common/ChartContainer';
@@ -35,6 +36,7 @@ export interface BuildTcoComparisonInput {
   horizonYears: number;
   fleetSize: number;
   isDark: boolean;
+  segment?: VehicleSegmentId;
 }
 
 export interface TcoComparisonTableSummary {
@@ -48,6 +50,7 @@ export function buildTcoComparisonTableAndSummary({
   metricMode,
   horizonYears,
   fleetSize,
+  segment = 'truck',
 }: Omit<BuildTcoComparisonInput, 'isDark'>): TcoComparisonTableSummary {
   const isTotal = metricMode === 'total';
   const multiplier = isTotal ? fleetSize : 1;
@@ -125,7 +128,7 @@ export function buildTcoComparisonTableAndSummary({
   const summaryText = `Comparativo de Custo Total de Propriedade (TCO) em ${horizonYears} ${
     horizonYears === 1 ? 'ano' : 'anos'
   }${
-    fleetSize > 1 ? ` para frota de ${fleetSize} caminhões` : ''
+    fleetSize > 1 ? ` para frota de ${formatFleetCount(fleetSize, segment)}` : ''
   }. A alternativa com menor TCO acumulado é ${minAlt.name}. Destaque: ${minAlt.name}.`;
 
   return {
@@ -140,6 +143,7 @@ export function buildTcoComparisonOption({
   metricMode,
   fleetSize,
   isDark,
+  segment = 'truck',
 }: Omit<BuildTcoComparisonInput, 'horizonYears'>): echarts.EChartsCoreOption {
   const categories = alternatives.map((a) => a.name);
   const chartTheme = getChartTheme(isDark);
@@ -282,7 +286,7 @@ export function buildTcoComparisonOption({
       type: 'value',
       name: isTotal
         ? fleetSize > 1
-          ? `R$ (${fleetSize} veículos)`
+          ? `R$ (${formatFleetCount(fleetSize, segment)})`
           : 'R$ (Valor Presente)'
         : 'R$/km',
       nameTextStyle: { fontSize: 11, color: 'currentColor' },
