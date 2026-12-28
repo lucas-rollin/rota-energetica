@@ -472,7 +472,9 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await expect(region.getByText('Carregando série histórica de preços...')).toBeHidden({
       timeout: 15_000,
     });
-    await expect(region).toContainText('Base em R$/km (apenas energia)');
+    await expect(region).toContainText(
+      'Base em R$/km (Caminhão Pesado · apenas energia)'
+    );
 
     const brentBtn = region.getByRole('button', { name: 'Brent 1987+' });
     await brentBtn.click();
@@ -618,6 +620,26 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await regionalPreset.click();
     await expect(regionalPreset).toHaveAttribute('aria-pressed', 'true');
 
+    // Switch to Urban Bus on mobile 390px and verify zero horizontal overflow
+    const mobileBusRadio = page
+      .getByRole('radiogroup', { name: 'Segmento' })
+      .getByRole('radio', { name: /Ônibus Urbano/ });
+    await mobileBusRadio.scrollIntoViewIfNeeded();
+    await mobileBusRadio.click();
+    await expect(mobileBusRadio).toHaveAttribute('aria-checked', 'true');
+    const busOverflow = await page.evaluate(() => ({
+      cw: document.documentElement.clientWidth,
+      sw: document.documentElement.scrollWidth,
+    }));
+    expect(busOverflow.sw).toBeLessThanOrEqual(busOverflow.cw);
+
+    // Restore Truck mode for the tooltip containment checks below
+    const mobileTruckRadio = page
+      .getByRole('radiogroup', { name: 'Segmento' })
+      .getByRole('radio', { name: /Caminhão Pesado/ });
+    await mobileTruckRadio.click();
+    await expect(mobileTruckRadio).toHaveAttribute('aria-checked', 'true');
+
     const assertChartTooltipContained = async (
       region: import('@playwright/test').Locator,
       xFrac: number,
@@ -762,7 +784,13 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.getByRole('link', { name: /Fontes & parâmetros/i }).click();
     await expect(page).toHaveURL(/\/rota-energetica\/fontes\/?$/);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('table').first()).toBeVisible();
+    await expect(page.locator('table')).toHaveCount(2);
+    await expect(
+      page.getByRole('heading', { name: /Ônibus Urbano \(Scania K 280/ })
+    ).toBeVisible();
+    for (const id of ['V14', 'V15', 'V16', 'V17']) {
+      await expect(page.locator(`#source-${id}`)).toBeVisible();
+    }
     expect(fontesErrors).toEqual([]);
     expect(fontesFailedResponses).toEqual([]);
     await expect(html).toHaveAttribute('data-theme', 'dark');
@@ -771,5 +799,145 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.locator('label[title="Alternar tema claro/escuro"]').click();
     await expect(html).toHaveAttribute('data-theme', 'light');
     await assertNoSeriousA11yViolations(page, '/fontes light');
+  });
+
+  test('vehicle segment toggle switches between truck and urban bus across islands and passes WCAG AA', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/rota-energetica/');
+    await waitForSimulatorHydrated(page);
+
+    const segmentGroup = page.getByRole('radiogroup', { name: 'Segmento' });
+    const truckRadio = segmentGroup.getByRole('radio', { name: /Caminhão Pesado/ });
+    const busRadio = segmentGroup.getByRole('radio', { name: /Ônibus Urbano/ });
+    await expect(truckRadio).toHaveAttribute('aria-checked', 'true');
+    await expect(busRadio).toHaveAttribute('aria-checked', 'false');
+
+    const cardsRegion = page.locator(
+      'section[aria-label="Métricas Comparativas por Trem de Força"]'
+    );
+    const truckCardsText = await cardsRegion.innerText();
+    await expect(cardsRegion).toContainText('Carga útil (líq.)');
+
+    // Keyboard navigation switches to Urban Bus; modifier+Arrow keys are ignored
+    await truckRadio.focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect(truckRadio).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('End');
+    await expect(busRadio).toHaveAttribute('aria-checked', 'true');
+    await expect(busRadio).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(truckRadio).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowRight');
+    await expect(busRadio).toHaveAttribute('aria-checked', 'true');
+
+    // Bus defaults: 78,000 km/yr, 10y horizon (with 5a/10a/15a quick buttons), no freight payload row
+    await expect(page.locator('#tuner-mileage')).toHaveValue('78000');
+    await expect(page.getByRole('button', { name: '10a', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(page.getByRole('button', { name: '15a', exact: true })).toBeVisible();
+    await expect(cardsRegion).not.toHaveText(truckCardsText, {
+      useInnerText: true,
+      timeout: 15_000,
+    });
+    await expect(cardsRegion).not.toContainText('Carga útil (líq.)');
+    await expect(page.getByRole('button', { name: /Urbano Padrão SC/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+
+    // Freight payload toggle is hidden inside CAPEX, Infraestrutura & Insumos in bus mode
+    await page.getByRole('button', { name: /CAPEX, Infraestrutura/ }).click();
+    await expect(page.getByText('Penalizar carga útil no TCO')).toHaveCount(0);
+
+    // Bus TG6 preset sets fleet size to 20 buses; leaving TG6 resets fleet size to 1
+    const tg6BusPreset = page.getByRole('button', { name: /Garagem SC \(TG6\)/ });
+    await tg6BusPreset.click();
+    await expect(tg6BusPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('20');
+    await expect(page.locator('#simulador')).toContainText('20 ônibus');
+
+    const municipalPreset = page.getByRole('button', { name: /Biometano Municipal/ });
+    await municipalPreset.click();
+    await expect(municipalPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-fleet-size')).toHaveValue('1');
+    await expect(
+      page.getByRole('spinbutton', { name: 'Preço do Biometano', exact: true })
+    ).toHaveValue('3,50');
+
+    const brtPreset = page.getByRole('button', { name: /Alta Rodagem \/ BRT/ });
+    await brtPreset.click();
+    await expect(brtPreset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#tuner-mileage')).toHaveValue('105000');
+
+    // Calculation modal and Fleet Setup Wizard reflect Urban Bus wording and horizons
+    await page
+      .locator('#simulador')
+      .getByRole('button', { name: 'Como calculamos' })
+      .click();
+    const calcDialog = page.getByRole('dialog');
+    await expect(calcDialog).toContainText('Aquisição do ônibus (V₀)');
+    await page.keyboard.press('Escape');
+    await expect(calcDialog).toBeHidden();
+
+    await page
+      .locator('#simulador')
+      .getByRole('button', { name: 'Configurar minha frota' })
+      .click();
+    const wizardDialog = page.getByRole('dialog');
+    await expect(wizardDialog.getByRole('button', { name: '15 anos' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(wizardDialog).toBeHidden();
+
+    // Downstream islands sync with Urban Bus segment
+    const historicoSection = page.locator('#historico');
+    await historicoSection.scrollIntoViewIfNeeded();
+    await expect(historicoSection).toContainText(
+      'Base em R$/km (Ônibus Urbano · apenas energia)'
+    );
+
+    const esgSection = page.locator('#emissoes');
+    await esgSection.scrollIntoViewIfNeeded();
+    await expect(esgSection).toContainText('Ônibus Urbano');
+    await expect(esgSection).toContainText('30 ônibus');
+    await expect(esgSection).toContainText('6.500 km/mês');
+
+    const corridorsSection = page.locator('#corredores');
+    await corridorsSection.scrollIntoViewIfNeeded();
+    await expect(corridorsSection).toContainText('Escopo rodoviário de carga');
+    await expect(corridorsSection).toContainText('-1.400 kg');
+
+    // WCAG 2.1 AA audit in Urban Bus mode (light & dark)
+    await page.locator('#topo').scrollIntoViewIfNeeded();
+    await assertNoSeriousA11yViolations(page, '/ light (bus mode)');
+
+    await page.locator('label[title="Alternar tema claro/escuro"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await assertNoSeriousA11yViolations(page, '/ dark (bus mode)');
+
+    await page.locator('label[title="Alternar tema claro/escuro"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    // Return to Truck mode preserves original defaults, payload UI, and ESG defaults
+    await truckRadio.click();
+    await expect(truckRadio).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#tuner-mileage')).toHaveValue('120000');
+    await expect(page.getByRole('button', { name: '5a', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    await expect(cardsRegion).toContainText('Carga útil (líq.)');
+    await expect(page.getByText('Penalizar carga útil no TCO')).toBeVisible();
+    await expect(esgSection).toContainText('45 caminhões');
+    await expect(esgSection).toContainText('10.000 km/mês');
+    await expect(corridorsSection).not.toContainText('Escopo rodoviário de carga');
+
+    expect(pageErrors).toEqual([]);
   });
 });
