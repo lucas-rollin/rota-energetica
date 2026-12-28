@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/parameters.schema.json",
   "schema_version": 1,
-  "generated_at": "2026-12-17T08:23:19-03:00",
+  "generated_at": "2026-12-28T00:18:00-03:00",
   "general": {
     "annual_distance_km": {
       "value": 120000.0,
@@ -270,7 +270,7 @@
         "badge": "Adaptada",
         "notes": "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC (H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)",
         "min": 3.0,
-        "max": 7.5,
+        "max": 9.0,
         "step": 0.05
       },
       "energy_density": {
@@ -445,6 +445,416 @@
         "min": 0.0,
         "max": 5000000.0,
         "step": 50000.0
+      }
+    }
+  },
+  "segments": {
+    "bus": {
+      "general": {
+        "annual_distance_km": {
+          "value": 78000.0,
+          "unit": "km/ano",
+          "source_id": "V17",
+          "badge": "Ilustrativa",
+          "notes": "Quilometragem anual típica de referência para ônibus urbano Padron em operação diária (~6.500 km/mês ou ~215 km/dia; faixa usual brasileira de 70.000–85.000 km/ano, V17)",
+          "min": 30000.0,
+          "max": 140000.0,
+          "step": 1000.0
+        },
+        "horizon_years": {
+          "value": 10.0,
+          "unit": "anos",
+          "source_id": "V17",
+          "badge": "Ilustrativa",
+          "notes": "Horizonte padrão de ciclo de concessão e renovação de frota urbana (atalhos rápidos de 5, 10 e 15 anos; editável de 1 a 15 anos)",
+          "min": 1.0,
+          "max": 15.0,
+          "step": 1.0
+        },
+        "discount_rate": {
+          "value": 0.1,
+          "unit": "fração a.a.",
+          "source_id": "V17",
+          "badge": "Ilustrativa",
+          "notes": "Taxa de desconto real anual para valor presente dos custos operacionais",
+          "min": 0.04,
+          "max": 0.2,
+          "step": 0.01
+        },
+        "biodiesel_blend": {
+          "value": 0.15,
+          "unit": "fração v/v",
+          "source_id": "E06",
+          "badge": "Primária",
+          "notes": "Mandato de biodiesel B15 no diesel comercial (Lei 14.993/2024)",
+          "min": 0.1,
+          "max": 0.3,
+          "step": 0.01
+        },
+        "diesel_fossil_carbon_intensity": {
+          "value": 86.5,
+          "unit": "gCO2eq/MJ",
+          "source_id": "E04",
+          "badge": "Primária",
+          "notes": "Intensidade de carbono poço à roda (WtW) do diesel fóssil (Diesel A) no RenovaBio / RenovaCalc (Res. ANP nº 984/2025) e Programa MOVER (86,50 gCO₂eq/MJ)",
+          "min": 70.0,
+          "max": 100.0,
+          "step": 0.5
+        },
+        "biodiesel_carbon_intensity": {
+          "value": 28.4,
+          "unit": "gCO2eq/MJ",
+          "source_id": "E09",
+          "badge": "Primária",
+          "notes": "Intensidade de carbono WtW média de referência do biodiesel (B100) na matriz brasileira (EPE / Programa MOVER 2024 / RenovaBio: 28,40 gCO₂eq/MJ)",
+          "min": 10.0,
+          "max": 50.0,
+          "step": 0.5
+        },
+        "arla_price": {
+          "value": 3.5,
+          "unit": "R$/L",
+          "source_id": "V05",
+          "badge": "Adaptada",
+          "notes": "Preço médio de mercado de ARLA 32 a granel/bomba para frotas (NTC/CNT)",
+          "min": 1.5,
+          "max": 6.0,
+          "step": 0.1
+        },
+        "cbio_price": {
+          "value": 102.0,
+          "unit": "R$/CBIO",
+          "source_id": "P11",
+          "badge": "Ilustrativa",
+          "notes": "Referência estática na B3 (não ingerida pelo pipeline automático; usada como indicador educativo no painel ESG, pois CBIOs pertencem ao produtor)",
+          "min": 40.0,
+          "max": 200.0,
+          "step": 1.0
+        }
+      },
+      "vehicles": {
+        "diesel": {
+          "label": "Diesel B",
+          "energy_price": {
+            "value": 7.26,
+            "unit": "R$/L",
+            "source_id": "P01",
+            "badge": "Adaptada",
+            "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W39 a 2026-W50) para SC",
+            "min": 4.0,
+            "max": 9.0,
+            "step": 0.05
+          },
+          "consumption": {
+            "value": 2.2,
+            "unit": "km/L",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Consumo urbano ilustrativo de ônibus Padron 12–13 m com ar-condicionado (chassi Scania K 280 B4x2 Euro 6 V14; faixa brasileira típica 2,0–2,5 km/L em V17, editável conforme topografia e ciclo de paradas)",
+            "min": 1.2,
+            "max": 3.5,
+            "step": 0.1
+          },
+          "vehicle_purchase_price": {
+            "value": 750000.0,
+            "unit": "R$",
+            "source_id": "V14",
+            "badge": "Ilustrativa",
+            "notes": "Ordem de grandeza de aquisição de ônibus urbano Padron completo encarroçado (chassi Scania K 280 B4x2 Euro 6 V14 + carroceria 12–13 m pronta para operar; referência setorial V17)",
+            "min": 550000.0,
+            "max": 1200000.0,
+            "step": 25000.0
+          },
+          "maintenance_cost_per_km": {
+            "value": 1.1,
+            "unit": "R$/km",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Manutenção corretiva, preventiva, freios, transmissão automática, ar-condicionado e pneus em ciclo urbano de paradas frequentes (referência setorial V17)",
+            "min": 0.5,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "residual_value_ratio": {
+            "value": 0.25,
+            "unit": "fração",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Fração residual estimada ao fim do ciclo urbano de 10 anos para ônibus Padron encarroçado a diesel",
+            "min": 0.05,
+            "max": 0.6,
+            "step": 0.05
+          },
+          "arla_consumption_ratio": {
+            "value": 0.05,
+            "unit": "L/L",
+            "source_id": "V14",
+            "badge": "Ilustrativa",
+            "notes": "Consumo típico de ARLA 32 por litro de diesel em motor urbano Proconve P8 / Euro 6 (~5%)",
+            "min": 0.02,
+            "max": 0.09,
+            "step": 0.005
+          },
+          "infrastructure_capex_base": {
+            "value": 0.0,
+            "unit": "R$",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de ponto de abastecimento próprio na garagem (R$ 0 no padrão; diluído pelo tamanho da frota N sem valor residual)",
+            "min": 0.0,
+            "max": 5000000.0,
+            "step": 50000.0
+          }
+        },
+        "gnv": {
+          "label": "GNV / GNC",
+          "energy_price": {
+            "value": 4.93,
+            "unit": "R$/m³",
+            "source_id": "P01",
+            "badge": "Adaptada",
+            "notes": "Mediana das últimas 12 semanas da pesquisa ANP (2026-W39 a 2026-W50) para SC",
+            "min": 3.0,
+            "max": 7.5,
+            "step": 0.05
+          },
+          "consumption": {
+            "value": 2.0,
+            "unit": "km/m³",
+            "source_id": "V15",
+            "badge": "Ilustrativa",
+            "notes": "Consumo urbano ilustrativo de ônibus Padron a gás ciclo Otto Euro VI (chassi Scania K 280 B4x2 Gás 9L V15; ~15,2% de penalidade energética frente ao diesel 2,2 km/L, coerente com ciclo Otto urbano)",
+            "min": 1.0,
+            "max": 3.2,
+            "step": 0.1
+          },
+          "energy_density": {
+            "value": 36.82,
+            "unit": "MJ/m³",
+            "source_id": "E08",
+            "badge": "Primária",
+            "notes": "Poder calorífico inferior do gás natural seco a 20 °C / 1 atm (BEN/EPE: 8.800 kcal/m³ = 36,82 MJ/m³)",
+            "min": 32.0,
+            "max": 45.0,
+            "step": 0.5
+          },
+          "carbon_intensity": {
+            "value": 76.85,
+            "unit": "gCO2eq/MJ",
+            "source_id": "E01",
+            "badge": "Primária",
+            "notes": "Intensidade de carbono regulatória oficial (Resolução CNPE nº 4/2026)",
+            "min": 60.0,
+            "max": 95.0,
+            "step": 0.5
+          },
+          "vehicle_purchase_price": {
+            "value": 1050000.0,
+            "unit": "R$",
+            "source_id": "V15",
+            "badge": "Ilustrativa",
+            "notes": "Ordem de grandeza de aquisição de ônibus urbano Padron completo encarroçado a gás (chassi Scania K 280 B4x2 Gás V15 + carroceria 12–13 m; faixa setorial R$ 900 mil–1,3 mi em V17)",
+            "min": 750000.0,
+            "max": 1600000.0,
+            "step": 25000.0
+          },
+          "maintenance_cost_per_km": {
+            "value": 1.15,
+            "unit": "R$/km",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Manutenção urbana incluindo sistema de ignição ciclo Otto e inspeção periódica de cilindros de alta pressão (referência setorial V17)",
+            "min": 0.5,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "residual_value_ratio": {
+            "value": 0.2,
+            "unit": "fração",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Fração residual estimada ao fim do ciclo urbano de 10 anos para ônibus Padron a gás",
+            "min": 0.05,
+            "max": 0.55,
+            "step": 0.05
+          },
+          "infrastructure_capex_base": {
+            "value": 0.0,
+            "unit": "R$",
+            "source_id": "I18",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de estação de compressão 250 bar + cascata + dispenser na garagem (R$ 0 no padrão em bomba ANP e R$ 1,2 mi diluído em 20 ônibus no cenário Garagem SC TG6)",
+            "min": 0.0,
+            "max": 5000000.0,
+            "step": 50000.0
+          }
+        },
+        "biometano": {
+          "label": "Biometano",
+          "energy_price": {
+            "value": 5.92,
+            "unit": "R$/m³",
+            "source_id": "P05",
+            "badge": "Adaptada",
+            "notes": "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC (H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)",
+            "min": 3.0,
+            "max": 9.0,
+            "step": 0.05
+          },
+          "energy_density": {
+            "value": 32.4,
+            "unit": "MJ/m³",
+            "source_id": "E08",
+            "badge": "Adaptada",
+            "notes": "Poder calorífico inferior do biometano purificado (~97% CH₄, sem hidrocarbonetos C2+) nas condições padrão de faturamento no Brasil (20 °C / 1 atm, consistente com BEN/EPE; 100% CH₄ = 33,41 MJ/m³ a 20 °C vs. 34,8 MJ/Nm³ a 0 °C)",
+            "min": 30.0,
+            "max": 42.0,
+            "step": 0.5
+          },
+          "carbon_intensity": {
+            "value": 8.55,
+            "unit": "gCO2eq/MJ",
+            "source_id": "E01",
+            "badge": "Primária",
+            "notes": "Intensidade de carbono regulatória oficial (Resolução CNPE nº 4/2026)",
+            "min": 0.0,
+            "max": 30.0,
+            "step": 0.5
+          },
+          "vehicle_purchase_price": {
+            "value": 1050000.0,
+            "unit": "R$",
+            "source_id": "V15",
+            "badge": "Ilustrativa",
+            "notes": "Mesmo ônibus urbano encarroçado do cenário GNV (chassi Scania K 280 B4x2 Gás V15 + carroceria Padron 12–13 m)",
+            "min": 750000.0,
+            "max": 1600000.0,
+            "step": 25000.0
+          },
+          "maintenance_cost_per_km": {
+            "value": 1.15,
+            "unit": "R$/km",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Mesma manutenção urbana do ônibus a GNV",
+            "min": 0.5,
+            "max": 2.0,
+            "step": 0.05
+          },
+          "residual_value_ratio": {
+            "value": 0.2,
+            "unit": "fração",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Mesmo comportamento residual estimado do ônibus urbano a gás",
+            "min": 0.05,
+            "max": 0.55,
+            "step": 0.05
+          },
+          "infrastructure_capex_base": {
+            "value": 0.0,
+            "unit": "R$",
+            "source_id": "I18",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de estação de compressão / ponto de abastecimento dedicado na garagem (diluído por N ônibus; R$ 0 no padrão em bomba)",
+            "min": 0.0,
+            "max": 5000000.0,
+            "step": 50000.0
+          }
+        },
+        "eletrico": {
+          "label": "Elétrico (BEV)",
+          "energy_price": {
+            "value": 0.9,
+            "unit": "R$/kWh",
+            "source_id": "P06",
+            "badge": "Adaptada",
+            "notes": "Tarifa homologada ANEEL A4 Verde (Fora Ponta + demanda amortizada na referência compartilhada de 40 MWh-mês em garagem, ~4–5 ônibus urbanos de ~9,0 MWh-mês cada; recarga CCS2 DC 130 kW, V16) para base própria (CELESC, RESOLUÇÃO HOMOLOGATÓRIA Nº 3.602, DE 21 DE AGOSTO DE 2026, vigência 2026-08-22) com tributos por dentro (21,6%: ICMS 17% + PIS/COFINS efetivo 5,5% sem ICMS na base; sem bandeiras)",
+            "min": 0.3,
+            "max": 3.5,
+            "step": 0.02
+          },
+          "consumption": {
+            "value": 0.8,
+            "unit": "km/kWh",
+            "source_id": "V16",
+            "badge": "Ilustrativa",
+            "notes": "Equivalente a 1,25 kWh/km na bateria para ônibus urbano Padron 12–13 m com ar-condicionado (faixa brasileira 1,1–1,4 kWh/km em V17). No chassi Scania K 230E B4x2 LB (V16), corresponde a ~266 km úteis em 416 kWh (80% DoD) ou ~333 km úteis em 520 kWh, alinhado à autonomia declarada de 250–300 km.",
+            "min": 0.45,
+            "max": 1.4,
+            "step": 0.05
+          },
+          "energy_density": {
+            "value": 3.6,
+            "unit": "MJ/kWh",
+            "source_id": "E08",
+            "badge": "Primária",
+            "notes": "Equivalência física exata (1 kWh = 3,6 MJ — BEN/EPE)",
+            "min": 3.6,
+            "max": 3.6,
+            "step": 0.1
+          },
+          "carbon_intensity": {
+            "value": 20.85,
+            "unit": "gCO2eq/MJ",
+            "source_id": "E09",
+            "badge": "Primária",
+            "notes": "Intensidade de carbono poço à roda (WtW) da eletricidade do SIN no Programa MOVER / EPE (ref. 2024: 20,85 gCO₂eq/MJ ≈ 75,1 kg CO₂eq/MWh, incluindo geração, perdas de T&D e efeito corona; para Escopo 2 de geração direta, MCTI/SIRENE registra 46,1 kg CO₂/MWh em 2025)",
+            "min": 2.0,
+            "max": 40.0,
+            "step": 0.5
+          },
+          "vehicle_purchase_price": {
+            "value": 2500000.0,
+            "unit": "R$",
+            "source_id": "V16",
+            "badge": "Ilustrativa",
+            "notes": "Ordem de grandeza de aquisição de ônibus urbano Padron completo encarroçado 100% elétrico (chassi Scania K 230E B4x2 LB ~R$ 2,0 mi V16 + carroceria 12–13 m; faixa setorial R$ 2,2–2,8 mi em V17)",
+            "min": 1800000.0,
+            "max": 3500000.0,
+            "step": 50000.0
+          },
+          "maintenance_cost_per_km": {
+            "value": 0.75,
+            "unit": "R$/km",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Menor desgaste de freios (frenagem regenerativa) e menor complexidade motriz (~32% abaixo do diesel urbano, coerente com estudos EPE/WRI/ICCT V17)",
+            "min": 0.3,
+            "max": 1.4,
+            "step": 0.05
+          },
+          "residual_value_ratio": {
+            "value": 0.15,
+            "unit": "fração",
+            "source_id": "V17",
+            "badge": "Ilustrativa",
+            "notes": "Fração residual conservadora ao fim de 10 anos refletindo degradação da bateria NMC e mercado secundário incipiente (premissa ilustrativa V17)",
+            "min": 0.0,
+            "max": 0.5,
+            "step": 0.05
+          },
+          "charging_efficiency": {
+            "value": 0.9,
+            "unit": "fração",
+            "source_id": "V12",
+            "badge": "Ilustrativa",
+            "notes": "Eficiência combinada do carregador DC na garagem (CCS2 130 kW, V16) à bateria (perdas térmicas e de conversão AC/DC; faixa 85%–90% em V12)",
+            "min": 0.75,
+            "max": 0.98,
+            "step": 0.01
+          },
+          "infrastructure_capex_base": {
+            "value": 0.0,
+            "unit": "R$",
+            "source_id": "I02",
+            "badge": "Ilustrativa",
+            "notes": "CAPEX opcional de carregadores CCS2 DC 130 kW, obras civis e reforço/subestação na garagem (R$ 0 no padrão para isolar o TCO veicular; quando informado, é diluído por N ônibus sem valor residual)",
+            "min": 0.0,
+            "max": 5000000.0,
+            "step": 50000.0
+          }
+        }
       }
     }
   }

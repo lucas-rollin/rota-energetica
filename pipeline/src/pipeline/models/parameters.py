@@ -19,7 +19,7 @@ from pipeline.models.common import (
 class ParameterItem(BaseModel):
     """A numerical simulation parameter paired with provenance and quality badge."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
     value: float = Field(
         ...,
@@ -91,7 +91,7 @@ class ParameterItem(BaseModel):
 class GeneralParameters(BaseModel):
     """Operational and macroeconomic baseline parameters."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
     annual_distance_km: ParameterItem = Field(
         ...,
@@ -134,11 +134,30 @@ class GeneralParameters(BaseModel):
         title="CBIO Price",
     )
 
+    @model_validator(mode="after")
+    def _validate_physical_general_bounds(self) -> GeneralParameters:
+        if self.annual_distance_km.value <= 0:
+            raise ValueError(
+                f"general.annual_distance_km must be positive (got {self.annual_distance_km.value})."
+            )
+        if (
+            self.horizon_years.value < 1
+            or not float(self.horizon_years.value).is_integer()
+        ):
+            raise ValueError(
+                f"general.horizon_years must be a positive integer (got {self.horizon_years.value})."
+            )
+        if not (0.0 <= self.biodiesel_blend.value <= 1.0):
+            raise ValueError(
+                f"general.biodiesel_blend must be in [0, 1] (got {self.biodiesel_blend.value})."
+            )
+        return self
+
 
 class VehicleParameters(BaseModel):
     """Technical and economic specifications for an energy powertrain."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
     label: str = Field(
         ...,
@@ -167,7 +186,7 @@ class VehicleParameters(BaseModel):
     )
     vehicle_purchase_price: ParameterItem = Field(
         ...,
-        description="Preço total estimado de aquisição do cavalo mecânico (R$).",
+        description="Preço total estimado de aquisição do veículo (cavalo mecânico ou ônibus encarroçado) em R$.",
         title="Vehicle Purchase Price",
     )
     maintenance_cost_per_km: ParameterItem = Field(
@@ -202,6 +221,108 @@ class VehicleParameters(BaseModel):
     )
 
 
+VehicleSegmentId = Literal["truck", "bus"]
+AdditionalSegmentId = Literal["bus"]
+
+
+def _validate_vehicle_powertrains(
+    vehicles: dict[str, VehicleParameters], prefix: str = "vehicles"
+) -> None:
+    """Enforce canonical powertrain keys and strict input-XOR-derived field separation."""
+    expected_keys = {"diesel", "gnv", "biometano", "eletrico"}
+    actual_keys = set(vehicles.keys())
+    if actual_keys != expected_keys:
+        raise ValueError(
+            f"{prefix} must contain exact canonical keys "
+            f"{sorted(expected_keys)} (got {sorted(actual_keys)})."
+        )
+
+    for alt_id, vehicle in vehicles.items():
+        if vehicle.consumption is not None and vehicle.consumption.value <= 0:
+            raise ValueError(
+                f"{prefix}.{alt_id}.consumption must be positive (got {vehicle.consumption.value})."
+            )
+        if vehicle.energy_density is not None and vehicle.energy_density.value <= 0:
+            raise ValueError(
+                f"{prefix}.{alt_id}.energy_density must be positive (got {vehicle.energy_density.value})."
+            )
+        if not (0.0 <= vehicle.residual_value_ratio.value <= 1.0):
+            raise ValueError(
+                f"{prefix}.{alt_id}.residual_value_ratio must be in [0, 1] "
+                f"(got {vehicle.residual_value_ratio.value})."
+            )
+        if alt_id != "diesel" and vehicle.arla_consumption_ratio is not None:
+            raise ValueError(
+                f"{prefix}.{alt_id}.arla_consumption_ratio is only valid for diesel."
+            )
+        if (
+            alt_id == "diesel"
+            and vehicle.arla_consumption_ratio is not None
+            and vehicle.arla_consumption_ratio.value < 0
+        ):
+            raise ValueError(
+                f"{prefix}.diesel.arla_consumption_ratio must be non-negative "
+                f"(got {vehicle.arla_consumption_ratio.value})."
+            )
+        if alt_id == "eletrico":
+            if vehicle.charging_efficiency is None:
+                raise ValueError(f"{prefix}.eletrico.charging_efficiency is required.")
+            if not (0.0 < vehicle.charging_efficiency.value <= 1.0):
+                raise ValueError(
+                    f"{prefix}.eletrico.charging_efficiency must be in (0, 1] "
+                    f"(got {vehicle.charging_efficiency.value})."
+                )
+        if alt_id == "diesel":
+            if vehicle.energy_density is not None:
+                raise ValueError(
+                    f"{prefix}.diesel.energy_density is derived from general.biodiesel_blend and must not be stored as an input."
+                )
+            if vehicle.carbon_intensity is not None:
+                raise ValueError(
+                    f"{prefix}.diesel.carbon_intensity is derived from general.biodiesel_blend and must not be stored as an input."
+                )
+            if vehicle.consumption is None:
+                raise ValueError(f"{prefix}.diesel.consumption is required.")
+        elif alt_id == "biometano":
+            if vehicle.consumption is not None:
+                raise ValueError(
+                    f"{prefix}.biometano.consumption is derived from {prefix}.gnv.consumption and must not be stored as an input."
+                )
+            if vehicle.energy_density is None or vehicle.carbon_intensity is None:
+                raise ValueError(
+                    f"{prefix}.biometano requires energy_density and carbon_intensity inputs."
+                )
+        else:
+            if (
+                vehicle.consumption is None
+                or vehicle.energy_density is None
+                or vehicle.carbon_intensity is None
+            ):
+                raise ValueError(
+                    f"{prefix}.{alt_id} requires consumption, energy_density, and carbon_intensity inputs."
+                )
+
+
+class SegmentParameters(BaseModel):
+    """Operational and powertrain parameter profile for a vehicle segment."""
+
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+
+    general: GeneralParameters = Field(
+        ...,
+        title="General Parameters",
+    )
+    vehicles: dict[str, VehicleParameters] = Field(
+        ...,
+        title="Vehicles",
+    )
+
+    @model_validator(mode="after")
+    def _validate_input_vs_derived_fields(self) -> SegmentParameters:
+        _validate_vehicle_powertrains(self.vehicles)
+        return self
+
+
 class SimulationParameters(JsonCatalogModel):
     """Full schema for default simulation parameters."""
 
@@ -227,58 +348,49 @@ class SimulationParameters(JsonCatalogModel):
         ...,
         title="Vehicles",
     )
+    segments: dict[AdditionalSegmentId, SegmentParameters] | None = Field(
+        default=None,
+        description="Perfis opcionais de segmentos veiculares adicionais (ex.: 'bus' para ônibus urbano).",
+        title="Segments",
+    )
 
     @model_validator(mode="after")
     def _validate_input_vs_derived_fields(self) -> SimulationParameters:
-        """Enforce canonical powertrain keys and strict input-XOR-derived field separation."""
-        expected_keys = {"diesel", "gnv", "biometano", "eletrico"}
-        actual_keys = set(self.vehicles.keys())
-        if actual_keys != expected_keys:
-            raise ValueError(
-                "SimulationParameters.vehicles must contain exact canonical keys "
-                f"{sorted(expected_keys)} (got {sorted(actual_keys)})."
-            )
-
-        for alt_id, vehicle in self.vehicles.items():
-            if alt_id == "diesel":
-                if vehicle.energy_density is not None:
+        """Enforce canonical powertrain keys, strict input-XOR-derived separation, and cross-segment invariants."""
+        _validate_vehicle_powertrains(
+            self.vehicles, prefix="SimulationParameters.vehicles"
+        )
+        if self.segments is not None:
+            root_blend = self.general.biodiesel_blend.value
+            for segment_id, segment_profile in self.segments.items():
+                seg_blend = segment_profile.general.biodiesel_blend.value
+                if seg_blend != root_blend:
                     raise ValueError(
-                        "vehicles.diesel.energy_density is derived from general.biodiesel_blend and must not be stored as an input."
-                    )
-                if vehicle.carbon_intensity is not None:
-                    raise ValueError(
-                        "vehicles.diesel.carbon_intensity is derived from general.biodiesel_blend and must not be stored as an input."
-                    )
-                if vehicle.consumption is None:
-                    raise ValueError("vehicles.diesel.consumption is required.")
-            elif alt_id == "biometano":
-                if vehicle.consumption is not None:
-                    raise ValueError(
-                        "vehicles.biometano.consumption is derived from vehicles.gnv.consumption and must not be stored as an input."
-                    )
-                if vehicle.energy_density is None or vehicle.carbon_intensity is None:
-                    raise ValueError(
-                        "vehicles.biometano requires energy_density and carbon_intensity inputs."
-                    )
-            else:
-                if (
-                    vehicle.consumption is None
-                    or vehicle.energy_density is None
-                    or vehicle.carbon_intensity is None
-                ):
-                    raise ValueError(
-                        f"vehicles.{alt_id} requires consumption, energy_density, and carbon_intensity inputs."
+                        f"segments.{segment_id}.general.biodiesel_blend ({seg_blend}) "
+                        f"must match root general.biodiesel_blend ({root_blend})."
                     )
         return self
 
+    def get_segment(self, segment: VehicleSegmentId) -> SegmentParameters:
+        """Return the operational and vehicle profile for the requested segment."""
+        if segment == "truck":
+            return SegmentParameters(general=self.general, vehicles=self.vehicles)
+        if self.segments is not None and segment in self.segments:
+            return self.segments[segment]
+        raise KeyError(f"Vehicle segment '{segment}' is not configured.")
 
-def compute_diesel_blended_lhv(params: SimulationParameters) -> float:
+
+def compute_diesel_blended_lhv(
+    params: SimulationParameters | SegmentParameters,
+) -> float:
     """Compute volumetric blended LHV (MJ/L) for Diesel B from general.biodiesel_blend."""
     b = params.general.biodiesel_blend.value
     return (1.0 - b) * BEN_DIESEL_FOSSIL_LHV_MJ_PER_L + b * BEN_BIODIESEL_LHV_MJ_PER_L
 
 
-def compute_biomethane_consumption(params: SimulationParameters) -> float:
+def compute_biomethane_consumption(
+    params: SimulationParameters | SegmentParameters,
+) -> float:
     """Derive volumetric biomethane consumption (km/m³) preserving GNV MJ/km demand."""
     gnv = params.vehicles["gnv"]
     bio = params.vehicles["biometano"]

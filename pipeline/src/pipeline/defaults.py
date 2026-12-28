@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 import statistics
+from collections.abc import Mapping
 from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -14,6 +16,7 @@ from pipeline.models import (
     ParameterItem,
     PricesHistory,
     SimulationParameters,
+    VehicleParameters,
     get_current_iso_timestamp,
     round_half_up,
 )
@@ -22,6 +25,31 @@ if TYPE_CHECKING:
     from pipeline.aggregator.aneel import AneelTariffSummary
 
 AUTOMATED_FUEL_KEYS = frozenset({"diesel", "gnv", "eletrico"})
+
+DEFAULT_BIOMETHANE_NOTES = (
+    "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC "
+    "(H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) "
+    "com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)"
+)
+
+_BUS_ELECTRIC_DEMAND_CLAUSE = (
+    "(Fora Ponta + demanda amortizada na referência compartilhada de 40 MWh-mês em garagem, "
+    "~4–5 ônibus urbanos de ~9,0 MWh-mês cada; recarga CCS2 DC 130 kW, V16)"
+)
+
+
+def format_segment_default_price_notes(
+    fuel_key: str, notes: str | None, segment_id: str | None = None
+) -> str | None:
+    """Adapt segment-specific wording on shared energy_price notes (e.g., bus electric depot)."""
+    if notes is None or segment_id != "bus" or fuel_key != "eletrico":
+        return notes
+    return re.sub(
+        r"\(Fora Ponta \+ demanda [^)]*\)",
+        _BUS_ELECTRIC_DEMAND_CLAUSE,
+        notes,
+        count=1,
+    )
 
 
 def is_dynamic_biomethane_item(item: ParameterItem, config: PipelineConfig) -> bool:
@@ -77,11 +105,7 @@ def compute_default_prices(
 
     # Biomethane: adapted SC reference anchored dynamically to ANP GNV SC (P01) +
     # Campos Novos-SC molecule premium grossed up by SC taxes (P05 / P09)
-    default_bio_notes = (
-        "Referência adaptada SC: GNV ANP SC (P01) + prêmio da molécula Campos Novos-SC "
-        "(H2A/Copercampos/SCGÁS R$ 3,00/m³ vs. PV+PR SCGÁS R$ 2,2084/m³ na Res. ARESC 410/2026 P09) "
-        "com tributos por dentro em SC (ICMS 12% + PIS/COFINS 9,25% sem ICMS na base; sem série oficial em bomba)"
-    )
+    default_bio_notes = DEFAULT_BIOMETHANE_NOTES
     gnv_default = defaults.get("gnv")
     if biomethane_price is not None:
         bio_value = round_half_up(biomethane_price, 2)
@@ -194,6 +218,90 @@ def compute_default_prices(
     )
 
 
+def _sync_vehicle_prices(
+    vehicles: Mapping[str, VehicleParameters],
+    defaults_catalog: DefaultPricesCatalog,
+    *,
+    overwrite_biomethane: bool,
+    cfg: PipelineConfig,
+    segment_id: str | None = None,
+) -> list[str]:
+    """Synchronize energy_price items in a vehicle dictionary with defaults_catalog."""
+    diffs: list[str] = []
+    prefix = f"{segment_id}." if segment_id else ""
+    gnv_default = defaults_catalog.defaults.get("gnv")
+
+    for fuel_key, default_item in defaults_catalog.defaults.items():
+        vehicle = vehicles.get(fuel_key)
+        if vehicle is None:
+            continue
+        old_item = vehicle.energy_price
+
+        target_value = default_item.value
+        target_source = default_item.source_id
+        target_badge = default_item.badge
+        target_notes = format_segment_default_price_notes(
+            fuel_key, default_item.notes, segment_id
+        )
+
+        if fuel_key not in AUTOMATED_FUEL_KEYS and not overwrite_biomethane:
+            if fuel_key != "biometano" or not is_dynamic_biomethane_item(old_item, cfg):
+                continue
+            if (
+                default_item.source_id == cfg.biomethane_source_id
+                and default_item.badge == "Adaptada"
+            ):
+                pass
+            elif segment_id is not None and gnv_default is not None:
+                # Even if root truck uses a custom biomethane contract, keep dynamic
+                # secondary segments tracking ANP GNV SC + molecule premium independently.
+                target_value = round_half_up(
+                    Decimal(str(gnv_default.value))
+                    + Decimal(str(cfg.biomethane_pump_premium_brl_m3)),
+                    2,
+                )
+                target_source = cfg.biomethane_source_id
+                target_badge = "Adaptada"
+                target_notes = old_item.notes or DEFAULT_BIOMETHANE_NOTES
+            else:
+                continue
+        elif (
+            fuel_key == "biometano"
+            and overwrite_biomethane
+            and segment_id is not None
+            and default_item.badge != "Adaptada"
+        ):
+            # Do not leak root truck custom contract prose onto another segment.
+            target_notes = old_item.notes or DEFAULT_BIOMETHANE_NOTES
+
+        old_val = old_item.value
+        old_source = old_item.source_id
+        old_badge = old_item.badge
+        old_notes = old_item.notes
+
+        changed = (
+            old_val != target_value
+            or old_source != target_source
+            or old_badge != target_badge
+            or old_notes != target_notes
+        )
+
+        old_item.value = target_value
+        old_item.source_id = target_source
+        old_item.badge = target_badge
+        old_item.notes = target_notes
+
+        if changed:
+            label = f"{prefix}{fuel_key}"
+            diffs.append(
+                f"Updated '{label}' energy_price: "
+                f"value {old_val} -> {target_value} {default_item.unit}, "
+                f"source {old_source} -> {target_source}, "
+                f"badge '{old_badge}' -> '{target_badge}'"
+            )
+    return diffs
+
+
 def apply_default_prices_to_parameters(
     parameters_path: Path,
     defaults_catalog: DefaultPricesCatalog,
@@ -201,49 +309,30 @@ def apply_default_prices_to_parameters(
     overwrite_biomethane: bool = False,
     config: PipelineConfig | None = None,
 ) -> tuple[SimulationParameters, list[str]]:
-    """Update data/parameters.json with calculated default prices and return diff summary."""
+    """Update data/parameters.json (root and optional segments) with calculated default prices."""
     from pipeline.config import DEFAULT_CONFIG
 
     cfg = config or DEFAULT_CONFIG
     params = SimulationParameters.load(parameters_path)
-    diffs: list[str] = []
+    diffs = _sync_vehicle_prices(
+        params.vehicles,
+        defaults_catalog,
+        overwrite_biomethane=overwrite_biomethane,
+        cfg=cfg,
+    )
 
-    for fuel_key, default_item in defaults_catalog.defaults.items():
-        if fuel_key in params.vehicles:
-            old_item = params.vehicles[fuel_key].energy_price
-            if fuel_key not in AUTOMATED_FUEL_KEYS and not overwrite_biomethane:
-                if not (
-                    fuel_key == "biometano"
-                    and is_dynamic_biomethane_item(old_item, cfg)
-                    and default_item.source_id == cfg.biomethane_source_id
-                    and default_item.badge == "Adaptada"
-                ):
-                    continue
-            old_val = old_item.value
-            old_source = old_item.source_id
-            old_badge = old_item.badge
-            old_notes = old_item.notes
-
-            changed = (
-                old_val != default_item.value
-                or old_source != default_item.source_id
-                or old_badge != default_item.badge
-                or old_notes != default_item.notes
+    if params.segments:
+        for segment_id, segment_profile in params.segments.items():
+            diffs.extend(
+                _sync_vehicle_prices(
+                    segment_profile.vehicles,
+                    defaults_catalog,
+                    overwrite_biomethane=overwrite_biomethane,
+                    cfg=cfg,
+                    segment_id=segment_id,
+                )
             )
 
-            # Update fields
-            old_item.value = default_item.value
-            old_item.source_id = default_item.source_id
-            old_item.badge = default_item.badge
-            old_item.notes = default_item.notes
-
-            if changed:
-                diffs.append(
-                    f"Updated '{fuel_key}' energy_price: "
-                    f"value {old_val} -> {default_item.value} {default_item.unit}, "
-                    f"source {old_source} -> {default_item.source_id}, "
-                    f"badge '{old_badge}' -> '{default_item.badge}'"
-                )
-
     params.generated_at = get_current_iso_timestamp()
-    return params, diffs
+    validated = SimulationParameters.model_validate(params.model_dump(by_alias=True))
+    return validated, diffs

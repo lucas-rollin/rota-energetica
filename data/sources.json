@@ -348,6 +348,58 @@
       "accessed_at": "2026-12-16"
     },
     {
+      "id": "V14",
+      "name": "Especificações Técnicas Scania K 280 B4x2 (Ônibus Urbano Diesel Euro 6 / PROCONVE P8)",
+      "publisher": "Scania Brasil",
+      "description": "Especificações do chassi de ônibus urbano 4x2 diesel Euro 6 (PROCONVE P8) de referência, motor 9L XPI SCR e ordem de grandeza de aquisição encarroçado",
+      "url": "https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Ficha técnica / divulgação comercial",
+      "attribution": "Fonte: Scania Brasil (Soluções Scania — Especificações Técnicas de Ônibus Urbanos, K 280 B4x2 Diesel Euro 6).",
+      "notes": "Chassi urbano 4x2 de referência a diesel Euro 6 / PROCONVE P8 (motor 9 litros de 280 cv com pós-tratamento SCR / ARLA 32 ~5% e transmissão automática urbana, encarroçamento Padron 12–13 m). No simulador, V₀ (R$ 750 mil, ilustrativo e editável) adota a convenção de veículo completo encarroçado (chassi + carroceria Padron) em consonância com referências brasileiras do setor (V17).",
+      "accessed_at": "2026-12-27"
+    },
+    {
+      "id": "V15",
+      "name": "Especificações Técnicas Scania K 280 B4x2 Gás/Biometano (Ônibus Urbano 9L Ciclo Otto)",
+      "publisher": "Scania Brasil",
+      "description": "Especificações do chassi urbano 4x2 movido a GNV/Biometano (280 cv, 1.350 Nm) na mesma plataforma K 4x2",
+      "url": "https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Ficha técnica / divulgação comercial",
+      "attribution": "Fonte: Scania Brasil (Soluções Scania — Especificações Técnicas de Ônibus Urbanos, K 280 B4x2 Gás/Biometano).",
+      "notes": "Chassi urbano 4x2 com motor dedicado 9L ciclo Otto de 280 cv e 1.350 Nm projetado originalmente para GNV e biometano (mesma plataforma K 4x2 para ambas as alternativas gasosas). No simulador, V₀ (R$ 1.050 mil encarroçado, ilustrativo e editável) e o rendimento urbano (2,0 km/m³ em GNV, ~15% de penalidade térmica frente ao diesel 2,2 km/L, com biometano derivado via PCI E08) refletem ordens de grandeza de operação urbana Padron 12–13 m.",
+      "accessed_at": "2026-12-27"
+    },
+    {
+      "id": "V16",
+      "name": "Especificações Técnicas Scania K 230E B4x2 LB (Ônibus Urbano 100% Elétrico BEV)",
+      "publisher": "Scania Brasil",
+      "description": "Especificações do chassi urbano 4x2 100% elétrico de entrada baixa (230 kW contínuos, baterias 416/520 kWh NMC e recarga CCS2 DC 130 kW)",
+      "url": "https://www.solucoesscania.com.br/especificacoes-tecnicas-onibus-urbanos-scania/",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Ficha técnica / divulgação comercial",
+      "attribution": "Fonte: Scania Brasil (Soluções Scania — Especificações Técnicas de Ônibus Urbanos, K 230E B4x2 LB Elétrico).",
+      "notes": "Chassi urbano 4x2 Low Entry 100% elétrico nacional: motor elétrico de 230 kW contínuos (~310 cv, pico 300 kW, 2.200 Nm), câmbio integrado de 2 marchas, opções de 4 packs (416 kWh, ~2.400 kg, tara do chassi ~7.100 kg) ou 5 packs (520 kWh, ~3.000 kg, tara ~7.700 kg) NMC, PBT técnico 21.200 kg (8,2 t + 13,0 t), recarga CCS2 DC 130 kW e autonomia declarada de 250–300 km. No simulador, V₀ (R$ 2.500 mil encarroçado — chassi ~R$ 2,0 mi + carroceria Padron) e consumo de 0,80 km/kWh (1,25 kWh/km na bateria, ~266 km úteis a 80% DoD no pack de 416 kWh) são ilustrativos e editáveis.",
+      "accessed_at": "2026-12-27"
+    },
+    {
+      "id": "V17",
+      "name": "Referências Técnico-Econômicas de Ônibus Urbanos no Brasil (EPE / WRI Brasil / ICCT / NTU)",
+      "publisher": "EPE / WRI Brasil / ICCT / NTU",
+      "description": "Ordens de grandeza setoriais para quilometragem anual, horizonte de concessão, consumo urbano, manutenção e valor residual de ônibus Padron 12–13 m no Brasil",
+      "url": "https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Publicações e notas técnicas públicas (EPE, WRI Brasil, ICCT e referências setoriais NTU/SPTrans)",
+      "attribution": "Fonte: EPE (Avaliação Técnico-Econômica de Ônibus Elétricos no Brasil) e estudos setoriais WRI Brasil / ICCT / NTU.",
+      "notes": "Síntese de ordens de grandeza brasileiras para ônibus urbanos Padron (12–13 m com ar-condicionado): rodagem típica de 70.000–85.000 km/ano (padrão 78.000 km/ano, ~6.500 km/mês), horizonte de concessão de 10 anos, preços ilustrativos de aquisição encarroçados (Diesel ~R$ 700–850 mil, padrão R$ 750 mil; Gás/Biometano ~R$ 900 mil–1,3 mi, padrão R$ 1,05 mi; Elétrico BEV ~R$ 2,2–2,8 mi, padrão R$ 2,50 mi), consumo diesel de ~2,0–2,5 km/L (padrão 2,2 km/L), consumo elétrico de ~1,1–1,4 kWh/km (0,80 km/kWh), manutenção urbana de R$ 1,10/km no diesel (~25–35% menor no BEV: R$ 0,75/km; R$ 1,15/km no gás) e frações residuais de fim de ciclo (25% diesel, 20% gás, 15% BEV). Todas as premissas são ilustrativas e editáveis.",
+      "accessed_at": "2026-12-27"
+    },
+    {
       "id": "I01",
       "name": "Mapeamento Nacional de Eletropostos",
       "publisher": "ABVE / Plataforma Tupi",
@@ -364,7 +416,7 @@
       "id": "I02",
       "name": "Diagnóstico de Infraestrutura para Pesados Elétricos",
       "publisher": "Mirow & Co via Agência Infra",
-      "description": "Infraestrutura para caminhões elétricos",
+      "description": "Infraestrutura para veículos pesados elétricos",
       "url": "https://agenciainfra.com/blog/frota-eletrica-e-04-e-infraestrutura-trava-setor-aponta-mirow-co/",
       "badge": "Adaptada",
       "category": "D",
@@ -490,7 +542,7 @@
       "category": "D",
       "terms": "Referência metodológica pública (NREL / DOE) combinada com ordens de grandeza de mercado no Brasil",
       "attribution": "Fonte: NREL (Vehicle and Infrastructure Cash-Flow Evaluation — VICE) e referências de mercado no Brasil.",
-      "notes": "No mercado brasileiro, a implantação de uma estação de compressão compacta (skid 250 bar, cascata de cilindros, painel e dispenser de alta vazão) em garagem ou posto situa-se tipicamente entre R$ 800 mil e R$ 1,5 milhão+ (compatível com a faixa inferior do modelo NREL VICE para bases dedicadas de frotas pesadas). No cenário Garagem SC (TG6), adota-se o ponto ilustrativo de R$ 1.200.000 diluído em uma frota de 20 veículos (R$ 60.000/caminhão), totalmente editável pelo usuário.",
+      "notes": "No mercado brasileiro, a implantação de uma estação de compressão compacta (skid 250 bar, cascata de cilindros, painel e dispenser de alta vazão) em garagem ou posto situa-se tipicamente entre R$ 800 mil e R$ 1,5 milhão+ (compatível com a faixa inferior do modelo NREL VICE para bases dedicadas de frotas pesadas). No cenário Garagem SC (TG6), adota-se o ponto ilustrativo de R$ 1.200.000 diluído em uma frota de 20 veículos (R$ 60.000/veículo), totalmente editável pelo usuário.",
       "accessed_at": "2026-12-15"
     }
   ]

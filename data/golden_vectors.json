@@ -86,5 +86,112 @@
       "eletrico_year6_cumulative": 2714604.7468870673,
       "eletrico_payback_years_vs_diesel": 5.046616575056258
     }
+  },
+  "bus_baseline_10y": {
+    "inputs": {
+      "annual_distance_km": 78000,
+      "horizon_years": 10,
+      "discount_rate": 0.1,
+      "biodiesel_blend": 0.15,
+      "diesel_fossil_carbon_intensity": 86.5,
+      "biodiesel_carbon_intensity": 28.4,
+      "arla_price": 3.5,
+      "diesel": {
+        "energy_price": 7.26,
+        "consumption": 2.2,
+        "vehicle_purchase_price": 750000,
+        "maintenance_cost_per_km": 1.1,
+        "residual_value_ratio": 0.25,
+        "arla_consumption_ratio": 0.05
+      },
+      "gnv": {
+        "energy_price": 4.93,
+        "consumption": 2.0,
+        "energy_density": 36.82,
+        "carbon_intensity": 76.85,
+        "vehicle_purchase_price": 1050000,
+        "maintenance_cost_per_km": 1.15,
+        "residual_value_ratio": 0.2
+      },
+      "biometano": {
+        "energy_price": 5.92,
+        "energy_density": 32.4,
+        "carbon_intensity": 8.55,
+        "vehicle_purchase_price": 1050000,
+        "maintenance_cost_per_km": 1.15,
+        "residual_value_ratio": 0.2
+      },
+      "eletrico": {
+        "energy_price": 0.9,
+        "consumption": 0.8,
+        "charging_efficiency": 0.9,
+        "energy_density": 3.6,
+        "carbon_intensity": 20.85,
+        "vehicle_purchase_price": 2500000,
+        "maintenance_cost_per_km": 0.75,
+        "residual_value_ratio": 0.15
+      }
+    },
+    "expected": {
+      "pvifa": 6.14456710570468,
+      "levelized_km": 479276.234244965,
+      "diesel": {
+        "energy_density_mj_l": 35.146,
+        "biodiesel_energy_share": 0.14143857053434244,
+        "effective_carbon_intensity": 78.2824190519547,
+        "energy_cost_per_km": 3.3,
+        "arla_cost_per_km": 0.07954545454545454,
+        "operational_cost_per_km": 4.4795454545454545,
+        "annual_operational_cost": 349404.54545454547,
+        "pv_operational": 2146939.6765836957,
+        "pv_residual": 72289.36676803714,
+        "tco": 2824650.3098156587,
+        "levelized_cost_per_km": 5.893574744563568,
+        "energy_mj_per_km": 15.975454545454545,
+        "emissions_g_per_km": 1250.5972272727272,
+        "annual_emissions_ton": 97.54658372727272
+      },
+      "gnv": {
+        "energy_cost_per_km": 2.465,
+        "operational_cost_per_km": 3.6149999999999998,
+        "annual_operational_cost": 281970.0,
+        "pv_operational": 1732583.5867955487,
+        "pv_residual": 80964.0907802016,
+        "tco": 2701619.4960153475,
+        "levelized_cost_per_km": 5.6368734833501275,
+        "energy_mj_per_km": 18.41,
+        "emissions_g_per_km": 1414.8084999999999,
+        "annual_emissions_ton": 110.35506299999999,
+        "payback_years_vs_diesel": 6.182200552212253
+      },
+      "biometano": {
+        "derived_consumption": 1.7599130907115696,
+        "energy_cost_per_km": 3.363802469135803,
+        "operational_cost_per_km": 4.513802469135802,
+        "annual_operational_cost": 352076.5925925926,
+        "pv_operational": 2163358.2495330325,
+        "pv_residual": 80964.0907802016,
+        "tco": 3132394.1587528307,
+        "levelized_cost_per_km": 6.535675952485929,
+        "energy_mj_per_km": 18.41,
+        "emissions_g_per_km": 157.40550000000002,
+        "annual_emissions_ton": 12.277629000000001,
+        "payback_years_vs_diesel": null
+      },
+      "eletrico": {
+        "effective_consumption": 0.7200000000000001,
+        "energy_cost_per_km": 1.2499999999999998,
+        "operational_cost_per_km": 1.9999999999999998,
+        "annual_operational_cost": 155999.99999999997,
+        "pv_operational": 958552.4684899299,
+        "pv_residual": 144578.7335360743,
+        "tco": 3313973.7349538556,
+        "levelized_cost_per_km": 6.914538001606889,
+        "energy_mj_per_km": 4.999999999999999,
+        "emissions_g_per_km": 104.24999999999999,
+        "annual_emissions_ton": 8.131499999999999,
+        "payback_years_vs_diesel": null
+      }
+    }
   }
 }

@@ -26,10 +26,13 @@ from pipeline.models.corridors import (
     StationTechnology,
 )
 from pipeline.models.parameters import (
+    AdditionalSegmentId,
     GeneralParameters,
     ParameterItem,
+    SegmentParameters,
     SimulationParameters,
     VehicleParameters,
+    VehicleSegmentId,
     compute_biomethane_consumption,
     compute_diesel_blended_lhv,
 )
@@ -74,6 +77,7 @@ def export_all_schemas(schemas_dir: Path) -> dict[str, Path]:
 
 
 __all__ = [
+    "AdditionalSegmentId",
     "CorridorFuelStationsCatalog",
     "CorridorsCatalog",
     "DefaultPriceItem",
@@ -94,6 +98,7 @@ __all__ = [
     "PricesHistory",
     "QualityBadge",
     "RefuelingPoints",
+    "SegmentParameters",
     "SimulationParameters",
     "Source",
     "SourceCategory",
@@ -102,6 +107,7 @@ __all__ = [
     "StationStatus",
     "StationTechnology",
     "VehicleParameters",
+    "VehicleSegmentId",
     "compute_biomethane_consumption",
     "compute_diesel_blended_lhv",
     "export_all_schemas",

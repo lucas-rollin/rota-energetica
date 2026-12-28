@@ -159,6 +159,29 @@
       "title": "ParameterItem",
       "type": "object"
     },
+    "SegmentParameters": {
+      "additionalProperties": false,
+      "description": "Operational and powertrain parameter profile for a vehicle segment.",
+      "properties": {
+        "general": {
+          "$ref": "#/$defs/GeneralParameters",
+          "title": "General Parameters"
+        },
+        "vehicles": {
+          "additionalProperties": {
+            "$ref": "#/$defs/VehicleParameters"
+          },
+          "title": "Vehicles",
+          "type": "object"
+        }
+      },
+      "required": [
+        "general",
+        "vehicles"
+      ],
+      "title": "SegmentParameters",
+      "type": "object"
+    },
     "VehicleParameters": {
       "additionalProperties": false,
       "description": "Technical and economic specifications for an energy powertrain.",
@@ -214,7 +237,7 @@
         },
         "vehicle_purchase_price": {
           "$ref": "#/$defs/ParameterItem",
-          "description": "Preço total estimado de aquisição do cavalo mecânico (R$).",
+          "description": "Preço total estimado de aquisição do veículo (cavalo mecânico ou ônibus encarroçado) em R$.",
           "title": "Vehicle Purchase Price"
         },
         "maintenance_cost_per_km": {
@@ -328,6 +351,25 @@
       },
       "title": "Vehicles",
       "type": "object"
+    },
+    "segments": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/SegmentParameters"
+          },
+          "propertyNames": {
+            "const": "bus"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Perfis opcionais de segmentos veiculares adicionais (ex.: 'bus' para ônibus urbano).",
+      "title": "Segments"
     }
   },
   "required": [
