@@ -27,6 +27,15 @@ interface ParameterControlProps {
   onReset?: () => void;
 }
 
+const formatSliderBound = (value: number, decimals: number): string => {
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000) {
+    const millions = value / 1_000_000;
+    return `${formatNumber(millions, Number.isInteger(millions) ? 0 : 1)}M`;
+  }
+  return formatNumber(value, decimals);
+};
+
 export const ParameterControl: React.FC<ParameterControlProps> = ({
   id,
   label,
@@ -190,8 +199,8 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
               aria-valuenow={item.value}
             />
             <div className="text-base-content/75 mt-0.5 flex justify-between px-0.5 font-mono text-xs">
-              <span>{formatNumber(min, stepDecimals)}</span>
-              <span>{formatNumber(max, stepDecimals)}</span>
+              <span>{formatSliderBound(min, stepDecimals)}</span>
+              <span>{formatSliderBound(max, stepDecimals)}</span>
             </div>
           </div>
         ) : (
@@ -201,7 +210,7 @@ export const ParameterControl: React.FC<ParameterControlProps> = ({
           </div>
         )}
 
-        <div className="relative w-26 shrink-0 sm:w-30">
+        <div className="relative w-32 shrink-0 sm:w-36">
           <input
             id={numberId}
             type="text"

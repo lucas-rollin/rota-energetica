@@ -58,7 +58,7 @@ export function calculateAnnuityDiscountFactor(rate: number, years: number): num
 export function calculateTco(params: CalculateTcoParams): TcoResult {
   const {
     vehiclePurchasePrice,
-    infrastructureCapexPerVehicle = 0,
+    infrastructureCapexPerVehicle,
     infrastructureCapexUnit,
     infrastructureCapexFixedPerVehicle,
     residualValueRatio,
@@ -77,6 +77,15 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
     throw new Error(`Annual distance must be positive (received: ${annualDistanceKm})`);
   }
 
+  const hasSplitInfra =
+    infrastructureCapexUnit !== undefined ||
+    infrastructureCapexFixedPerVehicle !== undefined;
+  if (hasSplitInfra && infrastructureCapexPerVehicle !== undefined) {
+    throw new Error(
+      'Cannot combine legacy infrastructureCapexPerVehicle with split infrastructureCapexUnit or infrastructureCapexFixedPerVehicle'
+    );
+  }
+
   const pvifa = calculateAnnuityDiscountFactor(discountRate, horizonYears);
 
   // Annual expenditures by category
@@ -92,13 +101,10 @@ export function calculateTco(params: CalculateTcoParams): TcoResult {
   const pvOperational = annualOperationalCost * pvifa;
 
   // Present Value of terminal residual value (t = h; applies only to vehicle V₀, not infrastructure)
-  const hasSplitInfra =
-    infrastructureCapexUnit !== undefined ||
-    infrastructureCapexFixedPerVehicle !== undefined;
   const infraUnit = hasSplitInfra ? Math.max(0, infrastructureCapexUnit ?? 0) : 0;
   const infraFixedPerVehicle = hasSplitInfra
     ? Math.max(0, infrastructureCapexFixedPerVehicle ?? 0)
-    : Math.max(0, infrastructureCapexPerVehicle);
+    : Math.max(0, infrastructureCapexPerVehicle ?? 0);
   const infrastructureCapex = infraUnit + infraFixedPerVehicle;
   const residualDiscountFactor =
     Math.abs(discountRate) < 1e-12 ? 1 : Math.pow(1 + discountRate, -horizonYears);

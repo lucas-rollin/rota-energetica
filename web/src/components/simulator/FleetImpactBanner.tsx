@@ -88,7 +88,9 @@ export const FleetImpactBanner: React.FC<FleetImpactBannerProps> = ({
             {(results[bestAlt.id]?.tcoBreakdown.infrastructureCapex ?? 0) > 0 ||
             (results.diesel?.tcoBreakdown.infrastructureCapex ?? 0) > 0
               ? `Valor presente líquido · inclui CAPEX de infraestrutura na garagem (${fleetLabel}); exclui financiamento.`
-              : 'Valor presente líquido · exclui infraestrutura de garagem e financiamento.'}
+              : bestAlt.id === 'eletrico'
+                ? 'Valor presente líquido · atenção: Elétrico usa tarifa A4 Verde de garagem com R$ 0 de carregadores/subestação, enquanto combustíveis em bomba já embutem margem de posto (use o card abaixo para precificar a base).'
+                : 'Valor presente líquido · exclui infraestrutura de garagem e financiamento.'}
           </p>
         </div>
 

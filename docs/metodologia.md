@@ -32,7 +32,7 @@ Compara Diesel B, GNV (GNC), biometano e eletricidade a bateria para veículos p
 | Financiamento | Compra à vista | Estrutura de capital e financiamento fora do modelo |
 | Emissões | Poço à roda (WtW), Escopos 1/2/3 e poluentes locais | Respeita a fronteira metodológica de cada fonte |
 | Incerteza | Parâmetros editáveis, cenários conservador/base/otimista para valor residual, gráfico tornado (um fator por vez) e pontos de empate frente ao Diesel | Explora cenários sem sugerir precisão inexistente; não é análise probabilística |
-| Infraestrutura | CAPEX opcional em duas parcelas na base (`I_unit + I_base / N`, `R$ 0` no padrão; `R$ 1,2 mi / 20` em `TG6` e cenário `Garagem 120 un` no modo Ônibus), dimensionamento de potência elétrica na garagem (`MW`) com faixas de média/alta tensão (`I19`) e cobertura em corredores | OPEX de infraestrutura, energia elétrica de compressão no GNV e engenharia local de rede ficam fora do TCO |
+| Infraestrutura | CAPEX opcional em duas parcelas na base (`I_unit + I_base / N`, `R$ 0` no padrão; `R$ 1,2 mi / 20` em `TG6` e cenário `Garagem 120 un` no modo Ônibus), dimensionamento de potência elétrica na garagem (`MW`) com faixas de média/alta tensão (`I19` / `I20`) e cobertura em corredores | OPEX de infraestrutura, energia elétrica de compressão no GNV e engenharia local de rede ficam fora do TCO |
 
 Classificação de confiabilidade dos dados e parâmetros (indica origem, não exatidão):
 
@@ -224,7 +224,7 @@ custo nivelado/km = TCO / km nivelados
 
 Os fluxos de caixa ocorrem ao fim de cada ano, e o investimento inicial (`V₀` mais eventual `I_unit + I_base / N`, sem valor residual sobre a infraestrutura) ocorre no ano zero. A separação entre `I_unit` (carregadores, cabeamento e baias que escalam linearmente com `N`) e `I_base` (estações de compressão, transformadores ou subestações compartilhadas diluídas por `N`) permite representar garagens realistas de 1 a 300 veículos sem compressão artificial pelo porte da frota.
 
-**Dimensionamento de potência elétrica na garagem (`MW`) e teto de média tensão (`I19`):** na ausência de rede pública rodoviária ou urbana de alta potência (`MCS ≥ 400 kW`) no Brasil, frotas elétricas pesadas (caminhões e ônibus) concentram sua recarga na garagem em janela fora de ponta (`T_janela`, padrão `6 h/dia`, editável de `3` a `12 h`):
+**Dimensionamento de potência elétrica na garagem (`MW`) e teto de média tensão (`I19` e `I20`):** na ausência de rede pública rodoviária ou urbana de alta potência (`MCS ≥ 400 kW`) no Brasil, frotas elétricas pesadas (caminhões e ônibus) concentram sua recarga na garagem em janela fora de ponta (`T_janela`, padrão `6 h/dia`, editável de `3` a `12 h`):
 
 ```text
 km_diário = D / 365
@@ -232,11 +232,11 @@ E_diária_frota (MWh) = (N × km_diário) / (1000 × C_bateria × η)
 P_garagem (MW) = E_diária_frota / T_janela
 ```
 
-A demanda resultante é enquadrada em três faixas de referência: **Média Tensão — A4 (`≤ 2,5 MW`)**, compatível com o limite típico de planejamento da REN ANEEL nº 1.000/2021 e estudos ICCT/ZEBRA; **Limite de Média Tensão (`2,5–4,0 MW`)**, próximo ao teto operacional observado em garagens com gestão inteligente de recarga; e **Alta Tensão / Subestação Dedicada (`> 4,0 MW`)**, em que a tarifa padrão `A4 Verde` não cobre ramais subterrâneos e subestações dedicadas (exigindo CAPEX adicional e prazos plurianuais). Como referência comparativa, o simulador também exibe a potência elétrica aproximada para comprimir o volume diário equivalente de biometano/gás na mesma janela (`0,15 kWh/m³`), evidenciando ordem de grandeza ~15×–19× menor em `MW`.
+`P_garagem` representa um **piso inferior de potência média contínua** sob recarga gerenciada uniforme e rodagem média anual (`D / 365`); frotas que operam 260–300 dias úteis/ano ou recarregam sem gestão de demanda podem registrar picos 15%–25%+ superiores. A demanda resultante é enquadrada em três faixas de referência: **Média Tensão — A4 (`≤ 2,5 MW`)**, patamar regulatório de conexão em tensão primária da REN ANEEL nº 1.000/2021 (`I19`); **Limite de Média Tensão (`2,5–4,0 MW`)**, próximo ao teto operacional observado em garagens com gestão inteligente de recarga (`I20`); e **Alta Tensão / Subestação Dedicada (`> 4,0 MW`)**, em que a tarifa padrão `A4 Verde` não cobre ramais subterrâneos e subestações dedicadas (exigindo CAPEX adicional e prazos plurianuais). Como referência ilustrativa editável de CAPEX (`I20`, acionável em 1 clique): no modo **Ônibus**, `I_unit = R$ 615 mil/ônibus` (MT) e `I_base = R$ 300 mil × N` acima de `4 MW` (`R$ 36 mi` em 120 ônibus); no modo **Caminhão**, ancorado à maior demanda específica em kW/veículo (~54% acima do ônibus padrão) e carregadores DC de alta potência (`V13`/`V12`), `I_unit = R$ 750 mil/caminhão` (MT) e `I_base = R$ 450 mil × N` acima de `4 MW` (`R$ 27 mi` em 60 caminhões). Como referência comparativa, o simulador também exibe a potência elétrica aproximada para comprimir o volume diário equivalente de biometano/gás na mesma janela (`0,15 kWh/m³`), evidenciando ordem de grandeza ~15×–19× menor em `MW`.
 
 O custo nivelado divide o valor presente do TCO pelos quilômetros descontados no mesmo horizonte. O simulador também apresenta o custo operacional por quilômetro sem desconto, para facilitar a interpretação.
 
-No cenário padrão em bomba (`I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/caminhão`, editável). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (limitação de fronteira similar ao estudo NREL `V13`, §2.3.2 e §6; em horizontes longos ou alta rodagem acumulada, o desgaste pode superar garantias de fábrica conforme química da célula e regime de recarga rápida, podendo ser sensibilizado via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
+No cenário padrão em bomba (`I_unit = 0`, `I_base = 0`), o TCO isola o ativo veicular; no cenário opcional *Garagem SC (TG6)*, pré-preenche-se um CAPEX ilustrativo de estação de compressão de `R$ 1.200.000` (`I18`) diluído em `N = 20` veículos (`R$ 60.000/veículo`, editável), e no cenário *Garagem 120 un* (Ônibus) comparam-se as parcelas `I_unit + I_base / N` de uma garagem elétrica AT contra estação de compressão de gás (`R$ 6 mi / 120`). O modelo de TCO não inclui energia elétrica de compressão do GNV em garagem, substituição intermediária de baterias no elétrico (limitação de fronteira similar ao estudo NREL `V13`, §2.3.2 e §6; em horizontes longos ou alta rodagem acumulada, o desgaste pode superar garantias de fábrica conforme química da célula e regime de recarga rápida, podendo ser sensibilizado via valor residual ou manutenção), financiamento, seguros, impostos sobre propriedade, paradas operacionais monetizadas ou perda de receita por carga útil. Essas exclusões permanecem visíveis junto aos resultados.
 
 **Cenários operacionais 2×2 e penalidade opcional de carga útil (`V13` e `V10`):** na literatura técnica de TCO pesado (NREL `V13`, §2.3.3–§2.4.2 e Fig. 11), a competitividade entre tecnologias varia conforme o **regime de carga** (volumétrica / *cube-out*, sem perda de carga útil, vs. densa limitada por peso / *weigh-out*) e o **regime de turnos** (pernoite na garagem vs. paradas em rota). Para manter o cenário padrão limpo sem arbitrar tarifas horárias de parada, o tempo improdutivo em rota permanece fora do modelo, enquanto a perda líquida de carga útil pode ser habilitada opcionalmente no painel lateral (*CAPEX, Infraestrutura & Insumos*, desligada por padrão) pelo **método "Buy" de capacidade (`V13`, §2.3.3)**:
 
@@ -446,6 +446,10 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
   - **GNV (bomba):** `TCO = R$ 2.701.619,50` (`R$ 5,6369/km`), `1.414,81 gCO₂eq/km` (`110,36 tCO₂eq/ano`), *payback* operacional de `6,18` anos frente ao Diesel.
   - **Biometano:** consumo derivado `1,76 km/m³`, `TCO = R$ 3.132.394,16` (`R$ 6,5357/km`), `157,41 gCO₂eq/km` (`12,28 tCO₂eq/ano`).
   - **Elétrico BEV:** `TCO = R$ 3.313.973,73` (`R$ 6,9145/km`), `104,25 gCO₂eq/km` (`8,13 tCO₂eq/ano`, sem *payback* operacional em 10 anos).
+- **Caso `bus_depot_120_10y` (Garagem Urbana de 120 Ônibus — `N = 120`, `T_janela = 6 h`, CAPEX em duas parcelas):**
+  - **GNV (TG6 `R$ 3,12/m³` + `I_base = R$ 6 mi`):** `CAPEX_infra/un = R$ 50.000`, `TCO = R$ 2.317.874,50` (`R$ 4,8362/km`), *payback* operacional de `3,07` anos frente ao Diesel.
+  - **Biometano (`R$ 3,50/m³` + `I_base = R$ 6 mi`):** `CAPEX_infra/un = R$ 50.000`, `TCO = R$ 2.523.356,79` (`R$ 5,2649/km`), *payback* operacional de `4,28` anos frente ao Diesel.
+  - **Elétrico BEV (`I_unit = R$ 615 mil` + `I_base = R$ 36 mi`):** `CAPEX_infra/un = R$ 915.000`, `TCO = R$ 4.228.973,73` (`R$ 8,8237/km`), `Fluxo_acum(0) = R$ 409.800.000`, `P_garagem = 5,94 MW` (`Alta tensão`, vs. `0,36 MW` de compressão de gás).
 
 ### 8.2 Validação dos dados de entrada e agregação
 
@@ -457,8 +461,8 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 
 | Tema | Modelo atual | Versões futuras |
 | --- | --- | --- |
-| Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenário `SCGÁS TG6` com CAPEX opcional de base `I_base / N`) | Compras a granel de diesel (TRR), ACL elétrico e contratos diretos de biometano |
-| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos), CAPEX em duas parcelas (`I_unit + I_base / N`) e dimensionador de potência (`MW` / faixas MT–AT, `I19`) | Tarifa contratada em alta tensão (`A2`/`A3`), mercado livre (ACL), recarga pública em rodovia e OPEX de subestação |
+| Preço de energia | Referências públicas de bomba (`ANP`) e tarifas reguladas de garagem (`ANEEL A4 Verde`, cenários `SCGÁS TG6` e `Garagem 120 un` com CAPEX opcional `I_unit + I_base / N`) | Compras a granel de diesel (TRR), ACL elétrico e contratos diretos de biometano |
+| Eletricidade | Tarifa homologada média tensão em base própria (`A4 Verde` + demanda amortizada + tributos efetivos), CAPEX em duas parcelas (`I_unit + I_base / N`) e dimensionador de potência (`MW` / faixas MT–AT, `I19` / `I20`) | Tarifa contratada em alta tensão (`A2`/`A3`), mercado livre (ACL), recarga pública em rodovia e OPEX de subestação |
 | GNV e biometano | Bomba `ANP` (`P01`) e referência adaptada de biometano em bomba (`P05`) no padrão, ou tarifa regulada de garagem `TG6` (`P09`) + CAPEX editável de compressor (`I18`) no cenário dedicado (sem energia de compressão) | Contratos negociados/garagem de biometano, energia elétrica de compressão interna e série histórica `TG6` |
 | Diesel | Mediana semanal de revenda em bomba (`ANP`) | Compras a granel (TRR/garagem) e contratos corporativos |
 | Finanças | Compra à vista, TCO descontado, *payback* operacional com etapa final de revenda (`TCO`) e cenários de residual | Financiamento, seguros, impostos veiculares e incentivos |
@@ -469,7 +473,7 @@ A tolerância padrão é `10^-4` relativo (`R$ 0,01` nos valores monetários fin
 | Emissões | CO₂e WtW, Escopos 1/2/3 e referências ilustrativas frente ao PROCONVE P8 (`NOx`/`MP`/`CH₄` e ruído `dB`) | Poluentes dinâmicos por rota, GWP20 e ACV completa |
 | Geografia | Preços padrão em SC (fallback BR) e corredores | Preços padrão por UF/corredor |
 
-Preços públicos de bomba e tarifas reguladas na entrada da garagem (`A4 Verde` e `TG6`) não refletem compras a granel de diesel (TRR), contratos no mercado livre (eletricidade ACL ou biometano direto) nem créditos tributários de frotistas. O TCO padrão isola o ativo veicular (`I_base = 0`), permite incluir CAPEX opcional de infraestrutura na base (`I_base / N`, pré-preenchido em `TG6`) e exclui OPEX de estação, energia elétrica de compressão no GNV e reforço de rede.
+Preços públicos de bomba e tarifas reguladas na entrada da garagem (`A4 Verde` e `TG6`) não refletem compras a granel de diesel (TRR), contratos no mercado livre (eletricidade ACL ou biometano direto) nem créditos tributários de frotistas. O TCO padrão isola o ativo veicular (`I_unit = 0`, `I_base = 0`), permite incluir CAPEX opcional de infraestrutura na base (`I_unit + I_base / N`, pré-preenchido em `TG6` e `Garagem 120 un`) e exclui OPEX de estação, energia elétrica de compressão no GNV e reforço de rede quando não precificado em `I_base`.
 
 ## 10. Transparência dos resultados
 
@@ -479,7 +483,7 @@ Toda apresentação de resultados deve deixar explícito que:
 2. Os preços representam referências públicas de bomba ou tarifas reguladas na entrada da garagem, podendo divergir de compras a granel (diesel TRR), mercado livre (eletricidade ACL ou biometano), créditos tributários e condições específicas de uma transportadora.
 3. Os valores ilustrativos são hipóteses editáveis, não dados observados.
 4. Veículos diferentes não constituem um experimento que isola o efeito da tecnologia.
-5. O TCO exclui custos não modelados, especialmente infraestrutura própria quando `I_base = 0`, OPEX/energia de compressão, reforço de rede, financiamento, seguros e IPVA.
+5. O TCO exclui custos não modelados, especialmente infraestrutura própria quando `I_unit = 0` e `I_base = 0`, OPEX/energia de compressão, reforço de rede não precificado em `I_base`, financiamento, seguros e IPVA.
 6. As emissões dependem da fronteira metodológica e dos fatores selecionados.
 7. A incerteza dos dados pode ser maior do que a precisão exibida nos resultados.
 

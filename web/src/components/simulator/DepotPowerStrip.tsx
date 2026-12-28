@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, PlugZap, Zap } from 'lucide-react';
+import { AlertTriangle, PlugZap, RotateCcw, Zap } from 'lucide-react';
 import {
   calculateDepotPower,
   getIllustrativeBevDepotCapex,
@@ -66,15 +66,25 @@ export const DepotPowerStrip: React.FC<DepotPowerStripProps> = ({
   const tier = TIER_META[estimate.gridTier];
   const fleetLabel = formatFleetCount(estimate.fleetSize, segment);
   const unitNoun = segment === 'bus' ? 'ônibus' : 'caminhão';
-  const refCapex = getIllustrativeBevDepotCapex(segment, estimate.gridTier);
+  const refCapex = getIllustrativeBevDepotCapex(
+    segment,
+    estimate.gridTier,
+    estimate.fleetSize
+  );
   const isCustomWindow = !WINDOW_QUICK_OPTIONS.includes(
     estimate.chargingWindowHours as (typeof WINDOW_QUICK_OPTIONS)[number]
   );
 
   const refTooltip =
     refCapex.fixedCapex > 0
-      ? `Preenche referência ilustrativa elétrica: ${formatCurrency(refCapex.unitCapex, 0)}/un (carregadores/baias) + ${formatCurrency(refCapex.fixedCapex, 0)} (subestação/ramal AT).`
-      : `Preenche referência ilustrativa elétrica em média tensão: ${formatCurrency(refCapex.unitCapex, 0)}/un (carregadores/baias).`;
+      ? `Preenche referência ilustrativa elétrica (I20): ${formatCurrency(refCapex.unitCapex, 0)}/un (carregadores/baias) + ${formatCurrency(refCapex.fixedCapex, 0)} (subestação/ramal AT para ${fleetLabel}).`
+      : `Preenche referência ilustrativa elétrica em média tensão (I20): ${formatCurrency(refCapex.unitCapex, 0)}/un (carregadores/baias, sem subestação AT).`;
+
+  const handleSyncToCurrentTier = () => {
+    const unitToKeep =
+      estimate.bevInfraUnit > 0 ? estimate.bevInfraUnit : refCapex.unitCapex;
+    onApplyElectricDepotReference(unitToKeep, refCapex.fixedCapex);
+  };
 
   return (
     <section
@@ -84,15 +94,22 @@ export const DepotPowerStrip: React.FC<DepotPowerStripProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <Zap className="text-primary h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="text-base-content font-bold">
-            Potência elétrica na garagem ({fleetLabel})
+          <span
+            className="text-base-content font-bold"
+            title="Potência média contínua assumindo recarga gerenciada uniforme na janela e rodagem média anual (D ÷ 365); picos sem gestão ou em dias úteis podem ser maiores."
+          >
+            Potência média na garagem ({fleetLabel})
           </span>
           <span className={`badge badge-sm font-bold ${tier.badgeClass}`}>
             {tier.label}
           </span>
           <SourceRef
             id="I19"
-            context="Limites de conexão em média tensão (2,5 MW REN ANEEL 1.000/2021 / ICCT-ZEBRA; teto operacional 4,0 MW) e transição para alta tensão"
+            context="Enquadramento regulatório de conexão em média tensão (Grupo A / Subgrupo A4 até 2,5 MW — REN ANEEL nº 1.000/2021)"
+          />
+          <SourceRef
+            id="I20"
+            context="Teto operacional de média tensão (~4,0 MW), janela noturna e referências ilustrativas de CAPEX de garagem elétrica (ICCT/ZEBRA, NREL V13 e operação BR)"
           />
         </div>
 
@@ -137,7 +154,8 @@ export const DepotPowerStrip: React.FC<DepotPowerStripProps> = ({
           </span>
           <span className="text-base-content/80 font-mono text-[11px]">
             ({formatNumber(estimate.bevDailyEnergyMwh, 2)} MWh/dia ·{' '}
-            {formatNumber(estimate.bevPowerPerVehicleKw, 0)} kW/{unitNoun})
+            {formatNumber(estimate.bevPowerPerVehicleKw, 0)} kW/{unitNoun} · recarga
+            gerenciada)
           </span>
         </div>
 
@@ -189,24 +207,79 @@ export const DepotPowerStrip: React.FC<DepotPowerStripProps> = ({
             </button>
           </>
         ) : (
-          <p className="text-base-content/85 text-[11px] leading-snug">
-            <strong>CAPEX elétrico de garagem ativo no TCO:</strong>{' '}
-            <span className="font-mono font-semibold">
-              {formatCurrency(estimate.bevInfraPerVehicle, 0)}/un
-            </span>{' '}
-            (frota:{' '}
-            <span className="font-mono font-semibold">
-              {formatCurrency(estimate.bevInfraTotal, 0)}
-            </span>
-            )
-            {estimate.gridTier === 'hv_required' && estimate.bevInfraFixed <= 0 && (
-              <span className="text-base-content/75">
-                {' '}
-                · Acima de 4 MW, avalie somar subestação fixa em <em>Infra. fixa (R$)</em>
-                .
+          <>
+            <p className="text-base-content/85 flex min-w-0 flex-1 items-start gap-1.5 text-[11px] leading-snug">
+              {(estimate.isHvMissingOnlyFixedSubstation ||
+                estimate.isMvWithStaleFixedSubstation) && (
+                <AlertTriangle
+                  className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                    estimate.isHvMissingOnlyFixedSubstation
+                      ? 'text-error'
+                      : 'text-warning'
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                <strong>CAPEX elétrico de garagem ativo no TCO:</strong>{' '}
+                <span className="font-mono font-semibold">
+                  {formatCurrency(estimate.bevInfraPerVehicle, 0)}/un
+                </span>{' '}
+                (frota:{' '}
+                <span className="font-mono font-semibold">
+                  {formatCurrency(estimate.bevInfraTotal, 0)}
+                </span>
+                )
+                {estimate.isHvMissingOnlyFixedSubstation && (
+                  <span className="text-error font-medium">
+                    {' '}
+                    · Acima de 4 MW sem subestação fixa (I<sub>base</sub> = R$ 0).
+                  </span>
+                )}
+                {estimate.isMvWithStaleFixedSubstation && (
+                  <span className="text-warning font-medium">
+                    {' '}
+                    · Frota atual cabe em média tensão (≤ 4 MW), mas mantém{' '}
+                    {formatCurrency(estimate.bevInfraFixed, 0)} em subestação fixa.
+                  </span>
+                )}
               </span>
-            )}
-          </p>
+            </p>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {estimate.isHvMissingOnlyFixedSubstation && (
+                <button
+                  type="button"
+                  title={refTooltip}
+                  onClick={handleSyncToCurrentTier}
+                  className="btn btn-xs btn-outline border-error/50 bg-base-100 hover:bg-error/10 gap-1 font-semibold"
+                >
+                  <PlugZap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Atualizar p/ AT</span>
+                </button>
+              )}
+              {estimate.isMvWithStaleFixedSubstation && (
+                <button
+                  type="button"
+                  title={refTooltip}
+                  onClick={handleSyncToCurrentTier}
+                  className="btn btn-xs btn-outline border-warning/60 bg-base-100 hover:bg-warning/10 gap-1 font-semibold"
+                >
+                  <PlugZap className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>Atualizar p/ MT</span>
+                </button>
+              )}
+              <button
+                type="button"
+                title="Zera o CAPEX elétrico de garagem (I_unit = R$ 0 e I_base = R$ 0)"
+                onClick={() => onApplyElectricDepotReference(0, 0)}
+                className="btn btn-xs btn-ghost text-base-content/75 hover:text-base-content gap-1 font-semibold"
+              >
+                <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Zerar</span>
+              </button>
+            </div>
+          </>
         )}
       </div>
     </section>

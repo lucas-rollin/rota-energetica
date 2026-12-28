@@ -547,16 +547,28 @@
     },
     {
       "id": "I19",
-      "name": "Condições Gerais de Fornecimento (REN ANEEL nº 1.000/2021) e Limites de Potência em Garagens (ICCT / ZEBRA)",
-      "publisher": "ANEEL / ICCT Brasil / ZEBRA",
-      "description": "Enquadramento regulatório de conexões em média tensão (Subgrupo A4, 2,3–25 kV até 2,5 MW) vs. alta tensão e referências operacionais de potência e CAPEX em garagens elétricas pesadas",
+      "name": "Regras de Prestação do Serviço Público de Distribuição de Energia Elétrica (REN ANEEL nº 1.000/2021)",
+      "publisher": "ANEEL",
+      "description": "Enquadramento regulatório de conexões do Grupo A (tensão primária de distribuição / Subgrupo A4 até 2,5 MW vs. conexão em alta tensão ≥ 69 kV)",
       "url": "https://www2.aneel.gov.br/cedoc/ren20211000.html",
-      "badge": "Adaptada",
-      "category": "B",
-      "terms": "Regulamentação pública ANEEL (Decreto nº 8.777/2016) combinada com estudos setoriais públicos ICCT Brasil / ZEBRA e dados operacionais",
-      "terms_url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
-      "attribution": "Fonte: ANEEL (Resolução Normativa nº 1.000/2021) e referências setoriais ICCT Brasil / ZEBRA.",
-      "notes": "A REN ANEEL nº 1.000/2021 define as condições de acesso ao Grupo A (subgrupo A4 em média tensão 2,3–25 kV), cujo patamar típico de planejamento de 2,5 MW por conexão serve de referência nos estudos ICCT/ZEBRA para garagens de frotas pesadas. Operações reais com gestão inteligente de recarga atingem teto prático próximo a 4,0 MW em média tensão (ex.: garagem urbana de ~124 ônibus); demandas acima de 4,0 MW exigem conexão em alta tensão (69–138 kV), subestação dedicada, prazos plurianuais e CAPEX adicional fora da tarifa padrão A4 Verde (ordens públicas de ~R$ 615 mil/ônibus em média tensão e ~R$ 300–400 mil/ônibus em ramal/subestação de alta tensão).",
+      "badge": "Primária",
+      "category": "A",
+      "terms": "Ato oficial (Lei nº 9.610/1998, art. 8º, IV)",
+      "attribution": "Fonte: ANEEL, Resolução Normativa nº 1.000/2021.",
+      "notes": "Define as regras de acesso ao sistema de distribuição do Grupo A (art. 23): demandas contratadas até 2,5 MW enquadram-se no patamar padrão de conexão em tensão primária inferior a 69 kV (média tensão, Subgrupo A4 2,3–25 kV), enquanto demandas superiores remetem, em regra, a conexão em alta tensão (≥ 69 kV), salvo disponibilidade técnica da distribuidora em média tensão.",
+      "accessed_at": "2026-12-28"
+    },
+    {
+      "id": "I20",
+      "name": "Referências Operacionais de Potência e CAPEX de Garagens Elétricas Pesadas (ICCT / ZEBRA, NREL e Operação BR)",
+      "publisher": "ICCT / ZEBRA, NREL & Referências Setoriais Brasil",
+      "description": "Teto operacional de média tensão (~4,0 MW), janela noturna de recarga (6 h) e ordens de grandeza ilustrativas de CAPEX de garagem elétrica (MT e AT) para ônibus urbanos e caminhões pesados",
+      "url": "https://www.ebusradar.org/",
+      "badge": "Ilustrativa",
+      "category": "D",
+      "terms": "Referências setoriais públicas (ICCT/ZEBRA eBus Radar, NREL V13 / ICCT V12) combinadas com dados públicos de garagens no Brasil",
+      "attribution": "Fonte: ICCT / ZEBRA (eBus Radar), NREL (V13) e referências operacionais públicas no Brasil.",
+      "notes": "Complementa o patamar regulatório de 2,5 MW (I19) com referências operacionais de eletrificação de garagens pesadas em janela noturna fora de ponta (padrão 6 h/dia): operações urbanas com gestão inteligente atingem teto prático próximo a 4,0 MW em média tensão (~124 ônibus em operação real); acima de 4,0 MW, exigem subestação dedicada e ramal em alta tensão (69–138 kV) com prazos plurianuais. Como referência ilustrativa editável de CAPEX (R$ 0 no padrão): para ônibus urbanos, ~R$ 615 mil/ônibus em carregadores/baias MT e ~R$ 300 mil/ônibus × N em ramal/subestação AT acima de 4 MW (ex.: R$ 36 mi em 120 ônibus); para caminhões pesados (~54% maior demanda diária em kW/veículo frente ao ônibus padrão e alinhado a carregadores DC de maior potência em NREL V13 / ICCT V12), ~R$ 750 mil/caminhão em baia MT (~1,2× ônibus) e ~R$ 450 mil/caminhão × N em subestação AT acima de 4 MW (ex.: R$ 27 mi em 60 caminhões).",
       "accessed_at": "2026-12-28"
     }
   ]

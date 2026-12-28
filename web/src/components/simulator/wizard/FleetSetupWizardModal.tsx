@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bus, Check, Truck, X } from 'lucide-react';
-import { resolveBiomethaneConsumption, simulate } from '../../../lib/calc';
+import {
+  calculateDepotPower,
+  resolveBiomethaneConsumption,
+  simulate,
+} from '../../../lib/calc';
 import { getDieselLabel } from '../../../lib/theme/fuels';
 import { SEGMENT_META } from '../../../lib/theme/segments';
 import type {
@@ -87,18 +91,31 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
   const patchDraft = (patch: Partial<WizardDraft>) =>
     setDraft((prev) => ({ ...prev, ...patch }));
 
-  const preview = useMemo(() => {
+  const draftParams = useMemo(() => {
     if (!open) return null;
     try {
-      const next = buildWizardParams(draft, currentParams, defaults);
-      return {
-        results: simulate(next, draft.fleetSize),
-        bioConsumption: resolveBiomethaneConsumption(next),
-      };
+      return buildWizardParams(draft, currentParams, defaults);
     } catch {
       return null;
     }
   }, [open, draft, currentParams, defaults]);
+
+  const depotPower = useMemo(() => {
+    if (!draftParams) return null;
+    return calculateDepotPower(draftParams, draft.fleetSize);
+  }, [draftParams, draft.fleetSize]);
+
+  const preview = useMemo(() => {
+    if (!draftParams) return null;
+    try {
+      return {
+        results: simulate(draftParams, draft.fleetSize),
+        bioConsumption: resolveBiomethaneConsumption(draftParams),
+      };
+    } catch {
+      return null;
+    }
+  }, [draftParams, draft.fleetSize]);
 
   const handleSubmit = () => {
     onApply(buildWizardParams(draft, currentParams, defaults), draft.fleetSize);
@@ -196,12 +213,7 @@ export const FleetSetupWizardModal: React.FC<FleetSetupWizardModalProps> = ({
               onPatch={patchDraft}
               defaultGnvPrice={defaults.vehicles.gnv.energy_price.value}
               segment={segment}
-              chargingEfficiency={
-                currentParams.vehicles.eletrico.charging_efficiency?.value
-              }
-              chargingWindowHours={
-                currentParams.general.depot_charging_window_hours?.value
-              }
+              depotPower={depotPower}
               onSelectChannel={(ch) =>
                 setDraft((prev) => selectGasChannel(prev, ch, defaults))
               }

@@ -414,13 +414,22 @@ export function useSimulationState(defaults: SimulationParameters) {
     setPayloadOptions({ ...DEFAULT_PAYLOAD_CAPACITY_OPTIONS });
   };
 
+  const resolvedActivePresetId =
+    activePresetId === 'custom' &&
+    alteredCount === 0 &&
+    fleetSize === 1 &&
+    residualScenario === 'base' &&
+    activePriceWindow === null
+      ? 'default'
+      : activePresetId;
+
   return {
     segment,
     segmentDefaults,
     handleSegmentChange,
     params,
     effectiveParams,
-    activePresetId,
+    activePresetId: resolvedActivePresetId,
     activePriceWindow,
     fleetSize,
     setFleetSize,

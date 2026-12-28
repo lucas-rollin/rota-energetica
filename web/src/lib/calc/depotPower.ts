@@ -12,11 +12,16 @@ export const DEFAULT_DEPOT_CHARGING_WINDOW_HOURS = 6;
 /** Informational electricity intensity for on-site gas compression to 200–250 bar (kWh/m³). */
 export const GAS_COMPRESSION_REF_KWH_PER_M3 = 0.15;
 
-/** Illustrative BEV depot CAPEX references (user-editable; 0 by default in baseline). */
-export const TRUCK_BEV_INFRA_UNIT_REF = 350_000;
-export const TRUCK_BEV_HV_SUBSTATION_REF = 25_000_000;
+/**
+ * Illustrative BEV depot CAPEX references (I20; user-editable; 0 by default in baseline).
+ * - Bus: ~R$ 615k/bus MV bay + ~R$ 300k/bus × N HV feeder/substation above 4 MW (R$ 36M at N=120).
+ * - Truck: power-anchored ~1.2× Bus (~R$ 750k/truck MV bay, aligned with higher kW/vehicle &
+ *   NREL V13 / ICCT V12 high-power DCFC make-ready) + ~R$ 450k/truck × N HV grid above 4 MW.
+ */
+export const TRUCK_BEV_INFRA_UNIT_REF = 750_000;
+export const TRUCK_BEV_HV_SUBSTATION_PER_VEHICLE_REF = 450_000;
 export const BUS_BEV_INFRA_UNIT_REF = 615_000;
-export const BUS_BEV_HV_SUBSTATION_REF = 35_000_000;
+export const BUS_BEV_HV_SUBSTATION_PER_VEHICLE_REF = 300_000;
 
 export interface DepotPowerEstimate {
   fleetSize: number;
@@ -54,8 +59,12 @@ export interface DepotPowerEstimate {
   bevInfraTotal: number;
   /** True when BEV depot CAPEX is still R$ 0 (no charger/grid CAPEX priced in TCO). */
   isBevInfraUnpriced: boolean;
-  /** True when required power exceeds 4.0 MW (HV required) while BEV depot CAPEX is R$ 0. */
+  /** True when required power exceeds 4.0 MW (HV required) while shared HV fixed CAPEX (I_base) is R$ 0. */
   isHvUnpriced: boolean;
+  /** True when HV is required and per-vehicle bays (I_unit) are priced, but fixed HV substation (I_base) is still R$ 0. */
+  isHvMissingOnlyFixedSubstation: boolean;
+  /** True when required power fits in medium voltage (≤ 4.0 MW) while a fixed substation CAPEX (I_base > 0) remains active. */
+  isMvWithStaleFixedSubstation: boolean;
 }
 
 export function classifyDepotGridTier(requiredPowerMw: number): DepotGridTier {
@@ -65,22 +74,31 @@ export function classifyDepotGridTier(requiredPowerMw: number): DepotGridTier {
 }
 
 /**
- * Returns illustrative BEV depot CAPEX figures for the active segment and grid tier.
- * Used by 1-click helper actions in DepotPowerStrip and Wizard Step 3.
+ * Returns illustrative BEV depot CAPEX figures for the active segment, grid tier, and fleet size.
+ * Used as the single source of truth by DepotPowerStrip, Wizard Step 3, and Bus "Garagem 120 un".
  */
 export function getIllustrativeBevDepotCapex(
   segment: VehicleSegmentId,
-  gridTier: DepotGridTier
+  gridTier: DepotGridTier,
+  fleetSize = 1
 ): { unitCapex: number; fixedCapex: number } {
+  const safeFleet =
+    Number.isFinite(fleetSize) && fleetSize >= 1 ? Math.round(fleetSize) : 1;
   if (segment === 'bus') {
     return {
       unitCapex: BUS_BEV_INFRA_UNIT_REF,
-      fixedCapex: gridTier === 'hv_required' ? BUS_BEV_HV_SUBSTATION_REF : 0,
+      fixedCapex:
+        gridTier === 'hv_required'
+          ? BUS_BEV_HV_SUBSTATION_PER_VEHICLE_REF * safeFleet
+          : 0,
     };
   }
   return {
     unitCapex: TRUCK_BEV_INFRA_UNIT_REF,
-    fixedCapex: gridTier === 'hv_required' ? TRUCK_BEV_HV_SUBSTATION_REF : 0,
+    fixedCapex:
+      gridTier === 'hv_required'
+        ? TRUCK_BEV_HV_SUBSTATION_PER_VEHICLE_REF * safeFleet
+        : 0,
   };
 }
 
@@ -155,7 +173,10 @@ export function calculateDepotPower(
   const bevInfraPerVehicle = bevInfraUnit + bevInfraFixed / safeFleet;
   const bevInfraTotal = safeFleet * bevInfraUnit + bevInfraFixed;
   const isBevInfraUnpriced = bevInfraPerVehicle <= 1e-6;
-  const isHvUnpriced = gridTier === 'hv_required' && isBevInfraUnpriced;
+  const isHvUnpriced = gridTier === 'hv_required' && bevInfraFixed <= 1e-6;
+  const isHvMissingOnlyFixedSubstation =
+    gridTier === 'hv_required' && !isBevInfraUnpriced && bevInfraFixed <= 1e-6;
+  const isMvWithStaleFixedSubstation = gridTier !== 'hv_required' && bevInfraFixed > 1e-6;
 
   return {
     fleetSize: safeFleet,
@@ -178,5 +199,7 @@ export function calculateDepotPower(
     bevInfraTotal,
     isBevInfraUnpriced,
     isHvUnpriced,
+    isHvMissingOnlyFixedSubstation,
+    isMvWithStaleFixedSubstation,
   };
 }

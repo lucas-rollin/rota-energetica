@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  classifyDepotGridTier,
   DEFAULT_DEPOT_CHARGING_WINDOW_HOURS,
   getIllustrativeBevDepotCapex,
+  type DepotPowerEstimate,
 } from '../../../lib/calc/depotPower';
 import { FUEL_ORDER, FUEL_THEME } from '../../../lib/theme/fuels';
 import type {
@@ -200,8 +200,7 @@ export const GasChannelStep: React.FC<
   StepProps & {
     defaultGnvPrice: number;
     segment?: VehicleSegmentId;
-    chargingEfficiency?: number;
-    chargingWindowHours?: number;
+    depotPower: DepotPowerEstimate | null;
     onSelectChannel: (channel: GasChannel) => void;
   }
 > = ({
@@ -209,8 +208,7 @@ export const GasChannelStep: React.FC<
   onPatch,
   defaultGnvPrice,
   segment = 'truck',
-  chargingEfficiency = 0.9,
-  chargingWindowHours = DEFAULT_DEPOT_CHARGING_WINDOW_HOURS,
+  depotPower,
   onSelectChannel,
 }) => {
   const safeFleet = Math.max(1, draft.fleetSize);
@@ -218,12 +216,12 @@ export const GasChannelStep: React.FC<
   const bevInfraPerVehicle =
     draft.eletricoInfraPerVehicle + draft.eletricoInfraBase / safeFleet;
 
-  const dailyKm = (draft.monthlyKm * 12) / 365;
-  const effBevCons = Math.max(0.05, draft.eletricoConsumption * chargingEfficiency);
-  const bevRequiredPowerMw =
-    (safeFleet * (dailyKm / effBevCons)) / (1000 * Math.max(1, chargingWindowHours));
-  const bevTier = classifyDepotGridTier(bevRequiredPowerMw);
-  const bevRefCapex = getIllustrativeBevDepotCapex(segment, bevTier);
+  const chargingWindowHours =
+    depotPower?.chargingWindowHours ?? DEFAULT_DEPOT_CHARGING_WINDOW_HOURS;
+  const bevRequiredPowerMw = depotPower?.bevRequiredPowerMw ?? 0;
+  const bevTier = depotPower?.gridTier ?? 'mv_standard';
+  const bevRefCapex = getIllustrativeBevDepotCapex(segment, bevTier, safeFleet);
+  const hasBevInfra = draft.eletricoInfraPerVehicle > 0 || draft.eletricoInfraBase > 0;
   const tierBadge =
     bevTier === 'hv_required'
       ? { label: 'Alta tensão (>4 MW)', cls: 'badge-error' }
@@ -235,6 +233,10 @@ export const GasChannelStep: React.FC<
     bevRequiredPowerMw < 1
       ? `${formatNumber(bevRequiredPowerMw * 1000, 0)} kW`
       : `${formatNumber(bevRequiredPowerMw, 2)} MW`;
+  const windowLabel = formatNumber(
+    chargingWindowHours,
+    Number.isInteger(chargingWindowHours) ? 0 : 1
+  );
 
   const channelCardClass = (active: boolean) =>
     `cursor-pointer rounded-xl border p-3 text-left transition-colors ${
@@ -330,23 +332,39 @@ export const GasChannelStep: React.FC<
               </span>
             </div>
             <p className="text-base-content/75 mt-0.5 text-[11px]">
-              Demanda estimada em {formatNumber(chargingWindowHours, 0)} h noturnas para{' '}
-              {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}. Deixe em R$ 0 para
-              isolar o veículo ou preencha carregadores + subestação.
+              Potência média estimada em {windowLabel} h noturnas (recarga gerenciada)
+              para {safeFleet} {safeFleet === 1 ? 'veículo' : 'veículos'}. Deixe em R$ 0
+              para isolar o veículo ou preencha carregadores + subestação.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              onPatch({
-                eletricoInfraPerVehicle: bevRefCapex.unitCapex,
-                eletricoInfraBase: bevRefCapex.fixedCapex,
-              })
-            }
-            className="btn btn-outline btn-xs shrink-0 font-semibold"
-          >
-            Usar ref. ilustrativa
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() =>
+                onPatch({
+                  eletricoInfraPerVehicle: bevRefCapex.unitCapex,
+                  eletricoInfraBase: bevRefCapex.fixedCapex,
+                })
+              }
+              className="btn btn-outline btn-xs shrink-0 font-semibold"
+            >
+              Usar ref. ilustrativa
+            </button>
+            {hasBevInfra && (
+              <button
+                type="button"
+                onClick={() =>
+                  onPatch({
+                    eletricoInfraPerVehicle: 0,
+                    eletricoInfraBase: 0,
+                  })
+                }
+                className="btn btn-ghost btn-xs shrink-0 font-semibold"
+              >
+                Zerar
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

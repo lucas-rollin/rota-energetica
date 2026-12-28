@@ -923,6 +923,12 @@ test.describe('Rota Energética E2E smoke suite', () => {
     await page.locator('#tuner-fleet-size').fill('5');
     await page.locator('#tuner-fleet-size').blur();
     await expect(busDepotStrip).toContainText('Média tensão (A4)');
+    // Scaling down from Garagem 120 un to 5 buses flags stale HV fixed substation and offers 1-click MT sync + Zerar
+    await expect(busDepotStrip).toContainText('mantém');
+    await busDepotStrip.getByRole('button', { name: 'Atualizar p/ MT' }).click();
+    await expect(busDepotStrip).not.toContainText('mantém');
+    await busDepotStrip.getByRole('button', { name: 'Zerar' }).click();
+    await expect(busDepotStrip).toContainText('Aplicar ref. infra elétrica');
 
     // Restore clean bus defaults before downstream checks
     await page.getByRole('button', { name: /Urbano Padrão SC/ }).click();

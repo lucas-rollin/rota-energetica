@@ -138,7 +138,7 @@ describe('wizardModel', () => {
         ...draft,
         horizonYears: 15,
         eletricoInfraPerVehicle: 615_000,
-        eletricoInfraBase: 35_000_000,
+        eletricoInfraBase: 36_000_000,
       },
       busDefaults,
       busDefaults
@@ -147,6 +147,19 @@ describe('wizardModel', () => {
     expect(built.general.annual_distance_km.value).toBe(78000);
     expect(built.vehicles.eletrico.payload_penalty_kg).toBeUndefined();
     expect(built.vehicles.eletrico.infrastructure_capex_per_vehicle?.value).toBe(615_000);
-    expect(built.vehicles.eletrico.infrastructure_capex_base?.value).toBe(35_000_000);
+    expect(built.vehicles.eletrico.infrastructure_capex_base?.value).toBe(36_000_000);
+
+    // Switching from Garagem 120 un back to public pump also clears biomethane compressor CAPEX
+    const depotLike = structuredClone(busDefaults);
+    depotLike.vehicles.gnv.energy_price.source_id = 'P09';
+    depotLike.vehicles.gnv.infrastructure_capex_base!.value = 6_000_000;
+    depotLike.vehicles.biometano.infrastructure_capex_base!.value = 6_000_000;
+    const switchedToPump = buildWizardParams(
+      selectGasChannel(createWizardDraft(depotLike, 120), 'pump', busDefaults),
+      depotLike,
+      busDefaults
+    );
+    expect(switchedToPump.vehicles.gnv.infrastructure_capex_base?.value).toBe(0);
+    expect(switchedToPump.vehicles.biometano.infrastructure_capex_base?.value).toBe(0);
   });
 });

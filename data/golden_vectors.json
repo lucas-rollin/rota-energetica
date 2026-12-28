@@ -193,5 +193,55 @@
         "payback_years_vs_diesel": null
       }
     }
+  },
+  "bus_depot_120_10y": {
+    "inputs": {
+      "fleet_size": 120,
+      "depot_charging_window_hours": 6.0,
+      "gnv": {
+        "energy_price": 3.12,
+        "infrastructure_capex_per_vehicle": 0.0,
+        "infrastructure_capex_base": 6000000.0
+      },
+      "biometano": {
+        "energy_price": 3.5,
+        "infrastructure_capex_per_vehicle": 0.0,
+        "infrastructure_capex_base": 6000000.0
+      },
+      "eletrico": {
+        "infrastructure_capex_per_vehicle": 615000.0,
+        "infrastructure_capex_base": 36000000.0
+      }
+    },
+    "expected": {
+      "gnv": {
+        "infrastructure_capex_per_vehicle": 50000.0,
+        "tco": 2317874.5040236535,
+        "levelized_cost_per_km": 4.836197454428659,
+        "payback_years_vs_diesel": 3.0716367510390135
+      },
+      "biometano": {
+        "infrastructure_capex_per_vehicle": 50000.0,
+        "tco": 2523356.793218,
+        "levelized_cost_per_km": 5.264932022329894,
+        "payback_years_vs_diesel": 4.284658919682016
+      },
+      "eletrico": {
+        "infrastructure_capex_unit": 615000.0,
+        "infrastructure_capex_fixed_per_vehicle": 300000.0,
+        "infrastructure_capex_per_vehicle": 915000.0,
+        "tco": 4228973.734953856,
+        "levelized_cost_per_km": 8.823666672344046,
+        "fleet_cumulative_year0": 409800000.0,
+        "fleet_cumulative_year10": 524826296.2187916,
+        "payback_years_vs_diesel": null
+      },
+      "depot_power": {
+        "bev_daily_energy_mwh": 35.61643835616439,
+        "bev_required_power_mw": 5.936073059360731,
+        "gas_compression_power_mw": 0.36427701674277024,
+        "grid_tier": "hv_required"
+      }
+    }
   }
 }
