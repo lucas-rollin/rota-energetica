@@ -13,6 +13,7 @@ from pipeline.config import DEFAULT_CONFIG
 from pipeline.defaults import (
     apply_default_prices_to_parameters,
     compute_default_prices,
+    format_segment_default_price_notes,
 )
 from pipeline.models import (
     CorridorFuelStationsCatalog,
@@ -103,6 +104,31 @@ def test_load_and_validate_real_parameters_file():
     assert diesel.energy_price.max is not None
     assert diesel.energy_price.step is not None
 
+    # Check optional urban bus segment (Scania K 280 / K 230E 4x2)
+    assert params.segments is not None
+    assert "bus" in params.segments
+    bus = params.get_segment("bus")
+    truck = params.get_segment("truck")
+    assert truck.general.annual_distance_km.value == 120000.0
+    assert bus.general.annual_distance_km.value == 78000.0
+    assert bus.general.horizon_years.value == 10.0
+    assert set(bus.vehicles.keys()) == {"diesel", "gnv", "biometano", "eletrico"}
+    assert bus.vehicles["diesel"].energy_density is None
+    assert bus.vehicles["diesel"].carbon_intensity is None
+    assert bus.vehicles["biometano"].consumption is None
+    assert compute_diesel_blended_lhv(bus) == pytest.approx(35.146)
+    assert compute_biomethane_consumption(bus) == pytest.approx(2.0 * 32.4 / 36.82)
+    assert bus.vehicles["diesel"].vehicle_purchase_price.value == 750000.0
+    assert bus.vehicles["gnv"].vehicle_purchase_price.value == 1050000.0
+    assert bus.vehicles["eletrico"].vehicle_purchase_price.value == 2500000.0
+    for vehicle in bus.vehicles.values():
+        assert vehicle.payload_penalty_kg is None
+
+    # Missing segment raises KeyError cleanly
+    no_segments = params.model_copy(update={"segments": None})
+    with pytest.raises(KeyError):
+        no_segments.get_segment("bus")
+
 
 def test_load_and_validate_real_sources_catalog():
     sources_path = REPO_ROOT / "data" / "sources.json"
@@ -115,38 +141,47 @@ def test_load_and_validate_real_sources_catalog():
     source_ids = {s.id for s in catalog.sources}
     assert len(source_ids) == len(catalog.sources), "All source IDs must be unique"
 
-    # Cross-reference: all parameter sources must exist in sources catalog
+    # Cross-reference: all parameter sources (root + segments) must exist in sources catalog
     params_path = REPO_ROOT / "data" / "parameters.json"
     if params_path.exists():
         params = SimulationParameters.load(params_path)
-        param_source_ids = {
-            params.general.annual_distance_km.source_id,
-            params.general.horizon_years.source_id,
-            params.general.discount_rate.source_id,
-            params.general.biodiesel_blend.source_id,
-            params.general.diesel_fossil_carbon_intensity.source_id,
-            params.general.biodiesel_carbon_intensity.source_id,
-            params.general.arla_price.source_id,
-        }
-        if params.general.cbio_price is not None:
-            param_source_ids.add(params.general.cbio_price.source_id)
-        for vehicle in params.vehicles.values():
-            param_source_ids.add(vehicle.energy_price.source_id)
-            param_source_ids.add(vehicle.vehicle_purchase_price.source_id)
-            param_source_ids.add(vehicle.maintenance_cost_per_km.source_id)
-            param_source_ids.add(vehicle.residual_value_ratio.source_id)
-            if vehicle.consumption is not None:
-                param_source_ids.add(vehicle.consumption.source_id)
-            if vehicle.energy_density is not None:
-                param_source_ids.add(vehicle.energy_density.source_id)
-            if vehicle.carbon_intensity is not None:
-                param_source_ids.add(vehicle.carbon_intensity.source_id)
-            if vehicle.charging_efficiency is not None:
-                param_source_ids.add(vehicle.charging_efficiency.source_id)
-            if vehicle.arla_consumption_ratio is not None:
-                param_source_ids.add(vehicle.arla_consumption_ratio.source_id)
-            if vehicle.payload_penalty_kg is not None:
-                param_source_ids.add(vehicle.payload_penalty_kg.source_id)
+        profiles = [params.get_segment("truck")]
+        if params.segments:
+            profiles.extend(params.segments.values())
+        param_source_ids: set[str] = set()
+        for profile in profiles:
+            param_source_ids.update(
+                {
+                    profile.general.annual_distance_km.source_id,
+                    profile.general.horizon_years.source_id,
+                    profile.general.discount_rate.source_id,
+                    profile.general.biodiesel_blend.source_id,
+                    profile.general.diesel_fossil_carbon_intensity.source_id,
+                    profile.general.biodiesel_carbon_intensity.source_id,
+                    profile.general.arla_price.source_id,
+                }
+            )
+            if profile.general.cbio_price is not None:
+                param_source_ids.add(profile.general.cbio_price.source_id)
+            for vehicle in profile.vehicles.values():
+                param_source_ids.add(vehicle.energy_price.source_id)
+                param_source_ids.add(vehicle.vehicle_purchase_price.source_id)
+                param_source_ids.add(vehicle.maintenance_cost_per_km.source_id)
+                param_source_ids.add(vehicle.residual_value_ratio.source_id)
+                if vehicle.consumption is not None:
+                    param_source_ids.add(vehicle.consumption.source_id)
+                if vehicle.energy_density is not None:
+                    param_source_ids.add(vehicle.energy_density.source_id)
+                if vehicle.carbon_intensity is not None:
+                    param_source_ids.add(vehicle.carbon_intensity.source_id)
+                if vehicle.charging_efficiency is not None:
+                    param_source_ids.add(vehicle.charging_efficiency.source_id)
+                if vehicle.arla_consumption_ratio is not None:
+                    param_source_ids.add(vehicle.arla_consumption_ratio.source_id)
+                if vehicle.payload_penalty_kg is not None:
+                    param_source_ids.add(vehicle.payload_penalty_kg.source_id)
+                if vehicle.infrastructure_capex_base is not None:
+                    param_source_ids.add(vehicle.infrastructure_capex_base.source_id)
         for sid in param_source_ids:
             assert sid in source_ids, (
                 f"Source ID '{sid}' from parameters.json missing from sources.json"
@@ -340,7 +375,8 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         REPO_ROOT / "data" / "processed" / "default_prices.json"
     )
 
-    # 1. parameters.json and default_prices.json must stay in lockstep for all four fuels.
+    # 1. parameters.json (root and segments.bus) and default_prices.json must stay in lockstep for all four fuels.
+    assert params.segments is not None and "bus" in params.segments
     for fuel_key in ("diesel", "gnv", "biometano", "eletrico"):
         param_item = params.vehicles[fuel_key].energy_price
         disk_item = defaults_disk.defaults[fuel_key]
@@ -349,6 +385,16 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         assert param_item.source_id == disk_item.source_id
         assert param_item.badge == disk_item.badge
         assert param_item.notes == disk_item.notes
+
+        bus_item = params.segments["bus"].vehicles[fuel_key].energy_price
+        assert bus_item.value == disk_item.value
+        assert bus_item.unit == disk_item.unit
+        assert bus_item.source_id == disk_item.source_id
+        assert bus_item.badge == disk_item.badge
+        assert bus_item.notes == format_segment_default_price_notes(
+            fuel_key, disk_item.notes, "bus"
+        )
+        assert "caminh" not in (bus_item.notes or "").lower()
 
     # 2. Recompute ANP/biomethane defaults from committed prices_history.json;
     #    validate eletrico against raw ANEEL CSV when available locally (gitignored in CI).
@@ -412,34 +458,129 @@ def test_parameters_match_computed_defaults(tmp_path: Path):
         or "3.602" in computed.defaults["eletrico"].notes
     )
 
-    # Verify apply_default_prices_to_parameters syncs standard dynamic biomethane (P05 + Adaptada)
-    # when GNV shifts, while preserving custom contracts (e.g. badge='Ilustrativa')
+    # Verify apply_default_prices_to_parameters syncs all automated fuels and dynamic biomethane
+    # across both root (truck) and segments.bus, while preserving custom contracts independently
     dynamic_params_path = tmp_path / "dynamic_parameters.json"
     dynamic_params = SimulationParameters.load(params_path)
     dynamic_params.vehicles["biometano"].energy_price.value = 5.00
+    assert dynamic_params.segments is not None
+    bus_vehicles = dynamic_params.segments["bus"].vehicles
+    bus_vehicles["diesel"].energy_price.value = 6.50
+    bus_vehicles["gnv"].energy_price.value = 4.50
+    bus_vehicles["biometano"].energy_price.value = 5.00
+    bus_vehicles["eletrico"].energy_price.value = 0.80
     dynamic_params.save(dynamic_params_path)
+
     synced, synced_diffs = apply_default_prices_to_parameters(
         dynamic_params_path, computed
     )
+    assert synced.segments is not None
+    for fuel_key in ("diesel", "gnv", "biometano", "eletrico"):
+        assert (
+            synced.segments["bus"].vehicles[fuel_key].energy_price.value
+            == computed.defaults[fuel_key].value
+        )
+        assert any(f"'{f'bus.{fuel_key}'}'" in d for d in synced_diffs)
     assert (
         synced.vehicles["biometano"].energy_price.value
         == computed.defaults["biometano"].value
     )
-    assert any("biometano" in d for d in synced_diffs)
+    assert any("Updated 'biometano'" in d for d in synced_diffs)
+    assert (
+        "caminh"
+        not in (
+            synced.segments["bus"].vehicles["eletrico"].energy_price.notes or ""
+        ).lower()
+    )
 
-    custom_params_path = tmp_path / "parameters.json"
-    custom_params = SimulationParameters.load(params_path)
-    custom_params.vehicles["biometano"].energy_price.value = 3.85
-    custom_params.vehicles["biometano"].energy_price.badge = "Ilustrativa"
-    custom_params.vehicles["biometano"].energy_price.notes = "Contrato agroindustrial"
-    custom_params.save(custom_params_path)
+    # Custom biomethane contract in truck must NOT stop dynamic biomethane tracking in bus
+    custom_truck_path = tmp_path / "custom_truck_parameters.json"
+    custom_truck = SimulationParameters.load(params_path)
+    custom_truck.vehicles["biometano"].energy_price.value = 3.85
+    custom_truck.vehicles["biometano"].energy_price.badge = "Ilustrativa"
+    custom_truck.vehicles["biometano"].energy_price.notes = "Contrato agroindustrial"
+    assert custom_truck.segments is not None
+    custom_truck.segments["bus"].vehicles["biometano"].energy_price.value = 5.00
+    custom_truck.save(custom_truck_path)
 
-    preserved, _ = apply_default_prices_to_parameters(custom_params_path, computed)
+    computed_with_custom_truck = compute_default_prices(
+        history,
+        DEFAULT_CONFIG,
+        aneel_data=fixture_aneel,
+        biomethane_item=custom_truck.vehicles["biometano"].energy_price,
+    )
+    assert computed_with_custom_truck.defaults["biometano"].badge == "Ilustrativa"
+    preserved, _ = apply_default_prices_to_parameters(
+        custom_truck_path, computed_with_custom_truck
+    )
     assert preserved.vehicles["biometano"].energy_price.value == 3.85
     assert preserved.vehicles["biometano"].energy_price.badge == "Ilustrativa"
     assert (
         preserved.vehicles["biometano"].energy_price.notes == "Contrato agroindustrial"
     )
+    assert preserved.segments is not None
+    assert (
+        preserved.segments["bus"].vehicles["biometano"].energy_price.value
+        == computed.defaults["biometano"].value
+    )
+    assert (
+        preserved.segments["bus"].vehicles["biometano"].energy_price.badge == "Adaptada"
+    )
+
+    # Custom biomethane contract in bus is preserved when overwrite_biomethane=False and
+    # overwritten without leaking truck custom notes when overwrite_biomethane=True
+    custom_bus_path = tmp_path / "custom_bus_parameters.json"
+    custom_bus = SimulationParameters.load(params_path)
+    assert custom_bus.segments is not None
+    custom_bus.segments["bus"].vehicles["biometano"].energy_price.value = 3.50
+    custom_bus.segments["bus"].vehicles["biometano"].energy_price.badge = "Ilustrativa"
+    custom_bus.segments["bus"].vehicles[
+        "biometano"
+    ].energy_price.notes = "Contrato municipal"
+    custom_bus.save(custom_bus_path)
+
+    bus_preserved, _ = apply_default_prices_to_parameters(custom_bus_path, computed)
+    assert bus_preserved.segments is not None
+    assert (
+        bus_preserved.segments["bus"].vehicles["biometano"].energy_price.value == 3.50
+    )
+    assert (
+        bus_preserved.segments["bus"].vehicles["biometano"].energy_price.notes
+        == "Contrato municipal"
+    )
+
+    bus_overwritten, _ = apply_default_prices_to_parameters(
+        custom_bus_path, computed_with_custom_truck, overwrite_biomethane=True
+    )
+    assert bus_overwritten.segments is not None
+    assert (
+        bus_overwritten.segments["bus"].vehicles["biometano"].energy_price.value == 3.85
+    )
+    assert (
+        bus_overwritten.segments["bus"].vehicles["biometano"].energy_price.notes
+        == "Contrato municipal"
+    )
+
+    # Works cleanly when segments is None and rejects out-of-bounds price updates
+    no_seg_path = tmp_path / "no_segments_parameters.json"
+    no_seg = SimulationParameters.load(params_path)
+    no_seg.segments = None
+    no_seg.save(no_seg_path)
+    synced_no_seg, _ = apply_default_prices_to_parameters(no_seg_path, computed)
+    assert synced_no_seg.segments is None
+
+    oob_catalog = computed.model_copy(
+        update={
+            "defaults": {
+                **computed.defaults,
+                "diesel": computed.defaults["diesel"].model_copy(
+                    update={"value": 99.0}
+                ),
+            }
+        }
+    )
+    with pytest.raises(ValidationError):
+        apply_default_prices_to_parameters(params_path, oob_catalog)
 
 
 def test_biomethane_default_tracks_gnv_dynamically():
@@ -609,6 +750,213 @@ def test_golden_vectors_match_normative_formulas():
         ],
         rel=1e-9,
     )
+
+    # Urban bus baseline 10y golden vector (Scania K 280 / K 230E 4x2)
+    bus_case = vectors["bus_baseline_10y"]
+    binp = bus_case["inputs"]
+    bexp = bus_case["expected"]
+    bD = binp["annual_distance_km"]
+    bh = binp["horizon_years"]
+    br = binp["discount_rate"]
+    bb = binp["biodiesel_blend"]
+    bpvifa = sum((1 + br) ** -t for t in range(1, bh + 1))
+    assert bpvifa == pytest.approx(bexp["pvifa"], rel=1e-9)
+    assert bD * bpvifa == pytest.approx(bexp["levelized_km"], rel=1e-9)
+
+    bd = binp["diesel"]
+    bpci_d = (1 - bb) * 35.5 + bb * 33.14
+    be_bio = (bb * 33.14) / bpci_d
+    bi_d = (1 - be_bio) * binp["diesel_fossil_carbon_intensity"] + be_bio * binp[
+        "biodiesel_carbon_intensity"
+    ]
+    bco_d = (
+        bd["energy_price"] / bd["consumption"]
+        + bd["arla_consumption_ratio"] * binp["arla_price"] / bd["consumption"]
+        + bd["maintenance_cost_per_km"]
+    )
+    btco_d = (
+        bd["vehicle_purchase_price"]
+        + bD * bco_d * bpvifa
+        - bd["residual_value_ratio"] * bd["vehicle_purchase_price"] * ((1 + br) ** -bh)
+    )
+    assert bD * bco_d * bpvifa == pytest.approx(
+        bexp["diesel"]["pv_operational"], rel=1e-9
+    )
+    assert bd["residual_value_ratio"] * bd["vehicle_purchase_price"] * (
+        (1 + br) ** -bh
+    ) == pytest.approx(bexp["diesel"]["pv_residual"], rel=1e-9)
+    assert btco_d == pytest.approx(bexp["diesel"]["tco"], rel=1e-9)
+    assert btco_d / (bD * bpvifa) == pytest.approx(
+        bexp["diesel"]["levelized_cost_per_km"], rel=1e-9
+    )
+    b_em_d = (bpci_d / bd["consumption"]) * bi_d
+    assert b_em_d == pytest.approx(bexp["diesel"]["emissions_g_per_km"], rel=1e-9)
+    assert (b_em_d * bD) / 1e6 == pytest.approx(
+        bexp["diesel"]["annual_emissions_ton"], rel=1e-9
+    )
+
+    bg = binp["gnv"]
+    bco_g = bg["energy_price"] / bg["consumption"] + bg["maintenance_cost_per_km"]
+    btco_g = (
+        bg["vehicle_purchase_price"]
+        + bD * bco_g * bpvifa
+        - bg["residual_value_ratio"] * bg["vehicle_purchase_price"] * ((1 + br) ** -bh)
+    )
+    assert bD * bco_g * bpvifa == pytest.approx(bexp["gnv"]["pv_operational"], rel=1e-9)
+    assert bg["residual_value_ratio"] * bg["vehicle_purchase_price"] * (
+        (1 + br) ** -bh
+    ) == pytest.approx(bexp["gnv"]["pv_residual"], rel=1e-9)
+    assert btco_g == pytest.approx(bexp["gnv"]["tco"], rel=1e-9)
+    assert btco_g / (bD * bpvifa) == pytest.approx(
+        bexp["gnv"]["levelized_cost_per_km"], rel=1e-9
+    )
+    b_em_g = (bg["energy_density"] / bg["consumption"]) * bg["carbon_intensity"]
+    assert b_em_g == pytest.approx(bexp["gnv"]["emissions_g_per_km"], rel=1e-9)
+    assert (b_em_g * bD) / 1e6 == pytest.approx(
+        bexp["gnv"]["annual_emissions_ton"], rel=1e-9
+    )
+
+    # Verify GNV operational payback crossover and absence of biomethane/BEV crossover in 10y
+    def bus_cum(v0: float, co_km: float, year: int) -> float:
+        pvifa_t = sum((1 + br) ** -k for k in range(1, year + 1)) if year > 0 else 0.0
+        return v0 + bD * co_km * pvifa_t
+
+    gnv_deltas = [
+        bus_cum(bg["vehicle_purchase_price"], bco_g, t)
+        - bus_cum(bd["vehicle_purchase_price"], bco_d, t)
+        for t in range(bh + 1)
+    ]
+    t_star = next(t for t in range(1, bh + 1) if gnv_deltas[t] <= 0)
+    gnv_payback = (t_star - 1) + gnv_deltas[t_star - 1] / (
+        gnv_deltas[t_star - 1] - gnv_deltas[t_star]
+    )
+    assert gnv_payback == pytest.approx(
+        bexp["gnv"]["payback_years_vs_diesel"], rel=1e-9
+    )
+
+    bbio = binp["biometano"]
+    bc_bio = bg["consumption"] * (bbio["energy_density"] / bg["energy_density"])
+    assert bc_bio == pytest.approx(bexp["biometano"]["derived_consumption"], rel=1e-9)
+    bco_b = bbio["energy_price"] / bc_bio + bbio["maintenance_cost_per_km"]
+    btco_b = (
+        bbio["vehicle_purchase_price"]
+        + bD * bco_b * bpvifa
+        - bbio["residual_value_ratio"]
+        * bbio["vehicle_purchase_price"]
+        * ((1 + br) ** -bh)
+    )
+    assert bD * bco_b * bpvifa == pytest.approx(
+        bexp["biometano"]["pv_operational"], rel=1e-9
+    )
+    assert bbio["residual_value_ratio"] * bbio["vehicle_purchase_price"] * (
+        (1 + br) ** -bh
+    ) == pytest.approx(bexp["biometano"]["pv_residual"], rel=1e-9)
+    assert btco_b == pytest.approx(bexp["biometano"]["tco"], rel=1e-9)
+    assert btco_b / (bD * bpvifa) == pytest.approx(
+        bexp["biometano"]["levelized_cost_per_km"], rel=1e-9
+    )
+    b_em_b = (bbio["energy_density"] / bc_bio) * bbio["carbon_intensity"]
+    assert b_em_b == pytest.approx(bexp["biometano"]["emissions_g_per_km"], rel=1e-9)
+    assert (b_em_b * bD) / 1e6 == pytest.approx(
+        bexp["biometano"]["annual_emissions_ton"], rel=1e-9
+    )
+    assert bus_cum(bbio["vehicle_purchase_price"], bco_b, bh) > bus_cum(
+        bd["vehicle_purchase_price"], bco_d, bh
+    )
+    assert bexp["biometano"]["payback_years_vs_diesel"] is None
+
+    be = binp["eletrico"]
+    bc_rede = be["consumption"] * be["charging_efficiency"]
+    bco_e = be["energy_price"] / bc_rede + be["maintenance_cost_per_km"]
+    btco_e = (
+        be["vehicle_purchase_price"]
+        + bD * bco_e * bpvifa
+        - be["residual_value_ratio"] * be["vehicle_purchase_price"] * ((1 + br) ** -bh)
+    )
+    assert bD * bco_e * bpvifa == pytest.approx(
+        bexp["eletrico"]["pv_operational"], rel=1e-9
+    )
+    assert be["residual_value_ratio"] * be["vehicle_purchase_price"] * (
+        (1 + br) ** -bh
+    ) == pytest.approx(bexp["eletrico"]["pv_residual"], rel=1e-9)
+    assert btco_e == pytest.approx(bexp["eletrico"]["tco"], rel=1e-9)
+    assert btco_e / (bD * bpvifa) == pytest.approx(
+        bexp["eletrico"]["levelized_cost_per_km"], rel=1e-9
+    )
+    b_em_e = (be["energy_density"] / bc_rede) * be["carbon_intensity"]
+    assert b_em_e == pytest.approx(bexp["eletrico"]["emissions_g_per_km"], rel=1e-9)
+    assert (b_em_e * bD) / 1e6 == pytest.approx(
+        bexp["eletrico"]["annual_emissions_ton"], rel=1e-9
+    )
+    assert bus_cum(be["vehicle_purchase_price"], bco_e, bh) > bus_cum(
+        bd["vehicle_purchase_price"], bco_d, bh
+    )
+    assert bexp["eletrico"]["payback_years_vs_diesel"] is None
+
+
+def test_segment_and_physical_parameter_negative_validations():
+    """Verify SegmentParameters and SimulationParameters reject invalid segment keys, derived fields, and physical bounds."""
+    base_payload = json.loads(
+        (REPO_ROOT / "data" / "parameters.json").read_text(encoding="utf-8")
+    )
+
+    # Unknown segment key ('van') and forbidden 'truck' key under segments
+    bad_seg_key = json.loads(json.dumps(base_payload))
+    bad_seg_key["segments"]["van"] = bad_seg_key["segments"]["bus"]
+    with pytest.raises(ValidationError):
+        SimulationParameters.model_validate(bad_seg_key)
+
+    bad_truck_seg = json.loads(json.dumps(base_payload))
+    bad_truck_seg["segments"]["truck"] = bad_truck_seg["segments"]["bus"]
+    with pytest.raises(ValidationError):
+        SimulationParameters.model_validate(bad_truck_seg)
+
+    # Missing powertrain key inside segments.bus
+    missing_alt = json.loads(json.dumps(base_payload))
+    del missing_alt["segments"]["bus"]["vehicles"]["eletrico"]
+    with pytest.raises(ValidationError, match="canonical keys"):
+        SimulationParameters.model_validate(missing_alt)
+
+    # Persisted derived field inside segments.bus
+    derived_bio = json.loads(json.dumps(base_payload))
+    derived_bio["segments"]["bus"]["vehicles"]["biometano"]["consumption"] = (
+        derived_bio["segments"]["bus"]["vehicles"]["gnv"]["consumption"]
+    )
+    with pytest.raises(ValidationError, match="derived"):
+        SimulationParameters.model_validate(derived_bio)
+
+    # Divergent biodiesel_blend across segments
+    divergent_blend = json.loads(json.dumps(base_payload))
+    divergent_blend["segments"]["bus"]["general"]["biodiesel_blend"]["value"] = 0.2
+    with pytest.raises(ValidationError, match="biodiesel_blend"):
+        SimulationParameters.model_validate(divergent_blend)
+
+    # Non-integer horizon_years
+    fractional_horizon = json.loads(json.dumps(base_payload))
+    fractional_horizon["general"]["horizon_years"]["value"] = 5.5
+    with pytest.raises(ValidationError, match="positive integer"):
+        SimulationParameters.model_validate(fractional_horizon)
+
+    # Missing eletrico.charging_efficiency
+    missing_eff = json.loads(json.dumps(base_payload))
+    missing_eff["segments"]["bus"]["vehicles"]["eletrico"]["charging_efficiency"] = None
+    with pytest.raises(ValidationError, match="charging_efficiency"):
+        SimulationParameters.model_validate(missing_eff)
+
+    # arla_consumption_ratio placed on gnv
+    bad_arla = json.loads(json.dumps(base_payload))
+    bad_arla["vehicles"]["gnv"]["arla_consumption_ratio"] = bad_arla["vehicles"][
+        "diesel"
+    ]["arla_consumption_ratio"]
+    with pytest.raises(ValidationError, match="only valid for diesel"):
+        SimulationParameters.model_validate(bad_arla)
+
+    # Negative consumption
+    neg_cons = json.loads(json.dumps(base_payload))
+    neg_cons["vehicles"]["diesel"]["consumption"]["min"] = -5.0
+    neg_cons["vehicles"]["diesel"]["consumption"]["value"] = -1.0
+    with pytest.raises(ValidationError, match="consumption must be positive"):
+        SimulationParameters.model_validate(neg_cons)
 
 
 def _collect_source_ids_recursive(node: object) -> set[str]:
