@@ -307,11 +307,16 @@ test.describe('Rota Energética E2E smoke suite', () => {
 
     await page.locator('#tuner-fleet-size').fill('60');
     await page.locator('#tuner-fleet-size').blur();
+    await expect(cardsRegion).toContainText('Potência (6h)');
+    await expect(cardsRegion).toContainText('· AT');
     const depotStrip = page.getByRole('region', {
       name: 'Dimensionamento de potência elétrica na garagem',
     });
     await expect(depotStrip).toBeVisible();
     await expect(depotStrip).toContainText('Alta tensão (>4 MW)');
+    await depotStrip.getByRole('button', { name: 'Detalhes', exact: true }).click();
+    await expect(depotStrip).toContainText('Compressão gás:');
+    await depotStrip.getByRole('button', { name: 'Detalhes', exact: true }).click();
     await depotStrip.getByRole('button', { name: 'Aplicar ref. infra elétrica' }).click();
     await expect(depotStrip).toContainText('CAPEX elétrico de garagem ativo no TCO:');
     await expect(cardsRegion).toContainText('Infra. base/un');

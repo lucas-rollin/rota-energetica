@@ -125,22 +125,27 @@ export const VehicleQuickEditor: React.FC<VehicleQuickEditorProps> = ({
             />
           </div>
 
-          {selectedVehicle.infrastructure_capex_per_vehicle && (
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-base-content/75 text-xs">Infra./veíc. (R$/un)</span>
-              <DecimalInput
-                integer
-                min={0}
-                step={selectedVehicle.infrastructure_capex_per_vehicle.step ?? 25000}
-                value={infraUnitVal}
-                onChange={(val) =>
-                  onVehicleChange(selectedAltTab, 'infrastructure_capex_per_vehicle', val)
-                }
-                aria-label={`CAPEX de infraestrutura por veículo (R$/un) — ${selectedAltLabel}`}
-                className="bg-base-100 text-base-content border-base-300 w-28 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
-              />
-            </div>
-          )}
+          {selectedVehicle.infrastructure_capex_per_vehicle &&
+            (selectedAltTab === 'eletrico' || infraUnitVal > 0) && (
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-base-content/75 text-xs">Infra./veíc. (R$/un)</span>
+                <DecimalInput
+                  integer
+                  min={0}
+                  step={selectedVehicle.infrastructure_capex_per_vehicle.step ?? 25000}
+                  value={infraUnitVal}
+                  onChange={(val) =>
+                    onVehicleChange(
+                      selectedAltTab,
+                      'infrastructure_capex_per_vehicle',
+                      val
+                    )
+                  }
+                  aria-label={`CAPEX de infraestrutura por veículo (R$/un) — ${selectedAltLabel}`}
+                  className="bg-base-100 text-base-content border-base-300 w-28 shrink-0 rounded border px-2 py-0.5 text-right font-mono text-xs font-bold focus:outline-none"
+                />
+              </div>
+            )}
 
           {selectedVehicle.infrastructure_capex_base && (
             <div className="space-y-0.5">

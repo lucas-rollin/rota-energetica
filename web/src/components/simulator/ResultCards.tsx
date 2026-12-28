@@ -1,5 +1,6 @@
 import React from 'react';
 import { Fuel, Leaf, Zap, Flame } from 'lucide-react';
+import type { DepotPowerEstimate } from '../../lib/calc/depotPower';
 import type { AlternativeId } from '../../lib/types/parameters';
 import type { MetricComparison, SimulationResults } from '../../lib/types/scenario';
 import { FUEL_ORDER, FUEL_THEME } from '../../lib/theme/fuels';
@@ -9,6 +10,7 @@ interface ResultCardsProps {
   results: SimulationResults;
   dieselLabel?: string;
   residualBand?: Record<AlternativeId, { lowTco: number; highTco: number }>;
+  depotPower?: DepotPowerEstimate;
 }
 
 interface DeltaBadgeProps {
@@ -91,6 +93,7 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
   results,
   dieselLabel,
   residualBand,
+  depotPower,
 }) => {
   const minTco = Math.min(
     ...FUEL_ORDER.map((id) => results[id]?.tco ?? Number.POSITIVE_INFINITY)
@@ -198,6 +201,40 @@ export const ResultCards: React.FC<ResultCardsProps> = ({
                       <span className="text-base-content/75">Infra. base/un</span>
                       <span className="text-warning font-mono font-medium">
                         +{formatCurrency(infraCapexPerVehicle, 0)}
+                      </span>
+                    </div>
+                  )}
+
+                  {alt === 'eletrico' && depotPower && (
+                    <div
+                      className="flex items-center justify-between gap-2 text-xs"
+                      title={`Potência média na garagem (${depotPower.fleetSize} un em ${formatNumber(depotPower.chargingWindowHours, Number.isInteger(depotPower.chargingWindowHours) ? 0 : 1)} h de recarga gerenciada): ${depotPower.gridTier === 'hv_required' ? 'exige alta tensão (> 4 MW)' : depotPower.gridTier === 'mv_ceiling' ? 'limite de média tensão (2,5–4 MW)' : 'compatível com média tensão A4 (≤ 2,5 MW)'}.`}
+                    >
+                      <span className="text-base-content/75 cursor-help underline decoration-dotted underline-offset-2">
+                        Potência (
+                        {formatNumber(
+                          depotPower.chargingWindowHours,
+                          Number.isInteger(depotPower.chargingWindowHours) ? 0 : 1
+                        )}
+                        h)
+                      </span>
+                      <span
+                        className={`font-mono whitespace-nowrap ${
+                          depotPower.gridTier === 'hv_required'
+                            ? 'text-error font-semibold'
+                            : depotPower.gridTier === 'mv_ceiling'
+                              ? 'text-warning font-semibold'
+                              : 'text-base-content/85'
+                        }`}
+                      >
+                        {depotPower.bevRequiredPowerMw < 1
+                          ? `${formatNumber(depotPower.bevRequiredPowerMw * 1000, 0)} kW`
+                          : `${formatNumber(depotPower.bevRequiredPowerMw, 2)} MW`}
+                        {depotPower.gridTier === 'hv_required'
+                          ? ' · AT'
+                          : depotPower.gridTier === 'mv_ceiling'
+                            ? ' · Lim. MT'
+                            : ''}
                       </span>
                     </div>
                   )}
