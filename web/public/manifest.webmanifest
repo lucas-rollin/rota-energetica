@@ -1,7 +1,7 @@
 {
   "name": "Rota Energética",
   "short_name": "Rota Energética",
-  "description": "Simulador educacional de transição energética para frotas pesadas de transporte de carga.",
+  "description": "Simulador educacional de transição energética para frotas pesadas (caminhões rodoviários e ônibus urbanos).",
   "start_url": "/rota-energetica/",
   "scope": "/rota-energetica/",
   "display": "standalone",

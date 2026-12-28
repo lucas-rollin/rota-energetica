@@ -14,10 +14,12 @@ import {
 import { SVGRenderer } from 'echarts/renderers';
 import {
   useSharedPriceWindow,
+  useSharedSegment,
   useSharedSimulationParams,
 } from '../../lib/calc/paramsStore';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { usePricesHistory } from '../../lib/data/usePricesHistory';
+import { SEGMENT_META } from '../../lib/theme/segments';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { SimulationParameters } from '../../lib/types/parameters';
 import type { PricesHistory } from '../../lib/types/prices';
@@ -69,6 +71,7 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
   } = usePricesHistory(!pricesHistory);
   const isDark = useDarkMode();
   const liveParams = useSharedSimulationParams(defaults);
+  const activeSegment = useSharedSegment('truck');
   const sharedPriceWindow = useSharedPriceWindow();
   const windowKey = sharedPriceWindow
     ? `${sharedPriceWindow.startWeek}:${sharedPriceWindow.endWeek}`
@@ -311,7 +314,10 @@ const PriceHistoryChartContent: React.FC<PriceHistoryChartProps> = ({
         {unitMode === 'per_km' && (
           <div className="bg-base-200/50 border-base-300/60 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
             <span className="text-base-content/85">
-              <strong>Base em R$/km (apenas energia):</strong> Diesel{' '}
+              <strong>
+                Base em R$/km ({SEGMENT_META[activeSegment].label} · apenas energia):
+              </strong>{' '}
+              Diesel{' '}
               <span className="font-mono font-semibold">
                 {formatNumber(dieselConsumption, 1)} km/L
               </span>{' '}

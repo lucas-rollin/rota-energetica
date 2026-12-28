@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { AlertTriangle, Info, Map as MapIcon, Table as TableIcon } from 'lucide-react';
+import { useSharedSegment } from '../../lib/calc/paramsStore';
 import { CORRIDORS_DATA, STATIONS_DATA } from '../../lib/data/corridors';
 import { useDarkMode } from '../../lib/theme/useDarkMode';
 import type { FreightCorridor, FuelStation } from '../../lib/types/catalogs';
@@ -74,6 +75,7 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
   const [showUnifiedCoverage, setShowUnifiedCoverage] = useState<boolean>(false);
   const [hoveredStationId, setHoveredStationId] = useState<string | null>(null);
   const [tableUfFilter, setTableUfFilter] = useState<string>('TODOS');
+  const activeSegment = useSharedSegment('truck');
   const isDark = useDarkMode();
 
   const effectiveRadiusKm = useMemo(
@@ -230,6 +232,26 @@ const CorridorInfrastructureMapContent: React.FC<CorridorInfrastructureMapProps>
       aria-labelledby="infra-map-heading"
       className="bg-base-100 border-base-300/70 space-y-4 rounded-xl border p-4"
     >
+      {activeSegment === 'bus' && (
+        <div
+          role="note"
+          className="border-info/35 bg-info/10 flex items-start gap-2.5 rounded-xl border p-3.5 text-xs"
+        >
+          <Info className="text-info mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="text-base-content/85 leading-relaxed">
+            <strong>Escopo rodoviário de carga:</strong> o mapa de corredores e a tabela
+            abaixo representam rotas de longa distância para caminhões pesados. No modo{' '}
+            <strong>Ônibus Urbano</strong>, a operação retorna diariamente à garagem com
+            abastecimento ou recarga dedicada na base (como no cenário{' '}
+            <em>Garagem SC (TG6)</em> ou tarifa A4 Verde no{' '}
+            <a href="#simulador" className="link link-primary font-semibold">
+              Simulador TCO
+            </a>
+            ).
+          </p>
+        </div>
+      )}
+
       <div className="border-base-300/60 flex flex-col justify-between gap-3 border-b pb-3 lg:flex-row lg:items-center">
         <h3
           id="infra-map-heading"

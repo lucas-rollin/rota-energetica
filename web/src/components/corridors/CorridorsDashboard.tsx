@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Info } from 'lucide-react';
 import { simulate } from '../../lib/calc';
-import { useSharedSimulationParams } from '../../lib/calc/paramsStore';
+import { useSharedSegment, useSharedSimulationParams } from '../../lib/calc/paramsStore';
 import { CORRIDORS_DATA, STATION_SOURCE_IDS } from '../../lib/data/corridors';
 import { DEFAULT_PARAMETERS } from '../../lib/data/parameters';
 import { getSource } from '../../lib/data/sources';
@@ -40,6 +40,9 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
   parameters = DEFAULT_PARAMETERS,
 }) => {
   const liveParameters = useSharedSimulationParams(parameters);
+  const activeSegment = useSharedSegment('truck');
+  // Freight corridor feasibility & payload metrics always refer to road-freight trucks.
+  const corridorEvalParams = activeSegment === 'bus' ? parameters : liveParameters;
   const defaultCorridorId = corridorsData.corridors[0]?.id ?? 'rondonopolis-santos';
   const [selectedCorridorId] = useSharedCorridorSelection(defaultCorridorId);
 
@@ -54,10 +57,10 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
     const labels: Record<(typeof POWERTRAIN_ORDER)[number], string> = {
       biometano: 'Biometano',
       eletrico: 'Elétrico (BEV)',
-      diesel: getDieselLabel(liveParameters.general.biodiesel_blend.value),
+      diesel: getDieselLabel(corridorEvalParams.general.biodiesel_blend.value),
     };
 
-    const sim = simulate(liveParameters);
+    const sim = simulate(corridorEvalParams);
     const dieselGPerKm = sim.diesel.emissionsGPerKm;
     const toReductionPct = (gPerKm: number) =>
       dieselGPerKm > 0 ? Math.round((1 - gPerKm / dieselGPerKm) * 1000) / 10 : 0;
@@ -67,21 +70,22 @@ const CorridorsDashboardContent: React.FC<CorridorsDashboardProps> = ({
       metrics: {
         biometano: {
           payloadPenaltyKg:
-            liveParameters.vehicles.biometano.payload_penalty_kg?.value ?? 0,
+            corridorEvalParams.vehicles.biometano.payload_penalty_kg?.value ?? 0,
           emissionReductionPercent: toReductionPct(sim.biometano.emissionsGPerKm),
         },
         eletrico: {
           payloadPenaltyKg:
-            liveParameters.vehicles.eletrico.payload_penalty_kg?.value ?? -1400,
+            corridorEvalParams.vehicles.eletrico.payload_penalty_kg?.value ?? -1400,
           emissionReductionPercent: toReductionPct(sim.eletrico.emissionsGPerKm),
         },
         diesel: {
-          payloadPenaltyKg: liveParameters.vehicles.diesel.payload_penalty_kg?.value ?? 0,
+          payloadPenaltyKg:
+            corridorEvalParams.vehicles.diesel.payload_penalty_kg?.value ?? 0,
           emissionReductionPercent: 0,
         },
       },
     };
-  }, [liveParameters]);
+  }, [corridorEvalParams]);
 
   const corridorSources = useMemo<ChapterMethodologySource[]>(() => {
     const baseSources: ChapterMethodologySource[] = [
