@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import defaultParametersJson from '../../../../data/parameters.json';
 import goldenVectorsJson from '../../../../data/golden_vectors.json';
+import { resolveSegmentParameters } from '../data/parameters';
 import type { SimulationParameters } from '../types/parameters';
 import {
   calculateAnnuityDiscountFactor,
@@ -16,6 +17,7 @@ import {
   computeEnergyBreakEvenPrice,
   DEFAULT_DIESEL_PAYLOAD_KG,
   getParameterWarnings,
+  resolveBiomethaneConsumption,
   simulate,
   simulateResidualSensitivity,
   validateSimulationParameters,
@@ -308,7 +310,7 @@ describe('Calculator Engine Unit Tests', () => {
         true
       );
       expect(warnings.some((w) => w.includes('Consumo (GNV)'))).toBe(true);
-      expect(warnings.some((w) => w.includes('Preço do caminhão (Biometano)'))).toBe(
+      expect(warnings.some((w) => w.includes('Preço de aquisição (Biometano)'))).toBe(
         true
       );
       expect(warnings.some((w) => w.includes('Custo de manutenção (Elétrico)'))).toBe(
@@ -587,6 +589,120 @@ describe('Calculator Engine Unit Tests', () => {
       atBreakEven.vehicles.eletrico.energy_price.value = be.breakEvenPrice!;
       const tied = simulate(atBreakEven, 1, payloadOpts);
       expect(Math.abs(tied.eletrico.tco - tied.diesel.tco)).toBeLessThan(1);
+    });
+
+    it('matches shared urban bus golden test vector (bus_baseline_10y) across all four powertrains', () => {
+      const busCase = goldenVectorsJson.bus_baseline_10y;
+      const binp = busCase.inputs;
+      const bexp = busCase.expected;
+
+      // Hydrate explicitly from golden_vectors.json inputs so this test remains immune
+      // to weekly ANP/ANEEL baseline refreshes in data/parameters.json.
+      const busGoldenParams = structuredClone(
+        resolveSegmentParameters(defaultParams, 'bus')
+      );
+      busGoldenParams.general.annual_distance_km.value = binp.annual_distance_km;
+      busGoldenParams.general.horizon_years.value = binp.horizon_years;
+      busGoldenParams.general.discount_rate.value = binp.discount_rate;
+      busGoldenParams.general.biodiesel_blend.value = binp.biodiesel_blend;
+      busGoldenParams.general.diesel_fossil_carbon_intensity.value =
+        binp.diesel_fossil_carbon_intensity;
+      busGoldenParams.general.biodiesel_carbon_intensity.value =
+        binp.biodiesel_carbon_intensity;
+      busGoldenParams.general.arla_price.value = binp.arla_price;
+
+      busGoldenParams.vehicles.diesel.energy_price.value = binp.diesel.energy_price;
+      busGoldenParams.vehicles.diesel.consumption!.value = binp.diesel.consumption;
+      busGoldenParams.vehicles.diesel.vehicle_purchase_price.value =
+        binp.diesel.vehicle_purchase_price;
+      busGoldenParams.vehicles.diesel.maintenance_cost_per_km.value =
+        binp.diesel.maintenance_cost_per_km;
+      busGoldenParams.vehicles.diesel.residual_value_ratio.value =
+        binp.diesel.residual_value_ratio;
+      busGoldenParams.vehicles.diesel.arla_consumption_ratio!.value =
+        binp.diesel.arla_consumption_ratio;
+
+      busGoldenParams.vehicles.gnv.energy_price.value = binp.gnv.energy_price;
+      busGoldenParams.vehicles.gnv.consumption!.value = binp.gnv.consumption;
+      busGoldenParams.vehicles.gnv.energy_density!.value = binp.gnv.energy_density;
+      busGoldenParams.vehicles.gnv.carbon_intensity!.value = binp.gnv.carbon_intensity;
+      busGoldenParams.vehicles.gnv.vehicle_purchase_price.value =
+        binp.gnv.vehicle_purchase_price;
+      busGoldenParams.vehicles.gnv.maintenance_cost_per_km.value =
+        binp.gnv.maintenance_cost_per_km;
+      busGoldenParams.vehicles.gnv.residual_value_ratio.value =
+        binp.gnv.residual_value_ratio;
+
+      busGoldenParams.vehicles.biometano.energy_price.value = binp.biometano.energy_price;
+      busGoldenParams.vehicles.biometano.energy_density!.value =
+        binp.biometano.energy_density;
+      busGoldenParams.vehicles.biometano.carbon_intensity!.value =
+        binp.biometano.carbon_intensity;
+      busGoldenParams.vehicles.biometano.vehicle_purchase_price.value =
+        binp.biometano.vehicle_purchase_price;
+      busGoldenParams.vehicles.biometano.maintenance_cost_per_km.value =
+        binp.biometano.maintenance_cost_per_km;
+      busGoldenParams.vehicles.biometano.residual_value_ratio.value =
+        binp.biometano.residual_value_ratio;
+
+      busGoldenParams.vehicles.eletrico.energy_price.value = binp.eletrico.energy_price;
+      busGoldenParams.vehicles.eletrico.consumption!.value = binp.eletrico.consumption;
+      busGoldenParams.vehicles.eletrico.charging_efficiency!.value =
+        binp.eletrico.charging_efficiency;
+      busGoldenParams.vehicles.eletrico.energy_density!.value =
+        binp.eletrico.energy_density;
+      busGoldenParams.vehicles.eletrico.carbon_intensity!.value =
+        binp.eletrico.carbon_intensity;
+      busGoldenParams.vehicles.eletrico.vehicle_purchase_price.value =
+        binp.eletrico.vehicle_purchase_price;
+      busGoldenParams.vehicles.eletrico.maintenance_cost_per_km.value =
+        binp.eletrico.maintenance_cost_per_km;
+      busGoldenParams.vehicles.eletrico.residual_value_ratio.value =
+        binp.eletrico.residual_value_ratio;
+
+      const res = simulate(busGoldenParams);
+      expect(res.diesel.levelizedKm).toBeCloseTo(bexp.levelized_km, 4);
+
+      for (const alt of ['diesel', 'gnv', 'biometano', 'eletrico'] as const) {
+        const expectedAlt = bexp[alt];
+        expect(res[alt].operationalCostPerKm).toBeCloseTo(
+          expectedAlt.operational_cost_per_km,
+          6
+        );
+        expect(res[alt].tcoBreakdown.pvOperational).toBeCloseTo(
+          expectedAlt.pv_operational,
+          4
+        );
+        expect(res[alt].tcoBreakdown.pvResidual).toBeCloseTo(expectedAlt.pv_residual, 4);
+        expect(res[alt].tco).toBeCloseTo(expectedAlt.tco, 4);
+        expect(res[alt].levelizedCostPerKm).toBeCloseTo(
+          expectedAlt.levelized_cost_per_km,
+          6
+        );
+        expect(res[alt].energyMjPerKm).toBeCloseTo(expectedAlt.energy_mj_per_km, 6);
+        expect(res[alt].emissionsGPerKm).toBeCloseTo(expectedAlt.emissions_g_per_km, 4);
+        expect(res[alt].annualEmissionsTon).toBeCloseTo(
+          expectedAlt.annual_emissions_ton,
+          4
+        );
+      }
+
+      expect(resolveBiomethaneConsumption(busGoldenParams)).toBeCloseTo(
+        bexp.biometano.derived_consumption,
+        6
+      );
+      expect(res.eletrico.payloadPenaltyKg).toBe(0);
+
+      const cum = calculateYearlyCumulativeCosts(res, busGoldenParams, 1);
+      const crossovers = calculateDieselPaybackCrossovers(cum.seriesData, 10, [
+        { id: 'diesel', name: 'Diesel B15' },
+        { id: 'gnv', name: 'GNV' },
+        { id: 'biometano', name: 'Biometano' },
+        { id: 'eletrico', name: 'Elétrico' },
+      ]);
+      expect(crossovers).toHaveLength(1);
+      expect(crossovers[0].id).toBe('gnv');
+      expect(crossovers[0].years).toBeCloseTo(bexp.gnv.payback_years_vs_diesel, 6);
     });
   });
 });

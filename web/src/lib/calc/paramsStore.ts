@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { ActivePriceWindow } from '../data/pricesHistory';
-import type { SimulationParameters } from '../types/parameters';
+import type { SimulationParameters, VehicleSegmentId } from '../types/parameters';
 
 const PARAMS_CHANGE_EVENT = 'rota:params-change';
 const PRICE_WINDOW_CHANGE_EVENT = 'rota:price-window-change';
 const FLEET_SIZE_CHANGE_EVENT = 'rota:fleet-size-change';
+const SEGMENT_CHANGE_EVENT = 'rota:segment-change';
 
 const PARAMS_STORE_KEY = Symbol.for('rota.paramsStore');
 
@@ -12,6 +13,7 @@ interface SharedParamsStore {
   params: SimulationParameters | null;
   priceWindow: ActivePriceWindow | null;
   fleetSize: number | null;
+  segment: VehicleSegmentId | null;
 }
 
 type WindowWithStore = Window & {
@@ -26,9 +28,49 @@ function getClientStore(): SharedParamsStore | null {
       params: null,
       priceWindow: null,
       fleetSize: null,
+      segment: null,
     };
   }
   return win[PARAMS_STORE_KEY];
+}
+
+export interface SharedSimulationSnapshot {
+  segment: VehicleSegmentId;
+  params: SimulationParameters;
+  fleetSize: number;
+  priceWindow: ActivePriceWindow | null;
+}
+
+/**
+ * Atomically publishes segment, parameters, fleet size, and active price window
+ * so downstream Astro islands never observe a torn snapshot across events.
+ */
+export function setSharedSimulationSnapshot(snapshot: SharedSimulationSnapshot): void {
+  const store = getClientStore();
+  if (!store) return;
+
+  const paramsChanged = !Object.is(store.params, snapshot.params);
+  const priceWindowChanged = !Object.is(store.priceWindow, snapshot.priceWindow);
+  const fleetSizeChanged = !Object.is(store.fleetSize, snapshot.fleetSize);
+  const segmentChanged = !Object.is(store.segment, snapshot.segment);
+
+  store.params = snapshot.params;
+  store.priceWindow = snapshot.priceWindow;
+  store.fleetSize = snapshot.fleetSize;
+  store.segment = snapshot.segment;
+
+  if (paramsChanged) {
+    window.dispatchEvent(new CustomEvent(PARAMS_CHANGE_EVENT));
+  }
+  if (priceWindowChanged) {
+    window.dispatchEvent(new CustomEvent(PRICE_WINDOW_CHANGE_EVENT));
+  }
+  if (fleetSizeChanged) {
+    window.dispatchEvent(new CustomEvent(FLEET_SIZE_CHANGE_EVENT));
+  }
+  if (segmentChanged) {
+    window.dispatchEvent(new CustomEvent(SEGMENT_CHANGE_EVENT));
+  }
 }
 
 /**
@@ -36,7 +78,7 @@ function getClientStore(): SharedParamsStore | null {
  */
 export function setSharedSimulationParams(params: SimulationParameters): void {
   const store = getClientStore();
-  if (!store) return;
+  if (!store || Object.is(store.params, params)) return;
   store.params = params;
   window.dispatchEvent(new CustomEvent(PARAMS_CHANGE_EVENT));
 }
@@ -75,7 +117,7 @@ export function useSharedSimulationParams(
  */
 export function setSharedPriceWindow(windowSelection: ActivePriceWindow | null): void {
   const store = getClientStore();
-  if (!store) return;
+  if (!store || Object.is(store.priceWindow, windowSelection)) return;
   store.priceWindow = windowSelection;
   window.dispatchEvent(new CustomEvent(PRICE_WINDOW_CHANGE_EVENT));
 }
@@ -105,7 +147,7 @@ export function useSharedPriceWindow(): ActivePriceWindow | null {
  */
 export function setSharedFleetSize(fleetSize: number): void {
   const store = getClientStore();
-  if (!store) return;
+  if (!store || Object.is(store.fleetSize, fleetSize)) return;
   store.fleetSize = fleetSize;
   window.dispatchEvent(new CustomEvent(FLEET_SIZE_CHANGE_EVENT));
 }
@@ -126,5 +168,36 @@ export function useSharedFleetSize(defaultFleetSize = 1): number {
     subscribeFleetSize,
     () => getClientStore()?.fleetSize ?? defaultFleetSize,
     () => defaultFleetSize
+  );
+}
+
+/**
+ * Publishes the active vehicle segment ('truck' | 'bus') across Astro islands.
+ */
+export function setSharedSegment(segment: VehicleSegmentId): void {
+  const store = getClientStore();
+  if (!store || Object.is(store.segment, segment)) return;
+  store.segment = segment;
+  window.dispatchEvent(new CustomEvent(SEGMENT_CHANGE_EVENT));
+}
+
+function subscribeSegment(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(SEGMENT_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener(SEGMENT_CHANGE_EVENT, callback);
+  };
+}
+
+/**
+ * Subscribes to the active vehicle segment selected in the Simulator header.
+ */
+export function useSharedSegment(
+  defaultSegment: VehicleSegmentId = 'truck'
+): VehicleSegmentId {
+  return useSyncExternalStore(
+    subscribeSegment,
+    () => getClientStore()?.segment ?? defaultSegment,
+    () => defaultSegment
   );
 }

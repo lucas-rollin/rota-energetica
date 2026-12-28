@@ -2,6 +2,10 @@ export type QualityBadge = 'Primária' | 'Adaptada' | 'Ilustrativa';
 
 export type AlternativeId = 'diesel' | 'gnv' | 'biometano' | 'eletrico';
 
+export type VehicleSegmentId = 'truck' | 'bus';
+
+export type AdditionalSegmentId = Exclude<VehicleSegmentId, 'truck'>;
+
 export interface ParameterItem {
   value: number;
   unit: string;
@@ -39,10 +43,16 @@ export interface VehicleParameters {
   infrastructure_capex_base?: ParameterItem;
 }
 
+export interface SegmentProfile {
+  general: GeneralParameters;
+  vehicles: Record<AlternativeId, VehicleParameters>;
+}
+
 export interface SimulationParameters {
   $schema?: string;
   schema_version: number;
   generated_at: string;
   general: GeneralParameters;
   vehicles: Record<AlternativeId, VehicleParameters>;
+  segments?: Partial<Record<AdditionalSegmentId, SegmentProfile>> | null;
 }
